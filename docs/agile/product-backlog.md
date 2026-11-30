@@ -3,25 +3,26 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 113 elementi, 463 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-19](sprints/sprint-19.md), il 27/11 ([review](sprints/sprint-19-review.md)); in corso lo [Sprint 20](sprints/sprint-20.md), dal 28/11.
+**Totale: 128 elementi, 522 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-19](sprints/sprint-19.md), il 27/11 ([review](sprints/sprint-19-review.md)); in corso lo [Sprint 20](sprints/sprint-20.md), dal 28/11.
 
 ## Epiche
 
 | Epica | Titolo | Obiettivo | Storie | Punti |
 |---|---|---|---|---|
-| E1 | Utenti e progetti | L'ADMIN gestisce utenti, ruoli, progetti, il calendario e i cataloghi senza passare dalla console di Keycloak. | 17 | 70 |
-| E2 | Anagrafica beneficiari | Il Tutor registra e mantiene i dati dei tirocinanti, nel rispetto della minimizzazione GDPR. | 6 | 23 |
-| E3 | Segnalazioni (fase 1) | Il Tutor segnala un beneficiario per un percorso di tirocinio e ne segue lo stato. | 8 | 31 |
+| E1 | Utenti e progetti | L'ADMIN gestisce utenti, ruoli, progetti, il calendario e i cataloghi senza passare dalla console di Keycloak. | 20 | 84 |
+| E2 | Anagrafica beneficiari | Il Tutor registra e mantiene i dati dei tirocinanti, nel rispetto della minimizzazione GDPR. | 7 | 28 |
+| E3 | Segnalazioni (fase 1) | Il Tutor segnala un beneficiario per un percorso di tirocinio e ne segue lo stato. | 9 | 34 |
 | E4 | Coda Call Center e fast-track (fase 3) | Il Call Center lavora le segnalazioni in ordine FIFO, con priorità alle segnalazioni speciali. | 5 | 17 |
 | E5 | Aziende e mansioni | Il Call Center mantiene il database delle aziende ospitanti e delle mansioni offerte. | 15 | 54 |
-| E6 | Abbinamento (fase 4) | Il Call Center abbina il beneficiario a una mansione libera e la blocca. | 5 | 25 |
+| E6 | Abbinamento (fase 4) | Il Call Center abbina il beneficiario a una mansione libera e la blocca. | 6 | 28 |
 | E7 | Proposta e timer (fase 5) | Il Tutor valuta la proposta; i tempi di risposta sono presidiati da un timer di 7 giorni lavorativi. | 5 | 15 |
-| E8 | Appuntamento e rilancio (fase 6) | Il Tutor registra l'esito dell'appuntamento; se fallisce, la mansione può essere rilanciata in bacheca. | 3 | 10 |
+| E8 | Appuntamento e rilancio (fase 6) | Il Tutor registra l'esito dell'appuntamento; se fallisce, la mansione può essere rilanciata in bacheca. | 4 | 12 |
 | E9 | Bacheca opportunità | Le mansioni disponibili sono visibili ai Tutor in forma anonima e gestite dal Call Center. | 4 | 13 |
 | E10 | Tirocinio e documenti (fase 7) | I dati amministrativi del tirocinio producono Convenzione, Progetto Formativo e Relazione finale sui modelli reali in Word. | 13 | 70 |
 | E11 | Chiusura e restituzione | Il percorso si chiude con un report e la traccia immodificabile nell'audit trail dell'azienda. | 4 | 14 |
 | E12 | Notifiche | Le persone giuste sono avvisate al momento giusto, in app e via email. | 4 | 23 |
-| E13 | Trasversali e produzione | Qualità, sicurezza, audit, GDPR e passaggio dalla demo alla produzione. | 20 | 85 |
+| E13 | Trasversali e produzione | Qualità, sicurezza, audit, GDPR e passaggio dalla demo alla produzione. | 23 | 98 |
+| E14 | Tutoraggio | Il Tutor segue il beneficiario nel tempo con un diario degli incontri, nei progetti che lo prevedono. | 9 | 32 |
 
 ## Release
 
@@ -31,6 +32,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | R2 | Proposta, timer, appuntamenti, bacheca e fast-track | 21 | 69 |
 | R3 | Tirocinio, documenti Word, chiusura, email | 11 | 40 |
 | R4 | Produzione: utenti, backup, GDPR, UX, sicurezza | 49 | 248 |
+| R5 | Ruoli sovrapponibili e tutoraggio (raccolta dello Sprint 20) | 15 | 59 |
 
 ## Domande aperte per il Product Owner
 
@@ -51,6 +53,13 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | Q11 | Cosa vedono gli altri tutor dello stesso progetto del beneficiario (oltre al divieto su nome e cognome). | US-204 | Ogni tutor gestisce le proprie segnalazioni e vede **complete** (nome e cognome compresi) quelle del proprio progetto: dentro il progetto le informazioni sono condivise (PO, 01/10). |
 | Q12 | Un beneficiario può avere più segnalazioni aperte insieme (es. su progetti o mansioni diverse)? | US-301 | **No**: una sola segnalazione aperta alla volta (PO, 01/10). Aperta = qualunque stato tranne FORM_RESTITUZIONE. |
 | Q13 | Che cos'è un "servizio", a cui legare il calendario (patrono, chiusure)? | US-107, US-703 | Il "servizio" non esiste: era il **progetto** del Tutor. Il calendario (patrono, chiusure) è del progetto (PO, 01/10). **Aggiornata il 24/10 (review dello Sprint 3):** il calendario è **unico per tutti** i progetti: festività nazionali (senza il 4 ottobre), patrono del 24 giugno e chiusure, impostati dall'ADMIN. |
+| Q14 | Con il tutoraggio, chi modifica la scheda del beneficiario? *Proposta: il Tutor del tutoraggio aperto; senza tutoraggio aperto, il proprietario di oggi (chi l'ha registrato o l'ha ricevuto con lo spostamento delle segnalazioni).* | US-1403 | — |
+| Q15 | Un beneficiario con una segnalazione aperta in un progetto senza tutoraggio può essere avviato al tutoraggio da un altro Tutor, in un altro progetto? *Proposta: sì, sono circuiti distinti; l'avviso dice che c'è una segnalazione aperta.* | US-1403, US-1407 | — |
+| Q16 | Si può chiudere un tutoraggio con una segnalazione collegata ancora aperta? *Proposta: sì, la segnalazione prosegue e resta collegata al tutoraggio chiuso.* | US-1405, US-1407 | — |
+| Q17 | Un incontro registrato si può correggere o cancellare? *Proposta: il Tutor lo corregge finché il tutoraggio è aperto, con la correzione nell'audit; nessuna cancellazione.* | US-1404 | — |
+| Q18 | Quali grandi pulsanti nella Home di ogni ruolo? *Proposta in US-1315.* | US-1315 | — |
+| Q19 | Come si sposta un tutoraggio con un diario già scritto? *Idea del PO (30/11): chiuderlo e riaprirlo sul nuovo Tutor; da definire in un secondo momento.* | US-1409 | — |
+| Q20 | Cosa vedono del diario gli altri Tutor dello stesso progetto, dato che dentro il progetto le segnalazioni sono condivise (Q11)? *Proposta: solo date e tipologie, come per i tutoraggi precedenti; le note solo il Tutor e il Coordinatore.* | US-1404, US-1406 | — |
 
 ## Elenco delle storie
 
@@ -73,6 +82,9 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-114](#us-114) | E1 | Comuni e province | Must | 8 | R4 | 🎉 Done (Sprint 12) |
 | [US-115](#us-115) | E1 | Sedi di competenza, tipi di tirocinio per progetto, enti di presa in carico | Must | 5 | R4 | 🎉 Done (Sprint 12) |
 | [US-116](#us-116) | E1 | Correzione dei dati di un utente | Must | 5 | R4 | 🎉 Done (Sprint 17) |
+| [US-117](#us-117) | E1 | Più ruoli per lo stesso utente | Must | 8 | R5 | ✅ Ready |
+| [US-118](#us-118) | E1 | L'Admin solo per l'amministrazione | Must | 3 | R5 | ✅ Ready |
+| [US-119](#us-119) | E1 | Il ruolo con cui si è agito, nello storico | Should | 3 | R5 | ✅ Ready |
 | [US-107](#us-107) | E1 | Calendario unico (patrono e chiusure) | Must | 3 | R2 | 🎉 Done (Sprint 4) |
 | [EN-3](#en-3) | E1 | Zone iniziali: Firenze e hinterland | Must | 2 | R1 | 🎉 Done (Sprint 2) |
 | [EN-4](#en-4) | E13 | Contatti dei referenti aziendali nell'audit senza valori | Must | 1 | R1 | 🎉 Done (Sprint 3) |
@@ -88,6 +100,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-204](#us-204) | E2 | Visibilità dei beneficiari per progetto | Must | 3 | R1 | 🎉 Done (Sprint 3) |
 | [US-205](#us-205) | E2 | Curriculum del beneficiario | Could | 5 | — | 🎉 Done (Sprint 11) |
 | [US-206](#us-206) | E2 | Contatti, ente di presa in carico e case manager del beneficiario | Must | 5 | R4 | 🎉 Done (Sprint 12) |
+| [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | ✅ Ready |
 | [US-301](#us-301) | E3 | Nuova segnalazione | Must | 5 | R1 | 🎉 Done (Sprint 1) |
 | [US-302](#us-302) | E3 | Nuova tipologia di mansione dal Tutor, approvata dal Call Center | Should | 5 | R2 | 🎉 Done (Sprint 4) |
 | [US-303](#us-303) | E3 | Elenco delle segnalazioni (Home) | Must | 5 | R1 | 🎉 Done (Sprint 3) |
@@ -171,6 +184,17 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | 📋 Backlog |
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 📋 Backlog |
+| [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | ✅ Ready |
+| [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 📋 Backlog |
+| [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | ✅ Ready |
+| [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | ✅ Ready |
+| [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 📋 Backlog |
+| [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | 📋 Backlog |
+| [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | 📋 Backlog |
+| [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | 📋 Backlog |
+| [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 📋 Backlog |
+| [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 📋 Backlog |
+| [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | 📋 Backlog |
 
 ## Dettaglio per epica
 
@@ -423,6 +447,64 @@ Criteri di accettazione:
 
 Dipendenze: US-103, US-110
 
+#### US-117
+**Più ruoli per lo stesso utente** · Must · 8 punti · R5 · ✅ Ready
+
+Come **ADMIN** voglio dare a una persona più ruoli insieme (Tutor, Operatore del Call Center, Admin), perché nella
+cooperativa la stessa persona fa più lavori: per esempio un Operatore che è anche Tutor, o un Tutor che è anche Admin
+(raccolta dello Sprint 20, PO 30/11).
+
+Criteri di accettazione:
+- Nella pagina «Utenti» i ruoli si **spuntano**: almeno uno, anche tutti e tre. Valgono in NEXUS e in Keycloak in
+  un'unica operazione (o tutto o niente), dal login successivo, come il cambio di ruolo di oggi (US-105).
+- **Menu unico** (PO, 30/11): chi ha più ruoli vede insieme tutte le funzioni dei suoi ruoli, senza scegliere ogni volta
+  il ruolo con cui lavorare.
+- Un Operatore che è anche Tutor **può** prendere in carico e lavorare anche le segnalazioni che ha inviato come Tutor:
+  non c'è conflitto di interessi, tutti concorrono allo stesso fine (PO, 30/11).
+- Le regole di oggi valgono per il singolo ruolo:
+  - il ruolo **Tutor** non si toglie a chi ha segnalazioni aperte, finché non sono spostate (PO, 30/11);
+  - le segnalazioni in carico a chi perde il ruolo **Operatore** tornano libere nella coda.
+- **Admin** (PO, 30/11):
+  - l'Admin non può togliersi il ruolo Admin né disattivarsi;
+  - c'è sempre **almeno un Admin attivo**: all'ultimo non si toglie il ruolo e non si disattiva;
+  - si può aggiungere o togliere da solo i ruoli Tutor e Operatore.
+- In NEXUS non si cancella nessuno, si disattiva: lo storico registra chi ha fatto cosa. Se un giorno non ci fosse più
+  nessun Admin, all'avvio NEXUS crea l'Admin iniziale dalla configurazione del server (US-1306).
+- Ogni cambio di ruoli è nell'audit: ruoli prima e dopo.
+- In questa storia l'Admin conserva le funzioni del Call Center; le perde con US-118.
+
+Dipendenze: US-103, US-105
+
+#### US-118
+**L'Admin solo per l'amministrazione** · Must · 3 punti · R5 · ✅ Ready
+
+Come **PO** voglio che il ruolo Admin serva solo all'amministrazione, e che chi lavora le segnalazioni abbia il ruolo
+Operatore, perché i ruoli ora si sommano e l'Admin non deve più essere un «super operatore» (PO, 30/11).
+
+Criteri di accettazione:
+- Restano all'Admin: utenti, progetti, cataloghi, calendario, modelli dei documenti, testi delle notifiche, registro
+  degli accessi, beneficiari da anonimizzare, spostamento delle segnalazioni tra Tutor.
+- Passano solo all'Operatore: coda, presa in carico, abbinamento, esclusioni, proposte, bacheca, aziende e mansioni,
+  richieste di contatto, approvazione delle nuove tipologie. Il server lo controlla in ogni API.
+- **Migrazione**: chi oggi è Admin riceve anche il ruolo Operatore, così nessuno perde nulla (oggi un solo Admin, il PO).
+- Le prove di sicurezza coprono ogni API: un Admin senza il ruolo Operatore riceve `403` sulle funzioni del Call Center.
+
+Dipendenze: US-117
+
+#### US-119
+**Il ruolo con cui si è agito, nello storico** · Should · 3 punti · R5 · ✅ Ready
+
+Come **ADMIN** voglio sapere con quale ruolo una persona ha fatto un'azione, perché con i ruoli sommati il solo nome non
+basta a capire se ha agito come Tutor o come Operatore (PO, 30/11).
+
+Criteri di accettazione:
+- Ogni evento dell'audit registra il ruolo con cui l'azione è stata autorizzata. Se l'azione è permessa a più ruoli
+  dell'utente, li registra tutti.
+- Cronologia della segnalazione e storico dell'azienda mostrano il ruolo accanto al nome: «Mario Rossi (Operatore)».
+- Gli eventi già registrati restano come sono, senza ruolo.
+
+Dipendenze: US-117
+
 ### E2 — Anagrafica beneficiari
 
 _Il Tutor registra e mantiene i dati dei tirocinanti, nel rispetto della minimizzazione GDPR._
@@ -495,6 +577,24 @@ Criteri di accettazione:
   nell'anonimizzazione (US-1303).
 - Fatto il 10/11: tirocinio aperto = segnalazione non ancora in FORM_RESTITUZIONE con la scheda del tirocinio;
   nell'audit solo quali campi cambiano, senza i valori.
+
+#### US-207
+**Codice fiscale del beneficiario** · Must · 5 punti · R5 · ✅ Ready
+
+Come **Tutor** voglio che ogni beneficiario abbia il suo codice fiscale, perché con il tutoraggio lo stesso beneficiario
+passa tra Tutor e progetti diversi e deve essere riconosciuto con certezza, senza doppioni (PO, 30/11).
+
+Criteri di accettazione:
+- Il codice fiscale è **obbligatorio** per i beneficiari nuovi: controllato nella forma e nel carattere di controllo
+  (anche per le omocodie), in maiuscolo.
+- È **unico** tra i beneficiari non anonimizzati: un secondo inserimento dello stesso codice è rifiutato con un avviso che
+  non rivela chi lo segue.
+- I beneficiari di oggi, senza codice fiscale, risultano «**da completare**»: lo si inserisce alla prima modifica, e
+  fino ad allora non si possono avviare al tutoraggio (US-1403).
+- È un dato personale: mai nei log né nell'audit (solo «cambiato»); l'anonimizzazione lo cancella (US-1303).
+- La scheda del tirocinio, che già chiede il codice fiscale, lo propone già compilato dalla scheda del beneficiario.
+
+Dipendenze: US-201, US-203
 
 ### E3 — Segnalazioni (fase 1)
 
@@ -1985,3 +2085,191 @@ Criteri di accettazione:
 - La data la decide il PO; l'azzeramento si concorda con chi usa già la pre-produzione.
 
 Dipendenze: US-1306, US-1309
+
+#### US-1314
+**Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione** · Must · 3 punti · R5 · ✅ Ready
+
+Come **responsabile della privacy** voglio conservare i dati dei beneficiari per 10 anni, perché con il tutoraggio il
+beneficiario è seguito nel tempo e la sua storia deve restare disponibile più a lungo (PO, 30/11).
+
+Criteri di accettazione:
+- La durata di conservazione passa da 2 a **10 anni**, per tutti i beneficiari (PO, 30/11).
+- Si conta dall'**ultimo incontro registrato** nel diario (US-1404) **o dall'ultima attività di una segnalazione**,
+  quale delle due è più recente. La sola modifica della scheda del beneficiario non fa più ripartire il conteggio.
+- Restano come oggi il controllo notturno, la scelta tra anonimizzare e tenere per sempre, e cosa si cancella (US-1303).
+- La regola è scritta nella documentazione della privacy, con il motivo dei 10 anni indicato dal PO.
+
+Dipendenze: US-1303
+
+#### US-1315
+**Home con le funzioni principali di ogni ruolo** · Should · 5 punti · R5 · 📋 Backlog
+
+Come **utente** voglio trovare nella Home grandi pulsanti per le funzioni principali dei miei ruoli, per arrivare subito
+a quello che devo fare (PO, 30/11).
+
+Criteri di accettazione:
+- La Home mostra **grandi pulsanti (CTA)** per le funzioni principali, raggruppati per ruolo quando la persona ne ha più
+  d'uno (US-117).
+- Proposta, da confermare con il PO prima del Ready (Q18):
+  - **Tutor**: Nuova segnalazione, I miei beneficiari, I miei tutoraggi, Bacheca;
+  - **Operatore**: Coda del Call Center, Aziende, Bacheca, Richieste di contatto;
+  - **Admin**: Utenti, Progetti, Cataloghi, Modelli dei documenti, Beneficiari da anonimizzare.
+- Sotto i pulsanti restano gli elenchi di oggi (le mie segnalazioni, la coda), più compatti.
+- Accessibile come il resto: pulsanti con nome chiaro, ordine di lettura logico, smartphone e tema scuro.
+
+Dipendenze: US-117. Collegata a US-1305 (revisione UX/UI).
+
+### E14 — Tutoraggio
+
+_Il Tutor segue il beneficiario nel tempo, con un diario degli incontri, nei progetti che lo prevedono. Il beneficiario
+diventa il centro di NEXUS (raccolta dello Sprint 20, PO 30/11)._
+
+Parole scelte con il PO (30/11): **tutoraggio** per il processo («Avvia il tutoraggio», «Chiudi il tutoraggio»),
+**diario degli incontri** per il registro, **incontro** e **tipologia di incontro**. «Presa in carico» resta l'azione
+del Call Center sulla segnalazione.
+
+#### US-1401
+**Tutoraggio e segnalazioni come funzionalità del progetto** · Must · 3 punti · R5 · ✅ Ready
+
+Come **ADMIN** voglio accendere per ogni progetto il tutoraggio e le segnalazioni, perché non tutti i progetti seguono il
+beneficiario con un diario degli incontri (PO, 30/11).
+
+Criteri di accettazione:
+- Nella pagina del progetto due interruttori: «**Tutoraggio con diario**» e «**Segnalazioni**».
+- I progetti di oggi restano con le segnalazioni accese e il tutoraggio spento: per loro non cambia nulla (PO, 30/11).
+- Spegnere una funzionalità impedisce di avviarne di nuove; quelle aperte proseguono fino alla fine.
+- Nei progetti senza segnalazioni non si può inviare una segnalazione; in quelli senza tutoraggio non si può avviare un
+  tutoraggio. Il server lo controlla.
+- Ogni cambio è nell'audit.
+
+Dipendenze: US-102
+
+#### US-1402
+**Tipologie di incontro per progetto** · Must · 3 punti · R5 · ✅ Ready
+
+Come **ADMIN** voglio un catalogo delle tipologie di incontro e scegliere quali valgono in ogni progetto, perché ogni
+progetto ha le sue (PO, 30/11).
+
+Criteri di accettazione:
+- Catalogo unico delle tipologie, gestito come gli altri cataloghi (US-106): nome, attiva o no.
+- Per ogni progetto con il tutoraggio, le tipologie ammesse, come i tipi di tirocinio per progetto (US-115). Esempi del
+  PO: **ALISEO** con Orientamento e Verifica; **GOL** con A3, B3 e B4. Le inserisce l'ADMIN in produzione.
+- La tipologia **«Pregresso»** c'è sempre, in tutti i progetti con il tutoraggio: serve a riassumere in una voce, con
+  una nota, gli incontri fatti prima di NEXUS (PO, 30/11).
+- Una tipologia già usata non si cancella: si disattiva, e gli incontri registrati la conservano.
+- Per ora nessuna durata nella tipologia né nell'incontro (PO, 30/11).
+
+Dipendenze: US-1401
+
+#### US-1403
+**Avvio del tutoraggio** · Must · 5 punti · R5 · 📋 Backlog
+
+Come **Tutor** voglio avviare il tutoraggio di un beneficiario in un mio progetto, per seguirlo e registrarne gli
+incontri (PO, 30/11).
+
+Criteri di accettazione:
+- Si avvia dalla scheda del beneficiario, in un progetto del Tutor con il tutoraggio acceso (US-1401).
+- Un beneficiario seguito prima da altri si trova **solo con il codice fiscale esatto**, senza sfogliare l'elenco di
+  tutti (PO, 30/11). Senza codice fiscale il tutoraggio non si avvia (US-207).
+- **Un solo tutoraggio aperto alla volta** per beneficiario (PO, 30/11). Se è già in tutoraggio, l'avvio è **bloccato**
+  con un avviso:
+  - nello stesso progetto: «In tutoraggio con Mario Rossi»;
+  - in un altro progetto: solo il nome del progetto.
+- Ogni avvio di tutoraggio è nuovo: un tutoraggio chiuso non si riapre (PO, 30/11).
+- Da aperto, il beneficiario compare tra quelli del Tutor e il Tutor ne può modificare la scheda (Q14).
+- Avvio nell'audit e nella cronologia del beneficiario.
+- Domande aperte, da chiudere prima del Ready: Q14, Q15.
+
+Dipendenze: US-207, US-1401
+
+#### US-1404
+**Diario degli incontri** · Must · 5 punti · R5 · 📋 Backlog
+
+Come **Tutor** voglio registrare gli incontri con il beneficiario nel diario del tutoraggio, per tenere traccia del
+percorso fatto insieme (PO, 30/11).
+
+Criteri di accettazione:
+- Ogni incontro ha **data**, **tipologia** (tra quelle del progetto, US-1402) e **note**. Solo incontri già fatti: la data
+  non può essere futura (PO, 30/11).
+- Il diario si scrive finché il tutoraggio è aperto, dal suo Tutor.
+- Le **note** le vedono **solo il Tutor e il Coordinatore** del progetto (PO, 30/11). Possono contenere dati delicati:
+  mai nei log né nell'audit (solo «cambiate»).
+- Il Call Center non vede gli incontri (PO, 30/11).
+- Domande aperte, da chiudere prima del Ready: Q17 (correzione e cancellazione di un incontro), Q20 (cosa vedono gli
+  altri Tutor dello stesso progetto).
+
+Dipendenze: US-1402, US-1403
+
+#### US-1405
+**Chiusura del tutoraggio** · Must · 2 punti · R5 · 📋 Backlog
+
+Come **Tutor** voglio chiudere il tutoraggio con un esito, perché il beneficiario possa essere seguito in seguito da un
+altro Tutor o in un altro progetto (PO, 30/11).
+
+Criteri di accettazione:
+- Chiude il **Tutor**; può chiudere anche il **Coordinatore** del progetto, per esempio se il Tutor non c'è più (PO,
+  30/11).
+- Esito obbligatorio, uguale per tutti i progetti: **Concluso**, **Abbandono**, **Inserito al lavoro** (PO, 30/11).
+- Dopo la chiusura il diario è in sola lettura e il beneficiario si può avviare a un nuovo tutoraggio.
+- Chiusura nell'audit e nella cronologia del beneficiario.
+- Domanda aperta, da chiudere prima del Ready: Q16 (chiusura con una segnalazione collegata aperta).
+
+Dipendenze: US-1403
+
+#### US-1406
+**Storico dei tutoraggi nella scheda del beneficiario** · Must · 3 punti · R5 · 📋 Backlog
+
+Come **Tutor** voglio vedere nella scheda del beneficiario i tutoraggi precedenti, per sapere cosa è già stato fatto con
+lui, anche in altri progetti (PO, 30/11).
+
+Criteri di accettazione:
+- Elenco dei tutoraggi: progetto, Tutor, date di avvio e chiusura, esito.
+- Dei tutoraggi di altri, il nuovo Tutor vede **solo date e tipologie** degli incontri, senza note (PO, 30/11).
+- Tutor e Coordinatore del tutoraggio vedono anche le note (US-1404).
+- Il Call Center non vede gli incontri (PO, 30/11).
+
+Dipendenze: US-1404, US-1405
+
+#### US-1407
+**Segnalazione collegata al tutoraggio** · Must · 3 punti · R5 · 📋 Backlog
+
+Come **Tutor** voglio che, nei progetti con tutoraggio e segnalazioni, la segnalazione nasca dal tutoraggio aperto, per
+avere tutto il percorso del beneficiario in un posto (PO, 30/11).
+
+Criteri di accettazione:
+- Tutoraggio e segnalazioni restano **due circuiti distinti**, ma **collegabili** quando il progetto ha entrambe le
+  funzionalità (PO, 30/11).
+- In quei progetti la nuova segnalazione si invia dal tutoraggio aperto del beneficiario, nello stesso progetto, e resta
+  collegata: dalla segnalazione si apre il tutoraggio e viceversa.
+- Nei progetti con le sole segnalazioni non cambia nulla.
+- I dati restano separati: il Call Center vede la segnalazione, non il diario.
+- Domande aperte, da chiudere prima del Ready: Q15, Q16.
+
+Dipendenze: US-1401, US-1403
+
+#### US-1408
+**I miei tutoraggi** · Must · 3 punti · R5 · 📋 Backlog
+
+Come **Tutor** voglio l'elenco dei miei tutoraggi aperti, con la data dell'ultimo incontro, per sapere chi sto seguendo e
+chi non vedo da tempo.
+
+Criteri di accettazione:
+- Elenco dei tutoraggi aperti del Tutor: beneficiario, progetto, avvio, ultimo incontro, numero di incontri.
+- Il **Coordinatore** vede anche quelli dei Tutor del suo progetto.
+- Ricerca per nome e cognome, filtro per progetto; a pagine come le aziende (US-513).
+- Collegato alla Home (US-1315).
+
+Dipendenze: US-1403
+
+#### US-1409
+**Spostamento del tutoraggio tra Tutor** · Should · 5 punti · R5 · 📋 Backlog
+
+Come **Coordinatore** o **ADMIN** voglio spostare un tutoraggio a un altro Tutor dello stesso progetto, quando chi lo
+segue non può più farlo (PO, 30/11).
+
+Criteri di accettazione:
+- D'accordo sull'idea, ma non è semplice: con un diario già scritto, probabilmente il tutoraggio va **chiuso e riaperto
+  sul nuovo Tutor** (PO, 30/11). Da definire con il PO in un secondo momento (Q19).
+- Come lo spostamento delle segnalazioni (US-111): audit, cronologia e notifica al nuovo Tutor.
+
+Dipendenze: US-111, US-1405

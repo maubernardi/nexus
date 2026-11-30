@@ -37,7 +37,7 @@ percorsi principali (A49).
 
 ## Per il PO
 
-- [ ] Raccontarmi le cose nuove da aggiungere (review, §8.2, C).
+- [x] Raccontarmi le cose nuove da aggiungere (review, §8.2, C).
 - [ ] Collaudo di ogni storia sul PC prima del merge.
 
 ## Burndown
@@ -48,4 +48,4 @@ percorsi principali (A49).
 | US-309 Done: collaudo T-42.1 … T-42.5 sul PC e deploy `8ca5674` (30/11); nella riaperta solo la mansione (PO, 28/11) | 5 |
 | US-804 Done: collaudo T-43.1 … T-43.4 sul PC e deploy `5b6c2ce` (30/11); nota obbligatoria e mostrata nella proposta (PO, 30/11) | 3 |
 | US-606 Done: collaudo T-44.1 … T-44.4 sul PC e deploy `0cd6ed1` con V58 (30/11); le esclusioni tolte restano a parte | 0 |
-| Senza punti: raccolta delle cose nuove (C) | da fare |
+| Senza punti: raccolta delle cose nuove (C), fatta il 30/11: ruoli sovrapponibili e tutoraggio, 15 storie e 59 punti nel backlog (R5, E14) | 0 |
