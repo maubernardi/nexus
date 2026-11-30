@@ -11,7 +11,7 @@
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-309 | Correzione del progetto e della mansione richiesta di una segnalazione | 3 | 🔨 In corso | `add-ticket-request-correction` | — |
+| US-309 | Correzione del progetto e della mansione richiesta di una segnalazione | 3 | 🎉 Done | `add-ticket-request-correction` (archiviata) | [#225](https://github.com/maubernardi/nexus/pull/225) |
 | US-804 | Correzione dell'appuntamento registrato | 2 | ✅ Ready | — | — |
 | US-606 | Togliere l'esclusione di un'azienda per una segnalazione | 3 | ✅ Ready | — | — |
 
@@ -45,4 +45,5 @@ percorsi principali (A49).
 | Momento | Punti residui |
 |---|---|
 | Inizio (28/11) | 8 |
+| US-309 Done: collaudo T-42.1 … T-42.5 sul PC e deploy `8ca5674` (30/11); nella riaperta solo la mansione (PO, 28/11) | 5 |
 | Senza punti: raccolta delle cose nuove (C) | da fare |
