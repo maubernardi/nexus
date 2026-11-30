@@ -21,7 +21,7 @@ const users: AdminUser[] = [
     firstName: 'Mario',
     lastName: 'Rossi',
     email: 'mario@example.org',
-    role: 'TUTOR',
+    roles: ['TUTOR'],
     active: true,
     projects: [
       { id: 'P1', code: 'GOL', name: 'GOL' },
@@ -34,7 +34,7 @@ const users: AdminUser[] = [
     firstName: 'Anna',
     lastName: 'Verdi',
     email: 'anna@example.org',
-    role: 'CALL_CENTER',
+    roles: ['CALL_CENTER'],
     active: false,
     projects: [],
   },
@@ -88,7 +88,7 @@ describe('<UsersPage>', () => {
       within(rows[2])
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['Dati', 'Accesso e ruolo', 'Accessi']);
+    ).toEqual(['Dati', 'Accesso e ruoli', 'Accessi']);
     // dati dell'utente per tutti (US-116)
     expect(within(rows[2]).getByRole('link', { name: 'Dati di Verdi Anna' })).toHaveAttribute(
       'href',
@@ -104,7 +104,7 @@ describe('<UsersPage>', () => {
       '/utenti/accessi-falliti',
     );
     // accesso e ruolo per tutti (US-105)
-    expect(within(rows[2]).getByRole('link', { name: 'Accesso e ruolo di Verdi Anna' })).toHaveAttribute(
+    expect(within(rows[2]).getByRole('link', { name: 'Accesso e ruoli di Verdi Anna' })).toHaveAttribute(
       'href',
       '/utenti/U2/accesso',
     );
@@ -144,7 +144,7 @@ describe('<UsersPage>', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Progetti di Mario Rossi aggiornati.');
   });
 
-  it('esito di «Accesso e ruolo»', async () => {
+  it('esito di «Accesso e ruoli»', async () => {
     renderPage({ notice: 'Mario Rossi è disattivato: non può più accedere.' });
     expect(await screen.findByRole('status')).toHaveTextContent('Mario Rossi è disattivato');
   });

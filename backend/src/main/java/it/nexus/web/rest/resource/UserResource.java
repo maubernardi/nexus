@@ -24,7 +24,7 @@ import it.nexus.domain.dto.UserDetailsSavedDTO;
 import it.nexus.domain.dto.UserDetailsUpdateDTO;
 import it.nexus.domain.dto.UserImpactDTO;
 import it.nexus.domain.dto.UserProjectsDTO;
-import it.nexus.domain.dto.UserRoleDTO;
+import it.nexus.domain.dto.UserRolesDTO;
 import it.nexus.services.UserAdminService;
 import it.nexus.web.rest.PathAPI;
 import jakarta.validation.Valid;
@@ -103,10 +103,10 @@ public class UserResource {
         return ResponseEntity.ok(userAdminService.setActive(id, dto.active()));
     }
 
-    @PutMapping("/{id}/role")
+    @PutMapping("/{id}/roles")
     @PreAuthorize("hasRole(@requestsAuthorizer.ADMIN)")
-    @Operation(summary = "Cambia il ruolo in NEXUS e in Keycloak; vale dal login successivo (US-105)")
-    public ResponseEntity<UserDTO> changeRole(@PathVariable String id, @RequestBody @Valid UserRoleDTO dto) {
-        return ResponseEntity.ok(userAdminService.changeRole(id, dto.role()));
+    @Operation(summary = "Cambia i ruoli in NEXUS e in Keycloak; valgono dal login successivo (US-105, US-117)")
+    public ResponseEntity<UserDTO> changeRoles(@PathVariable String id, @RequestBody @Valid UserRolesDTO dto) {
+        return ResponseEntity.ok(userAdminService.changeRoles(id, dto.roles()));
     }
 }

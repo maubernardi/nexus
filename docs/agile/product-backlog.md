@@ -83,7 +83,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-114](#us-114) | E1 | Comuni e province | Must | 8 | R4 | 🎉 Done (Sprint 12) |
 | [US-115](#us-115) | E1 | Sedi di competenza, tipi di tirocinio per progetto, enti di presa in carico | Must | 5 | R4 | 🎉 Done (Sprint 12) |
 | [US-116](#us-116) | E1 | Correzione dei dati di un utente | Must | 5 | R4 | 🎉 Done (Sprint 17) |
-| [US-117](#us-117) | E1 | Più ruoli per lo stesso utente | Must | 8 | R5 | ✅ Ready |
+| [US-117](#us-117) | E1 | Più ruoli per lo stesso utente | Must | 8 | R5 | 🔨 In corso (Sprint 21) |
 | [US-118](#us-118) | E1 | L'Admin solo per l'amministrazione | Must | 3 | R5 | ✅ Ready |
 | [US-119](#us-119) | E1 | Il ruolo con cui si è agito, nello storico | Should | 3 | R5 | ✅ Ready |
 | [US-107](#us-107) | E1 | Calendario unico (patrono e chiusure) | Must | 3 | R2 | 🎉 Done (Sprint 4) |
@@ -449,7 +449,7 @@ Criteri di accettazione:
 Dipendenze: US-103, US-110
 
 #### US-117
-**Più ruoli per lo stesso utente** · Must · 8 punti · R5 · ✅ Ready
+**Più ruoli per lo stesso utente** · Must · 8 punti · R5 · 🔨 In corso (Sprint 21)
 
 Come **ADMIN** voglio dare a una persona più ruoli insieme (Tutor, Operatore del Call Center, Admin), perché nella
 cooperativa la stessa persona fa più lavori: per esempio un Operatore che è anche Tutor, o un Tutor che è anche Admin
@@ -473,6 +473,11 @@ Criteri di accettazione:
   nessun Admin, all'avvio NEXUS crea l'Admin iniziale dalla configurazione del server (US-1306).
 - Ogni cambio di ruoli è nell'audit: ruoli prima e dopo.
 - In questa storia l'Admin conserva le funzioni del Call Center; le perde con US-118.
+- Fatto il 30/11: ruoli in un array dell'utente (V59); per sé l'Admin cambia i ruoli senza che la sessione si chiuda (i
+  nuovi valgono dal prossimo accesso); chi è insieme Tutor e Operatore passa nella bacheca dalla gestione alle
+  candidature; nel menu le due voci dei beneficiari si chiamano «Beneficiari» e «Tutti i beneficiari»; con più di 5 voci
+  il menu resta a tendina anche sullo schermo largo (sconfinava già quello del Tutor coordinatore); utente finto
+  `tutor.operatore` per le prove.
 
 Dipendenze: US-103, US-105
 

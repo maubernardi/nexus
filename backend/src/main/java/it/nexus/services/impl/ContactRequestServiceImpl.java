@@ -129,8 +129,8 @@ public class ContactRequestServiceImpl implements ContactRequestService {
     public ContactRequestDetailDTO detail(String id) {
         AppUser me = currentAppUserService.getCurrentAppUser();
         ContactRequest request = find(id);
-        // il Tutor vede solo le sue: quelle degli altri risultano inesistenti
-        if (me.getRole() == Role.TUTOR && !request.getRequestedBy().getId().equals(me.getId())) {
+        // il Tutor vede solo le sue: quelle degli altri risultano inesistenti (chi è anche Operatore le vede tutte)
+        if (!currentAppUserService.hasGlobalVisibility() && !request.getRequestedBy().getId().equals(me.getId())) {
             throw new NotFoundException("Richiesta di contatto non trovata");
         }
         return toDetail(request, me);

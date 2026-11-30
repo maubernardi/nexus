@@ -1967,3 +1967,56 @@ a `operatore.cc`) ha esclusa «Demo Logistica S.r.l.», che ha libera la mansion
 - [x] **T-44.4 Smartphone e tema scuro (US-606)**
   1. Apri il modulo con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** elenchi, campo ed
      esito leggibili, nessuno scorrimento di lato.
+
+## 45. Più ruoli per lo stesso utente (Sprint 21)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). L'ADMIN dà a una persona
+uno o più ruoli tra Tutor, Operatore e Admin; chi ne ha più d'uno vede in un solo menu le funzioni di tutti (PO, 30/11).
+Nei dati finti c'è un utente nuovo, `tutor.operatore`, che è Tutor (in GOL) e Operatore insieme. In questa storia
+l'Admin fa ancora anche il lavoro del Call Center: lo perde con US-118.
+
+- [ ] **T-45.1 Nuovo utente con più ruoli (US-117)**
+  1. Entra come `admin`, apri «Utenti» e premi «Nuovo utente». **Atteso:** al posto del menu «Ruolo» il gruppo «Ruoli»
+     con tre caselle: Tutor territoriale, Operatore Call Center, Amministratore.
+  2. Compila nome, cognome ed email e premi «Crea l'utente» senza spuntare nulla. **Atteso:** nel riepilogo «Ruoli:
+     Scegli almeno un ruolo»; nessun utente creato.
+  3. Spunta Tutor territoriale e Operatore Call Center e crea. **Atteso:** nell'elenco l'utente nuovo con «Tutor
+     territoriale, Operatore Call Center» e il pulsante «Progetti»; in Mailpit (http://localhost:8025) l'invito.
+
+- [ ] **T-45.2 Tutor e Operatore insieme (US-117)**
+  1. Esci ed entra come `tutor.operatore`. **Atteso:** in alto «Tutor · Operatore»; le voci sono tante, quindi il menu
+     si apre dal pulsante accanto a NEXUS anche sullo schermo largo; dentro Segnalazioni, Beneficiari, Aziende,
+     Richieste, Richieste di contatto (con il numero) e Bacheca, ognuna una volta.
+  2. Guarda la Home. **Atteso:** le viste «Le mie segnalazioni», «Del mio progetto», «Da prendere in carico», «Da
+     approvare», «In carico a me», «Tutte» e il pulsante «Nuova segnalazione».
+  3. Registra un beneficiario e invia una segnalazione in GOL. Poi apri «Da prendere in carico» e premi «Prendi in
+     carico» sulla tua segnalazione. **Atteso:** la presa in carico riesce; la segnalazione è in «In carico a me».
+  4. Apri «Bacheca». **Atteso:** due pulsanti, «Gestione degli annunci» (aperto) e «Candida un beneficiario»; il
+     secondo mostra la bacheca del Tutor, con le candidature.
+
+- [ ] **T-45.3 Cambio dei ruoli (US-117)**
+  1. Come `admin`, in «Utenti» premi «Accesso e ruoli» su Operatore Call Center. **Atteso:** il gruppo «Ruoli di
+     Operatore Call Center» con Operatore spuntato e «Salva i ruoli» disattivato.
+  2. Spunta anche Tutor territoriale. **Atteso:** l'avviso «Come Tutor segnala solo nei progetti assegnati». Salva.
+     **Atteso:** nell'elenco «I ruoli di Operatore Call Center ora sono: Tutor territoriale, Operatore Call Center.
+     Valgono dal prossimo accesso.»
+  3. Riapri «Accesso e ruoli» e togli Operatore Call Center. **Atteso:** l'avviso dei ticket in carico, che
+     torneranno in coda. Salva, poi entra come `tutor.operatore` e apri «Da prendere in carico». **Atteso:** quei
+     ticket sono lì.
+  4. Come `admin`, apri «Accesso e ruoli» di Tutor Uno (ha segnalazioni aperte). **Atteso:** Tutor territoriale
+     spuntato e bloccato, con «Resta finché ha … segnalazioni aperte: spostale prima.»; gli altri ruoli si possono
+     aggiungere.
+
+- [ ] **T-45.4 L'Admin su se stesso (US-117)**
+  1. Come `admin`, apri «Accesso e ruoli» del tuo utente. **Atteso:** niente «Disattiva l'utente»; Amministratore
+     spuntato e bloccato, con «Non puoi toglierti il ruolo di amministratore…».
+  2. Spunta Tutor territoriale e salva. **Atteso:** «I tuoi ruoli ora sono: Tutor territoriale, Amministratore.
+     Valgono dal tuo prossimo accesso: esci e rientra.»; resti dentro.
+  3. Esci e rientra. **Atteso:** in alto «Tutor · Amministratore»; nel menu, a tendina, «Beneficiari» (i tuoi) e «Tutti
+     i beneficiari» (quelli da conservare), e una sola delle due evidenziata quando la apri.
+
+- [ ] **T-45.5 Smartphone e tema scuro (US-117)**
+  1. Apri «Accesso e ruoli» e «Nuovo utente» con la finestra stretta come uno smartphone e con il tema scuro (🌙).
+     **Atteso:** caselle, spiegazioni ed errori leggibili, nessuno scorrimento di lato.
+  2. Come `admin`, da «Progetti» rendi Tutor Due coordinatore di GOL; poi entra come `tutor2`. **Atteso:** con sei voci
+     il suo menu è a tendina anche sullo schermo largo; prima «Bacheca» finiva sotto le notifiche.

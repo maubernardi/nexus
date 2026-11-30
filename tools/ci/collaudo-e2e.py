@@ -171,7 +171,7 @@ def main() -> None:
     wrong, right = f"mario.rosi.{suffix}", f"mario.rossi.{suffix}"
     admin = login("admin", password)
     status, body = call("POST", f"{APP}/api/v1/users", admin, {
-        "username": wrong, "firstName": "Mario", "lastName": "Rosi", "email": f"{wrong}@nexus.local", "role": "TUTOR"})
+        "username": wrong, "firstName": "Mario", "lastName": "Rosi", "email": f"{wrong}@nexus.local", "roles": ["TUTOR"]})
     if status != 201:
         sys.exit(f"Creazione dell'utente: {status} {body[:500]}")
     user_id = json.loads(body)["user"]["id"]

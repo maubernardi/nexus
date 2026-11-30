@@ -29,7 +29,7 @@ const tutor: AdminUser = {
   firstName: 'Mario',
   lastName: 'Rossi',
   email: 'mario@example.org',
-  role: 'TUTOR',
+  roles: ['TUTOR'],
   active: true,
   projects: [],
 };

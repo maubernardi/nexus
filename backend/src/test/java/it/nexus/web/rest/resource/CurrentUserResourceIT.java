@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -144,7 +146,7 @@ class CurrentUserResourceIT {
                 .andExpect(jsonPath("$.roles").value(containsInAnyOrder("TUTOR")));
 
         assertThat(appUserRepository.findByExternalId(TUTOR2_ID)).get()
-                .extracting(AppUser::getRole).isEqualTo(Role.TUTOR);
+                .extracting(AppUser::getRoles).isEqualTo(Set.of(Role.TUTOR));
     }
 
     @Test

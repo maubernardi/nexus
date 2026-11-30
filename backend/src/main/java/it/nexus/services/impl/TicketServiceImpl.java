@@ -445,7 +445,7 @@ public class TicketServiceImpl implements TicketService {
 
     /** ADMIN, oppure Tutor Coordinatore del progetto della segnalazione (US-112). */
     private boolean canChangeCompetenceSite(Ticket ticket, AppUser me) {
-        return me.getRole() == Role.ADMIN || me.getRole() == Role.TUTOR && userProjectRepository
+        return me.hasRole(Role.ADMIN) || me.hasRole(Role.TUTOR) && userProjectRepository
                 .findById(new UserProject.Id(me.getId(), ticket.getProject().getId()))
                 .map(UserProject::isCoordinator)
                 .orElse(false);

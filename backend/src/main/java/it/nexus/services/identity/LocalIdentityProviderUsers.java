@@ -2,6 +2,7 @@ package it.nexus.services.identity;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.context.annotation.Profile;
@@ -57,8 +58,8 @@ public class LocalIdentityProviderUsers implements IdentityProviderUsers {
     }
 
     @Override
-    public void changeRole(String externalId, Role role) {
-        log.info("Identity provider assente (profilo senza keycloak): ruolo aggiornato solo in NEXUS");
+    public void setRoles(String externalId, Set<Role> roles) {
+        log.info("Identity provider assente (profilo senza keycloak): ruoli aggiornati solo in NEXUS");
     }
 
     @Override

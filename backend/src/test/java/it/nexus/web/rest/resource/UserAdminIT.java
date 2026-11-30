@@ -1,6 +1,7 @@
 package it.nexus.web.rest.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -85,7 +87,7 @@ class UserAdminIT {
     private static String newUser(String username, String email) {
         return """
                 {"username": "%s", "firstName": " Mario ", "lastName": "Rossi", "email": "%s",
-                 "phone": "055 123456", "role": "CALL_CENTER"}
+                 "phone": "055 123456", "roles": ["TUTOR", "CALL_CENTER"]}
                 """.formatted(username, email);
     }
 
@@ -102,7 +104,7 @@ class UserAdminIT {
                 .andExpect(jsonPath("$.user.username").value("mario.rossi"))
                 .andExpect(jsonPath("$.user.email").value("mario.rossi@example.org"))
                 .andExpect(jsonPath("$.user.firstName").value("Mario"))
-                .andExpect(jsonPath("$.user.role").value("CALL_CENTER"))
+                .andExpect(jsonPath("$.user.roles", contains("TUTOR", "CALL_CENTER")))
                 .andExpect(jsonPath("$.user.active").value(true))
                 .andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(body, "$.user.id");
@@ -110,7 +112,7 @@ class UserAdminIT {
         ArgumentCaptor<NewIdentityUser> sent = ArgumentCaptor.forClass(NewIdentityUser.class);
         verify(identityProvider).createUser(sent.capture());
         assertThat(sent.getValue()).isEqualTo(new NewIdentityUser("mario.rossi", "Mario", "Rossi",
-                "mario.rossi@example.org", Role.CALL_CENTER));
+                "mario.rossi@example.org", Set.of(Role.TUTOR, Role.CALL_CENTER)));
         AppUser saved = users.findById(TsidMapper.toInternal(id)).orElseThrow();
         assertThat(saved.getExternalId()).isEqualTo(KC_ID);
         assertThat(saved.getPhone()).isEqualTo("055 123456");
@@ -191,11 +193,11 @@ class UserAdminIT {
     void datiNonValidi_erroriSuiCampi() throws Exception {
         create("admin", """
                 {"username": "mario rossi", "firstName": "", "lastName": "Rossi", "email": "non-valida",
-                 "phone": "abc", "role": null}
+                 "phone": "abc", "roles": []}
                 """)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[*].field",
-                        containsInAnyOrder("username", "firstName", "email", "phone", "role")));
+                        containsInAnyOrder("username", "firstName", "email", "phone", "roles")));
         verify(identityProvider, never()).createUser(any());
     }
 

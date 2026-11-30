@@ -61,17 +61,18 @@ class RegisteredUserServiceTest {
 
         service.verifyAndSyncRole(principal(Set.of(Role.TUTOR)));
 
-        assertThat(user.getRole()).isEqualTo(Role.TUTOR);
+        assertThat(user.getRoles()).containsExactly(Role.TUTOR);
     }
 
     @Test
-    void verify_realignsToHighestTokenRole() {
+    void verify_realignsToAllTokenRoles() {
+        // più ruoli insieme (US-117): NEXUS copia l'insieme, non il più alto
         AppUser user = TestEntities.user("tutor1", Role.TUTOR, "sub-1");
         when(appUserRepository.findByExternalId("sub-1")).thenReturn(Optional.of(user));
 
-        service.verifyAndSyncRole(principal(Set.of(Role.TUTOR, Role.ADMIN)));
+        service.verifyAndSyncRole(principal(Set.of(Role.ADMIN, Role.TUTOR)));
 
-        assertThat(user.getRole()).isEqualTo(Role.ADMIN);
+        assertThat(user.getRoles()).containsExactly(Role.TUTOR, Role.ADMIN);
     }
 
     @Test
@@ -81,7 +82,7 @@ class RegisteredUserServiceTest {
 
         service.verifyAndSyncRole(principal(Set.of()));
 
-        assertThat(user.getRole()).isEqualTo(Role.CALL_CENTER);
+        assertThat(user.getRoles()).containsExactly(Role.CALL_CENTER);
     }
 
     @Test
@@ -93,11 +94,11 @@ class RegisteredUserServiceTest {
 
         service.verifyAndSyncRole(new AuthenticatedUser("sub-1", "tutor1", "T", "U", "t@x.it", Set.of(Role.TUTOR),
                 Instant.parse("2026-11-06T09:58:00Z")));
-        assertThat(user.getRole()).isEqualTo(Role.CALL_CENTER);
+        assertThat(user.getRoles()).containsExactly(Role.CALL_CENTER);
 
         // al login successivo il token nuovo riallinea come sempre (es. ruolo cambiato dalla console di Keycloak)
         service.verifyAndSyncRole(new AuthenticatedUser("sub-1", "tutor1", "T", "U", "t@x.it", Set.of(Role.ADMIN),
                 Instant.parse("2026-11-06T10:05:00Z")));
-        assertThat(user.getRole()).isEqualTo(Role.ADMIN);
+        assertThat(user.getRoles()).containsExactly(Role.ADMIN);
     }
 }

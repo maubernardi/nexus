@@ -24,12 +24,11 @@ public interface UserProjectRepository extends JpaRepository<UserProject, UserPr
     List<UserProject> findByUserIdWithProject(@Param("userId") Long userId);
 
     /** Tutor attivi assegnati al progetto, per cognome e nome (US-111). */
-    @Query("""
-            select up.user from UserProject up
-            where up.project.id = :projectId and up.user.active = true
-              and up.user.role = it.nexus.domain.enumeration.Role.TUTOR
-            order by up.user.lastName, up.user.firstName
-            """)
+    @Query(value = """
+            select u.* from user_project up join app_user u on u.id = up.user_id
+            where up.project_id = :projectId and u.active and 'TUTOR' = any (u.roles)
+            order by u.last_name, u.first_name
+            """, nativeQuery = true)
     List<AppUser> findActiveTutorsOf(@Param("projectId") Long projectId);
 
     /** Progetti che l'utente coordina, con il progetto, per nome (US-112). */

@@ -30,7 +30,7 @@ const tutor: AdminUser = {
   firstName: 'Mario',
   lastName: 'Rossi',
   email: 'mario@example.org',
-  role: 'TUTOR',
+  roles: ['TUTOR'],
   active: true,
   projects: [
     { id: 'P1', code: 'GOL', name: 'GOL' },
@@ -147,7 +147,7 @@ describe('<UserProjectsPage>', () => {
   });
 
   it('per chi non è Tutor spiega che vede già tutti i progetti', async () => {
-    vi.mocked(fetchUser).mockResolvedValue({ ...tutor, role: 'CALL_CENTER', projects: [] });
+    vi.mocked(fetchUser).mockResolvedValue({ ...tutor, roles: ['CALL_CENTER'], projects: [] });
     renderPage();
     expect(await screen.findByText(/Solo i Tutor hanno progetti assegnati/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Salva i progetti' })).not.toBeInTheDocument();

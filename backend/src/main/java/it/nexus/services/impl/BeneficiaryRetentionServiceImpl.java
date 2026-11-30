@@ -118,7 +118,7 @@ public class BeneficiaryRetentionServiceImpl implements BeneficiaryRetentionServ
         Beneficiary beneficiary = Optional.ofNullable(TsidMapper.toInternal(id)).flatMap(beneficiaryRepository::findById)
                 .orElseThrow(() -> new NotFoundException("Beneficiario non trovato"));
         AppUser me = currentAppUserService.getCurrentAppUser();
-        if (me.getRole() != Role.ADMIN && !beneficiary.getOwnerTutor().getId().equals(me.getId())) {
+        if (!me.hasRole(Role.ADMIN) && !beneficiary.getOwnerTutor().getId().equals(me.getId())) {
             throw new AccessDeniedException("Decide l'ADMIN o il Tutor del beneficiario");
         }
         if (beneficiary.getRetention() != RetentionStatus.TO_ANONYMIZE) {

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,7 +31,7 @@ const created = (invitationSent: boolean) => ({
     firstName: 'Mario',
     lastName: 'Rossi',
     email: 'mario@example.org',
-    role: 'CALL_CENTER' as const,
+    roles: ['CALL_CENTER' as const],
     active: true,
     projects: [],
   },
@@ -67,7 +67,7 @@ const fillValid = async (user: ReturnType<typeof userEvent.setup>): Promise<void
   await user.type(screen.getByLabelText(/^Cognome/), 'Rossi');
   await user.tab();
   await user.type(screen.getByLabelText(/^Email/), 'mario@example.org');
-  await user.selectOptions(screen.getByLabelText(/^Ruolo/), 'Operatore Call Center');
+  await user.click(screen.getByRole('checkbox', { name: 'Operatore Call Center' }));
 };
 
 describe('<UserNewPage>', () => {
@@ -93,7 +93,7 @@ describe('<UserNewPage>', () => {
       username: 'mario.rossi',
       email: 'mario@example.org',
       phone: null,
-      role: 'CALL_CENTER',
+      roles: ['CALL_CENTER'],
     });
     const outcome = await screen.findByRole('status');
     expect(outcome).toHaveTextContent(
@@ -101,6 +101,19 @@ describe('<UserNewPage>', () => {
     );
     await waitFor(() => expect(outcome).toHaveFocus());
     expect(screen.getByRole('heading', { level: 1, name: 'Utenti' })).toBeInTheDocument();
+  });
+
+  it('più ruoli insieme: Tutor e Operatore (US-117)', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const roles = screen.getByRole('group', { name: /^Ruoli/ });
+    expect(within(roles).getAllByRole('checkbox')).toHaveLength(3);
+    await fillValid(user);
+    await user.click(within(roles).getByRole('checkbox', { name: 'Tutor territoriale' }));
+    vi.mocked(createUser).mockResolvedValue(created(true));
+    await user.click(screen.getByRole('button', { name: 'Crea l’utente' }));
+
+    expect(createUser).toHaveBeenCalledWith(expect.objectContaining({ roles: ['TUTOR', 'CALL_CENTER'] }));
   });
 
   it('invito non partito: l’elenco lo dice e propone il reinvio', async () => {
@@ -126,7 +139,7 @@ describe('<UserNewPage>', () => {
     expect(summary).toHaveTextContent('Nome: Campo obbligatorio');
     expect(summary).toHaveTextContent('Username: Solo lettere, cifre e i separatori');
     expect(summary).toHaveTextContent('Email: Scrivi un indirizzo email valido');
-    expect(summary).toHaveTextContent('Ruolo: Campo obbligatorio');
+    expect(summary).toHaveTextContent('Ruoli: Scegli almeno un ruolo');
     expect(createUser).not.toHaveBeenCalled();
   });
 

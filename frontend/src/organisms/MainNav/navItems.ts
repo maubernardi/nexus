@@ -20,6 +20,7 @@ export type NavItem = {
   labelKey:
     | 'nav.home'
     | 'nav.beneficiaries'
+    | 'nav.allBeneficiaries'
     | 'nav.companies'
     | 'nav.board'
     | 'nav.users'
@@ -37,6 +38,8 @@ export type NavItem = {
   coordinatorOnly?: boolean;
   /** Voce del sottomenu «Amministrazione» (decisione del PO, 08/11: il menu dell'ADMIN non ci stava). */
   admin?: boolean;
+  /** Etichetta se un'altra voce visibile ha la stessa (più ruoli insieme, US-117). */
+  altLabelKey?: 'nav.allBeneficiaries';
   /** Numero accanto alla voce: le richieste di contatto da prendere in carico (US-507). */
   count?: 'openContactRequests';
 };
@@ -45,7 +48,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.home', icon: ListOrdered, roles: [] },
   { to: '/beneficiari', labelKey: 'nav.beneficiaries', icon: Users, roles: ['TUTOR'] },
   // US-1303: l'ADMIN vede i beneficiari di tutti, con la conservazione dei dati
-  { to: '/beneficiari/tutti', labelKey: 'nav.beneficiaries', icon: Users, roles: ['ADMIN'] },
+  {
+    to: '/beneficiari/tutti',
+    labelKey: 'nav.beneficiaries',
+    altLabelKey: 'nav.allBeneficiaries',
+    icon: Users,
+    roles: ['ADMIN'],
+  },
   // il Tutor vede l'elenco in sola lettura (US-511)
   { to: '/aziende', labelKey: 'nav.companies', icon: Building2, roles: ['TUTOR', 'CALL_CENTER', 'ADMIN'] },
   // richieste di contatto di un'azienda (US-507); per l'ADMIN nel sottomenu, la riga è piena

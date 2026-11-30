@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -460,6 +462,27 @@ class DomainConstraintsIT {
         void externalIdDuplicato() {
             users.saveAndFlush(user("utente.a", Role.TUTOR, "sub-dup"));
             assertViolates("uq_app_user_external_id", () -> users.saveAndFlush(user("utente.b", Role.TUTOR, "sub-dup")));
+        }
+
+        /** Ruoli dell'utente (US-117, V59): da 1 a 3, tra quelli noti, senza ripetizioni. */
+        @ParameterizedTest
+        @ValueSource(strings = {"{}", "{OSPITE}", "{TUTOR,TUTOR}", "{TUTOR,CALL_CENTER,ADMIN,TUTOR}"})
+        void ruoliNonValidi(String roles) {
+            Long id = users.saveAndFlush(user("utente.ruoli", Role.TUTOR)).getId();
+            assertViolates("ck_app_user_roles",
+                    () -> jdbc.update("UPDATE app_user SET roles = ?::varchar(20)[] WHERE id = ?", roles, id));
+        }
+
+        @Test
+        void piùRuoliInsieme() {
+            AppUser user = user("utente.misto", Role.TUTOR);
+            user.setRoles(Set.of(Role.ADMIN, Role.TUTOR, Role.CALL_CENTER));
+            Long id = users.saveAndFlush(user).getId();
+            em.clear();
+            assertThat(users.findById(id).orElseThrow().getRoles())
+                    .containsExactly(Role.TUTOR, Role.CALL_CENTER, Role.ADMIN);
+            assertThat(jdbc.queryForObject("SELECT array_to_string(roles, ',') FROM app_user WHERE id = ?",
+                    String.class, id)).isEqualTo("TUTOR,CALL_CENTER,ADMIN");
         }
 
         @Test

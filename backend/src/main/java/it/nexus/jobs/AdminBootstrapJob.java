@@ -55,7 +55,7 @@ public class AdminBootstrapJob {
      */
     boolean createIfMissing() {
         ApplicationProperties.Admin admin = properties.getBootstrap().getAdmin();
-        if (appUserRepository.existsByRole(Role.ADMIN)) {
+        if (appUserRepository.existsWithRole(Role.ADMIN.name())) {
             return true;
         }
         if (!admin.isComplete()) {
@@ -64,7 +64,7 @@ public class AdminBootstrapJob {
             return true;
         }
         UserCreateDTO dto = new UserCreateDTO(admin.getUsername(), admin.getFirstName(), admin.getLastName(),
-                admin.getEmail(), null, Role.ADMIN);
+                admin.getEmail(), null, Set.of(Role.ADMIN));
         Set<ConstraintViolation<UserCreateDTO>> violations = validator.validate(dto);
         if (!violations.isEmpty()) {
             log.error("ADMIN iniziale non creato, dati del .env non validi: {}", violations.stream()

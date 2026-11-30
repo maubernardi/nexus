@@ -60,13 +60,13 @@ const withoutDeadline = (it: TicketListItem): TicketListItem => {
   return copy as TicketListItem;
 };
 
-const asUser = (role: Role) =>
+const asUser = (...roles: Role[]) =>
   vi.mocked(fetchCurrentUser).mockResolvedValue({
     id: 'u',
     username: 'u',
     firstName: 'Utente',
     lastName: 'Prova',
-    roles: [role],
+    roles,
   });
 
 const renderPage = (path = '/') =>
@@ -216,6 +216,35 @@ describe('<TicketsPage>', () => {
       status: undefined,
       projectId: undefined,
     });
+  });
+
+  it('Tutor e Operatore: le viste di tutti e due, la nuova segnalazione e la presa in carico (US-117)', async () => {
+    const user = userEvent.setup();
+    asUser('TUTOR', 'CALL_CENTER');
+    renderPage();
+
+    await screen.findByRole('table', { name: /Le mie segnalazioni/ });
+    expect(fetchTickets).toHaveBeenCalledWith({ view: 'MINE', status: undefined, projectId: undefined });
+    const views = screen.getByRole('navigation', { name: 'Viste delle segnalazioni' });
+    expect(
+      within(views)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual([
+      'Le mie segnalazioni',
+      'Del mio progetto',
+      'Da prendere in carico',
+      'Da approvare',
+      'In carico a me',
+      'Tutte',
+    ]);
+    expect(screen.getByRole('link', { name: 'Nuova segnalazione' })).toBeInTheDocument();
+    // vede tutto: i progetti sono tutti
+    expect(fetchProjects).toHaveBeenCalled();
+    await expectNoAxeViolations();
+
+    await user.click(within(views).getByRole('link', { name: 'Da prendere in carico' }));
+    expect(await screen.findAllByRole('button', { name: /Prendi in carico/ })).not.toHaveLength(0);
   });
 
   it('Tutor: colonna "Scadenza", con "in scadenza" in testo dopo il promemoria', async () => {

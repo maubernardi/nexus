@@ -6,7 +6,7 @@ import { fetchOpenContactRequestCount } from '@/config/api/contactRequestApi';
 
 import { MainNav } from '@/organisms/MainNav/MainNav';
 import { expectNoAxeViolations } from '@/tests/axe';
-import { renderWithProviders } from '@/tests/renderWithProviders';
+import { renderRoutes, renderWithProviders } from '@/tests/renderWithProviders';
 
 vi.mock('@/config/api/contactRequestApi', () => ({
   fetchOpenContactRequestCount: vi.fn().mockResolvedValue(2),
@@ -112,5 +112,50 @@ describe('<MainNav>', () => {
         name: 'Richieste di contatto (2 da prendere in carico)',
       }),
     ).toHaveAttribute('href', '/richieste-contatto');
+  });
+
+  it('più ruoli insieme: le voci di tutti i ruoli, ognuna una volta sola (US-117)', async () => {
+    renderWithProviders(<MainNav roles={['TUTOR', 'CALL_CENTER']} />);
+    expect(screen.getByRole('link', { name: 'Beneficiari' })).toHaveAttribute('href', '/beneficiari');
+    expect(screen.getByRole('link', { name: 'Richieste' })).toHaveAttribute('href', '/richieste');
+    expect(
+      await screen.findByRole('link', { name: 'Richieste di contatto (2 da prendere in carico)' }),
+    ).toHaveAttribute('href', '/richieste-contatto');
+    expect(screen.getAllByRole('link', { name: 'Aziende' })).toHaveLength(1);
+    await expectNoAxeViolations();
+  });
+
+  it('Operatore e ADMIN: le richieste di contatto solo nel menu, non anche nel sottomenu', async () => {
+    renderWithProviders(<MainNav roles={['CALL_CENTER', 'ADMIN']} />);
+    const user = userEvent.setup();
+    expect(await screen.findAllByRole('link', { name: /^Richieste di contatto/ })).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Amministrazione' }));
+    const submenu = document.getElementById(
+      screen.getByRole('button', { name: 'Amministrazione' }).getAttribute('aria-controls') ?? '',
+    );
+    expect(within(submenu as HTMLElement).queryByRole('link', { name: /^Richieste di contatto/ })).toBeNull();
+    expect(within(submenu as HTMLElement).getByRole('link', { name: 'Utenti' })).toBeInTheDocument();
+  });
+
+  it('Tutor e ADMIN: i beneficiari del Tutor e quelli di tutti, distinti; attiva solo la voce giusta', () => {
+    renderRoutes({
+      routes: [{ path: '*', element: <MainNav roles={['TUTOR', 'ADMIN']} /> }],
+      initialPath: '/beneficiari/tutti',
+    });
+    const mine = screen.getByRole('link', { name: 'Beneficiari' });
+    const all = screen.getByRole('link', { name: 'Tutti i beneficiari' });
+    expect(mine).toHaveAttribute('href', '/beneficiari');
+    expect(all).toHaveAttribute('href', '/beneficiari/tutti');
+    expect(all).toHaveAttribute('aria-current', 'page');
+    expect(mine).not.toHaveAttribute('aria-current');
+  });
+
+  it('oltre 5 voci il menu resta a tendina anche sullo schermo largo; fino a 5 sta in riga', () => {
+    const { unmount } = renderWithProviders(<MainNav roles={['TUTOR', 'CALL_CENTER']} />);
+    // le classi xl: valgono solo sullo schermo largo: senza, il pulsante del menu resta visibile
+    expect(screen.getByRole('button', { name: 'Apri menu' })).not.toHaveClass('xl:hidden');
+    unmount();
+    renderWithProviders(<MainNav roles={['TUTOR']} />);
+    expect(screen.getByRole('button', { name: 'Apri menu' })).toHaveClass('xl:hidden');
   });
 });

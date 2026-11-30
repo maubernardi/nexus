@@ -80,7 +80,7 @@ public class TicketTransferServiceImpl implements TicketTransferService {
     @Transactional(readOnly = true)
     public List<TransferGroupDTO> coordination() {
         AppUser me = currentAppUserService.getCurrentAppUser();
-        if (me.getRole() != Role.TUTOR) {
+        if (!me.hasRole(Role.TUTOR)) {
             return List.of();
         }
         return userProjectRepository.findCoordinatedBy(me.getId()).stream()
@@ -104,7 +104,7 @@ public class TicketTransferServiceImpl implements TicketTransferService {
     @Override
     public TicketTransferResultDTO transfer(TicketTransferDTO dto) {
         AppUser target = Optional.ofNullable(TsidMapper.toInternal(dto.tutorId())).flatMap(appUserRepository::findById)
-                .filter(u -> u.getRole() == Role.TUTOR && u.isActive())
+                .filter(u -> u.hasRole(Role.TUTOR) && u.isActive())
                 .orElseThrow(() -> new FieldValidationException("tutorId", "Scegli un Tutor attivo"));
         Set<Long> ids = new LinkedHashSet<>();
         for (String id : dto.ticketIds()) {
@@ -159,10 +159,10 @@ public class TicketTransferServiceImpl implements TicketTransferService {
     /** L'ADMIN sposta in ogni progetto; un Tutor solo nei progetti che coordina (US-112). */
     private void requireCanTransfer(Project project) {
         AppUser me = currentAppUserService.getCurrentAppUser();
-        if (me.getRole() == Role.ADMIN) {
+        if (me.hasRole(Role.ADMIN)) {
             return;
         }
-        boolean coordinator = me.getRole() == Role.TUTOR && userProjectRepository
+        boolean coordinator = me.hasRole(Role.TUTOR) && userProjectRepository
                 .findById(new UserProject.Id(me.getId(), project.getId())).map(UserProject::isCoordinator).orElse(false);
         if (!coordinator) {
             throw new AccessDeniedException("Solo il Coordinatore del progetto può spostarne le segnalazioni");
