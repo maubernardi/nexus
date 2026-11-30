@@ -1838,7 +1838,10 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
 Tutor della segnalazione, fino alla proposta all'azienda; nella segnalazione riaperta solo la mansione. Call Center e
 ADMIN no (PO, 28/11). Nei dati finti `tutor2` è in GOL e POLIS, `tutor1` solo in GOL.
 
-- [ ] **T-42.1 Progetto, sede e mansione (US-309)**
+> Nota (30/11): T-42.1 … T-42.5 riuscite dal PO sul suo PC, con il collaudo della PR #225 (`b075449`). Unita con la
+> #225 (`8ca5674`) e in produzione con il deploy `8ca5674`.
+
+- [x] **T-42.1 Progetto, sede e mansione (US-309)**
   1. Entra come `tutor2` e apri la segnalazione di «Demo Quattro Beneficiaria» (POLIS, in lavorazione, Curriculare).
      **Atteso:** sotto i dati il pulsante «Correggi progetto e mansione».
   2. Premilo. **Atteso:** il modulo con POLIS e «Addetto alle pulizie» già scelti e il focus sul progetto; nessun
@@ -1854,7 +1857,7 @@ ADMIN no (PO, 28/11). Nei dati finti `tutor2` è in GOL e POLIS, `tutor1` solo i
   6. Esci ed entra come `tutor1`, che ora vede la segnalazione perché è in GOL. **Atteso:** nessun «Correggi progetto e
      mansione»: la segnalazione non è sua.
 
-- [ ] **T-42.2 Nuova tipologia in attesa di approvazione (US-309)**
+- [x] **T-42.2 Nuova tipologia in attesa di approvazione (US-309)**
   1. Come `tutor1`, apri la segnalazione di «Demo Due Beneficiaria» (in attesa di approvazione, «Tecnico del suono») e
      premi «Correggi progetto e mansione». **Atteso:** il campo «Nuova tipologia di mansione» con «Tecnico del suono»;
      nel progetto solo GOL.
@@ -1863,7 +1866,7 @@ ADMIN no (PO, 28/11). Nei dati finti `tutor2` è in GOL e POLIS, `tutor1` solo i
   3. Come `operatore.cc`, apri la stessa segnalazione. **Atteso:** «Nuova tipologia da approvare» propone «Tecnico del
      suono e delle luci».
 
-- [ ] **T-42.3 Quando non si corregge (US-309)**
+- [x] **T-42.3 Quando non si corregge (US-309)**
   1. Come `tutor2`, apri la segnalazione di «Demo Cinque Beneficiario» (proposta all'azienda). **Atteso:** nessun
      «Correggi progetto e mansione».
   2. Come `tutor1`, apri la candidatura dalla bacheca di «Demo Tre Beneficiario». **Atteso:** nessun «Correggi
@@ -1875,7 +1878,7 @@ ADMIN no (PO, 28/11). Nei dati finti `tutor2` è in GOL e POLIS, `tutor1` solo i
      salva. **Atteso:** nella seconda «La segnalazione n. … è cambiata nel frattempo: ricarica la pagina»; la mansione
      resta «Giardiniere».
 
-- [ ] **T-42.4 Segnalazione riaperta: solo la mansione (US-309)**
+- [x] **T-42.4 Segnalazione riaperta: solo la mansione (US-309)**
   1. Come `tutor1`, apri la segnalazione riaperta di «Demo Sei Beneficiaria» (Magazziniere). **Atteso:** il pulsante
      «Correggi la mansione», non «Correggi progetto e mansione».
   2. Premilo. **Atteso:** il modulo con la sola mansione e il focus lì; il testo dice che il progetto resta GOL - ….
@@ -1884,6 +1887,6 @@ ADMIN no (PO, 28/11). Nei dati finti `tutor2` è in GOL e POLIS, `tutor1` solo i
   4. Come `operatore.cc`, apri la stessa segnalazione. **Atteso:** la mansione richiesta è «Giardiniere», nessun comando
      di correzione; le mansioni compatibili partono da Giardiniere.
 
-- [ ] **T-42.5 Smartphone e tema scuro (US-309)**
+- [x] **T-42.5 Smartphone e tema scuro (US-309)**
   1. Apri il modulo con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** campi, suggerimenti
      ed esito leggibili, nessuno scorrimento di lato.
