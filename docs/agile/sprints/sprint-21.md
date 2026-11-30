@@ -11,7 +11,7 @@
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-117 | Più ruoli per lo stesso utente | 8 | 🔨 In corso | `allow-multiple-user-roles` | — |
+| US-117 | Più ruoli per lo stesso utente | 8 | 🎉 Done | `allow-multiple-user-roles` (archiviata) | [#233](https://github.com/maubernardi/nexus/pull/233) |
 | US-118 | L'Admin solo per l'amministrazione | 3 | ✅ Ready | — | — |
 
 Le due storie vengono dalla raccolta dello Sprint 20 (R5). US-119, il ruolo nello storico, viene dopo.
@@ -40,3 +40,5 @@ Le due storie vengono dalla raccolta dello Sprint 20 (R5). US-119, il ruolo nell
 | Momento | Punti residui |
 |---|---|
 | Inizio (01/12) | 11 |
+| US-117 Done: collaudo T-45.1 … T-45.5 sul PC e deploy `dfe398e` con V59 (30/11, iniziata la sera del planning); menu a tendina oltre 5 voci | 3 |
+| Senza punti: «Inserisci segnalazione» al posto di «Segnala il beneficiario» (PO, 30/11), insieme a US-118 | da fare |

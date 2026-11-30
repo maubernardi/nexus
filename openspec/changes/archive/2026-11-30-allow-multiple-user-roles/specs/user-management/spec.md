@@ -55,7 +55,7 @@ MUST restare sempre almeno un ADMIN attivo. Ogni cambio SHALL essere registrato 
 - **WHEN** l'ADMIN prova a disattivare un Tutor, o a togliergli il ruolo Tutor, mentre ha segnalazioni aperte
 - **THEN** l'operazione è rifiutata e la pagina rimanda allo spostamento delle segnalazioni
 
-#### Scenario: Ruolo aggiunto
+#### Scenario: Cambio di ruolo
 - **WHEN** l'ADMIN aggiunge il ruolo Tutor a un operatore
 - **THEN** l'utente ha i due ruoli in NEXUS e in Keycloak, le sue sessioni si chiudono e al login successivo vede le
   funzioni di tutti e due; un token emesso prima del cambio non riporta indietro i ruoli in NEXUS
