@@ -84,7 +84,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-115](#us-115) | E1 | Sedi di competenza, tipi di tirocinio per progetto, enti di presa in carico | Must | 5 | R4 | 🎉 Done (Sprint 12) |
 | [US-116](#us-116) | E1 | Correzione dei dati di un utente | Must | 5 | R4 | 🎉 Done (Sprint 17) |
 | [US-117](#us-117) | E1 | Più ruoli per lo stesso utente | Must | 8 | R5 | 🎉 Done (Sprint 21) |
-| [US-118](#us-118) | E1 | L'Admin solo per l'amministrazione | Must | 3 | R5 | ✅ Ready |
+| [US-118](#us-118) | E1 | L'Admin solo per l'amministrazione | Must | 3 | R5 | 🎉 Done (Sprint 21) |
 | [US-119](#us-119) | E1 | Il ruolo con cui si è agito, nello storico | Should | 3 | R5 | ✅ Ready |
 | [US-107](#us-107) | E1 | Calendario unico (patrono e chiusure) | Must | 3 | R2 | 🎉 Done (Sprint 4) |
 | [EN-3](#en-3) | E1 | Zone iniziali: Firenze e hinterland | Must | 2 | R1 | 🎉 Done (Sprint 2) |
@@ -482,7 +482,7 @@ Criteri di accettazione:
 Dipendenze: US-103, US-105
 
 #### US-118
-**L'Admin solo per l'amministrazione** · Must · 3 punti · R5 · 🔨 In corso (Sprint 21)
+**L'Admin solo per l'amministrazione** · Must · 3 punti · R5 · 🎉 Done (Sprint 21)
 
 Come **PO** voglio che il ruolo Admin serva solo all'amministrazione, e che chi lavora le segnalazioni abbia il ruolo
 Operatore, perché i ruoli ora si sommano e l'Admin non deve più essere un «super operatore» (PO, 30/11).
