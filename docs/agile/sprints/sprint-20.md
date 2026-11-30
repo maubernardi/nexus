@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|
 | US-309 | Correzione del progetto e della mansione richiesta di una segnalazione | 3 | 🎉 Done | `add-ticket-request-correction` (archiviata) | [#225](https://github.com/maubernardi/nexus/pull/225) |
 | US-804 | Correzione dell'appuntamento registrato | 2 | 🔨 In corso | `add-appointment-note-correction` | — |
-| US-606 | Togliere l'esclusione di un'azienda per una segnalazione | 3 | 🔨 In corso | `remove-company-exclusion` | — |
+| US-606 | Togliere l'esclusione di un'azienda per una segnalazione | 3 | ✅ Ready | — | — |
 
 Le tre storie vengono dalla ricerca A42 (appendice della review dello Sprint 19). La quarta correzione, i dati della
 richiesta di contatto, si propone dopo, se serve.
