@@ -1975,7 +1975,10 @@ uno o più ruoli tra Tutor, Operatore e Admin; chi ne ha più d'uno vede in un s
 Nei dati finti c'è un utente nuovo, `tutor.operatore`, che è Tutor (in GOL) e Operatore insieme. In questa storia
 l'Admin fa ancora anche il lavoro del Call Center: lo perde con US-118.
 
-- [ ] **T-45.1 Nuovo utente con più ruoli (US-117)**
+> Nota (30/11): T-45.1 … T-45.5 riuscite dal PO sul suo PC, con il collaudo della PR #233 (`eca08f7`). Unita con la
+> #233 (`dfe398e`) e in produzione con il deploy `dfe398e`.
+
+- [x] **T-45.1 Nuovo utente con più ruoli (US-117)**
   1. Entra come `admin`, apri «Utenti» e premi «Nuovo utente». **Atteso:** al posto del menu «Ruolo» il gruppo «Ruoli»
      con tre caselle: Tutor territoriale, Operatore Call Center, Amministratore.
   2. Compila nome, cognome ed email e premi «Crea l'utente» senza spuntare nulla. **Atteso:** nel riepilogo «Ruoli:
@@ -1983,7 +1986,7 @@ l'Admin fa ancora anche il lavoro del Call Center: lo perde con US-118.
   3. Spunta Tutor territoriale e Operatore Call Center e crea. **Atteso:** nell'elenco l'utente nuovo con «Tutor
      territoriale, Operatore Call Center» e il pulsante «Progetti»; in Mailpit (http://localhost:8025) l'invito.
 
-- [ ] **T-45.2 Tutor e Operatore insieme (US-117)**
+- [x] **T-45.2 Tutor e Operatore insieme (US-117)**
   1. Esci ed entra come `tutor.operatore`. **Atteso:** in alto «Tutor · Operatore»; le voci sono tante, quindi il menu
      si apre dal pulsante accanto a NEXUS anche sullo schermo largo; dentro Segnalazioni, Beneficiari, Aziende,
      Richieste, Richieste di contatto (con il numero) e Bacheca, ognuna una volta.
@@ -1994,7 +1997,7 @@ l'Admin fa ancora anche il lavoro del Call Center: lo perde con US-118.
   4. Apri «Bacheca». **Atteso:** due pulsanti, «Gestione degli annunci» (aperto) e «Candida un beneficiario»; il
      secondo mostra la bacheca del Tutor, con le candidature.
 
-- [ ] **T-45.3 Cambio dei ruoli (US-117)**
+- [x] **T-45.3 Cambio dei ruoli (US-117)**
   1. Come `admin`, in «Utenti» premi «Accesso e ruoli» su Operatore Call Center. **Atteso:** il gruppo «Ruoli di
      Operatore Call Center» con Operatore spuntato e «Salva i ruoli» disattivato.
   2. Spunta anche Tutor territoriale. **Atteso:** l'avviso «Come Tutor segnala solo nei progetti assegnati». Salva.
@@ -2007,7 +2010,7 @@ l'Admin fa ancora anche il lavoro del Call Center: lo perde con US-118.
      spuntato e bloccato, con «Resta finché ha … segnalazioni aperte: spostale prima.»; gli altri ruoli si possono
      aggiungere.
 
-- [ ] **T-45.4 L'Admin su se stesso (US-117)**
+- [x] **T-45.4 L'Admin su se stesso (US-117)**
   1. Come `admin`, apri «Accesso e ruoli» del tuo utente. **Atteso:** niente «Disattiva l'utente»; Amministratore
      spuntato e bloccato, con «Non puoi toglierti il ruolo di amministratore…».
   2. Spunta Tutor territoriale e salva. **Atteso:** «I tuoi ruoli ora sono: Tutor territoriale, Amministratore.
@@ -2015,7 +2018,7 @@ l'Admin fa ancora anche il lavoro del Call Center: lo perde con US-118.
   3. Esci e rientra. **Atteso:** in alto «Tutor · Amministratore»; nel menu, a tendina, «Beneficiari» (i tuoi) e «Tutti
      i beneficiari» (quelli da conservare), e una sola delle due evidenziata quando la apri.
 
-- [ ] **T-45.5 Smartphone e tema scuro (US-117)**
+- [x] **T-45.5 Smartphone e tema scuro (US-117)**
   1. Apri «Accesso e ruoli» e «Nuovo utente» con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** caselle, spiegazioni ed errori leggibili, nessuno scorrimento di lato.
   2. Come `admin`, da «Progetti» rendi Tutor Due coordinatore di GOL; poi entra come `tutor2`. **Atteso:** con sei voci

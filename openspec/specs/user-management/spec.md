@@ -4,15 +4,20 @@
 TBD - created by archiving change add-user-creation. Update Purpose after archive.
 ## Requirements
 ### Requirement: Creazione degli utenti
-L'ADMIN SHALL creare un utente da NEXUS indicando nome, cognome, username, email, telefono facoltativo e ruolo.
-L'utente MUST esistere in Keycloak e in NEXUS con lo stesso identificativo e il ruolo scelto. Username ed email MUST
-essere unici, senza distinguere maiuscole e minuscole. Se l'account Keycloak viene creato ma NEXUS non salva l'utente,
-l'account MUST essere cancellato. La creazione SHALL essere registrata nell'audit senza i valori dei dati personali.
+L'ADMIN SHALL creare un utente da NEXUS indicando nome, cognome, username, email, telefono facoltativo e uno o più ruoli
+tra Tutor, Operatore del Call Center e Admin. L'utente MUST esistere in Keycloak e in NEXUS con lo stesso
+identificativo e i ruoli scelti. Username ed email MUST essere unici, senza distinguere maiuscole e minuscole. Se
+l'account Keycloak viene creato ma NEXUS non salva l'utente, l'account MUST essere cancellato. La creazione SHALL essere
+registrata nell'audit senza i valori dei dati personali.
 
 #### Scenario: Nuovo utente
-- **WHEN** l'ADMIN crea «Mario Rossi», username `mario.rossi`, ruolo Call Center
-- **THEN** l'utente esiste in NEXUS e in Keycloak con lo stesso identificativo e il ruolo Call Center, compare
-  nell'elenco degli utenti e la creazione è nell'audit
+- **WHEN** l'ADMIN crea «Mario Rossi», username `mario.rossi`, con i ruoli Tutor e Operatore
+- **THEN** l'utente esiste in NEXUS e in Keycloak con lo stesso identificativo e i due ruoli, compare nell'elenco degli
+  utenti e la creazione è nell'audit
+
+#### Scenario: Nessun ruolo
+- **WHEN** l'ADMIN non spunta nessun ruolo
+- **THEN** il campo dei ruoli segnala che ne serve almeno uno e nessun utente viene creato
 
 #### Scenario: Username proposto
 - **WHEN** l'ADMIN scrive nome e cognome e lo username è vuoto
@@ -72,12 +77,14 @@ e dopo.
 - **THEN** la risposta è `403`
 
 ### Requirement: Disattivazione e cambio di ruolo
-L'ADMIN SHALL disattivare, riattivare e cambiare il ruolo di un utente da NEXUS; ogni cambio MUST valere sia in NEXUS
+L'ADMIN SHALL disattivare, riattivare e cambiare i ruoli di un utente da NEXUS; ogni cambio MUST valere sia in NEXUS
 sia in Keycloak, e se Keycloak non risponde nulla cambia. Un utente disattivato MUST NOT accedere e le sue sessioni si
-chiudono; i suoi ticket restano consultabili. Il nuovo ruolo SHALL valere dal login successivo. Un Tutor con
-segnalazioni aperte MUST NOT essere disattivato né cambiare ruolo finché non sono spostate. I ticket in carico a un
-operatore disattivato, o che diventa Tutor, MUST tornare liberi nella coda del Call Center. L'ADMIN MUST NOT
-disattivare se stesso né cambiarsi il ruolo. Ogni cambio SHALL essere registrato nell'audit.
+chiudono; i suoi ticket restano consultabili. I nuovi ruoli SHALL valere dal login successivo. A un Tutor con
+segnalazioni aperte MUST NOT essere tolto il ruolo Tutor, né può essere disattivato, finché non sono spostate. I ticket
+in carico a un utente disattivato, o che non ha più né il ruolo Operatore né il ruolo Admin, MUST tornare liberi nella
+coda del Call Center; togliendo il ruolo Tutor cade il coordinamento dei progetti. L'ADMIN MUST NOT disattivare se
+stesso né togliersi il ruolo Admin; SHALL poter aggiungere o togliere a se stesso i ruoli Tutor e Operatore. In NEXUS
+MUST restare sempre almeno un ADMIN attivo. Ogni cambio SHALL essere registrato nell'audit, con i ruoli prima e dopo.
 
 #### Scenario: Operatore disattivato
 - **WHEN** l'ADMIN disattiva un operatore con due ticket in carico, dopo l'avviso
@@ -89,20 +96,28 @@ disattivare se stesso né cambiarsi il ruolo. Ogni cambio SHALL essere registrat
 - **THEN** l'utente accede di nuovo con la sua password
 
 #### Scenario: Tutor con segnalazioni aperte
-- **WHEN** l'ADMIN prova a disattivare un Tutor, o a cambiargli il ruolo, mentre ha segnalazioni aperte
+- **WHEN** l'ADMIN prova a disattivare un Tutor, o a togliergli il ruolo Tutor, mentre ha segnalazioni aperte
 - **THEN** l'operazione è rifiutata e la pagina rimanda allo spostamento delle segnalazioni
 
 #### Scenario: Cambio di ruolo
-- **WHEN** l'ADMIN cambia il ruolo di un operatore in ADMIN
-- **THEN** il ruolo cambia in NEXUS e in Keycloak, le sessioni dell'utente si chiudono e al login successivo vale il
-  nuovo ruolo; un token emesso prima del cambio non riporta indietro il ruolo in NEXUS
+- **WHEN** l'ADMIN aggiunge il ruolo Tutor a un operatore
+- **THEN** l'utente ha i due ruoli in NEXUS e in Keycloak, le sue sessioni si chiudono e al login successivo vede le
+  funzioni di tutti e due; un token emesso prima del cambio non riporta indietro i ruoli in NEXUS
+
+#### Scenario: Ruolo Operatore tolto
+- **WHEN** l'ADMIN toglie il ruolo Operatore a un utente che resta solo Tutor e ha due ticket in carico
+- **THEN** i due ticket tornano liberi nella coda
 
 #### Scenario: L'ADMIN stesso
-- **WHEN** l'ADMIN prova a disattivare il proprio utente o a cambiarsi il ruolo
+- **WHEN** l'ADMIN prova a disattivare il proprio utente o a togliersi il ruolo Admin
 - **THEN** l'operazione è rifiutata
 
+#### Scenario: L'ADMIN si aggiunge un ruolo
+- **WHEN** l'ADMIN si aggiunge il ruolo Tutor
+- **THEN** il ruolo vale in NEXUS e in Keycloak dal suo prossimo accesso, e la sua sessione resta aperta
+
 #### Scenario: Keycloak non raggiungibile
-- **WHEN** Keycloak non risponde durante la disattivazione o il cambio di ruolo
+- **WHEN** Keycloak non risponde durante la disattivazione o il cambio dei ruoli
 - **THEN** la risposta è `503` e in NEXUS non cambia nulla
 
 ### Requirement: Registro degli accessi
@@ -199,4 +214,19 @@ non riesce. Con un ADMIN già presente, o con dati mancanti o non validi, MUST N
 #### Scenario: Dati non validi
 - **WHEN** l'email dell'ADMIN nel `.env` non è un indirizzo valido
 - **THEN** non viene creato nessuno e il log del backend dice quale dato correggere
+
+### Requirement: Più ruoli per lo stesso utente
+Un utente con più ruoli SHALL vedere in un unico menu le funzioni di tutti i suoi ruoli, senza scegliere ogni volta il
+ruolo con cui lavorare, e senza voci doppie. L'elenco delle segnalazioni SHALL offrire le viste di ogni suo ruolo. Un
+utente che è insieme Tutor e Operatore SHALL poter prendere in carico e lavorare anche le segnalazioni che ha inviato
+come Tutor.
+
+#### Scenario: Tutor e Operatore
+- **WHEN** un utente con i ruoli Tutor e Operatore entra in NEXUS
+- **THEN** il menu ha le voci di tutti e due i ruoli una sola volta, e l'elenco delle segnalazioni offre «Le mie» e
+  «Del progetto» insieme alle viste della coda
+
+#### Scenario: Le proprie segnalazioni
+- **WHEN** un utente con i ruoli Tutor e Operatore prende in carico una segnalazione che ha inviato lui
+- **THEN** la presa in carico riesce, e da lì può lavorarla come ogni altro operatore
 
