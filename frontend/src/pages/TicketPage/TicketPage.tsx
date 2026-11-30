@@ -26,7 +26,6 @@ import {
   useAppointmentFailed,
   useAppointmentSet,
   useExcludeCompany,
-  useExclusions,
   useCompatibleJobSlots,
   useMatchTicket,
   useRejectCategory,
@@ -44,6 +43,7 @@ import {
 import { FormField } from '@/molecules/FormField/FormField';
 import { AppointmentNoteCorrection } from '@/organisms/AppointmentNoteCorrection/AppointmentNoteCorrection';
 import { ClosureReportView } from '@/organisms/ClosureReportView/ClosureReportView';
+import { CompanyExclusions } from '@/organisms/CompanyExclusions/CompanyExclusions';
 import { CompetenceSiteCorrection } from '@/organisms/CompetenceSiteCorrection/CompetenceSiteCorrection';
 import { InternshipTypeCorrection } from '@/organisms/InternshipTypeCorrection/InternshipTypeCorrection';
 import { MatchDetailsDialog } from '@/organisms/MatchDetailsDialog/MatchDetailsDialog';
@@ -514,6 +514,7 @@ const KNOWN_ACTIONS = [
   'TIMER_EXPIRE',
   'INTERNSHIP_END_REMINDER',
   'COMPANY_EXCLUDE',
+  'COMPANY_EXCLUSION_REMOVE',
   'INTERNSHIP_SAVE',
   'START',
   'CLOSE',
@@ -1483,39 +1484,7 @@ const CompatibleSection = ({ ticket: d, onOutcome }: CompatibleSectionProps) => 
         returnFocusRef={detailsTrigger}
       />
 
-      <ExclusionsList ticketId={d.id} />
-    </section>
-  );
-};
-
-/** Aziende escluse per la segnalazione, con motivo, autore e data (US-603). */
-const ExclusionsList = ({ ticketId }: { ticketId: string }) => {
-  const { t } = useTranslation();
-  const exclusions = useExclusions(ticketId);
-  if (!exclusions.data) return null;
-  return (
-    <section
-      aria-labelledby="work-exclusions"
-      className="space-y-3 rounded-xl border border-border bg-card p-4"
-    >
-      <h3 id="work-exclusions" className="font-semibold text-primary">
-        {t('exclusion.heading')}
-      </h3>
-      {exclusions.data.length === 0 ? (
-        <p>{t('exclusion.empty')}</p>
-      ) : (
-        <ul className="space-y-2">
-          {exclusions.data.map((x) => (
-            <li key={x.companyId} className="border-l-4 border-primary/40 pl-3">
-              <p className="font-medium">{x.companyName}</p>
-              {x.reason && <p className="break-words">{x.reason}</p>}
-              <p className="text-sm text-muted-foreground">
-                {t('exclusion.meta', { date: dateTime.format(new Date(x.createdAt)), author: x.authorName })}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <CompanyExclusions ticketId={d.id} />
     </section>
   );
 };

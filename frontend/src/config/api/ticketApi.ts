@@ -467,6 +467,10 @@ export type CompanyExclusion = {
   reason: string | null;
   createdAt: string;
   authorName: string;
+  /** Solo per un'esclusione tolta (US-606): l'API omette i campi vuoti. */
+  removedAt?: string;
+  removalAuthorName?: string;
+  removalReason?: string;
 };
 
 export const fetchExclusions = async (id: string): Promise<CompanyExclusion[]> => {
@@ -487,6 +491,23 @@ export const excludeCompany = async ({
     companyId,
     reason,
   });
+  return data;
+};
+
+/** Toglie l'esclusione di un'azienda con il motivo (US-606): torna tra le compatibili, l'esclusione resta tra le tolte. */
+export const removeExclusion = async ({
+  id,
+  companyId,
+  reason,
+}: {
+  id: string;
+  companyId: string;
+  reason: string;
+}): Promise<CompanyExclusion[]> => {
+  const { data } = await axiosInstance.post<CompanyExclusion[]>(
+    `${ENDPOINTS.tickets}/${id}/exclusions/${companyId}/removal`,
+    { reason },
+  );
   return data;
 };
 

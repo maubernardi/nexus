@@ -1922,3 +1922,42 @@ il Tutor della segnalazione, finché è in «Appuntamento»; è obbligatoria (PO
 - [ ] **T-43.4 Smartphone e tema scuro (US-804)**
   1. Apri il modulo con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** nota, campo,
      suggerimento ed esito leggibili, nessuno scorrimento di lato.
+
+## 44. Togliere l'esclusione di un'azienda (Sprint 20)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). L'esclusione la tolgono
+Call Center e ADMIN, con un motivo obbligatorio, alle stesse condizioni dell'esclusione (segnalazione presa in carico,
+in lavorazione o riaperta). Nei dati finti la segnalazione riaperta di «Demo Sei Beneficiaria» (`tutor1`, GOL, in carico
+a `operatore.cc`) ha esclusa «Demo Logistica S.r.l.», che ha libera la mansione «Magazziniere carico e scarico».
+
+- [ ] **T-44.1 Togliere l'esclusione (US-606)**
+  1. Entra come `operatore.cc`, apri la segnalazione di «Demo Sei Beneficiaria» e, nelle mansioni compatibili, scegli
+     «Tutte le zone». **Atteso:** nessuna mansione di «Demo Logistica S.r.l.»; sotto, in «Aziende escluse», «Demo
+     Logistica S.r.l.» con il motivo e il pulsante «Togli l'esclusione».
+  2. Premilo. **Atteso:** il modulo con il campo «Perché togli l'esclusione» e il focus lì.
+  3. Premi «Conferma» senza scrivere nulla. **Atteso:** «Campo obbligatorio» sul campo; nulla salvato.
+  4. Scrivi «Ha ripreso ad assumere» e conferma. **Atteso:** «Demo Logistica S.r.l. non è più esclusa: torna tra le
+     mansioni compatibili.» con il focus; tra le compatibili torna «Magazziniere carico e scarico» di Demo Logistica.
+  5. Guarda sotto. **Atteso:** «Nessuna azienda esclusa per questa segnalazione.» e, in «Esclusioni tolte», Demo
+     Logistica con «Esclusa il … da …» e «Tolta il … da Operatore …: Ha ripreso ad assumere».
+  6. Guarda la cronologia. **Atteso:** la voce «Esclusione tolta» con «Demo Logistica S.r.l. di nuovo tra le compatibili
+     di questa segnalazione» e la nota «Ha ripreso ad assumere».
+
+- [ ] **T-44.2 Storico dell'azienda ed esclusione di nuovo (US-606)**
+  1. Premi «Dettagli» su «Magazziniere carico e scarico». **Atteso:** nello storico dell'azienda «Esclusione tolta –
+     segnalazione n. …» con il motivo e, sotto, l'esclusione di prima, che resta.
+  2. Nella stessa finestra premi «Escludi questa azienda», scrivi «Di nuovo senza posti» e conferma. **Atteso:** Demo
+     Logistica di nuovo esclusa, sparisce dalle compatibili; in «Aziende escluse» con «Di nuovo senza posti» e in
+     «Esclusioni tolte» resta quella di prima.
+
+- [ ] **T-44.3 Chi può e quando (US-606)**
+  1. Come `admin`, apri la stessa segnalazione. **Atteso:** «Togli l'esclusione» c'è anche per l'ADMIN.
+  2. Come `tutor1`, apri la stessa segnalazione. **Atteso:** nessun elenco delle escluse né «Togli l'esclusione».
+  3. Come `operatore.cc` apri la segnalazione in due schede e in tutte e due premi «Togli l'esclusione» su Demo
+     Logistica. Nella prima conferma con un motivo; nella seconda conferma con un altro. **Atteso:** nella seconda
+     «Demo Logistica S.r.l. non è esclusa per la segnalazione n. …: ricarica la pagina»; tra le tolte una sola voce
+     nuova.
+
+- [ ] **T-44.4 Smartphone e tema scuro (US-606)**
+  1. Apri il modulo con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** elenchi, campo ed
+     esito leggibili, nessuno scorrimento di lato.

@@ -9,6 +9,7 @@ import it.nexus.domain.dto.ApproveCategoryDTO;
 import it.nexus.domain.dto.ClosureReportFormDTO;
 import it.nexus.domain.dto.CompanyExclusionDTO;
 import it.nexus.domain.dto.CompanyExclusionFormDTO;
+import it.nexus.domain.dto.CompanyExclusionRemovalDTO;
 import it.nexus.domain.dto.CompetenceSiteChangeDTO;
 import it.nexus.domain.dto.InternshipTypeChangeDTO;
 import it.nexus.domain.dto.FastTrackRejectDTO;
@@ -153,6 +154,12 @@ public interface TicketService {
      * Solo su segnalazioni prese in carico e senza una proposta in corso.
      */
     List<CompanyExclusionDTO> excludeCompany(String ticketId, CompanyExclusionFormDTO dto);
+
+    /**
+     * Il Call Center toglie l'esclusione di un'azienda, con motivo: l'azienda torna tra le compatibili e l'esclusione
+     * resta tra quelle tolte (US-606). Alle stesse condizioni dell'esclusione.
+     */
+    List<CompanyExclusionDTO> removeExclusion(String ticketId, String companyId, CompanyExclusionRemovalDTO dto);
 
     /** Il Call Center approva la nuova tipologia proposta dal Tutor, che entra nel catalogo (US-302). */
     TicketDetailDTO approveCategory(String ticketId, ApproveCategoryDTO dto);

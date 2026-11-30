@@ -22,6 +22,7 @@ import {
   rejectCategory,
   rejectProposal,
   fetchCompatibleJobSlots,
+  fetchExclusions,
   fetchTicket,
   fetchTicketHistory,
   changeCompetenceSite,
@@ -29,6 +30,7 @@ import {
   correctAppointmentNote,
   correctTicketRequest,
   matchTicket,
+  removeExclusion,
   takeOverTicket,
   type JobSlotMatch,
   type TicketDetail,
@@ -52,6 +54,7 @@ vi.mock('@/config/api/ticketApi', () => ({
   acceptProposal: vi.fn(),
   excludeCompany: vi.fn(),
   fetchExclusions: vi.fn().mockResolvedValue([]),
+  removeExclusion: vi.fn(),
   appointmentFailed: vi.fn(),
   appointmentSet: vi.fn(),
   approveCategory: vi.fn(),
@@ -223,6 +226,7 @@ describe('<TicketPage>', () => {
       roles: ['CALL_CENTER'],
     });
     vi.mocked(fetchTicket).mockResolvedValue(detail());
+    vi.mocked(fetchExclusions).mockResolvedValue([]);
     vi.mocked(fetchTicketHistory).mockResolvedValue([
       {
         at: '2026-10-01T08:00:00Z',
@@ -433,6 +437,108 @@ describe('<TicketPage>', () => {
       expect.anything(),
     );
     expect(screen.getByRole('heading', { name: 'Aziende escluse' })).toBeInTheDocument();
+  });
+
+  it('Esclusioni: togliere un’esclusione con il motivo; le tolte restano a parte (US-606)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchExclusions).mockResolvedValue([
+      {
+        companyId: 'C3',
+        companyName: 'Gamma S.r.l.',
+        reason: 'Esclusa per prova',
+        createdAt: '2026-11-10T10:00:00Z',
+        authorName: 'Operatore Call Center',
+        removedAt: '2026-11-12T09:00:00Z',
+        removalAuthorName: 'Admin NEXUS',
+        removalReason: 'Esclusa per sbaglio',
+      },
+      {
+        companyId: 'C2',
+        companyName: 'Beta Servizi',
+        reason: 'Esito negativo',
+        createdAt: '2026-11-20T10:00:00Z',
+        authorName: 'Operatore Call Center',
+      },
+    ]);
+    vi.mocked(removeExclusion).mockResolvedValue([]);
+    renderPage();
+
+    const removed = await screen.findByRole('list', { name: 'Esclusioni tolte' });
+    expect(within(removed).getByText('Gamma S.r.l.')).toBeInTheDocument();
+    expect(
+      within(removed).getByText(/^Esclusa il .* da Operatore Call Center: Esclusa per prova$/),
+    ).toBeInTheDocument();
+    expect(
+      within(removed).getByText(/^Tolta il .* da Admin NEXUS: Esclusa per sbaglio$/),
+    ).toBeInTheDocument();
+    expect(within(removed).queryByRole('button')).not.toBeInTheDocument();
+
+    const toggle = screen.getByRole('button', { name: 'Togli l’esclusione di Beta Servizi' });
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    let form = screen.getByRole('form', { name: 'Togli l’esclusione di Beta Servizi' });
+    await waitFor(() => expect(within(form).getByLabelText(/^Perché togli l’esclusione/)).toHaveFocus());
+    await user.click(within(form).getByRole('button', { name: 'Conferma' }));
+    expect(await within(form).findByText('Campo obbligatorio')).toBeInTheDocument();
+    expect(removeExclusion).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+
+    // «Annulla» chiude il modulo e riporta il focus sul pulsante
+    await user.click(within(form).getByRole('button', { name: 'Annulla' }));
+    expect(
+      screen.queryByRole('form', { name: 'Togli l’esclusione di Beta Servizi' }),
+    ).not.toBeInTheDocument();
+    await waitFor(() => expect(toggle).toHaveFocus());
+
+    await user.click(toggle);
+    form = screen.getByRole('form', { name: 'Togli l’esclusione di Beta Servizi' });
+    await user.type(within(form).getByLabelText(/^Perché togli l’esclusione/), 'Ha ripreso ad assumere');
+    await user.click(within(form).getByRole('button', { name: 'Conferma' }));
+
+    const done = await screen.findByText(
+      'Beta Servizi non è più esclusa: torna tra le mansioni compatibili.',
+    );
+    await waitFor(() => expect(done).toHaveFocus());
+    expect(removeExclusion).toHaveBeenCalledWith(
+      { id: 'T9', companyId: 'C2', reason: 'Ha ripreso ad assumere' },
+      expect.anything(),
+    );
+    await expectNoAxeViolations();
+  });
+
+  it('Esclusioni: già tolta da un collega, l’avviso del server (US-606)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchExclusions).mockResolvedValue([
+      {
+        companyId: 'C2',
+        companyName: 'Beta Servizi',
+        reason: 'Esito negativo',
+        createdAt: '2026-11-20T10:00:00Z',
+        authorName: 'Operatore Call Center',
+      },
+    ]);
+    vi.mocked(removeExclusion).mockRejectedValue(
+      new AxiosError('Conflict', '409', undefined, undefined, {
+        status: 409,
+        statusText: 'Conflict',
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+        data: {
+          status: 409,
+          message: 'Beta Servizi non è esclusa per la segnalazione n. 9: ricarica la pagina',
+        },
+      }),
+    );
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Togli l’esclusione di Beta Servizi' }));
+    const form = screen.getByRole('form', { name: 'Togli l’esclusione di Beta Servizi' });
+    await user.type(within(form).getByLabelText(/^Perché togli l’esclusione/), 'Ha ripreso ad assumere');
+    await user.click(within(form).getByRole('button', { name: 'Conferma' }));
+
+    const alert = await screen.findByText(/non è esclusa per la segnalazione n\. 9/);
+    expect(alert).toHaveAttribute('role', 'alert');
+    await waitFor(() => expect(alert).toHaveFocus());
   });
 
   it('Dettagli: "Proponi" dal dialogo apre la stessa conferma', async () => {

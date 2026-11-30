@@ -345,6 +345,103 @@ class TicketMatchingIT {
                 .andExpect(status().isConflict());
     }
 
+    // US-606: togliere l'esclusione
+
+    private ResultActions removeExclusion(String user, Ticket t, String companyId, String reason) throws Exception {
+        return mockMvc.perform(post("/api/v1/tickets/" + id(t) + "/exclusions/" + companyId + "/removal")
+                .header(USER, user).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"reason\": \"%s\"}".formatted(reason)));
+    }
+
+    private ResultActions removeExclusion(String user, Ticket t, Company c, String reason) throws Exception {
+        return removeExclusion(user, t, TsidMapper.toExternal(c.getId()), reason);
+    }
+
+    private Company excluded() {
+        return companies.findAll().stream().filter(c -> "Esclusa S.p.A.".equals(c.getName())).findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    void rimozione_aziendaTornaTraLeCompatibili_esclusioneTraLeTolte() throws Exception {
+        Company esclusa = excluded();
+        removeExclusion("operatore.cc", ticket, esclusa, " ").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("reason"));
+
+        removeExclusion("operatore.cc", ticket, esclusa, "Ha ripreso ad assumere")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].companyName").value("Esclusa S.p.A."))
+                .andExpect(jsonPath("$[0].reason").value("Esito negativo precedente"))
+                .andExpect(jsonPath("$[0].authorName").isString())
+                .andExpect(jsonPath("$[0].removedAt").isString())
+                .andExpect(jsonPath("$[0].removalReason").value("Ha ripreso ad assumere"))
+                .andExpect(jsonPath("$[0].removalAuthorName").isString());
+
+        mockMvc.perform(get("/api/v1/tickets/" + id(ticket) + "/compatible-job-slots").header(USER, "operatore.cc"))
+                .andExpect(jsonPath("$[*].companyName", hasItem("Esclusa S.p.A.")));
+        mockMvc.perform(get("/api/v1/tickets/" + id(ticket) + "/history").header(USER, "operatore.cc"))
+                .andExpect(jsonPath("$[-1].action").value("COMPANY_EXCLUSION_REMOVE"))
+                .andExpect(jsonPath("$[-1].detail")
+                        .value("Esclusa S.p.A. di nuovo tra le compatibili di questa segnalazione"))
+                .andExpect(jsonPath("$[-1].note").value("Ha ripreso ad assumere"));
+        // nello storico dell'azienda l'esclusione resta e si aggiunge la rimozione, dalla più recente
+        mockMvc.perform(get("/api/v1/companies/" + TsidMapper.toExternal(esclusa.getId()) + "/history")
+                        .header(USER, "operatore.cc"))
+                .andExpect(jsonPath("$.events[*].type", contains("ESCLUSIONE_TOLTA", "ESCLUSIONE")))
+                .andExpect(jsonPath("$.events[0].detail").value("Ha ripreso ad assumere"))
+                .andExpect(jsonPath("$.events[1].detail").value("Esito negativo precedente"));
+
+        // una seconda volta no: l'esclusione non c'è più
+        removeExclusion("operatore.cc", ticket, esclusa, "Ancora").andExpect(status().isConflict());
+        // si può escludere di nuovo: quella tolta resta nell'elenco
+        exclude("admin", ticket, esclusa, "Di nuovo senza posti")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].companyName", contains("Esclusa S.p.A.", "Esclusa S.p.A.")))
+                .andExpect(jsonPath("$[0].removalReason").value("Ha ripreso ad assumere"))
+                .andExpect(jsonPath("$[1].reason").value("Di nuovo senza posti"))
+                .andExpect(jsonPath("$[1].removedAt").doesNotExist());
+        mockMvc.perform(get("/api/v1/tickets/" + id(ticket) + "/compatible-job-slots").header(USER, "operatore.cc"))
+                .andExpect(jsonPath("$[*].companyName", not(hasItem("Esclusa S.p.A."))));
+    }
+
+    @Test
+    void rimozione_esclusioneDalRifiutoDellaProposta_segnalazioneRiaperta() throws Exception {
+        Company alfa = match.getCompany();
+        Ticket reopened = workingTicket(colleague);
+        reopened.setStatus(TicketStatus.RIAPERTO);
+        reopened = tickets.saveAndFlush(reopened);
+        blacklist.saveAndFlush(new TicketCompanyBlacklist(reopened, alfa, "Il beneficiario ha cambiato idea"));
+
+        removeExclusion("admin", reopened, alfa, "Il beneficiario ci ha ripensato").andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].removalReason").value("Il beneficiario ci ha ripensato"));
+        mockMvc.perform(get("/api/v1/tickets/" + id(reopened) + "/compatible-job-slots").header(USER, "admin"))
+                .andExpect(jsonPath("$[*].companyName", hasItem("Alfa Logistica")));
+    }
+
+    @Test
+    void rimozione_soloCallCenter_suSegnalazioneInLavorazionePresaInCarico() throws Exception {
+        Company esclusa = excluded();
+        removeExclusion("tutor1", ticket, esclusa, "Motivo").andExpect(status().isForbidden());
+
+        Ticket notTaken = TestEntities.ticket(tutor, project, beneficiaries.save(TestEntities.beneficiary(tutor, near)),
+                wanted);
+        notTaken.setStatus(TicketStatus.IN_LAVORAZIONE);
+        notTaken = tickets.saveAndFlush(notTaken);
+        blacklist.saveAndFlush(new TicketCompanyBlacklist(notTaken, esclusa, "Esclusa"));
+        removeExclusion("operatore.cc", notTaken, esclusa, "Motivo").andExpect(status().isConflict());
+
+        Ticket proposed = workingTicket(operator);
+        proposed.setStatus(TicketStatus.PROPOSTA_AZIENDA);
+        proposed = tickets.saveAndFlush(proposed);
+        blacklist.saveAndFlush(new TicketCompanyBlacklist(proposed, esclusa, "Esclusa"));
+        removeExclusion("operatore.cc", proposed, esclusa, "Motivo").andExpect(status().isConflict());
+
+        // azienda non esclusa: 409; azienda inesistente: 404
+        removeExclusion("operatore.cc", ticket, match.getCompany(), "Motivo").andExpect(status().isConflict());
+        removeExclusion("operatore.cc", ticket, "0000000000000", "Motivo").andExpect(status().isNotFound());
+    }
+
     @Test
     void tutor_403() throws Exception {
         doMatch("tutor1", ticket, match, match.getVersion()).andExpect(status().isForbidden());

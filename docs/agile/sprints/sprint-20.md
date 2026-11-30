@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|
 | US-309 | Correzione del progetto e della mansione richiesta di una segnalazione | 3 | 🎉 Done | `add-ticket-request-correction` (archiviata) | [#225](https://github.com/maubernardi/nexus/pull/225) |
 | US-804 | Correzione dell'appuntamento registrato | 2 | 🔨 In corso | `add-appointment-note-correction` | — |
-| US-606 | Togliere l'esclusione di un'azienda per una segnalazione | 3 | ✅ Ready | — | — |
+| US-606 | Togliere l'esclusione di un'azienda per una segnalazione | 3 | 🔨 In corso | `remove-company-exclusion` | — |
 
 Le tre storie vengono dalla ricerca A42 (appendice della review dello Sprint 19). La quarta correzione, i dati della
 richiesta di contatto, si propone dopo, se serve.
@@ -32,7 +32,7 @@ percorsi principali (A49).
 ## Come li faccio
 
 - Ogni storia: una change OpenSpec, una PR verso `main` (A45), il collaudo sul PC del PO prima del merge (EN-11).
-- Prossima migrazione: **V58**, probabilmente solo per US-606 (lo stato «tolta» delle esclusioni).
+- Migrazione **V58** per US-606: le esclusioni tolte in una tabella in sola aggiunta.
 - Le azioni senza punti stanno nel burndown (A50): qui la raccolta delle cose nuove (C).
 
 ## Per il PO
