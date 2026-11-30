@@ -3,6 +3,7 @@ package it.nexus.services;
 import java.util.List;
 
 import it.nexus.domain.dto.AppointmentFailedDTO;
+import it.nexus.domain.dto.AppointmentNoteCorrectionDTO;
 import it.nexus.domain.dto.AppointmentSetDTO;
 import it.nexus.domain.dto.ApproveCategoryDTO;
 import it.nexus.domain.dto.ClosureReportFormDTO;
@@ -54,6 +55,9 @@ public interface TicketService {
      * all'azienda, nelle segnalazioni normali.
      */
     TicketDetailDTO correctRequest(String ticketId, TicketRequestCorrectionDTO dto);
+
+    /** Corregge la nota dell'appuntamento (US-804): il Tutor della segnalazione, in «Appuntamento». */
+    TicketDetailDTO correctAppointmentNote(String ticketId, AppointmentNoteCorrectionDTO dto);
 
 
     /** Presa in carico da parte dell'operatore corrente (US-402); 409 se un collega l'ha già presa. */

@@ -131,7 +131,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-801](#us-801) | E8 | Appuntamento preso | Must | 2 | R2 | 🎉 Done (Sprint 5) |
 | [US-802](#us-802) | E8 | Appuntamento fallito | Must | 3 | R2 | 🎉 Done (Sprint 5) |
 | [US-803](#us-803) | E8 | Rilancio in bacheca | Must | 5 | R2 | 🎉 Done (Sprint 6) |
-| [US-804](#us-804) | E8 | Correzione dell'appuntamento registrato | Must | 2 | R4 | ✅ Ready |
+| [US-804](#us-804) | E8 | Correzione dell'appuntamento registrato | Must | 2 | R4 | 🔨 In corso (Sprint 20) |
 | [US-901](#us-901) | E9 | Bacheca per il Tutor | Must | 3 | R2 | 🎉 Done (Sprint 6) |
 | [US-902](#us-902) | E9 | Gestione della bacheca | Must | 5 | R2 | 🎉 Done (Sprint 6) |
 | [US-903](#us-903) | E9 | Sblocco a tutti dopo 7 giorni | Must | 2 | R2 | 🎉 Done (Sprint 6) |
@@ -1149,14 +1149,15 @@ Criteri di accettazione:
 Dipendenze: US-802, US-1201
 
 #### US-804
-**Correzione dell'appuntamento registrato** · Must · 2 punti · R4 · ✅ Ready
+**Correzione dell'appuntamento registrato** · Must · 2 punti · R4 · 🔨 In corso (Sprint 20)
 
 Come **Tutor** voglio correggere la nota dell'appuntamento fissato con l'azienda, per esempio data e ora, se l'ho
 scritta male o l'appuntamento è stato spostato (ricerca A42, review dello Sprint 19).
 
 Criteri di accettazione:
 - Il **Tutor della segnalazione** corregge la nota finché la segnalazione è in «Appuntamento», cioè prima dell'avvio
-  del tirocinio.
+  del tirocinio. La nota corretta è obbligatoria (PO, 30/11).
+- Con la segnalazione in «Appuntamento», i dati della proposta mostrano la nota in vigore (PO, 30/11).
 - La correzione compare nello storico della segnalazione, con l'autore e l'istante, e la vede anche l'operatore.
   Nessun avviso nuovo.
 - La correzione entra nell'audit (EN-2): la nota è testo libero, quindi solo «cambiata».

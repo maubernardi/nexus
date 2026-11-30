@@ -1433,6 +1433,16 @@ export const it = {
         'Il Call Center riceve una bozza di annuncio per questa mansione, riservata al progetto {{project}}, e decide se pubblicarla.',
       failedSavedRelaunch:
         'Esito registrato: la segnalazione è tornata all’operatore del Call Center e il rilancio in bacheca è stato chiesto.',
+      currentNote: 'Nota dell’appuntamento',
+      noNote: 'Nessuna nota',
+      correct: 'Correggi la nota dell’appuntamento',
+      correctForm: 'Correzione della nota dell’appuntamento',
+      correctLabel: 'Nota dell’appuntamento',
+      correctHint:
+        'Per esempio data, ora e luogo, se l’appuntamento è stato spostato. La nota di prima resta nella cronologia; l’operatore vede quella nuova.',
+      correctSave: 'Salva la nota',
+      correctCancel: 'Annulla',
+      corrected: 'Nota dell’appuntamento corretta.',
     },
     category: {
       heading: 'Nuova tipologia da approvare',
@@ -1478,6 +1488,7 @@ export const it = {
       COMPETENCE_SITE_CHANGED: 'Sede di competenza corretta',
       INTERNSHIP_TYPE_CHANGED: 'Tipo di tirocinio cambiato',
       REQUEST_CORRECTED: 'Correzione del Tutor',
+      APPOINTMENT_NOTE_CORRECTED: 'Nota dell’appuntamento corretta',
       CATEGORY_APPROVE: 'Nuova tipologia approvata',
       CATEGORY_REJECT: 'Tipologia cambiata dal Call Center',
       STATUS: 'Cambio di stato',

@@ -29,6 +29,7 @@ import {
   approveCategory,
   changeCompetenceSite,
   changeInternshipType,
+  correctAppointmentNote,
   correctTicketRequest,
   rejectCategory,
   rejectProposal,
@@ -312,6 +313,19 @@ export const useChangeInternshipType = (): UseMutationResult<
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: changeInternshipType,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: TICKETS_KEY }),
+  });
+};
+
+/** Correzione della nota dell'appuntamento del Tutor (US-804). */
+export const useCorrectAppointmentNote = (): UseMutationResult<
+  TicketDetail,
+  unknown,
+  { id: string; form: { version: number; note: string } }
+> => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: correctAppointmentNote,
     onSettled: () => queryClient.invalidateQueries({ queryKey: TICKETS_KEY }),
   });
 };

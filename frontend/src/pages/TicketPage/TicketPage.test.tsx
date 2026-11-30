@@ -26,6 +26,7 @@ import {
   fetchTicketHistory,
   changeCompetenceSite,
   changeInternshipType,
+  correctAppointmentNote,
   correctTicketRequest,
   matchTicket,
   takeOverTicket,
@@ -33,6 +34,7 @@ import {
   type TicketDetail,
 } from '@/config/api/ticketApi';
 import { fetchCurrentUser } from '@/config/api/userApi';
+import type { CurrentUser } from '@/config/auth/types';
 import { TicketPage } from '@/pages/TicketPage/TicketPage';
 import { expectNoAxeViolations } from '@/tests/axe';
 import { boardPost } from '@/tests/fixtures/boardPost';
@@ -60,6 +62,7 @@ vi.mock('@/config/api/ticketApi', () => ({
   changeCompetenceSite: vi.fn(),
   changeInternshipType: vi.fn(),
   correctTicketRequest: vi.fn(),
+  correctAppointmentNote: vi.fn(),
 }));
 vi.mock('@/config/api/boardPostApi', () => ({ fetchBoardPost: vi.fn() }));
 vi.mock('@/config/api/referenceApi', () => ({
@@ -180,6 +183,7 @@ const detail = (overrides: Partial<TicketDetail> = {}): TicketDetail => ({
   canChangeInternshipType: false,
   canCorrectRequest: false,
   canCorrectProject: false,
+  canCorrectAppointmentNote: false,
   ...overrides,
 });
 
@@ -1314,6 +1318,123 @@ describe('<TicketPage>', () => {
       renderPage();
       expect(await screen.findByText('Magazziniere')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Correggi progetto e mansione' })).toBeNull();
+    });
+  });
+
+  describe('nota dell’appuntamento (US-804)', () => {
+    const tutorUser = {
+      id: 'tutor1',
+      username: 'tutor1',
+      firstName: 'Tutor',
+      lastName: 'Uno',
+      roles: ['TUTOR'] as CurrentUser['roles'],
+    };
+
+    beforeEach(() => {
+      vi.mocked(correctAppointmentNote).mockReset();
+    });
+
+    it('il Tutor la corregge: obbligatoria, esito con il focus', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchCurrentUser).mockResolvedValue(tutorUser);
+      vi.mocked(fetchTicket).mockResolvedValue(
+        detail({
+          status: 'APPUNTAMENTO',
+          proposal: alfa,
+          myTicket: true,
+          appointmentNote: 'Giovedì alle 10',
+          canCorrectAppointmentNote: true,
+        }),
+      );
+      vi.mocked(correctAppointmentNote).mockResolvedValue(
+        detail({
+          status: 'APPUNTAMENTO',
+          proposal: alfa,
+          myTicket: true,
+          appointmentNote: 'Venerdì alle 11',
+          canCorrectAppointmentNote: true,
+          version: 3,
+        }),
+      );
+      renderPage();
+
+      const proposal = await screen.findByRole('region', { name: 'Proposta all’azienda' });
+      expect(within(proposal).getByText('Giovedì alle 10')).toBeInTheDocument();
+      await user.click(within(proposal).getByRole('button', { name: 'Correggi la nota dell’appuntamento' }));
+      const form = within(proposal).getByRole('form', { name: 'Correzione della nota dell’appuntamento' });
+      const note = within(form).getByRole('textbox', { name: /^Nota dell’appuntamento/ });
+      await waitFor(() => expect(note).toHaveFocus());
+      expect(note).toHaveValue('Giovedì alle 10');
+
+      await user.clear(note);
+      await user.click(within(form).getByRole('button', { name: 'Salva la nota' }));
+      expect(await within(form).findByText('Campo obbligatorio')).toBeInTheDocument();
+      expect(note).toHaveAttribute('aria-invalid', 'true');
+      expect(correctAppointmentNote).not.toHaveBeenCalled();
+      await expectNoAxeViolations();
+
+      await user.type(note, ' Venerdì alle 11 ');
+      await user.click(within(form).getByRole('button', { name: 'Salva la nota' }));
+      await waitFor(() =>
+        expect(vi.mocked(correctAppointmentNote).mock.calls[0][0]).toEqual({
+          id: 'T9',
+          form: { version: 2, note: 'Venerdì alle 11' },
+        }),
+      );
+      const outcome = await screen.findByText('Nota dell’appuntamento corretta.');
+      await waitFor(() => expect(outcome).toHaveFocus());
+    });
+
+    it('un rifiuto del server si annuncia; annullando il focus torna sul comando', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchCurrentUser).mockResolvedValue(tutorUser);
+      vi.mocked(fetchTicket).mockResolvedValue(
+        detail({ status: 'APPUNTAMENTO', proposal: alfa, myTicket: true, canCorrectAppointmentNote: true }),
+      );
+      vi.mocked(correctAppointmentNote).mockRejectedValue(
+        new AxiosError('409', 'ERR_BAD_REQUEST', undefined, undefined, {
+          status: 409,
+          statusText: 'Conflict',
+          headers: new AxiosHeaders(),
+          config: { headers: new AxiosHeaders() },
+          data: { status: 409, message: 'La segnalazione n. 9 è cambiata nel frattempo: ricarica la pagina' },
+        }),
+      );
+      renderPage();
+
+      const toggle = await screen.findByRole('button', { name: 'Correggi la nota dell’appuntamento' });
+      await user.click(toggle);
+      await user.click(screen.getByRole('button', { name: 'Annulla' }));
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Correggi la nota dell’appuntamento' })).toHaveFocus(),
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Correggi la nota dell’appuntamento' }));
+      // senza nota iniziale il campo parte vuoto
+      const note = screen.getByRole('textbox', { name: /^Nota dell’appuntamento/ });
+      expect(note).toHaveValue('');
+      await user.type(note, 'Venerdì alle 11');
+      await user.click(screen.getByRole('button', { name: 'Salva la nota' }));
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('è cambiata nel frattempo: ricarica la pagina');
+      await waitFor(() => expect(alert).toHaveFocus());
+    });
+
+    it('l’operatore vede la nota in vigore, senza comando; senza nota lo dice', async () => {
+      vi.mocked(fetchTicket).mockResolvedValue(
+        detail({ status: 'APPUNTAMENTO', proposal: alfa, appointmentNote: 'Venerdì alle 11' }),
+      );
+      const { unmount } = renderPage();
+      const proposal = await screen.findByRole('region', { name: 'Proposta all’azienda' });
+      expect(within(proposal).getByText('Venerdì alle 11')).toBeInTheDocument();
+      expect(
+        within(proposal).queryByRole('button', { name: 'Correggi la nota dell’appuntamento' }),
+      ).toBeNull();
+      unmount();
+
+      vi.mocked(fetchTicket).mockResolvedValue(detail({ status: 'APPUNTAMENTO', proposal: alfa }));
+      renderPage();
+      expect(await screen.findByText('Nessuna nota')).toBeInTheDocument();
     });
   });
 });

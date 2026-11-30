@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.nexus.domain.dto.AppointmentFailedDTO;
+import it.nexus.domain.dto.AppointmentNoteCorrectionDTO;
 import it.nexus.domain.dto.AppointmentSetDTO;
 import it.nexus.domain.dto.ApproveCategoryDTO;
 import it.nexus.domain.dto.ClosureReportFormDTO;
@@ -155,6 +156,14 @@ public class TicketResource {
     public ResponseEntity<TicketDetailDTO> correctRequest(@PathVariable String id,
             @RequestBody @Valid TicketRequestCorrectionDTO body) {
         return ResponseEntity.ok(ticketService.correctRequest(id, body));
+    }
+
+    @PutMapping("/{id}/appointment-note")
+    @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
+    @Operation(summary = "Corregge la nota dell'appuntamento (US-804): il Tutor della segnalazione, in «Appuntamento»")
+    public ResponseEntity<TicketDetailDTO> correctAppointmentNote(@PathVariable String id,
+            @RequestBody @Valid AppointmentNoteCorrectionDTO body) {
+        return ResponseEntity.ok(ticketService.correctAppointmentNote(id, body));
     }
 
     @PutMapping("/{id}/competence-site")
