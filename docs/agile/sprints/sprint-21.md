@@ -1,0 +1,42 @@
+# Sprint 21 — 1 – 3 dicembre 2026
+
+**Stato:** 📋 pianificato il 30/11, parte il 01/12.
+**Planning:** 30/11, dalla [review dello Sprint 20](sprint-20-review.md) (§8, §9).
+
+## Obiettivo
+
+> Una persona può avere più ruoli insieme, e l'Admin serve solo all'amministrazione.
+
+## Impegno (11 punti)
+
+| ID | Storia | Punti | Stato | Change OpenSpec | PR |
+|---|---|---|---|---|---|
+| US-117 | Più ruoli per lo stesso utente | 8 | ✅ Ready | — | — |
+| US-118 | L'Admin solo per l'amministrazione | 3 | ✅ Ready | — | — |
+
+Le due storie vengono dalla raccolta dello Sprint 20 (R5). US-119, il ruolo nello storico, viene dopo.
+
+**Ordine:** US-117, poi US-118. All'inizio di ognuna ti riassumo in tre righe i percorsi principali (A49).
+
+## Decisioni del planning (30/11)
+
+- **Sprint 20 chiuso** con velocity 8 (review, §8.1).
+- **Sprint 21 con i ruoli** (review, §8.2); le basi del tutoraggio vengono dopo.
+
+## Come li faccio
+
+- Ogni storia: una change OpenSpec, una PR verso `main` (A45), il collaudo sul PC del PO prima del merge (EN-11).
+- Prossima migrazione: **V59**, per i ruoli dell'utente (più di uno per persona).
+- In produzione oggi c'è un solo Admin, il PO: con US-118 riceve anche il ruolo Operatore, così non perde la coda.
+- Dopo «PR unita» verifico lo stato in un comando a sé, prima di pulire (A51).
+
+## Per il PO
+
+- [ ] Confermare l'elenco della Home e Q21 (review, §8.3 e §8.4); non bloccano questo sprint.
+- [ ] Collaudo di ogni storia sul PC prima del merge.
+
+## Burndown
+
+| Momento | Punti residui |
+|---|---|
+| Inizio (01/12) | 11 |
