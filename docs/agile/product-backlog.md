@@ -131,7 +131,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-801](#us-801) | E8 | Appuntamento preso | Must | 2 | R2 | 🎉 Done (Sprint 5) |
 | [US-802](#us-802) | E8 | Appuntamento fallito | Must | 3 | R2 | 🎉 Done (Sprint 5) |
 | [US-803](#us-803) | E8 | Rilancio in bacheca | Must | 5 | R2 | 🎉 Done (Sprint 6) |
-| [US-804](#us-804) | E8 | Correzione dell'appuntamento registrato | Must | 2 | R4 | 🔨 In corso (Sprint 20) |
+| [US-804](#us-804) | E8 | Correzione dell'appuntamento registrato | Must | 2 | R4 | 🎉 Done (Sprint 20) |
 | [US-901](#us-901) | E9 | Bacheca per il Tutor | Must | 3 | R2 | 🎉 Done (Sprint 6) |
 | [US-902](#us-902) | E9 | Gestione della bacheca | Must | 5 | R2 | 🎉 Done (Sprint 6) |
 | [US-903](#us-903) | E9 | Sblocco a tutti dopo 7 giorni | Must | 2 | R2 | 🎉 Done (Sprint 6) |
@@ -1149,7 +1149,7 @@ Criteri di accettazione:
 Dipendenze: US-802, US-1201
 
 #### US-804
-**Correzione dell'appuntamento registrato** · Must · 2 punti · R4 · 🔨 In corso (Sprint 20)
+**Correzione dell'appuntamento registrato** · Must · 2 punti · R4 · 🎉 Done (Sprint 20)
 
 Come **Tutor** voglio correggere la nota dell'appuntamento fissato con l'azienda, per esempio data e ora, se l'ho
 scritta male o l'appuntamento è stato spostato (ricerca A42, review dello Sprint 19).
