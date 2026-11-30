@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -102,6 +103,10 @@ class TicketMatchingIT {
         tutor = users.save(TestEntities.user("tutor1", Role.TUTOR, "00000000-0000-4000-8000-000000000001"));
         operator = users.save(TestEntities.user("operatore.cc", Role.CALL_CENTER, "00000000-0000-4000-8000-000000000003"));
         users.save(TestEntities.user("admin", Role.ADMIN, "00000000-0000-4000-8000-000000000004"));
+        // un secondo operatore con l'utente finto: l'ADMIN non lavora la coda (US-118)
+        AppUser second = TestEntities.user("tutor.operatore", Set.of(Role.TUTOR, Role.CALL_CENTER));
+        second.setExternalId("00000000-0000-4000-8000-000000000005");
+        users.save(second);
         colleague = users.save(TestEntities.user("collega.cc", Role.CALL_CENTER));
         project = projects.save(TestEntities.project("PMATCH"));
         near = zones.save(TestEntities.zone("ZVICINA"));
@@ -277,7 +282,7 @@ class TicketMatchingIT {
     @Test
     void nonPresaInCarico_409() throws Exception {
         Ticket unassigned = workingTicket(null);
-        doMatch("admin", unassigned, match, match.getVersion())
+        doMatch("tutor.operatore", unassigned, match, match.getVersion())
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Prendi in carico")));
     }
@@ -299,9 +304,13 @@ class TicketMatchingIT {
                             "after", TsidMapper.toExternal(operator.getId())));
                 });
         // versione superata: 409
-        mockMvc.perform(post("/api/v1/tickets/" + id(ofColleague) + "/take-over").header(USER, "admin")
+        mockMvc.perform(post("/api/v1/tickets/" + id(ofColleague) + "/take-over").header(USER, "tutor.operatore")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"version\": 0}"))
                 .andExpect(status().isConflict());
+        // l'ADMIN non subentra: non lavora la coda (US-118)
+        mockMvc.perform(post("/api/v1/tickets/" + id(ofColleague) + "/take-over").header(USER, "admin")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"version\": 0}"))
+                .andExpect(status().isForbidden());
     }
 
     private ResultActions exclude(String user, Ticket t, Company c, String reason) throws Exception {
@@ -395,7 +404,7 @@ class TicketMatchingIT {
         // una seconda volta no: l'esclusione non c'è più
         removeExclusion("operatore.cc", ticket, esclusa, "Ancora").andExpect(status().isConflict());
         // si può escludere di nuovo: quella tolta resta nell'elenco
-        exclude("admin", ticket, esclusa, "Di nuovo senza posti")
+        exclude("tutor.operatore", ticket, esclusa, "Di nuovo senza posti")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].companyName", contains("Esclusa S.p.A.", "Esclusa S.p.A.")))
                 .andExpect(jsonPath("$[0].removalReason").value("Ha ripreso ad assumere"))
@@ -413,9 +422,10 @@ class TicketMatchingIT {
         reopened = tickets.saveAndFlush(reopened);
         blacklist.saveAndFlush(new TicketCompanyBlacklist(reopened, alfa, "Il beneficiario ha cambiato idea"));
 
-        removeExclusion("admin", reopened, alfa, "Il beneficiario ci ha ripensato").andExpect(status().isOk())
+        removeExclusion("admin", reopened, alfa, "Motivo").andExpect(status().isForbidden());
+        removeExclusion("tutor.operatore", reopened, alfa, "Il beneficiario ci ha ripensato").andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].removalReason").value("Il beneficiario ci ha ripensato"));
-        mockMvc.perform(get("/api/v1/tickets/" + id(reopened) + "/compatible-job-slots").header(USER, "admin"))
+        mockMvc.perform(get("/api/v1/tickets/" + id(reopened) + "/compatible-job-slots").header(USER, "tutor.operatore"))
                 .andExpect(jsonPath("$[*].companyName", hasItem("Alfa Logistica")));
     }
 

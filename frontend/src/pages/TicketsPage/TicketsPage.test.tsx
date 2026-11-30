@@ -247,6 +247,24 @@ describe('<TicketsPage>', () => {
     expect(await screen.findAllByRole('button', { name: /Prendi in carico/ })).not.toHaveLength(0);
   });
 
+  it('ADMIN che non è Operatore: solo «Tutte», in lettura, senza nuova segnalazione né presa in carico (US-118)', async () => {
+    asUser('ADMIN');
+    renderPage();
+
+    await screen.findByRole('table', { name: /Tutte/ });
+    expect(fetchTickets).toHaveBeenCalledWith({ view: 'ALL', status: undefined, projectId: undefined });
+    const views = screen.getByRole('navigation', { name: 'Viste delle segnalazioni' });
+    expect(
+      within(views)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Tutte']);
+    expect(screen.queryByRole('link', { name: 'Nuova segnalazione' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Prendi in carico/ })).not.toBeInTheDocument();
+    expect(fetchProjects).toHaveBeenCalled();
+    await expectNoAxeViolations();
+  });
+
   it('Tutor: colonna "Scadenza", con "in scadenza" in testo dopo il promemoria', async () => {
     asUser('TUTOR');
     vi.mocked(fetchTickets).mockResolvedValue([

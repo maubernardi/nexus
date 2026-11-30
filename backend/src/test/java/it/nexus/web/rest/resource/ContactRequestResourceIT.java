@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jayway.jsonpath.JsonPath;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.BusinessCategory;
@@ -82,6 +84,11 @@ class ContactRequestResourceIT {
                 "Olga", "Operatrice"));
         users.save(named(TestEntities.user("admin", Role.ADMIN, "00000000-0000-4000-8000-000000000004"), "Ada",
                 "Admin"));
+        // un secondo utente del Call Center con l'utente finto: l'ADMIN non lavora le richieste (US-118)
+        AppUser second = named(TestEntities.user("tutor.operatore", Set.of(Role.TUTOR, Role.CALL_CENTER)), "Teo",
+                "Misto");
+        second.setExternalId("00000000-0000-4000-8000-000000000005");
+        users.save(second);
         zone = zones.save(TestEntities.zone("Z507"));
         category = businessCategories.findAll().stream().filter(BusinessCategory::isActive).findFirst().orElseThrow();
         Company c = TestEntities.company("99050700001");
@@ -171,9 +178,12 @@ class ContactRequestResourceIT {
     }
 
     @Test
-    void soloIlTutorInvia_soloCallCenterEAdminVedonoLElenco() throws Exception {
+    void soloIlTutorInvia_soloIlCallCenterVedeLElenco() throws Exception {
         send("operatore.cc", newCompany("Officina")).andExpect(status().isForbidden());
         send("admin", newCompany("Officina")).andExpect(status().isForbidden());
+        // l'ADMIN non lavora le richieste di contatto (US-118)
+        mockMvc.perform(get(API).header(USER, "admin")).andExpect(status().isForbidden());
+        mockMvc.perform(get(API + "/open-count").header(USER, "admin")).andExpect(status().isForbidden());
         mockMvc.perform(get(API).header(USER, "tutor1")).andExpect(status().isForbidden());
         mockMvc.perform(get(API + "/open-count").header(USER, "tutor1")).andExpect(status().isForbidden());
         mockMvc.perform(get(API + "/mine").header(USER, "operatore.cc")).andExpect(status().isForbidden());
@@ -199,16 +209,16 @@ class ContactRequestResourceIT {
                 .andExpect(jsonPath("$.status").value("IN_CARICO"))
                 .andExpect(jsonPath("$.assignedOperatorName").value("Olga Operatrice"))
                 .andExpect(jsonPath("$.takenAt").exists());
-        mockMvc.perform(get(API + "/open-count").header(USER, "admin")).andExpect(jsonPath("$").value(2));
+        mockMvc.perform(get(API + "/open-count").header(USER, "tutor.operatore")).andExpect(jsonPath("$").value(2));
         // in cima quelle da prendere in carico, dalla più vecchia (PO, 27/11); quella in carico resta, in fondo
-        mockMvc.perform(get(API).header(USER, "admin"))
+        mockMvc.perform(get(API).header(USER, "tutor.operatore"))
                 .andExpect(jsonPath("$[*].companyName",
                         contains("Trattoria Bianchi Due", "Bar Centrale", "Officina del Ponte")))
                 .andExpect(jsonPath("$[*].status", contains("APERTA", "APERTA", "IN_CARICO")))
                 .andExpect(jsonPath("$[2].assignedOperatorName").value("Olga Operatrice"));
 
         // già presa: avviso con il nome di chi ce l'ha
-        take("admin", first, 1)
+        take("tutor.operatore", first, 1)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message", containsString("già in carico a Olga Operatrice")));
 
@@ -293,8 +303,8 @@ class ContactRequestResourceIT {
     @Test
     void tentativi_dalPiuRecente_ancheIlTutorLiVede_laRichiestaRestaInCarico() throws Exception {
         String id = takenRequest();
-        String yesterday = java.time.LocalDate.now().minusDays(1).toString();
-        String today = java.time.LocalDate.now().toString();
+        String yesterday = java.time.LocalDate.now(TimeConfig.ZONE).minusDays(1).toString();
+        String today = java.time.LocalDate.now(TimeConfig.ZONE).toString();
         attempt("operatore.cc", id, """
                 {"date": "%s", "outcome": "NON_RAGGIUNGIBILE", "note": " Squilla a vuoto "}""".formatted(yesterday))
                 .andExpect(status().isCreated())
@@ -313,7 +323,8 @@ class ContactRequestResourceIT {
                 .andExpect(jsonPath("$.assignedToMe").value(false));
         // il Tutor vede solo le sue
         mockMvc.perform(get(API + "/" + id).header(USER, "tutor2")).andExpect(status().isNotFound());
-        mockMvc.perform(get(API + "/" + id).header(USER, "admin")).andExpect(status().isOk());
+        mockMvc.perform(get(API + "/" + id).header(USER, "tutor.operatore")).andExpect(status().isOk());
+        mockMvc.perform(get(API + "/" + id).header(USER, "admin")).andExpect(status().isForbidden());
 
         em.flush();
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.CONTACT_REQUEST,
@@ -324,24 +335,25 @@ class ContactRequestResourceIT {
         assertThat(changes).contains("NON_RAGGIUNGIBILE").doesNotContain("Squilla");
     }
 
+    /** Le date sono quelle italiane, come nel servizio: tra mezzanotte e l'una la CI (UTC) è ancora al giorno prima. */
     @Test
     void tentativi_soloDiChiHaLaRichiesta_dataNonFutura() throws Exception {
         String open = JsonPath.read(send("tutor1", newCompany("Bar Centrale"))
                 .andReturn().getResponse().getContentAsString(), "$.id");
-        String today = java.time.LocalDate.now().toString();
+        String today = java.time.LocalDate.now(TimeConfig.ZONE).toString();
         attempt("operatore.cc", open, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message", containsString("prima prendila in carico")));
 
         String id = takenRequest();
         // un altro utente del Call Center: avviso con chi ce l'ha
-        attempt("admin", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
+        attempt("tutor.operatore", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message", containsString("in carico a Olga Operatrice")));
         attempt("tutor1", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
                 .andExpect(status().isForbidden());
         attempt("operatore.cc", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}"
-                .formatted(java.time.LocalDate.now().plusDays(1)))
+                .formatted(java.time.LocalDate.now(TimeConfig.ZONE).plusDays(1)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("date"));
         attempt("operatore.cc", id, "{\"date\": \"%s\"}".formatted(today))

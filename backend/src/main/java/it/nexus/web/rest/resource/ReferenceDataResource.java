@@ -33,7 +33,7 @@ public class ReferenceDataResource {
 
     @GetMapping("/projects")
     @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
-    @Operation(summary = "Progetti attivi (per i filtri del Call Center)")
+    @Operation(summary = "Progetti attivi, per i filtri del Call Center e della consultazione dell'ADMIN")
     public ResponseEntity<List<ReferenceItemDTO>> projects() {
         return ResponseEntity.ok(referenceDataService.activeProjects());
     }
@@ -70,7 +70,7 @@ public class ReferenceDataResource {
     }
 
     @GetMapping("/contact-roles")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Ruoli dei referenti attivi, per il modulo dell'azienda (US-510)")
     public ResponseEntity<List<ReferenceItemDTO>> contactRoles() {
         return ResponseEntity.ok(referenceDataService.activeContactRoles());

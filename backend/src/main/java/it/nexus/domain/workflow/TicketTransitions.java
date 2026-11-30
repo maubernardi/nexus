@@ -39,46 +39,46 @@ public final class TicketTransitions {
 
     /** Fase 1 — un operatore approva la nuova tipologia, che entra nel catalogo; la segnalazione va in coda (US-302). */
     public static final TicketTransition APPROVE_CATEGORY = new TicketTransition("CATEGORY_APPROVE",
-            Set.of(IN_ATTESA_APPROVAZIONE), NUOVA, Set.of(Role.CALL_CENTER, Role.ADMIN));
+            Set.of(IN_ATTESA_APPROVAZIONE), NUOVA, Set.of(Role.CALL_CENTER));
 
     /**
      * Fase 1 — un operatore respinge la nuova tipologia e sceglie quella corretta del catalogo, con il motivo; la
      * segnalazione va in coda e il Tutor ne è avvisato (US-302).
      */
     public static final TicketTransition REJECT_CATEGORY = new TicketTransition("CATEGORY_REJECT",
-            Set.of(IN_ATTESA_APPROVAZIONE), NUOVA, Set.of(Role.CALL_CENTER, Role.ADMIN));
+            Set.of(IN_ATTESA_APPROVAZIONE), NUOVA, Set.of(Role.CALL_CENTER));
 
     /**
      * Fase 3 — presa in carico dalla coda (US-402): una segnalazione nuova, o speciale già in lavorazione ma non
      * assegnata, passa all'operatore che la prende.
      */
     public static final TicketTransition TAKE_CHARGE = new TicketTransition("TAKE_CHARGE", Set.of(NUOVA, IN_LAVORAZIONE),
-            IN_LAVORAZIONE, Set.of(Role.CALL_CENTER, Role.ADMIN));
+            IN_LAVORAZIONE, Set.of(Role.CALL_CENTER));
 
     /** Fase 4 — abbinamento a una mansione libera e proposta all'azienda (US-602), anche dopo una riapertura (US-802). */
     public static final TicketTransition MATCH = new TicketTransition("MATCH", Set.of(IN_LAVORAZIONE, RIAPERTO),
-            PROPOSTA_AZIENDA, Set.of(Role.CALL_CENTER, Role.ADMIN));
+            PROPOSTA_AZIENDA, Set.of(Role.CALL_CENTER));
 
     /**
      * Fase 3 — il Call Center approva la corsia veloce di una segnalazione speciale (US-403): diventa subito proposta
      * all'azienda con la mansione dell'annuncio, che si blocca; l'annuncio si archivia. Serve la presa in carico.
      */
     public static final TicketTransition FAST_TRACK_APPROVE = new TicketTransition("FAST_TRACK_APPROVE",
-            Set.of(IN_LAVORAZIONE), PROPOSTA_AZIENDA, Set.of(Role.CALL_CENTER, Role.ADMIN));
+            Set.of(IN_LAVORAZIONE), PROPOSTA_AZIENDA, Set.of(Role.CALL_CENTER));
 
     /**
      * Fase 3 — il Call Center rifiuta la corsia veloce con il motivo (US-404): la segnalazione resta SPECIAL e in
      * lavorazione, senza corsia veloce; l'annuncio torna candidabile. Serve la presa in carico.
      */
     public static final TicketTransition FAST_TRACK_REJECT = new TicketTransition("FAST_TRACK_REJECT",
-            Set.of(IN_LAVORAZIONE), IN_LAVORAZIONE, Set.of(Role.CALL_CENTER, Role.ADMIN));
+            Set.of(IN_LAVORAZIONE), IN_LAVORAZIONE, Set.of(Role.CALL_CENTER));
 
     /**
      * Fase 3 — l'annuncio è stato archiviato mentre la candidatura aspettava (review dello Sprint 6, §8.1): la corsia
      * veloce decade, con il motivo. La provoca l'operatore che archivia l'annuncio o rende indisponibile la mansione.
      */
     public static final TicketTransition FAST_TRACK_DROP = new TicketTransition("FAST_TRACK_DROP",
-            Set.of(IN_LAVORAZIONE), IN_LAVORAZIONE, Set.of(Role.CALL_CENTER, Role.ADMIN));
+            Set.of(IN_LAVORAZIONE), IN_LAVORAZIONE, Set.of(Role.CALL_CENTER));
 
     /**
      * Fase 5 — il Tutor accetta la proposta (US-701): parte il timer di 7 giorni lavorativi. Solo il Tutor della

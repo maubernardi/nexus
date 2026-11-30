@@ -30,9 +30,15 @@ const renderAs = (roles: Role[]) => {
 };
 
 describe('<CompaniesRoute>', () => {
-  it('Call Center e ADMIN: anagrafica completa', async () => {
-    renderAs(['CALL_CENTER']);
+  it('Call Center: anagrafica completa, anche se è pure ADMIN', async () => {
+    renderAs(['CALL_CENTER', 'ADMIN']);
     expect(await screen.findByText('anagrafica completa')).toBeInTheDocument();
+  });
+
+  it('ADMIN che non è Operatore: niente aziende (US-118)', async () => {
+    renderAs(['ADMIN']);
+    expect(await screen.findByRole('heading', { name: 'Accesso non consentito' })).toBeInTheDocument();
+    expect(screen.queryByText('anagrafica completa')).not.toBeInTheDocument();
   });
 
   it('Tutor: elenco in sola lettura (US-511)', async () => {

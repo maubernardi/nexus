@@ -43,7 +43,7 @@ public class CompanyResource {
     private final CompanyReviewService companyReviewService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Cerca aziende per ragione sociale o partita IVA, una pagina alla volta (page da 0; size 10, "
             + "25, 50 o 100); filtri: da completare, categoria merceologica, zona, stelle (1–4) e pollici (1–2) minimi, "
             + "solo le navi scuola (US-515)")
@@ -62,7 +62,7 @@ public class CompanyResource {
     }
 
     @GetMapping("/directory")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
     @Operation(summary = "Aziende attive per il Tutor, con i soli dati essenziali, una pagina alla volta (US-511): "
             + "ricerca sul nome, filtri per categoria merceologica e zona")
     public ResponseEntity<CompanyDirectoryPageDTO> directory(@RequestParam(required = false) String search,
@@ -74,21 +74,21 @@ public class CompanyResource {
     }
 
     @GetMapping("/directory/similar")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
     @Operation(summary = "Aziende attive con un nome simile, al massimo 5, con i dati essenziali (US-507)")
     public ResponseEntity<List<CompanyDirectoryItemDTO>> similar(@RequestParam String name) {
         return ResponseEntity.ok(companyService.similar(name));
     }
 
     @GetMapping("/directory/{id}")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
     @Operation(summary = "Un'azienda attiva per la scheda in sola lettura del Tutor, con i dati dell'elenco (US-1104)")
     public ResponseEntity<CompanyDirectoryItemDTO> directoryItem(@PathVariable String id) {
         return ResponseEntity.ok(companyService.directoryItem(id));
     }
 
     @GetMapping("/{id}/reviews")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Valutazioni dei tirocini dell'azienda, dalla più recente, 10 per pagina (page da 0), con la "
             + "media delle medie (US-1104)")
     public ResponseEntity<CompanyReviewsDTO> reviews(@PathVariable String id,
@@ -97,14 +97,14 @@ public class CompanyResource {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Dettaglio di un'azienda")
     public ResponseEntity<CompanyDTO> getById(@PathVariable String id) {
         return ResponseEntity.ok(companyService.getById(id));
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Registra un'azienda")
     public ResponseEntity<CompanyDTO> create(@RequestBody @Valid CompanyFormDTO dto) {
         CompanyDTO created = companyService.create(dto);
@@ -112,28 +112,28 @@ public class CompanyResource {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Modifica un'azienda (409 se modificata nel frattempo)")
     public ResponseEntity<CompanyDTO> update(@PathVariable String id, @RequestBody @Valid CompanyFormDTO dto) {
         return ResponseEntity.ok(companyService.update(id, dto));
     }
 
     @GetMapping("/{id}/history")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Storico e pregressi dell'azienda: riepilogo ed eventi dalla più recente, esclusioni comprese")
     public ResponseEntity<CompanyHistoryDTO> history(@PathVariable String id) {
         return ResponseEntity.ok(companyHistoryService.history(id));
     }
 
     @PostMapping("/{id}/deactivate")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Disattiva un'azienda: resta nello storico ma non si propone più")
     public ResponseEntity<CompanyDTO> deactivate(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(companyService.setActive(id, body.version(), false));
     }
 
     @PostMapping("/{id}/activate")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Riattiva un'azienda")
     public ResponseEntity<CompanyDTO> activate(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(companyService.setActive(id, body.version(), true));

@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +60,10 @@ class CompanyNoteIT {
         operator.setLastName("Verdi");
         users.save(operator);
         users.save(TestEntities.user("admin", Role.ADMIN, "00000000-0000-4000-8000-000000000004"));
+        // un secondo operatore con l'utente finto: l'ADMIN non lavora la coda (US-118)
+        AppUser second = TestEntities.user("tutor.operatore", Set.of(Role.TUTOR, Role.CALL_CENTER));
+        second.setExternalId("00000000-0000-4000-8000-000000000005");
+        users.save(second);
         company = companies.saveAndFlush(TestEntities.company("98700000001"));
         notesApi = "/api/v1/companies/" + TsidMapper.toExternal(company.getId()) + "/notes";
     }
@@ -75,7 +81,8 @@ class CompanyNoteIT {
                 .andExpect(jsonPath("$.text").value("Referente disponibile solo al mattino"))
                 .andExpect(jsonPath("$.authorName").value("Paolo Verdi"))
                 .andExpect(jsonPath("$.createdAt").isString());
-        add("admin", "Chiusura per ferie ad agosto").andExpect(status().isCreated());
+        add("admin", "Chiusura per ferie ad agosto").andExpect(status().isForbidden());
+        add("tutor.operatore", "Chiusura per ferie ad agosto").andExpect(status().isCreated());
 
         mockMvc.perform(get(notesApi).header(USER, "operatore.cc"))
                 .andExpect(status().isOk())

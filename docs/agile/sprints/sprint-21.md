@@ -27,7 +27,8 @@ Le due storie vengono dalla raccolta dello Sprint 20 (R5). US-119, il ruolo nell
 
 - Ogni storia: una change OpenSpec, una PR verso `main` (A45), il collaudo sul PC del PO prima del merge (EN-11).
 - Prossima migrazione: **V59**, per i ruoli dell'utente (più di uno per persona).
-- In produzione oggi c'è un solo Admin, il PO: con US-118 riceve anche il ruolo Operatore, così non perde la coda.
+- In produzione oggi c'è un solo Admin, il PO: si aggiunge il ruolo Operatore da «Accesso e ruoli» (US-117), meglio
+  prima del deploy di US-118, così non perde la coda.
 - Dopo «PR unita» verifico lo stato in un comando a sé, prima di pulire (A51).
 
 ## Per il PO

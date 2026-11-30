@@ -30,14 +30,14 @@ public class JobSlotResource {
     private final JobSlotService jobSlotService;
 
     @GetMapping(PathAPI.BASE_PATH_V1 + "/companies/{companyId}/job-slots")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Mansioni di un'azienda")
     public ResponseEntity<List<JobSlotDTO>> list(@PathVariable String companyId) {
         return ResponseEntity.ok(jobSlotService.listByCompany(companyId));
     }
 
     @PostMapping(PathAPI.BASE_PATH_V1 + "/companies/{companyId}/job-slots")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Aggiunge una mansione libera a un'azienda attiva")
     public ResponseEntity<JobSlotDTO> create(@PathVariable String companyId, @RequestBody @Valid JobSlotFormDTO dto) {
         JobSlotDTO created = jobSlotService.create(companyId, dto);
@@ -45,21 +45,21 @@ public class JobSlotResource {
     }
 
     @PutMapping(PathAPI.BASE_PATH_V1 + "/job-slots/{id}")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Modifica titolo, tipologia, zona e descrizione (lo stato non si modifica a mano)")
     public ResponseEntity<JobSlotDTO> update(@PathVariable String id, @RequestBody @Valid JobSlotFormDTO dto) {
         return ResponseEntity.ok(jobSlotService.update(id, dto));
     }
 
     @PostMapping(PathAPI.BASE_PATH_V1 + "/job-slots/{id}/deactivate")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Ritira una mansione libera")
     public ResponseEntity<JobSlotDTO> deactivate(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(jobSlotService.setActive(id, body.version(), false));
     }
 
     @PostMapping(PathAPI.BASE_PATH_V1 + "/job-slots/{id}/activate")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Rimette a disposizione una mansione ritirata")
     public ResponseEntity<JobSlotDTO> activate(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(jobSlotService.setActive(id, body.version(), true));

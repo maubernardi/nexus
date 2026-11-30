@@ -82,7 +82,9 @@ class CompanyLegalDataIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fiscalCode").value("BNCLRA80A41H501D"))
                 .andExpect(jsonPath("$.version").value(0));
-        saveRep("admin", rep("BNCLRA80A41H501D", "1980-01-01", 0L).replace("Via Roma 1", "Via Dante 2"))
+        // l'ADMIN non lavora le aziende (US-118)
+        saveRep("admin", rep("BNCLRA80A41H501D", "1980-01-01", 0L)).andExpect(status().isForbidden());
+        saveRep("operatore.cc", rep("BNCLRA80A41H501D", "1980-01-01", 0L).replace("Via Roma 1", "Via Dante 2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.residence").value("Via Dante 2, Firenze"))
                 .andExpect(jsonPath("$.version").value(1));
@@ -132,7 +134,7 @@ class CompanyLegalDataIT {
                 .andExpect(jsonPath("$.code").value("56.10.11"))
                 .andReturn().getResponse().getContentAsString(), "$.id");
         addAteco(" 47.11 ", null).andExpect(status().isCreated());
-        mockMvc.perform(get(base + "/ateco-codes").header(USER, "admin"))
+        mockMvc.perform(get(base + "/ateco-codes").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$[*].code", contains("47.11", "56.10.11")));
 
         addAteco("56.10.11", null)
@@ -145,7 +147,7 @@ class CompanyLegalDataIT {
 
         mockMvc.perform(delete(base + "/ateco-codes/" + id).header(USER, "operatore.cc"))
                 .andExpect(status().isNoContent());
-        mockMvc.perform(get(base + "/ateco-codes").header(USER, "admin"))
+        mockMvc.perform(get(base + "/ateco-codes").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$[*].code", contains("47.11")));
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.COMPANY, company.getId()))
                 .extracting(e -> e.getAction()).containsExactly("ATECO_ADD", "ATECO_ADD", "ATECO_REMOVE");

@@ -134,11 +134,15 @@ class UserLifecycleIT {
         // non accede più a NEXUS
         mockMvc.perform(get("/api/v1/me").header(USER, "operatore.cc")).andExpect(status().isForbidden());
 
-        // il ticket, ad appuntamento fissato, è tornato in coda: un collega lo riprende senza cambiare stato
+        // il ticket, ad appuntamento fissato, è tornato in coda: un collega lo riprende senza cambiare stato (un
+        // operatore: l'ADMIN non lavora la coda, US-118)
+        AppUser colleague = TestEntities.user("tutor.operatore", Set.of(Role.TUTOR, Role.CALL_CENTER));
+        colleague.setExternalId("00000000-0000-4000-8000-000000000005");
+        users.save(colleague);
         String ticketId = TsidMapper.toExternal(ticket.getId());
-        mockMvc.perform(get("/api/v1/tickets").param("view", "TO_TAKE").header(USER, "admin"))
+        mockMvc.perform(get("/api/v1/tickets").param("view", "TO_TAKE").header(USER, "tutor.operatore"))
                 .andExpect(jsonPath("$[*].id", hasItem(ticketId)));
-        mockMvc.perform(post("/api/v1/tickets/" + ticketId + "/take-charge").header(USER, "admin")
+        mockMvc.perform(post("/api/v1/tickets/" + ticketId + "/take-charge").header(USER, "tutor.operatore")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"version\": " + tickets.findById(ticket.getId()).orElseThrow().getVersion() + "}"))
                 .andExpect(status().isOk())
@@ -191,14 +195,15 @@ class UserLifecycleIT {
                 operator.getId()).getLast().getChanges().get("roles"))
                 .isEqualTo(Map.of("before", List.of("CALL_CENTER"), "after", List.of("TUTOR")));
 
-        // da Call Center ad ADMIN, o con il Tutor in più, i ticket in carico restano: si lavora ancora la coda
+        // con l'ADMIN in più i ticket in carico restano: è ancora Operatore; da solo ADMIN no, non lavora la coda (US-118)
         AppUser other = users.save(TestEntities.user("operatore.due", Role.CALL_CENTER));
         Ticket second = scenarios.appointmentTicket(actors.tutor2(), gol, scenarios.freeSlot(place, "Cuoco"), other);
-        changeRoles("admin", other, Role.ADMIN).andExpect(status().isOk());
-        changeRoles("admin", other, Role.TUTOR, Role.ADMIN)
+        changeRoles("admin", other, Role.CALL_CENTER, Role.ADMIN)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.roles", contains("TUTOR", "ADMIN")));
+                .andExpect(jsonPath("$.roles", contains("CALL_CENTER", "ADMIN")));
         assertThat(tickets.findById(second.getId()).orElseThrow().getAssignedCcOperator()).isEqualTo(other);
+        changeRoles("admin", other, Role.ADMIN).andExpect(status().isOk());
+        assertThat(tickets.findById(second.getId()).orElseThrow().getAssignedCcOperator()).isNull();
     }
 
     @Test

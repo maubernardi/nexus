@@ -196,7 +196,7 @@ class CompanyResourceIT {
 
         mockMvc.perform(get(API).param("search", "BIANCHI").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$.companies[*].name", contains("Panificio Bianchi")));
-        mockMvc.perform(get(API).param("search", "bianchi").param("includeInactive", "true").header(USER, "admin"))
+        mockMvc.perform(get(API).param("search", "bianchi").param("includeInactive", "true").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$.companies[*].name", contains("Bianchi Logistica", "Panificio Bianchi")));
         mockMvc.perform(get(API).param("search", "3333").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$.companies[*].name", contains("Officina Verdi")));
@@ -229,7 +229,7 @@ class CompanyResourceIT {
                 .andExpect(jsonPath("$.companies").isEmpty())
                 .andExpect(jsonPath("$.total").value(12));
         // senza indicazioni: la prima pagina da 25
-        mockMvc.perform(get(API).param("search", "paginata").header(USER, "admin"))
+        mockMvc.perform(get(API).param("search", "paginata").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.size").value(25))
                 .andExpect(jsonPath("$.companies", hasSize(12)));
@@ -259,7 +259,7 @@ class CompanyResourceIT {
                             .containsEntry("name", Map.of("before", "Officina Rossi", "after", "Officina Rossi S.r.l."));
                 });
 
-        mockMvc.perform(put(API + "/" + id).header(USER, "admin").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(put(API + "/" + id).header(USER, "operatore.cc").contentType(MediaType.APPLICATION_JSON)
                         .content(body("Altro nome", "12345678901", ", \"version\": 0")))
                 .andExpect(status().isConflict());
     }
@@ -813,7 +813,8 @@ class CompanyResourceIT {
                 .andExpect(jsonPath("$.companies[*].name", contains("Officina Rossi")));
         mockMvc.perform(get(API + "/directory").param("size", "7").header(USER, "tutor1"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get(API + "/directory").header(USER, "admin")).andExpect(status().isOk());
+        // l'ADMIN non lavora le aziende (US-118)
+        mockMvc.perform(get(API + "/directory").header(USER, "admin")).andExpect(status().isForbidden());
         mockMvc.perform(get(API + "/directory").header(USER, "operatore.cc")).andExpect(status().isForbidden());
     }
 

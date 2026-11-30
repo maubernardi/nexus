@@ -71,7 +71,7 @@ public class TicketResource {
     }
 
     @PostMapping("/{id}/take-charge")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Prende in carico una segnalazione dalla coda (409 se già presa o modificata)")
     public ResponseEntity<TicketListItemDTO> takeCharge(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(ticketService.takeCharge(id, body.version()));
@@ -92,14 +92,14 @@ public class TicketResource {
     }
 
     @GetMapping("/{id}/exclusions")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Aziende escluse per la segnalazione, con motivo")
     public ResponseEntity<List<CompanyExclusionDTO>> exclusions(@PathVariable String id) {
         return ResponseEntity.ok(ticketService.exclusions(id));
     }
 
     @PostMapping("/{id}/exclusions")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Esclude un'azienda per la segnalazione, con motivo: non compare più tra le compatibili")
     public ResponseEntity<List<CompanyExclusionDTO>> excludeCompany(@PathVariable String id,
             @RequestBody @Valid CompanyExclusionFormDTO body) {
@@ -107,7 +107,7 @@ public class TicketResource {
     }
 
     @PostMapping("/{id}/exclusions/{companyId}/removal")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Toglie l'esclusione di un'azienda, con motivo: torna tra le compatibili, l'esclusione resta tra le tolte")
     public ResponseEntity<List<CompanyExclusionDTO>> removeExclusion(@PathVariable String id,
             @PathVariable String companyId, @RequestBody @Valid CompanyExclusionRemovalDTO body) {
@@ -115,7 +115,7 @@ public class TicketResource {
     }
 
     @GetMapping("/{id}/compatible-job-slots")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Mansioni libere proponibili per la segnalazione, con filtri per zona e tipologia")
     public ResponseEntity<List<JobSlotMatchDTO>> compatibleJobSlots(@PathVariable String id,
             @RequestParam(required = false) String zoneId, @RequestParam(required = false) String jobCategoryId) {
@@ -123,21 +123,21 @@ public class TicketResource {
     }
 
     @PostMapping("/{id}/match")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Abbina una mansione e propone il beneficiario all'azienda (409 se la mansione non è più libera)")
     public ResponseEntity<TicketDetailDTO> match(@PathVariable String id, @RequestBody @Valid MatchRequestDTO body) {
         return ResponseEntity.ok(ticketService.match(id, body));
     }
 
     @PostMapping("/{id}/fast-track/approve")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Approva la corsia veloce: proposta all'azienda con la mansione dell'annuncio, annuncio archiviato")
     public ResponseEntity<TicketDetailDTO> approveFastTrack(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(ticketService.approveFastTrack(id, body.version()));
     }
 
     @PostMapping("/{id}/fast-track/reject")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Rifiuta la corsia veloce con il motivo: resta in lavorazione normale, l'annuncio torna candidabile")
     public ResponseEntity<TicketDetailDTO> rejectFastTrack(@PathVariable String id,
             @RequestBody @Valid FastTrackRejectDTO body) {
@@ -145,7 +145,7 @@ public class TicketResource {
     }
 
     @PostMapping("/{id}/take-over")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Sposta su di sé una segnalazione in carico a un collega")
     public ResponseEntity<TicketDetailDTO> takeOver(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(ticketService.takeOver(id, body.version()));
@@ -184,7 +184,7 @@ public class TicketResource {
     }
 
     @PostMapping("/{id}/category/approve")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Approva la nuova tipologia proposta dal Tutor: entra nel catalogo e la segnalazione va in coda")
     public ResponseEntity<TicketDetailDTO> approveCategory(@PathVariable String id,
             @RequestBody @Valid ApproveCategoryDTO body) {
@@ -192,7 +192,7 @@ public class TicketResource {
     }
 
     @PostMapping("/{id}/category/reject")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Respinge la nuova tipologia: si usa quella del catalogo indicata, con il motivo per il Tutor")
     public ResponseEntity<TicketDetailDTO> rejectCategory(@PathVariable String id,
             @RequestBody @Valid RejectCategoryDTO body) {

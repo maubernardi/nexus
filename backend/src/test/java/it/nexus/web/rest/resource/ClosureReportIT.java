@@ -218,9 +218,12 @@ class ClosureReportIT {
         assertThat(changes).contains("companyInteraction", "companyWelcome", "companyTraining")
                 .doesNotContain("Accoglienza", "companyReviewNote");
 
-        // la valutazione è dell'azienda del tirocinio: la vedono Call Center, ADMIN e Tutor, con il nome del Tutor
+        // la valutazione è dell'azienda del tirocinio: la vedono Call Center e Tutor, con il nome del Tutor; l'ADMIN non
+        // lavora le aziende (US-118)
         String companyId = TsidMapper.toExternal(place.company().getId());
-        for (String user : new String[] {"operatore.cc", "admin", "tutor2"}) {
+        mockMvc.perform(get("/api/v1/companies/" + companyId + "/reviews").header(USER, "admin"))
+                .andExpect(status().isForbidden());
+        for (String user : new String[] {"operatore.cc", "tutor2"}) {
             mockMvc.perform(get("/api/v1/companies/" + companyId + "/reviews").header(USER, user))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.average").value(closeTo(13 / 3.0, 0.001)))

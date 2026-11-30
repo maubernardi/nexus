@@ -482,7 +482,7 @@ Criteri di accettazione:
 Dipendenze: US-103, US-105
 
 #### US-118
-**L'Admin solo per l'amministrazione** · Must · 3 punti · R5 · ✅ Ready
+**L'Admin solo per l'amministrazione** · Must · 3 punti · R5 · 🔨 In corso (Sprint 21)
 
 Come **PO** voglio che il ruolo Admin serva solo all'amministrazione, e che chi lavora le segnalazioni abbia il ruolo
 Operatore, perché i ruoli ora si sommano e l'Admin non deve più essere un «super operatore» (PO, 30/11).
@@ -494,6 +494,12 @@ Criteri di accettazione:
   richieste di contatto, approvazione delle nuove tipologie. Il server lo controlla in ogni API.
 - **Migrazione**: chi oggi è Admin riceve anche il ruolo Operatore, così nessuno perde nulla (oggi un solo Admin, il PO).
 - Le prove di sicurezza coprono ogni API: un Admin senza il ruolo Operatore riceve `403` sulle funzioni del Call Center.
+- Fatto il 30/11:
+  - l'Admin consulta in sola lettura le segnalazioni (vista «Tutte», dettaglio, cronologia) e i beneficiari, e
+    corregge la sede di competenza;
+  - la migrazione è un passo del PO, unico Admin in produzione: si aggiunge Operatore da «Accesso e ruoli» (US-117);
+  - un test controlla che nessuna API sia riservata a «Call Center e Admin», tranne l'elenco dei progetti per i filtri;
+  - insieme c'è la correzione del PO: «Inserisci segnalazione» dopo la registrazione del beneficiario.
 
 Dipendenze: US-117
 

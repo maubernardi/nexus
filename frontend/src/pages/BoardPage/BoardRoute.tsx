@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
 import { useCurrentUser } from '@/config/hooks/useCurrentUser';
-import { hasGlobalVisibility } from '@/lib/roles';
+import { worksQueue } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { BoardPage } from '@/pages/BoardPage/BoardPage';
 import { TutorBoardPage } from '@/pages/TutorBoardPage/TutorBoardPage';
@@ -10,7 +10,7 @@ import { TutorBoardPage } from '@/pages/TutorBoardPage/TutorBoardPage';
 const TUTOR_VIEW = 'tutor';
 
 /**
- * `/bacheca`: consultazione per il Tutor (US-901), gestione per Call Center e ADMIN (US-902). Chi è insieme Tutor e
+ * `/bacheca`: consultazione per il Tutor (US-901), gestione per il Call Center (US-902, US-118). Chi è insieme Tutor e
  * Operatore (US-117) passa dall'una all'altra: gestisce gli annunci e candida i suoi beneficiari.
  */
 export const BoardRoute = () => {
@@ -18,7 +18,7 @@ export const BoardRoute = () => {
   const { data: user } = useCurrentUser();
   const [searchParams] = useSearchParams();
   const roles = user?.roles ?? [];
-  const manages = hasGlobalVisibility(roles);
+  const manages = worksQueue(roles);
   if (!manages) return <TutorBoardPage />;
   if (!roles.includes('TUTOR')) return <BoardPage />;
 

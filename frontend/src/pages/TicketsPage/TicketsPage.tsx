@@ -9,7 +9,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { apiError } from '@/config/api/errors';
 import type { TicketListItem, TicketListView } from '@/config/api/ticketApi';
 import { useCurrentUser } from '@/config/hooks/useCurrentUser';
-import { hasGlobalVisibility } from '@/lib/roles';
+import { hasGlobalVisibility, worksQueue } from '@/lib/roles';
 import { useMyProjects, useProjects } from '@/config/hooks/useReferenceData';
 import { useTakeCharge, useTicketList } from '@/config/hooks/useTickets';
 import { TICKET_STATUSES, type TicketStatus } from '@/lib/domainValues';
@@ -47,11 +47,13 @@ type Outcome = { kind: 'taken' | 'conflict' | 'error'; number: number; id: strin
 export const TicketsPage = () => {
   const { t } = useTranslation();
   const { data: user } = useCurrentUser();
-  // più ruoli insieme (US-117): le viste del Tutor e quelle del Call Center, una dopo l'altra
+  // più ruoli insieme (US-117): le viste del Tutor e quelle del Call Center, una dopo l'altra; l'ADMIN che non è
+  // Operatore consulta solo «Tutte», senza la coda (US-118)
   const roles = user?.roles ?? [];
   const isTutor = roles.includes('TUTOR');
   const seesAll = hasGlobalVisibility(roles);
-  const views = [...(isTutor || !seesAll ? TUTOR_VIEWS : []), ...(seesAll ? CC_VIEWS : [])];
+  const queue: TicketListView[] = worksQueue(roles) ? CC_VIEWS : seesAll ? ['ALL'] : [];
+  const views = [...(isTutor || !seesAll ? TUTOR_VIEWS : []), ...queue];
 
   const [searchParams, setSearchParams] = useSearchParams();
   const slug = searchParams.get(VIEW_PARAM);

@@ -130,14 +130,14 @@ export const routes: RouteObject[] = [
       { path: 'lavorazioni/:id', element: <LegacyWorkRedirect /> },
       {
         path: 'aziende',
-        // Call Center e ADMIN: anagrafica completa; Tutor: elenco in sola lettura (US-511)
+        // Call Center: anagrafica completa; Tutor: elenco in sola lettura (US-511); l'ADMIN no (US-118)
         element: <CompaniesRoute />,
         handle: { titleKey: 'pages.companies.title' } satisfies RouteHandle,
       },
       {
         path: 'aziende/nuova',
         element: (
-          <RoleRoute roles={['CALL_CENTER', 'ADMIN']}>
+          <RoleRoute roles={['CALL_CENTER']}>
             <CompanyNewPage />
           </RoleRoute>
         ),
@@ -145,7 +145,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'aziende/:id',
-        // Call Center e ADMIN: scheda modificabile; Tutor: in sola lettura, con le valutazioni (US-1104)
+        // Call Center: scheda modificabile; Tutor: in sola lettura, con le valutazioni (US-1104)
         element: <CompanyRoute />,
         handle: { titleKey: 'pages.companyEdit.title' } satisfies RouteHandle,
       },
@@ -181,7 +181,7 @@ export const routes: RouteObject[] = [
       {
         path: 'richieste-contatto/:id',
         element: (
-          <RoleRoute roles={['CALL_CENTER', 'ADMIN']}>
+          <RoleRoute roles={['CALL_CENTER']}>
             <ContactRequestPage />
           </RoleRoute>
         ),
@@ -190,7 +190,7 @@ export const routes: RouteObject[] = [
       {
         path: 'richieste-contatto',
         element: (
-          <RoleRoute roles={['CALL_CENTER', 'ADMIN']}>
+          <RoleRoute roles={['CALL_CENTER']}>
             <ContactRequestsPage />
           </RoleRoute>
         ),
@@ -199,7 +199,7 @@ export const routes: RouteObject[] = [
       {
         path: 'bacheca',
         element: (
-          <RoleRoute roles={['TUTOR', 'CALL_CENTER', 'ADMIN']}>
+          <RoleRoute roles={['TUTOR', 'CALL_CENTER']}>
             <BoardRoute />
           </RoleRoute>
         ),
@@ -217,7 +217,7 @@ export const routes: RouteObject[] = [
       {
         path: 'bacheca/:id',
         element: (
-          <RoleRoute roles={['CALL_CENTER', 'ADMIN']}>
+          <RoleRoute roles={['CALL_CENTER']}>
             <BoardPostPage />
           </RoleRoute>
         ),

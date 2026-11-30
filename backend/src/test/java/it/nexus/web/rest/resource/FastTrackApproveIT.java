@@ -167,7 +167,9 @@ class FastTrackApproveIT {
     void unaVoltaSola_versioneSuperata_eSoloIlCallCenter() throws Exception {
         approve("tutor1", version()).andExpect(status().isForbidden());
         approve("operatore.cc", version() + 3).andExpect(status().isConflict());
-        approve("admin", version()).andExpect(status().isOk());
+        // l'ADMIN non lavora la coda (US-118)
+        approve("admin", version()).andExpect(status().isForbidden());
+        approve("operatore.cc", version()).andExpect(status().isOk());
         approve("operatore.cc", version())
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("La segnalazione n. " + special.getNumber()

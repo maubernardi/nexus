@@ -86,7 +86,7 @@ Il documento si aggiorna a ogni storia consegnata: le prove nuove sono segnate c
 - [ ] **T-2.3 Nuovo beneficiario: registrazione**
   1. Compila: nome, cognome (annotali), anno 1998, genere, zona **Firenze Novoli**, una lingua con livello.
   2. Premi **Registra beneficiario**.
-  3. **Atteso:** "Beneficiario registrato", con i pulsanti "Segnala questo beneficiario", "Registra un altro
+  3. **Atteso:** "Beneficiario registrato", con i pulsanti "Inserisci segnalazione", "Registra un altro
      beneficiario", "Torna alla Home".
 
 - [ ] **T-2.4 I miei beneficiari: elenco e ricerca**
@@ -117,7 +117,7 @@ Il documento si aggiorna a ogni storia consegnata: le prove nuove sono segnate c
   2. **Atteso:** lo stesso beneficiario compare come "segnalazione n. … aperta" e non è selezionabile.
 
 - [ ] **T-3.3 Nuova tipologia di mansione**
-  1. Registra un secondo beneficiario (come in T-2.3) e da **Segnala questo beneficiario** apri il modulo.
+  1. Registra un secondo beneficiario (come in T-2.3) e da **Inserisci segnalazione** apri il modulo.
   2. Spunta **"La mansione non è nell'elenco: la descrivo io"** e scrivi "Fonico per eventi" → **Invia segnalazione**.
   3. **Atteso:** l'esito dice «In attesa di approvazione» e che entrerà in coda dopo la decisione del Call Center.
      Annota il numero (**segnalazione con tipologia nuova**).
@@ -2023,3 +2023,35 @@ l'Admin fa ancora anche il lavoro del Call Center: lo perde con US-118.
      **Atteso:** caselle, spiegazioni ed errori leggibili, nessuno scorrimento di lato.
   2. Come `admin`, da «Progetti» rendi Tutor Due coordinatore di GOL; poi entra come `tutor2`. **Atteso:** con sei voci
      il suo menu è a tendina anche sullo schermo largo; prima «Bacheca» finiva sotto le notifiche.
+
+## 46. L'Admin solo per l'amministrazione (Sprint 21)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Il ruolo Admin serve
+all'amministrazione; il lavoro del Call Center chiede il ruolo Operatore (PO, 30/11). Nei dati finti `admin` è solo
+Admin, `operatore.cc` solo Operatore, `tutor.operatore` Tutor e Operatore. Insieme c'è la correzione del PO sul pulsante
+dopo la registrazione del beneficiario.
+
+- [ ] **T-46.1 L'Admin che non è Operatore (US-118)**
+  1. Entra come `admin`. **Atteso:** nel menu Segnalazioni, Beneficiari e «Amministrazione» (Utenti, Cataloghi, Modelli
+     dei documenti, Testi dei messaggi, Calendario); niente Aziende, Bacheca, Richieste di contatto.
+  2. Guarda la Home. **Atteso:** la sola vista «Tutte», senza «Nuova segnalazione» né «Prendi in carico».
+  3. Apri una segnalazione in lavorazione, per esempio quella di «Demo Sei Beneficiaria». **Atteso:** dati e cronologia,
+     senza mansioni compatibili, esclusioni né altre azioni del Call Center.
+  4. Scrivi nella barra dell'indirizzo http://localhost:8090/aziende. **Atteso:** «Accesso non consentito».
+
+- [ ] **T-46.2 L'Admin che è anche Operatore (US-118)**
+  1. Come `admin`, apri «Accesso e ruoli» del tuo utente, spunta Operatore Call Center e salva; poi esci e rientra.
+     **Atteso:** nel menu tornano Aziende, Bacheca e Richieste di contatto (il menu è a tendina, le voci sono tante);
+     nella Home ci sono anche le viste della coda.
+  2. Prendi in carico una segnalazione da «Da prendere in carico». **Atteso:** riesce, come per un operatore.
+  3. Togliti di nuovo Operatore Call Center. **Atteso:** l'avviso che i ticket in carico torneranno in coda; salvato,
+     esci e rientra: la segnalazione presa al passo 2 è di nuovo in «Da prendere in carico» per `operatore.cc`.
+
+- [ ] **T-46.3 «Inserisci segnalazione» (correzione del PO, 30/11)**
+  1. Come `tutor1`, apri «Beneficiari», premi «Nuovo beneficiario», compila e registra. **Atteso:** «Beneficiario
+     registrato» con il pulsante «Inserisci segnalazione» (non più «Segnala questo beneficiario»), che apre il modulo
+     della segnalazione con il beneficiario già scelto.
+
+- [ ] **T-46.4 Smartphone e tema scuro (US-118)**
+  1. Come `admin`, apri Home e una segnalazione con la finestra stretta come uno smartphone e con il tema scuro (🌙).
+     **Atteso:** tutto leggibile, nessuno scorrimento di lato.

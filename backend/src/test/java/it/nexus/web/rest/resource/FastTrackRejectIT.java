@@ -158,7 +158,9 @@ class FastTrackRejectIT {
                 .andExpect(jsonPath("$.message").value("Prendi in carico la segnalazione n. " + unassigned.getNumber()
                         + " prima di decidere sulla corsia veloce"));
 
-        reject("admin", special, "Motivo").andExpect(status().isOk());
+        // l'ADMIN non lavora la coda (US-118)
+        reject("admin", special, "Motivo").andExpect(status().isForbidden());
+        reject("operatore.cc", special, "Motivo").andExpect(status().isOk());
         reject("operatore.cc", special, "Di nuovo")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("La segnalazione n. " + special.getNumber()
