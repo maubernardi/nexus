@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.domain.AbstractCreationAuditingEntity;
 import it.nexus.domain.CompanyAuditEvent;
+import it.nexus.domain.RemovedCompanyExclusion;
 import it.nexus.domain.Ticket;
 import it.nexus.domain.TicketCompanyBlacklist;
 import it.nexus.domain.dto.CompanyHistoryDTO;
@@ -20,6 +22,7 @@ import it.nexus.domain.enumeration.CompanyEventType;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.CompanyAuditEventRepository;
 import it.nexus.repository.CompanyRepository;
+import it.nexus.repository.RemovedCompanyExclusionRepository;
 import it.nexus.repository.TicketCompanyBlacklistRepository;
 import it.nexus.services.CompanyHistoryService;
 import it.nexus.services.UserDisplayNameService;
@@ -34,9 +37,13 @@ public class CompanyHistoryServiceImpl implements CompanyHistoryService {
     /** Tipo degli eventi che vengono dalle esclusioni dell'azienda per una segnalazione. */
     static final String EXCLUSION = "ESCLUSIONE";
 
+    /** Tipo degli eventi che vengono dalle esclusioni tolte (US-606). */
+    static final String EXCLUSION_REMOVED = "ESCLUSIONE_TOLTA";
+
     private final CompanyRepository companyRepository;
     private final CompanyAuditEventRepository eventRepository;
     private final TicketCompanyBlacklistRepository blacklistRepository;
+    private final RemovedCompanyExclusionRepository removedExclusionRepository;
     private final UserDisplayNameService userDisplayNameService;
 
     @Override
@@ -47,14 +54,24 @@ public class CompanyHistoryServiceImpl implements CompanyHistoryService {
                 .getId();
         List<CompanyAuditEvent> events = eventRepository.findWithTicketByCompanyId(id);
         List<TicketCompanyBlacklist> exclusions = blacklistRepository.findByIdCompanyId(id);
-        Map<String, String> names = userDisplayNameService.displayNames(
-                Stream.concat(events.stream(), exclusions.stream()).map(AbstractCreationAuditingEntity::getCreatedBy).toList());
+        List<RemovedCompanyExclusion> removed = removedExclusionRepository.findByCompanyId(id);
+        Map<String, String> names = userDisplayNameService.displayNames(Stream.of(
+                Stream.concat(events.stream(), exclusions.stream()).map(AbstractCreationAuditingEntity::getCreatedBy),
+                removed.stream().flatMap(x -> Stream.of(x.getExcludedBy(), x.getCreatedBy())))
+                .flatMap(Function.identity()).toList());
 
-        List<CompanyHistoryDTO.Event> items = Stream.concat(
+        // un'esclusione tolta conserva l'evento dell'esclusione e aggiunge quello della rimozione (US-606)
+        List<CompanyHistoryDTO.Event> items = Stream.of(
                 events.stream().map(e -> event(e.getCreatedAt(), e.getEventType(), e.getTicket(), describe(e),
                         names.get(e.getCreatedBy()))),
                 exclusions.stream().map(x -> event(x.getCreatedAt(), EXCLUSION, x.getTicket(), x.getReason(),
-                        names.get(x.getCreatedBy()))))
+                        names.get(x.getCreatedBy()))),
+                removed.stream().flatMap(x -> Stream.of(
+                        event(x.getExcludedAt(), EXCLUSION, x.getTicket(), x.getExclusionReason(),
+                                names.get(x.getExcludedBy())),
+                        event(x.getCreatedAt(), EXCLUSION_REMOVED, x.getTicket(), x.getReason(),
+                                names.get(x.getCreatedBy())))))
+                .flatMap(Function.identity())
                 .sorted(Comparator.comparing(CompanyHistoryDTO.Event::at).reversed())
                 .toList();
         return new CompanyHistoryDTO(summary(events), items);

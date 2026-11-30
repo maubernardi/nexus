@@ -47,6 +47,14 @@ describe('<CompanyHistorySection>', () => {
       summary: { ...empty.summary, proposals: 1 },
       events: [
         {
+          at: '2026-10-25T09:30:00Z',
+          type: 'ESCLUSIONE_TOLTA',
+          ticketId: 'T7',
+          ticketNumber: 7,
+          detail: 'Ha ripreso ad assumere',
+          authorName: 'Anna Bianchi',
+        },
+        {
           at: '2026-10-20T09:30:00Z',
           type: 'ESCLUSIONE',
           ticketId: 'T7',
@@ -75,16 +83,19 @@ describe('<CompanyHistorySection>', () => {
     renderWithProviders(<CompanyHistorySection companyId="C1" />);
 
     const items = await screen.findAllByRole('listitem');
-    expect(items[0]).toHaveTextContent('Azienda esclusa – segnalazione n. 7');
-    expect(items[0]).toHaveTextContent('Orari non compatibili');
-    expect(within(items[0]).getByRole('link', { name: 'segnalazione n. 7' })).toHaveAttribute(
+    // l'esclusione tolta (US-606): la rimozione con il motivo, e l'esclusione resta
+    expect(items[0]).toHaveTextContent('Esclusione tolta – segnalazione n. 7');
+    expect(items[0]).toHaveTextContent('Ha ripreso ad assumere');
+    expect(items[1]).toHaveTextContent('Azienda esclusa – segnalazione n. 7');
+    expect(items[1]).toHaveTextContent('Orari non compatibili');
+    expect(within(items[1]).getByRole('link', { name: 'segnalazione n. 7' })).toHaveAttribute(
       'href',
       '/segnalazioni/T7',
     );
-    expect(items[1]).toHaveTextContent('Proposta inviata');
-    expect(items[1]).toHaveTextContent('«Magazziniere»');
+    expect(items[2]).toHaveTextContent('Proposta inviata');
+    expect(items[2]).toHaveTextContent('«Magazziniere»');
     // un tipo non ancora noto all'interfaccia si mostra con il suo codice
-    expect(items[2]).toHaveTextContent('NUOVO_TIPO');
+    expect(items[3]).toHaveTextContent('NUOVO_TIPO');
     await expectNoAxeViolations();
   });
 });

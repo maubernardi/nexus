@@ -67,6 +67,7 @@ export const COMPANY_EVENT_TYPES = [
   'TIROCINIO_AVVIATO',
   'TIROCINIO_CONCLUSO',
   'ESCLUSIONE',
+  'ESCLUSIONE_TOLTA',
 ] as const;
 
 /** Cause dell'appuntamento fallito (US-802); voci provvisorie. */

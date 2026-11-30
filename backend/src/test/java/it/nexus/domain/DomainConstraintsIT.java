@@ -65,6 +65,7 @@ import it.nexus.repository.JobCategoryRepository;
 import it.nexus.repository.JobSlotRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.StoredFileRepository;
+import it.nexus.repository.RemovedCompanyExclusionRepository;
 import it.nexus.repository.TicketCompanyBlacklistRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.UserProjectRepository;
@@ -103,6 +104,7 @@ class DomainConstraintsIT {
     @Autowired BeneficiaryRepository beneficiaries;
     @Autowired TicketRepository tickets;
     @Autowired TicketCompanyBlacklistRepository blacklist;
+    @Autowired RemovedCompanyExclusionRepository removedExclusions;
     @Autowired BoardPostRepository boardPosts;
     @Autowired CompanyAuditEventRepository auditEvents;
     @Autowired CompanyNoteRepository companyNotes;
@@ -484,6 +486,74 @@ class DomainConstraintsIT {
             em.clear();
             assertViolates("pk_ticket_company_blacklist",
                     () -> blacklist.saveAndFlush(new TicketCompanyBlacklist(t, g.company(), "seconda esclusione")));
+        }
+    }
+
+    /** Esclusioni tolte (US-606, V58): motivo obbligatorio, in sola aggiunta. */
+    @Nested
+    class EsclusioniTolte {
+
+        private Long removeExclusion() {
+            Graph g = fixtures.graph();
+            Ticket t = fixtures.ticket(g);
+            TicketCompanyBlacklist exclusion = blacklist.saveAndFlush(new TicketCompanyBlacklist(t, g.company(), "esclusa"));
+            RemovedCompanyExclusion removal = removedExclusions.save(new RemovedCompanyExclusion(exclusion, "tolta"));
+            em.flush();
+            return removal.getId();
+        }
+
+        private void insert(String reason, String excludedAt) {
+            Graph g = fixtures.graph();
+            Ticket t = fixtures.ticket(g);
+            jdbc.update("""
+                    INSERT INTO removed_company_exclusion (id, ticket_id, company_id, exclusion_reason, excluded_at,
+                      excluded_by, reason, created_at, created_by)
+                    VALUES (1, ?, ?, 'esclusa', %s, 'test', ?, now(), 'test')""".formatted(excludedAt),
+                    t.getId(), g.company().getId(), reason);
+        }
+
+        @Test
+        void registrataEConsultabile() {
+            Long id = removeExclusion();
+            Long ticketId = jdbc.queryForObject("SELECT ticket_id FROM removed_company_exclusion WHERE id = ?",
+                    Long.class, id);
+            em.clear();
+            assertThat(removedExclusions.findByTicketId(ticketId)).singleElement().satisfies(x -> {
+                assertThat(x.getReason()).isEqualTo("tolta");
+                assertThat(x.getExclusionReason()).isEqualTo("esclusa");
+                assertThat(x.getExcludedAt()).isNotNull();
+            });
+        }
+
+        @Test
+        void motivoVuoto() {
+            assertViolates("ck_removed_company_exclusion_reason", () -> insert("   ", "now()"));
+        }
+
+        @Test
+        void toltaPrimaDellEsclusione() {
+            assertViolates("ck_removed_company_exclusion_order", () -> insert("tolta", "now() + interval '1 hour'"));
+        }
+
+        @Test
+        void modificaRifiutata() {
+            Long id = removeExclusion();
+            assertViolates("removed_company_exclusion è in sola aggiunta",
+                    () -> jdbc.update("UPDATE removed_company_exclusion SET reason = 'manomesso' WHERE id = ?", id));
+        }
+
+        @Test
+        void cancellazioneRifiutata() {
+            Long id = removeExclusion();
+            assertViolates("removed_company_exclusion è in sola aggiunta",
+                    () -> jdbc.update("DELETE FROM removed_company_exclusion WHERE id = ?", id));
+        }
+
+        @Test
+        void svuotamentoRifiutato() {
+            removeExclusion();
+            assertViolates("removed_company_exclusion è in sola aggiunta",
+                    () -> jdbc.execute("TRUNCATE removed_company_exclusion"));
         }
     }
 

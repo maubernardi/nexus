@@ -23,6 +23,7 @@ import it.nexus.domain.dto.ApproveCategoryDTO;
 import it.nexus.domain.dto.ClosureReportFormDTO;
 import it.nexus.domain.dto.CompanyExclusionDTO;
 import it.nexus.domain.dto.CompanyExclusionFormDTO;
+import it.nexus.domain.dto.CompanyExclusionRemovalDTO;
 import it.nexus.domain.dto.JobSlotMatchDTO;
 import it.nexus.domain.dto.MatchRequestDTO;
 import it.nexus.domain.dto.ProposalRejectDTO;
@@ -103,6 +104,14 @@ public class TicketResource {
     public ResponseEntity<List<CompanyExclusionDTO>> excludeCompany(@PathVariable String id,
             @RequestBody @Valid CompanyExclusionFormDTO body) {
         return ResponseEntity.ok(ticketService.excludeCompany(id, body));
+    }
+
+    @PostMapping("/{id}/exclusions/{companyId}/removal")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @Operation(summary = "Toglie l'esclusione di un'azienda, con motivo: torna tra le compatibili, l'esclusione resta tra le tolte")
+    public ResponseEntity<List<CompanyExclusionDTO>> removeExclusion(@PathVariable String id,
+            @PathVariable String companyId, @RequestBody @Valid CompanyExclusionRemovalDTO body) {
+        return ResponseEntity.ok(ticketService.removeExclusion(id, companyId, body));
     }
 
     @GetMapping("/{id}/compatible-job-slots")

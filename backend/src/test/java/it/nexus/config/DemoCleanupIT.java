@@ -46,7 +46,7 @@ class DemoCleanupIT {
 
     /** Tabelle che la pulizia svuota. */
     private static final List<String> REMOVED = List.of("ticket", "board_post", "ticket_status_history",
-            "ticket_company_blacklist", "beneficiary", "beneficiary_language", "app_user", "user_project", "company",
+            "ticket_company_blacklist", "removed_company_exclusion", "beneficiary", "beneficiary_language", "app_user", "user_project", "company",
             "company_contact", "company_note", "company_audit_event", "job_slot", "contact_request",
             "contact_request_attempt");
 
@@ -78,11 +78,16 @@ class DemoCleanupIT {
                       file_id, created_at, created_by, updated_at, updated_by)
                     SELECT 903, 'CONVENZIONE', p.id, t.id, 'Convenzione di prova', 902, now(), 'prova', now(), 'prova'
                     FROM nexus.project p, nexus.internship_type t WHERE p.code = 'GOL' LIMIT 1;
+                    INSERT INTO nexus.removed_company_exclusion (id, ticket_id, company_id, exclusion_reason,
+                      excluded_at, excluded_by, reason, created_at, created_by)
+                    SELECT 960, ticket_id, company_id, reason, created_at, created_by, 'Tolta per prova', now(), 'prova'
+                    FROM nexus.ticket_company_blacklist LIMIT 1;
                     INSERT INTO nexus.audit_event (id, entity_type, entity_id, action, created_at, created_by)
                     SELECT 950 + row_number() OVER (), t, 1, 'CREATE', now(), 'prova'
                     FROM unnest(ARRAY['TICKET', 'BENEFICIARY', 'APP_USER', 'COMPANY', 'JOB_SLOT', 'BOARD_POST',
                       'PROJECT', 'CALENDAR']) t;
                     """);
+            assertThat(count(c, "removed_company_exclusion")).as("un'esclusione tolta").isPositive();
             assertThat(count(c, "ticket")).as("la demo ha le segnalazioni").isPositive();
             assertThat(count(c, "company")).as("la demo ha le aziende").isPositive();
             assertThat(count(c, "app_user")).as("la demo ha gli utenti").isPositive();

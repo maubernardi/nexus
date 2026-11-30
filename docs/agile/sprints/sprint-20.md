@@ -32,7 +32,7 @@ percorsi principali (A49).
 ## Come li faccio
 
 - Ogni storia: una change OpenSpec, una PR verso `main` (A45), il collaudo sul PC del PO prima del merge (EN-11).
-- Prossima migrazione: **V58**, probabilmente solo per US-606 (lo stato «tolta» delle esclusioni).
+- Migrazione **V58** per US-606: le esclusioni tolte in una tabella in sola aggiunta.
 - Le azioni senza punti stanno nel burndown (A50): qui la raccolta delle cose nuove (C).
 
 ## Per il PO

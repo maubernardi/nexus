@@ -23,6 +23,7 @@ import {
   rejectFastTrack,
   excludeCompany,
   fetchExclusions,
+  removeExclusion,
   fetchInternshipsToClose,
   appointmentFailed,
   appointmentSet,
@@ -301,6 +302,19 @@ export const useExcludeCompany = (): UseMutationResult<
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: excludeCompany,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: TICKETS_KEY }),
+  });
+};
+
+/** Rimozione di un'esclusione (US-606): si aggiornano esclusioni, compatibili e cronologia. */
+export const useRemoveExclusion = (): UseMutationResult<
+  CompanyExclusion[],
+  unknown,
+  { id: string; companyId: string; reason: string }
+> => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: removeExclusion,
     onSettled: () => queryClient.invalidateQueries({ queryKey: TICKETS_KEY }),
   });
 };

@@ -36,6 +36,7 @@ import it.nexus.domain.JobSlot;
 import it.nexus.domain.Project;
 import it.nexus.domain.ReferenceCodes;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.RemovedCompanyExclusion;
 import it.nexus.domain.TicketCompanyBlacklist;
 import it.nexus.domain.TicketStatusHistory;
 import it.nexus.domain.UserProject;
@@ -48,6 +49,7 @@ import it.nexus.domain.dto.ClosureReportDTO;
 import it.nexus.domain.dto.ClosureReportFormDTO;
 import it.nexus.domain.dto.CompanyExclusionDTO;
 import it.nexus.domain.dto.CompanyExclusionFormDTO;
+import it.nexus.domain.dto.CompanyExclusionRemovalDTO;
 import it.nexus.domain.dto.CompetenceSiteChangeDTO;
 import it.nexus.domain.dto.FastTrackRejectDTO;
 import it.nexus.domain.dto.InternshipTypeChangeDTO;
@@ -91,6 +93,7 @@ import it.nexus.repository.InternshipRepository;
 import it.nexus.repository.JobCategoryRepository;
 import it.nexus.repository.JobSlotRepository;
 import it.nexus.repository.ProjectRepository;
+import it.nexus.repository.RemovedCompanyExclusionRepository;
 import it.nexus.repository.TicketCompanyBlacklistRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.TicketSpecifications;
@@ -148,6 +151,7 @@ public class TicketServiceImpl implements TicketService {
     private final JobSlotRepository jobSlotRepository;
     private final JobSlotAssignments jobSlotAssignments;
     private final TicketCompanyBlacklistRepository blacklistRepository;
+    private final RemovedCompanyExclusionRepository removedExclusionRepository;
     private final CompanyRepository companyRepository;
     private final CompanyAuditEventRepository companyAuditEvents;
     private final AuditService auditService;
@@ -696,6 +700,11 @@ public class TicketServiceImpl implements TicketService {
                     .flatMap(companyRepository::findById)
                     .map(c -> "%s esclusa per questa segnalazione".formatted(c.getName()))
                     .orElse(null);
+            case "COMPANY_EXCLUSION_REMOVE" -> Optional
+                    .ofNullable(TsidMapper.toInternal(changed(event, "excludedCompanyId", "before")))
+                    .flatMap(companyRepository::findById)
+                    .map(c -> "%s di nuovo tra le compatibili di questa segnalazione".formatted(c.getName()))
+                    .orElse(null);
             case "APPOINTMENT_FAILED" -> Optional.ofNullable(changed(event, "cause", "after"))
                     .map(cause -> "Causa: " + AppointmentFailureCause.valueOf(cause).label()
                             + (changed(event, "boardRelaunch", "after") != null ? "; rilancio in bacheca richiesto" : ""))
@@ -1010,13 +1019,21 @@ public class TicketServiceImpl implements TicketService {
     @Override
     @Transactional(readOnly = true)
     public List<CompanyExclusionDTO> exclusions(String ticketId) {
-        List<TicketCompanyBlacklist> rows = blacklistRepository.findByIdTicketId(findTicket(ticketId).getId());
-        Map<String, String> names = userDisplayNameService.displayNames(
-                rows.stream().map(TicketCompanyBlacklist::getCreatedBy).toList());
-        return rows.stream()
-                .sorted(Comparator.comparing(TicketCompanyBlacklist::getCreatedAt))
-                .map(x -> new CompanyExclusionDTO(TsidMapper.toExternal(x.getCompany().getId()),
-                        x.getCompany().getName(), x.getReason(), x.getCreatedAt(), names.get(x.getCreatedBy())))
+        Long id = findTicket(ticketId).getId();
+        List<TicketCompanyBlacklist> active = blacklistRepository.findByIdTicketId(id);
+        List<RemovedCompanyExclusion> removed = removedExclusionRepository.findByTicketId(id);
+        Map<String, String> names = userDisplayNameService.displayNames(Stream.concat(
+                active.stream().map(TicketCompanyBlacklist::getCreatedBy),
+                removed.stream().flatMap(x -> Stream.of(x.getExcludedBy(), x.getCreatedBy()))).toList());
+        // attive e tolte insieme, in ordine di esclusione: un'azienda tolta ed esclusa di nuovo compare due volte
+        return Stream.concat(
+                active.stream().map(x -> new CompanyExclusionDTO(TsidMapper.toExternal(x.getCompany().getId()),
+                        x.getCompany().getName(), x.getReason(), x.getCreatedAt(), names.get(x.getCreatedBy()), null,
+                        null, null)),
+                removed.stream().map(x -> new CompanyExclusionDTO(TsidMapper.toExternal(x.getCompany().getId()),
+                        x.getCompany().getName(), x.getExclusionReason(), x.getExcludedAt(),
+                        names.get(x.getExcludedBy()), x.getCreatedAt(), names.get(x.getCreatedBy()), x.getReason())))
+                .sorted(Comparator.comparing(CompanyExclusionDTO::createdAt))
                 .toList();
     }
 
@@ -1038,6 +1055,31 @@ public class TicketServiceImpl implements TicketService {
         blacklistRepository.saveAndFlush(new TicketCompanyBlacklist(ticket, company, reason));
         auditService.record(AuditEntityType.TICKET, ticket.getId(), "COMPANY_EXCLUDE",
                 AuditChanges.of().value("excludedCompanyId", null, TsidMapper.toExternal(company.getId())), reason);
+        return exclusions(ticketId);
+    }
+
+    @Override
+    public List<CompanyExclusionDTO> removeExclusion(String ticketId, String companyId, CompanyExclusionRemovalDTO dto) {
+        Ticket ticket = findTicket(ticketId);
+        if (ticket.getStatus() != TicketStatus.IN_LAVORAZIONE && ticket.getStatus() != TicketStatus.RIAPERTO) {
+            throw new ConflictException("Si toglie un'esclusione solo su una segnalazione in lavorazione o riaperta");
+        }
+        requireTakenInCharge(ticket, "togliere un'esclusione");
+        Company company = Optional.ofNullable(TsidMapper.toInternal(companyId))
+                .flatMap(companyRepository::findById)
+                .orElseThrow(() -> new NotFoundException("Azienda non trovata"));
+        // la riga resta bloccata fino alla fine: se un collega la toglie insieme, il secondo non la trova più
+        TicketCompanyBlacklist exclusion = blacklistRepository
+                .lockById(new TicketCompanyBlacklist.Id(ticket.getId(), company.getId()))
+                .orElseThrow(() -> new ConflictException("%s non è esclusa per la segnalazione n. %d: ricarica la pagina",
+                        company.getName(), ticket.getNumber()));
+        String reason = dto.reason().strip();
+        // l'esclusione non si perde: passa tra quelle tolte, in sola aggiunta, e l'azienda torna tra le compatibili
+        removedExclusionRepository.save(new RemovedCompanyExclusion(exclusion, reason));
+        blacklistRepository.delete(exclusion);
+        blacklistRepository.flush();
+        auditService.record(AuditEntityType.TICKET, ticket.getId(), "COMPANY_EXCLUSION_REMOVE",
+                AuditChanges.of().value("excludedCompanyId", TsidMapper.toExternal(company.getId()), null), reason);
         return exclusions(ticketId);
     }
 
