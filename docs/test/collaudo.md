@@ -1897,7 +1897,10 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
 il Tutor della segnalazione, finché è in «Appuntamento»; è obbligatoria (PO, 30/11). Nei dati finti la segnalazione di
 «Demo Sette Beneficiario» (`tutor2`, POLIS) ha la proposta accolta.
 
-- [ ] **T-43.1 Nota in vigore e correzione (US-804)**
+> Nota (30/11): T-43.1 … T-43.4 riuscite dal PO sul suo PC, con il collaudo della PR #227 (`629a5b2`). Unita con la
+> #227 (`5b6c2ce`) e in produzione con il deploy `5b6c2ce`.
+
+- [x] **T-43.1 Nota in vigore e correzione (US-804)**
   1. Entra come `tutor2`, apri la segnalazione di «Demo Sette Beneficiario», premi «Appuntamento fissato», scrivi la nota
      «Giovedì alle 10» e conferma. **Atteso:** nella proposta all'azienda «Nota dell'appuntamento: Giovedì alle 10» e il
      pulsante «Correggi la nota dell'appuntamento».
@@ -1908,17 +1911,17 @@ il Tutor della segnalazione, finché è in «Appuntamento»; è obbligatoria (PO
   5. Guarda la cronologia. **Atteso:** «Appuntamento fissato» con la nota «Giovedì alle 10» e, dopo, «Nota
      dell'appuntamento corretta» con «Venerdì alle 11, chiedere di Paola» e il tuo nome.
 
-- [ ] **T-43.2 Chi la vede e chi no (US-804)**
+- [x] **T-43.2 Chi la vede e chi no (US-804)**
   1. Come `operatore.cc`, apri la stessa segnalazione. **Atteso:** la nota nuova nella proposta e in cronologia; nessun
      «Correggi la nota dell'appuntamento»; nessuna notifica nuova per la correzione.
   2. Come `admin`, apri la stessa segnalazione. **Atteso:** la nota, senza il comando.
 
-- [ ] **T-43.3 Due schede (US-804)**
+- [x] **T-43.3 Due schede (US-804)**
   1. Come `tutor2`, apri la segnalazione di «Demo Sette Beneficiario» in due schede e premi «Correggi la nota
      dell'appuntamento» in tutte e due. Nella prima salva «Lunedì alle 9»; nella seconda salva «Martedì alle 9».
      **Atteso:** nella seconda «La segnalazione n. … è cambiata nel frattempo: ricarica la pagina»; la nota resta
      «Lunedì alle 9».
 
-- [ ] **T-43.4 Smartphone e tema scuro (US-804)**
+- [x] **T-43.4 Smartphone e tema scuro (US-804)**
   1. Apri il modulo con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** nota, campo,
      suggerimento ed esito leggibili, nessuno scorrimento di lato.
