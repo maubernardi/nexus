@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -135,6 +136,30 @@ class TicketTakeChargeIT {
                             .containsEntry("status", Map.of("before", "NUOVA", "after", "IN_LAVORAZIONE"))
                             .containsKey("assignedCcOperatorId");
                 });
+    }
+
+    @Test
+    void tutorEOperatore_prendeInCaricoLaPropriaSegnalazione_eVedeLeVisteDiTuttiEDue() throws Exception {
+        // più ruoli insieme (US-117): chi è Tutor e Operatore lavora anche le segnalazioni che ha inviato (PO, 30/11)
+        AppUser both = users.save(TestEntities.user("tutor.operatore", Set.of(Role.TUTOR, Role.CALL_CENTER)));
+        both.setExternalId("00000000-0000-4000-8000-000000000005");
+        users.saveAndFlush(both);
+        Ticket own = tickets.saveAndFlush(TestEntities.ticket(both, nuova.getProject(),
+                beneficiaries.save(TestEntities.beneficiary(both, nuova.getBeneficiary().getResidenceZone())),
+                nuova.getRequestedJobCategory()));
+        String id = TsidMapper.toExternal(own.getId());
+
+        mockMvc.perform(get("/api/v1/tickets").param("view", "MINE").header(USER, "tutor.operatore"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", hasItem(id)));
+        mockMvc.perform(get("/api/v1/tickets").param("view", "TO_TAKE").header(USER, "tutor.operatore"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", hasItem(id)));
+        take("tutor.operatore", own, own.getVersion())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_LAVORAZIONE"));
+        mockMvc.perform(get("/api/v1/tickets").param("view", "ASSIGNED_TO_ME").header(USER, "tutor.operatore"))
+                .andExpect(jsonPath("$[*].id", hasItem(id)));
     }
 
     @Test

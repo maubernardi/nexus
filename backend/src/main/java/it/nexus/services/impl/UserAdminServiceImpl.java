@@ -3,6 +3,7 @@ package it.nexus.services.impl;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -97,7 +98,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     @Override
     public UserDTO updateProjects(String id, UserProjectsDTO dto) {
         AppUser user = findUser(id);
-        if (user.getRole() != Role.TUTOR) {
+        if (!user.hasRole(Role.TUTOR)) {
             throw new BadRequestException(
                     "Solo i Tutor hanno progetti assegnati: Call Center e ADMIN vedono già tutti i progetti");
         }
@@ -183,7 +184,7 @@ public class UserAdminServiceImpl implements UserAdminService {
         String externalId;
         try {
             externalId = identityProviderUsers.createUser(
-                    new NewIdentityUser(username, firstName, lastName, email, dto.role()));
+                    new NewIdentityUser(username, firstName, lastName, email, dto.roles()));
         } catch (IdentityProviderException e) {
             if (e.isUsernameTaken()) {
                 throw new FieldValidationException("username", "Username già usato da un account di accesso");
@@ -197,19 +198,19 @@ public class UserAdminServiceImpl implements UserAdminService {
         AppUser saved;
         try {
             saved = appUserRepository.saveAndFlush(
-                    new AppUser(externalId, username, firstName, lastName, email, phone, dto.role()));
+                    new AppUser(externalId, username, firstName, lastName, email, phone, dto.roles()));
         } catch (RuntimeException e) {
             undo(externalId);
             throw e;
         }
         auditService.record(AuditEntityType.APP_USER, saved.getId(), "CREATE", AuditChanges.of()
                 .value("username", null, username)
-                .value("role", null, dto.role().name())
+                .value("roles", null, names(saved.getRoles()))
                 .redacted("firstName")
                 .redacted("lastName")
                 .redacted("email")
                 .merge(phone == null ? null : AuditChanges.of().redacted("phone")), null);
-        log.info("Utente {} creato con il ruolo {}", saved, dto.role());
+        log.info("Utente {} creato con i ruoli {}", saved, saved.getRoles());
         return new UserCreatedDTO(toDto(saved, List.of()), invite(saved));
     }
 
@@ -366,6 +367,9 @@ public class UserAdminServiceImpl implements UserAdminService {
         }
         AuditChanges changes = AuditChanges.of().value("active", !active, active);
         if (!active) {
+            if (user.hasRole(Role.ADMIN)) {
+                requireAnotherActiveAdmin(user);
+            }
             requireNoOpenTickets(user, "disattivarlo");
             changes.merge(released(release(user)));
         }
@@ -387,39 +391,63 @@ public class UserAdminServiceImpl implements UserAdminService {
     }
 
     @Override
-    public UserDTO changeRole(String id, Role role) {
+    public UserDTO changeRoles(String id, Set<Role> roles) {
         AppUser user = findUser(id);
-        Role before = user.getRole();
-        if (before == role) {
+        Set<Role> before = user.getRoles();
+        Set<Role> after = EnumSet.copyOf(roles);
+        if (before.equals(after)) {
             return toDto(user, assignedProjects(user));
         }
-        if (isMe(user)) {
-            throw new BadRequestException("Non puoi cambiare il tuo ruolo: chiedi a un altro ADMIN");
+        boolean me = isMe(user);
+        if (before.contains(Role.ADMIN) && !after.contains(Role.ADMIN)) {
+            if (me) {
+                throw new BadRequestException("Non puoi toglierti il ruolo ADMIN: chiedi a un altro ADMIN");
+            }
+            requireAnotherActiveAdmin(user);
         }
-        requireNoOpenTickets(user, "cambiargli il ruolo");
-        AuditChanges changes = AuditChanges.of().value("role", before.name(), role.name());
-        // un Tutor non lavora i ticket del Call Center: quelli in carico tornano in coda
-        if (role == Role.TUTOR) {
-            changes.merge(released(release(user)));
-        }
-        // il coordinamento è un permesso in più del Tutor (US-112): con un altro ruolo non resta in sospeso
-        if (before == Role.TUTOR) {
+        AuditChanges changes = AuditChanges.of().value("roles", names(before), names(after));
+        if (before.contains(Role.TUTOR) && !after.contains(Role.TUTOR)) {
+            requireNoOpenTickets(user, "togliergli il ruolo Tutor");
+            // il coordinamento è un permesso in più del Tutor (US-112): senza il ruolo non resta in sospeso
             List<UserProject> coordinated = userProjectRepository.findCoordinatedBy(user.getId());
             changes.value("coordinated", codes(coordinated, false), List.of());
             coordinated.forEach(up -> up.setCoordinator(false));
         }
-        user.setRole(role);
+        // chi non lavora più la coda (né Operatore né ADMIN) lascia liberi i ticket che aveva in carico
+        if (worksQueue(before) && !worksQueue(after)) {
+            changes.merge(released(release(user)));
+        }
+        user.setRoles(after);
         appUserRepository.saveAndFlush(user);
         auditService.record(AuditEntityType.APP_USER, user.getId(), "ROLE_CHANGE", changes, null);
         try {
-            identityProviderUsers.changeRole(user.getExternalId(), role);
+            identityProviderUsers.setRoles(user.getExternalId(), after);
         } catch (IdentityProviderException e) {
             throw new ServiceUnavailableException(
-                    "Non è stato possibile aggiornare l'account di accesso: il ruolo non è cambiato, riprova più tardi");
+                    "Non è stato possibile aggiornare l'account di accesso: i ruoli non sono cambiati, riprova più tardi");
         }
-        logoutQuietly(user);
-        log.info("Ruolo di {} cambiato: {} -> {}", user, before, role);
+        // per l'ADMIN stesso i ruoli nuovi valgono dal prossimo accesso: chiudergli la sessione lo butterebbe fuori
+        if (!me) {
+            logoutQuietly(user);
+        }
+        log.info("Ruoli di {} cambiati: {} -> {}", user, before, after);
         return toDto(user, assignedProjects(user));
+    }
+
+    private static boolean worksQueue(Set<Role> roles) {
+        return roles.contains(Role.CALL_CENTER) || roles.contains(Role.ADMIN);
+    }
+
+    /** Ruoli per l'audit, in ordine fisso. */
+    private static List<String> names(Set<Role> roles) {
+        return roles.stream().sorted().map(Role::name).toList();
+    }
+
+    /** In NEXUS resta sempre almeno un ADMIN attivo, per gestire gli utenti (US-117). */
+    private void requireAnotherActiveAdmin(AppUser user) {
+        if (appUserRepository.countActiveWithRoleOtherThan(Role.ADMIN.name(), user.getId()) == 0) {
+            throw new BadRequestException("È l'unico ADMIN attivo: prima dai il ruolo ADMIN a un altro utente");
+        }
     }
 
     private boolean isMe(AppUser user) {
@@ -481,7 +509,7 @@ public class UserAdminServiceImpl implements UserAdminService {
         List<UserProject> sorted = assignments.stream().sorted(Comparator.comparing(UserProject::getProject, BY_NAME))
                 .toList();
         return new UserDTO(TsidMapper.toExternal(user.getId()), user.getUsername(), user.getFirstName(),
-                user.getLastName(), user.getEmail(), user.getPhone(), user.getRole(), user.isActive(),
+                user.getLastName(), user.getEmail(), user.getPhone(), List.copyOf(user.getRoles()), user.isActive(),
                 sorted.stream().map(UserAdminServiceImpl::item).toList(),
                 sorted.stream().filter(UserProject::isCoordinator).map(UserAdminServiceImpl::item).toList());
     }

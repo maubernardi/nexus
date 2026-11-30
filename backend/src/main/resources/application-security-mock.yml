@@ -31,3 +31,10 @@ nexus:
           last-name: Nexus
           email: admin@nexus.local
           roles: [ADMIN]
+        # Tutor e Operatore insieme (US-117)
+        - id: 00000000-0000-4000-8000-000000000005
+          username: tutor.operatore
+          first-name: Tutor
+          last-name: Operatore
+          email: tutor.operatore@nexus.local
+          roles: [TUTOR, CALL_CENTER]

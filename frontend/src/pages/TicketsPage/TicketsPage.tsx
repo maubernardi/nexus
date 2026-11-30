@@ -9,6 +9,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { apiError } from '@/config/api/errors';
 import type { TicketListItem, TicketListView } from '@/config/api/ticketApi';
 import { useCurrentUser } from '@/config/hooks/useCurrentUser';
+import { hasGlobalVisibility } from '@/lib/roles';
 import { useMyProjects, useProjects } from '@/config/hooks/useReferenceData';
 import { useTakeCharge, useTicketList } from '@/config/hooks/useTickets';
 import { TICKET_STATUSES, type TicketStatus } from '@/lib/domainValues';
@@ -46,8 +47,11 @@ type Outcome = { kind: 'taken' | 'conflict' | 'error'; number: number; id: strin
 export const TicketsPage = () => {
   const { t } = useTranslation();
   const { data: user } = useCurrentUser();
-  const isTutor = (user?.roles.includes('TUTOR') ?? false) && !user?.roles.some((r) => r !== 'TUTOR');
-  const views = isTutor ? TUTOR_VIEWS : CC_VIEWS;
+  // più ruoli insieme (US-117): le viste del Tutor e quelle del Call Center, una dopo l'altra
+  const roles = user?.roles ?? [];
+  const isTutor = roles.includes('TUTOR');
+  const seesAll = hasGlobalVisibility(roles);
+  const views = [...(isTutor || !seesAll ? TUTOR_VIEWS : []), ...(seesAll ? CC_VIEWS : [])];
 
   const [searchParams, setSearchParams] = useSearchParams();
   const slug = searchParams.get(VIEW_PARAM);
@@ -60,9 +64,9 @@ export const TicketsPage = () => {
 
   // nessuna richiesta prima di conoscere il ruolo: un Tutor non deve chiedere viste o progetti del Call Center
   const userLoaded = user !== undefined;
-  const myProjects = useMyProjects(userLoaded && isTutor);
-  const allProjects = useProjects(userLoaded && !isTutor);
-  const projects = isTutor ? myProjects : allProjects;
+  const myProjects = useMyProjects(userLoaded && !seesAll);
+  const allProjects = useProjects(userLoaded && seesAll);
+  const projects = seesAll ? allProjects : myProjects;
   const list = useTicketList({ view, status, projectId: projectId || undefined }, userLoaded);
 
   const takeCharge = useTakeCharge();

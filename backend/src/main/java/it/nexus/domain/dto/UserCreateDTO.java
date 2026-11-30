@@ -1,8 +1,10 @@
 package it.nexus.domain.dto;
 
+import java.util.Set;
+
 import it.nexus.domain.enumeration.Role;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -22,5 +24,5 @@ public record UserCreateDTO(
         @Size(max = 30, message = "Massimo 30 caratteri")
         @Pattern(regexp = "^[0-9+ ()./-]*$", message = "Solo cifre, spazi e + ( ) . / -")
         String phone,
-        @NotNull(message = "Scegli il ruolo") Role role) {
+        @NotEmpty(message = "Scegli almeno un ruolo") Set<Role> roles) {
 }

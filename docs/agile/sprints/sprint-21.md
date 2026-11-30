@@ -1,6 +1,6 @@
 # Sprint 21 — 1 – 3 dicembre 2026
 
-**Stato:** 📋 pianificato il 30/11, parte il 01/12.
+**Stato:** 🔨 in corso dal 30/11 (US-117 iniziata la sera del planning).
 **Planning:** 30/11, dalla [review dello Sprint 20](sprint-20-review.md) (§8, §9).
 
 ## Obiettivo
@@ -11,7 +11,7 @@
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-117 | Più ruoli per lo stesso utente | 8 | ✅ Ready | — | — |
+| US-117 | Più ruoli per lo stesso utente | 8 | 🔨 In corso | `allow-multiple-user-roles` | — |
 | US-118 | L'Admin solo per l'amministrazione | 3 | ✅ Ready | — | — |
 
 Le due storie vengono dalla raccolta dello Sprint 20 (R5). US-119, il ruolo nello storico, viene dopo.

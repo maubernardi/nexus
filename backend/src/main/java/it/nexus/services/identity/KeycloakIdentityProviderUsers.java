@@ -3,9 +3,11 @@ package it.nexus.services.identity;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 import org.springframework.context.annotation.Profile;
@@ -112,22 +114,9 @@ public class KeycloakIdentityProviderUsers implements IdentityProviderUsers {
             return created;
         });
         try {
-            call("assegnazione del ruolo", token -> {
+            call("assegnazione dei ruoli", token -> {
                 // i ruoli assegnabili si leggono dall'utente: bastano view-users e manage-users, senza view-realm
-                List<Map<String, Object>> available = restClient.get()
-                        .uri(USER + "/role-mappings/realm/available", realm(), id)
-                        .headers(h -> h.setBearerAuth(token))
-                        .retrieve().body(JSON_ARRAY);
-                Map<String, Object> role = (available == null ? List.<Map<String, Object>>of() : available).stream()
-                        .filter(r -> user.role().name().equals(r.get("name")))
-                        .findFirst()
-                        .orElseThrow(() -> new IdentityProviderException(
-                                "Ruolo " + user.role() + " assente nel realm", Conflict.NONE, null));
-                restClient.post().uri(USER + "/role-mappings/realm", realm(), id)
-                        .headers(h -> h.setBearerAuth(token))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(List.of(Map.of("id", role.get("id"), "name", role.get("name"))))
-                        .retrieve().toBodilessEntity();
+                roleMappings(HttpMethod.POST, token, id, references(realmRoles(token, id, "/available"), user.roles()));
                 return null;
             });
         } catch (IdentityProviderException e) {
@@ -221,40 +210,51 @@ public class KeycloakIdentityProviderUsers implements IdentityProviderUsers {
     }
 
     @Override
-    public void changeRole(String externalId, Role role) {
-        call("cambio ruolo", token -> {
+    public void setRoles(String externalId, Set<Role> roles) {
+        call("cambio dei ruoli", token -> {
             List<Map<String, Object>> assigned = realmRoles(token, externalId, "");
+            // ruoli NEXUS da togliere; gli altri ruoli del realm (es. default-roles-nexus) restano
             List<Map<String, Object>> old = assigned.stream()
-                    .filter(r -> Role.fromName(String.valueOf(r.get("name"))).filter(x -> x != role).isPresent())
+                    .filter(r -> Role.fromName(String.valueOf(r.get("name"))).filter(x -> !roles.contains(x)).isPresent())
                     .map(KeycloakIdentityProviderUsers::reference)
                     .toList();
-            boolean alreadyThere = assigned.stream().anyMatch(r -> role.name().equals(r.get("name")));
-            Map<String, Object> added = null;
-            if (!alreadyThere) {
-                added = realmRoles(token, externalId, "/available").stream()
-                        .filter(r -> role.name().equals(r.get("name")))
-                        .findFirst().map(KeycloakIdentityProviderUsers::reference)
-                        .orElseThrow(() -> new IdentityProviderException(
-                                "Ruolo " + role + " assente nel realm", Conflict.NONE, null));
-                roleMappings(HttpMethod.POST, token, externalId, List.of(added));
+            Set<Role> missing = EnumSet.noneOf(Role.class);
+            missing.addAll(roles);
+            assigned.forEach(r -> Role.fromName(String.valueOf(r.get("name"))).ifPresent(missing::remove));
+            List<Map<String, Object>> added = missing.isEmpty() ? List.of()
+                    : references(realmRoles(token, externalId, "/available"), missing);
+            if (!added.isEmpty()) {
+                roleMappings(HttpMethod.POST, token, externalId, added);
             }
             if (!old.isEmpty()) {
                 try {
                     roleMappings(HttpMethod.DELETE, token, externalId, old);
                 } catch (RestClientException e) {
-                    // il vecchio ruolo non si toglie: si ritira il nuovo, l'account resta com'era
-                    Optional.ofNullable(added).ifPresent(r -> {
+                    // i vecchi ruoli non si tolgono: si ritirano i nuovi, l'account resta com'era
+                    if (!added.isEmpty()) {
                         try {
-                            roleMappings(HttpMethod.DELETE, token, externalId, List.of(r));
+                            roleMappings(HttpMethod.DELETE, token, externalId, added);
                         } catch (RestClientException ignored) {
-                            log.error("Utente Keycloak {} con due ruoli NEXUS: va sistemato dalla console", externalId);
+                            log.error("Utente Keycloak {} con ruoli NEXUS in più: va sistemato dalla console", externalId);
                         }
-                    });
+                    }
                     throw e;
                 }
             }
             return null;
         });
+    }
+
+    /** Riferimenti ai ruoli {@code wanted} tra quelli {@code available}; un ruolo assente nel realm è un errore. */
+    private static List<Map<String, Object>> references(List<Map<String, Object>> available, Set<Role> wanted) {
+        List<Map<String, Object>> found = new ArrayList<>();
+        for (Role role : EnumSet.copyOf(wanted)) {
+            found.add(available.stream().filter(r -> role.name().equals(r.get("name"))).findFirst()
+                    .map(KeycloakIdentityProviderUsers::reference)
+                    .orElseThrow(() -> new IdentityProviderException(
+                            "Ruolo " + role + " assente nel realm", Conflict.NONE, null)));
+        }
+        return found;
     }
 
     @Override

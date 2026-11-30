@@ -27,7 +27,7 @@ const operator: AdminUser = {
   firstName: 'Anna',
   lastName: 'Verdi',
   email: 'anna@example.org',
-  role: 'CALL_CENTER',
+  roles: ['CALL_CENTER'],
   active: true,
   projects: [],
 };

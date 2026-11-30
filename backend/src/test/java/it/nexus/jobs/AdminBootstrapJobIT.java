@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,7 +65,7 @@ class AdminBootstrapJobIT {
         admin.setLastName("Rossi");
         admin.setEmail("Mario.Rossi@Example.org");
         // come dopo la pulizia: nessun ADMIN (le modifiche si annullano alla fine del test)
-        users.findAll().stream().filter(u -> u.getRole() == Role.ADMIN).forEach(u -> u.setRole(Role.TUTOR));
+        users.findAll().stream().filter(u -> u.hasRole(Role.ADMIN)).forEach(u -> u.setRoles(Set.of(Role.TUTOR)));
         users.flush();
         when(identityProvider.createUser(any())).thenReturn(KC_ID);
     }
@@ -82,10 +83,10 @@ class AdminBootstrapJobIT {
         assertThat(job.createIfMissing()).isTrue();
 
         verify(identityProvider).createUser(
-                new NewIdentityUser("mario.rossi", "Mario", "Rossi", "mario.rossi@example.org", Role.ADMIN));
+                new NewIdentityUser("mario.rossi", "Mario", "Rossi", "mario.rossi@example.org", Set.of(Role.ADMIN)));
         verify(identityProvider).sendPasswordSetupEmail(eq(KC_ID), eq(Duration.ofDays(3)), anyString());
         AppUser created = users.findByUsername("mario.rossi").orElseThrow();
-        assertThat(created.getRole()).isEqualTo(Role.ADMIN);
+        assertThat(created.getRoles()).containsExactly(Role.ADMIN);
         assertThat(created.getExternalId()).isEqualTo(KC_ID);
         List<AuditEvent> events = audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.APP_USER,
                 created.getId());

@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -112,7 +113,7 @@ class KeycloakIdentityProviderUsersIT {
     void nuovoUtente_conIlRuoloScelto_eCancellabile() {
         KeycloakIdentityProviderUsers users = users(DEV_SECRET);
         String id = users.createUser(new NewIdentityUser("mario.rossi", "Mario", "Rossi", "mario.rossi@example.org",
-                Role.CALL_CENTER));
+                Set.of(Role.CALL_CENTER)));
 
         assertThat(readUser(id)).containsEntry("username", "mario.rossi")
                 .containsEntry("email", "mario.rossi@example.org")
@@ -128,11 +129,11 @@ class KeycloakIdentityProviderUsersIT {
     void nuovoUtente_usernameOEmailGiaUsati_rifiutatiConIlMotivo() {
         KeycloakIdentityProviderUsers users = users(DEV_SECRET);
         assertThatThrownBy(() -> users.createUser(
-                new NewIdentityUser("tutor1", "Altro", "Tutor", "altro@example.org", Role.TUTOR)))
+                new NewIdentityUser("tutor1", "Altro", "Tutor", "altro@example.org", Set.of(Role.TUTOR))))
                 .isInstanceOfSatisfying(IdentityProviderException.class,
                         e -> assertThat(e.isUsernameTaken()).isTrue());
         assertThatThrownBy(() -> users.createUser(
-                new NewIdentityUser("altro.tutor", "Altro", "Tutor", "admin@nexus.local", Role.TUTOR)))
+                new NewIdentityUser("altro.tutor", "Altro", "Tutor", "admin@nexus.local", Set.of(Role.TUTOR))))
                 .isInstanceOfSatisfying(IdentityProviderException.class, e -> assertThat(e.isEmailTaken()).isTrue());
     }
 
@@ -141,7 +142,7 @@ class KeycloakIdentityProviderUsersIT {
         // US-116: lo username si corregge solo con «Edit username» del realm (infra/keycloak/nexus-realm.json)
         KeycloakIdentityProviderUsers users = users(DEV_SECRET);
         String id = users.createUser(new NewIdentityUser("mario.rosi", "Mario", "Rosi", "mario.rosi@example.org",
-                Role.TUTOR));
+                Set.of(Role.TUTOR)));
 
         users.updateDetails(id, new IdentityUserDetails("mario.rossi", "Mario", "Rossi", "mario.rossi@example.org"));
 
@@ -159,7 +160,7 @@ class KeycloakIdentityProviderUsersIT {
     void correzioneDeiDati_usernameOEmailGiaUsati_rifiutatiConIlMotivo() {
         KeycloakIdentityProviderUsers users = users(DEV_SECRET);
         String id = users.createUser(new NewIdentityUser("da.correggere", "Da", "Correggere",
-                "da.correggere@example.org", Role.TUTOR));
+                "da.correggere@example.org", Set.of(Role.TUTOR)));
 
         assertThatThrownBy(() -> users.updateDetails(id,
                 new IdentityUserDetails("tutor1", "Da", "Correggere", "da.correggere@example.org")))
@@ -177,7 +178,7 @@ class KeycloakIdentityProviderUsersIT {
     void password_soloDopoCheLUtenteLHaImpostata() {
         KeycloakIdentityProviderUsers users = users(DEV_SECRET);
         String id = users.createUser(new NewIdentityUser("senza.password", "Senza", "Password",
-                "senza.password@example.org", Role.TUTOR));
+                "senza.password@example.org", Set.of(Role.TUTOR)));
 
         assertThat(users.hasPassword(id)).isFalse();
         assertThat(users.hasPassword(TUTOR2)).isTrue();
@@ -188,17 +189,17 @@ class KeycloakIdentityProviderUsersIT {
     void emailPerLaPassword_senzaServerDiPostaNelRealm_errore() {
         KeycloakIdentityProviderUsers users = users(DEV_SECRET);
         String id = users.createUser(new NewIdentityUser("senza.posta", "Senza", "Posta", "senza.posta@example.org",
-                Role.TUTOR));
+                Set.of(Role.TUTOR)));
         assertThatThrownBy(() -> users.sendPasswordSetupEmail(id, Duration.ofDays(3), "http://localhost:5173/"))
                 .isInstanceOf(IdentityProviderException.class);
         users.deleteUser(id);
     }
 
     @Test
-    void disattivazione_cambioRuolo_eChiusuraDelleSessioni() {
+    void disattivazione_cambioDeiRuoli_eChiusuraDelleSessioni() {
         KeycloakIdentityProviderUsers users = users(DEV_SECRET);
         String id = users.createUser(new NewIdentityUser("da.cambiare", "Da", "Cambiare", "da.cambiare@example.org",
-                Role.TUTOR));
+                Set.of(Role.TUTOR)));
         List<String> others = realmRoles(id).stream().filter(r -> Role.fromName(r).isEmpty()).toList();
 
         users.setEnabled(id, false);
@@ -206,12 +207,19 @@ class KeycloakIdentityProviderUsersIT {
         users.setEnabled(id, true);
         assertThat(readUser(id)).containsEntry("enabled", true);
 
-        users.changeRole(id, Role.CALL_CENTER);
-        // il ruolo NEXUS si sostituisce, gli altri ruoli del realm restano
+        users.setRoles(id, Set.of(Role.CALL_CENTER));
+        // i ruoli NEXUS si sostituiscono, gli altri ruoli del realm restano
         assertThat(realmRoles(id)).contains("CALL_CENTER").doesNotContain("TUTOR", "ADMIN")
                 .containsAll(others);
-        users.changeRole(id, Role.CALL_CENTER);
+        users.setRoles(id, Set.of(Role.CALL_CENTER));
         assertThat(realmRoles(id)).filteredOn(r -> Role.fromName(r).isPresent()).containsExactly("CALL_CENTER");
+        // più ruoli insieme (US-117): si aggiungono e si tolgono solo quelli che cambiano
+        users.setRoles(id, Set.of(Role.TUTOR, Role.CALL_CENTER, Role.ADMIN));
+        assertThat(realmRoles(id)).filteredOn(r -> Role.fromName(r).isPresent())
+                .containsExactlyInAnyOrder("TUTOR", "CALL_CENTER", "ADMIN");
+        users.setRoles(id, Set.of(Role.TUTOR));
+        assertThat(realmRoles(id)).filteredOn(r -> Role.fromName(r).isPresent()).containsExactly("TUTOR");
+        assertThat(realmRoles(id)).containsAll(others);
 
         users.logout(id);
         users.deleteUser(id);

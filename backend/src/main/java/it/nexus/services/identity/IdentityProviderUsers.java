@@ -2,6 +2,7 @@ package it.nexus.services.identity;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 
 import it.nexus.domain.enumeration.Role;
 
@@ -51,10 +52,11 @@ public interface IdentityProviderUsers {
     void setEnabled(String externalId, boolean enabled);
 
     /**
-     * Sostituisce il ruolo NEXUS dell'account ({@code TUTOR|CALL_CENTER|ADMIN}) con quello indicato; gli altri ruoli del
-     * realm restano (US-105). Se il vecchio ruolo non si toglie, il nuovo si ritira: o tutto o niente.
+     * Sostituisce i ruoli NEXUS dell'account ({@code TUTOR|CALL_CENTER|ADMIN}) con quelli indicati: aggiunge quelli che
+     * mancano e toglie quelli in più; gli altri ruoli del realm restano (US-105, US-117). Se i vecchi non si tolgono, i
+     * nuovi si ritirano: o tutto o niente.
      */
-    void changeRole(String externalId, Role role);
+    void setRoles(String externalId, Set<Role> roles);
 
     /** Chiude le sessioni aperte: al prossimo accesso valgono stato e ruolo nuovi (US-105). */
     void logout(String externalId);

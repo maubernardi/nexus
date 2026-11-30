@@ -69,7 +69,9 @@ export const ProfilePage = () => {
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
           <dt className="font-medium">{t('profile.name')}</dt>
           <dd>{fullName}</dd>
-          <dt className="font-medium">{t('profile.role')}</dt>
+          <dt className="font-medium">
+            {t((user?.roles.length ?? 0) > 1 ? 'profile.roles' : 'profile.role')}
+          </dt>
           <dd>{user?.roles.map((r) => t(`roles.${r}`)).join(', ')}</dd>
           <dt className="font-medium">{t('profile.email')}</dt>
           <dd className="break-all">

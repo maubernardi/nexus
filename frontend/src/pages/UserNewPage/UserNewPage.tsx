@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useForm, type FieldPath } from 'react-hook-form';
+import { Controller, useForm, type FieldPath } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
 import { apiError } from '@/config/api/errors';
 import type { NewUserForm } from '@/config/api/userAdminApi';
 import type { Role } from '@/config/auth/types';
@@ -14,6 +13,7 @@ import { useErrorSummaryFocus } from '@/hooks/useErrorSummaryFocus';
 import { suggestUsername } from '@/lib/username';
 import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorSummary';
 import { FormField } from '@/molecules/FormField/FormField';
+import { RolesFieldset } from '@/molecules/RolesFieldset/RolesFieldset';
 import type { UsersPageState } from '@/pages/UsersPage/UsersPage';
 import { BackLink } from '@/molecules/BackLink/BackLink';
 import { PageHeader } from '@/molecules/PageHeader/PageHeader';
@@ -24,11 +24,10 @@ type Values = {
   username: string;
   email: string;
   phone: string;
-  role: '' | Role;
+  roles: Role[];
 };
 
-const FIELDS = ['firstName', 'lastName', 'username', 'email', 'phone', 'role'] as const;
-const ROLES: readonly Role[] = ['TUTOR', 'CALL_CENTER', 'ADMIN'];
+const FIELDS = ['firstName', 'lastName', 'username', 'email', 'phone', 'roles'] as const;
 const USERNAME_PATTERN = /^\s*[A-Za-z0-9]+([._-][A-Za-z0-9]+)*\s*$/;
 const EMAIL_PATTERN = /^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$/;
 
@@ -49,9 +48,10 @@ export const UserNewPage = () => {
     setError,
     getValues,
     setValue,
+    control,
     formState: { errors, isSubmitting, submitCount },
   } = useForm<Values>({
-    defaultValues: { firstName: '', lastName: '', username: '', email: '', phone: '', role: '' },
+    defaultValues: { firstName: '', lastName: '', username: '', email: '', phone: '', roles: [] },
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     shouldFocusError: false,
@@ -82,7 +82,7 @@ export const UserNewPage = () => {
       username: v.username.trim(),
       email: v.email.trim(),
       phone: v.phone.trim() || null,
-      role: v.role as Role,
+      roles: v.roles,
     };
     try {
       const result = await create.mutateAsync(payload);
@@ -220,23 +220,23 @@ export const UserNewPage = () => {
               />
             )}
           </FormField>
-          <FormField
-            id={fieldId('role')}
-            label={t('users.fields.role')}
-            required
-            error={errors.role?.message}
-          >
-            {(p) => (
-              <NativeSelect {...p} {...register('role', { required })}>
-                <option value="">{t('form.select')}</option>
-                {ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {t(`roles.${r}`)}
-                  </option>
-                ))}
-              </NativeSelect>
+          <Controller
+            name="roles"
+            control={control}
+            rules={{ validate: (roles) => roles.length > 0 || t('users.errors.roles') }}
+            render={({ field }) => (
+              <RolesFieldset
+                id={fieldId('roles')}
+                ref={field.ref}
+                legend={t('users.fields.roles')}
+                hint={t('users.rolesHint')}
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.roles?.message}
+                className="md:col-span-2"
+              />
             )}
-          </FormField>
+          />
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" size="lg" disabled={isSubmitting}>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import type { CurrentUser } from '@/config/auth/types';
+import { sortRoles } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
 type UserIdentityProps = {
@@ -12,11 +13,12 @@ type UserIdentityProps = {
   className?: string;
 };
 
-/** Nome e ruolo dell'utente collegato, per fondi brand (intestazione e menu mobile). */
+/** Nome e ruoli dell'utente collegato, per fondi brand (intestazione e menu mobile). */
 export const UserIdentity = ({ user, linkToProfile = false, className }: UserIdentityProps) => {
   const { t } = useTranslation();
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username;
-  const primaryRole = user.roles[0];
+  // più ruoli insieme (US-117): tutti, nell'ordine fisso
+  const roles = sortRoles(user.roles);
 
   const content = (
     <>
@@ -24,10 +26,10 @@ export const UserIdentity = ({ user, linkToProfile = false, className }: UserIde
       <span className="sr-only">{linkToProfile ? t('user.profile') : t('user.loggedAs')}: </span>
       <span className="flex flex-col leading-tight">
         <span className={cn('font-medium', linkToProfile && 'underline underline-offset-4')}>{fullName}</span>
-        {primaryRole && (
+        {roles.length > 0 && (
           <span className="text-xs text-gold">
-            <span className="sr-only">{t('user.role')}: </span>
-            {t(`roles.${primaryRole}`)}
+            <span className="sr-only">{t(roles.length > 1 ? 'user.roles' : 'user.role')}: </span>
+            {roles.length > 1 ? roles.map((r) => t(`rolesShort.${r}`)).join(' · ') : t(`roles.${roles[0]}`)}
           </span>
         )}
       </span>

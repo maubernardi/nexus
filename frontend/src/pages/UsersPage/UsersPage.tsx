@@ -136,7 +136,7 @@ export const UsersPage = () => {
                   {t('users.fields.email')}
                 </th>
                 <th scope="col" className={th}>
-                  {t('users.fields.role')}
+                  {t('users.fields.roles')}
                 </th>
                 <th scope="col" className={th}>
                   {t('users.fields.projects')}
@@ -159,9 +159,9 @@ export const UsersPage = () => {
                     </th>
                     <td className={td}>{u.username}</td>
                     <td className={`${td} min-w-48 break-all`}>{u.email}</td>
-                    <td className={td}>{t(`roles.${u.role}`)}</td>
+                    <td className={td}>{u.roles.map((r) => t(`roles.${r}`)).join(', ')}</td>
                     <td className={td}>
-                      {u.role !== 'TUTOR'
+                      {!u.roles.includes('TUTOR')
                         ? t('users.projects.all')
                         : u.projects.length > 0
                           ? u.projects
@@ -195,7 +195,7 @@ export const UsersPage = () => {
                             {t('accessLog.edit')}
                           </Link>
                         </Button>
-                        {u.role === 'TUTOR' && (
+                        {u.roles.includes('TUTOR') && (
                           <>
                             <Button asChild variant="outline" size="sm">
                               <Link

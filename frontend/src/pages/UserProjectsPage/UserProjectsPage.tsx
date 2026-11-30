@@ -51,9 +51,9 @@ export const UserProjectsPage = () => {
         </div>
       ) : !user.data || !catalog.data ? (
         <p>{t('common.loading')}</p>
-      ) : user.data.role !== 'TUTOR' ? (
+      ) : !user.data.roles.includes('TUTOR') ? (
         <>
-          <p>{t('users.projects.notTutor', { role: t(`roles.${user.data.role}`) })}</p>
+          <p>{t('users.projects.notTutor')}</p>
         </>
       ) : (
         <ProjectsForm user={user.data} catalog={catalog.data} />

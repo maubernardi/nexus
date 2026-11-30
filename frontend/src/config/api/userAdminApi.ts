@@ -13,7 +13,8 @@ export type AdminUser = {
   lastName: string;
   email: string;
   phone?: string;
-  role: Role;
+  /** Uno o più ruoli, in ordine fisso (US-117). */
+  roles: Role[];
   active: boolean;
   projects: ReferenceItem[];
   /** Progetti che il Tutor coordina (US-112). */
@@ -26,7 +27,7 @@ export type NewUserForm = {
   lastName: string;
   email: string;
   phone: string | null;
-  role: Role;
+  roles: Role[];
 };
 
 /** `invitationSent` falso: l'email per la password non è partita, si reinvia dall'elenco. */
@@ -90,8 +91,9 @@ export const setUserActive = async ({ id, active }: { id: string; active: boolea
   return data;
 };
 
-export const changeUserRole = async ({ id, role }: { id: string; role: Role }): Promise<AdminUser> => {
-  const { data } = await axiosInstance.put<AdminUser>(`${ENDPOINTS.users}/${id}/role`, { role });
+/** Ruoli dell'utente (US-117): sostituisce l'insieme, in NEXUS e in Keycloak. */
+export const changeUserRoles = async ({ id, roles }: { id: string; roles: Role[] }): Promise<AdminUser> => {
+  const { data } = await axiosInstance.put<AdminUser>(`${ENDPOINTS.users}/${id}/roles`, { roles });
   return data;
 };
 

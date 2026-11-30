@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-query';
 
 import {
-  changeUserRole,
+  changeUserRoles,
   createUser,
   fetchUser,
   fetchUserDetails,
@@ -80,8 +80,8 @@ const useUserMutation = <V>(
 export const useSetUserActive = (): UseMutationResult<AdminUser, unknown, { id: string; active: boolean }> =>
   useUserMutation((vars: { id: string; active: boolean }) => setUserActive(vars));
 
-export const useChangeUserRole = (): UseMutationResult<AdminUser, unknown, { id: string; role: Role }> =>
-  useUserMutation((vars: { id: string; role: Role }) => changeUserRole(vars));
+export const useChangeUserRoles = (): UseMutationResult<AdminUser, unknown, { id: string; roles: Role[] }> =>
+  useUserMutation((vars: { id: string; roles: Role[] }) => changeUserRoles(vars));
 
 /** Dati correggibili di un utente (US-116). */
 export const useUserDetails = (id: string): UseQueryResult<UserDetails> =>

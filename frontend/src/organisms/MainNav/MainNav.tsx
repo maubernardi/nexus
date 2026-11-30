@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Menu, Settings, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import type { Role } from '@/config/auth/types';
@@ -24,12 +24,11 @@ const linkClass = ({ isActive }: { isActive: boolean }): string =>
     isActive && 'font-semibold text-gold underline decoration-gold decoration-2 underline-offset-8',
   );
 
-const NavItemLink = ({ item, count = 0 }: { item: NavItem; count?: number }) => {
+const NavItemLink = ({ item, active, count = 0 }: { item: NavItem; active: boolean; count?: number }) => {
   const { t } = useTranslation();
   const Icon = item.icon;
   return (
-    // la voce resta attiva anche nelle pagine interne della sezione (es. scheda di un beneficiario)
-    <NavLink to={item.to} end={item.to === '/'} className={linkClass}>
+    <Link to={item.to} aria-current={active ? 'page' : undefined} className={linkClass({ isActive: active })}>
       <Icon aria-hidden="true" className="size-4" />
       {t(item.labelKey)}
       {count > 0 && (
@@ -45,9 +44,16 @@ const NavItemLink = ({ item, count = 0 }: { item: NavItem; count?: number }) => 
           <span className="sr-only">{t('nav.openContactRequests', { count })}</span>
         </>
       )}
-    </NavLink>
+    </Link>
   );
 };
+
+/** Voci che stanno in riga nell'intestazione, sottomenu «Amministrazione» compreso (misurate a 1366 px, 30/11). */
+const MAX_INLINE = 5;
+
+/** La voce attiva resta tale anche nelle pagine interne della sezione (es. scheda di un beneficiario). */
+const matches = (to: string, pathname: string): boolean =>
+  to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`);
 
 /**
  * Navigazione principale: lista orizzontale da desktop (da 1280 px), menu a scomparsa (disclosure) sotto. Da 1024 a
@@ -69,11 +75,23 @@ export const MainNav = ({ roles, coordinator = false, mobileHeader }: MainNavPro
   const adminToggleRef = useRef<HTMLButtonElement>(null);
   const adminRef = useRef<HTMLLIElement>(null);
 
-  const visible = NAV_ITEMS.filter(
+  // più ruoli insieme (US-117): ogni indirizzo una volta sola, con la prima voce che lo porta; due voci con la stessa
+  // etichetta (i beneficiari del Tutor e quelli di tutti) si distinguono
+  const allowed = NAV_ITEMS.filter(
     (item) =>
       (item.roles.length === 0 || item.roles.some((r) => roles.includes(r))) &&
       (!item.coordinatorOnly || coordinator),
+  ).filter((item, i, all) => all.findIndex((other) => other.to === item.to) === i);
+  const visible = allowed.map((item) =>
+    item.altLabelKey && allowed.some((other) => other !== item && other.labelKey === item.labelKey)
+      ? { ...item, labelKey: item.altLabelKey }
+      : item,
   );
+  // una sola voce attiva: quella con l'indirizzo più lungo che corrisponde alla pagina
+  const activeTo = visible
+    .map((item) => item.to)
+    .filter((to) => matches(to, location.pathname))
+    .sort((a, b) => b.length - a.length)[0];
   const items = visible.filter((item) => !item.admin);
   // il numero delle richieste di contatto lo chiede solo chi vede la voce (US-507)
   const openRequests = useOpenContactRequestCount(
@@ -81,6 +99,9 @@ export const MainNav = ({ roles, coordinator = false, mobileHeader }: MainNavPro
   ).data;
   const countOf = (item: NavItem): number => (item.count === 'openContactRequests' ? (openRequests ?? 0) : 0);
   const adminItems = visible.filter((item) => item.admin);
+  // oltre 5 voci in riga (con più ruoli insieme, US-117, o per il Tutor che coordina) non ci stanno accanto a notifiche,
+  // tema e utente: il menu resta a tendina anche sullo schermo largo
+  const compact = items.length + (adminItems.length > 0 ? 1 : 0) > MAX_INLINE;
   const adminActive = adminItems.some((item) => location.pathname.startsWith(item.to));
 
   // Escape chiude prima il sottomenu, poi il menu mobile, e riporta il focus sul suo pulsante
@@ -120,7 +141,7 @@ export const MainNav = ({ roles, coordinator = false, mobileHeader }: MainNavPro
         ref={toggleRef}
         variant="brand"
         size="icon-lg"
-        className="xl:hidden"
+        className={compact ? undefined : 'xl:hidden'}
         aria-expanded={isOpen}
         aria-controls={listId}
         aria-label={isOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
@@ -131,23 +152,29 @@ export const MainNav = ({ roles, coordinator = false, mobileHeader }: MainNavPro
       <div
         id={listId}
         className={cn(
-          'absolute inset-x-0 top-full flex-col gap-3 border-b-2 border-gold bg-brand p-4 shadow-md xl:static xl:flex xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none',
+          'absolute inset-x-0 top-full flex-col gap-3 border-b-2 border-gold bg-brand p-4 shadow-md',
+          !compact && 'xl:static xl:flex xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none',
           isOpen ? 'flex' : 'hidden',
         )}
       >
         {mobileHeader && (
           <div className="border-b border-brand-foreground/20 pb-3 xl:hidden">{mobileHeader}</div>
         )}
-        <ul className="flex flex-col gap-1 xl:flex-row">
+        <ul className={cn('flex flex-col gap-1', !compact && 'xl:flex-row')}>
           {items.map((item) => (
             <li key={item.to}>
-              <NavItemLink item={item} count={countOf(item)} />
+              <NavItemLink item={item} active={item.to === activeTo} count={countOf(item)} />
             </li>
           ))}
           {adminItems.length > 0 && (
-            <li ref={adminRef} className="xl:relative">
+            <li ref={adminRef} className={compact ? undefined : 'xl:relative'}>
               {/* nel menu mobile il gruppo è sempre aperto: il titolo è solo testo */}
-              <span className="flex min-h-11 items-center gap-2 px-3 text-xs font-semibold tracking-wide text-gold uppercase xl:hidden">
+              <span
+                className={cn(
+                  'flex min-h-11 items-center gap-2 px-3 text-xs font-semibold tracking-wide text-gold uppercase',
+                  !compact && 'xl:hidden',
+                )}
+              >
                 {t('nav.admin')}
               </span>
               <button
@@ -156,7 +183,11 @@ export const MainNav = ({ roles, coordinator = false, mobileHeader }: MainNavPro
                 aria-expanded={isAdminOpen}
                 aria-controls={adminListId}
                 onClick={() => setAdminOpenOnPath(isAdminOpen ? null : location.pathname)}
-                className={cn(linkClass({ isActive: adminActive }), 'hidden cursor-pointer xl:flex')}
+                className={cn(
+                  linkClass({ isActive: adminActive }),
+                  'hidden cursor-pointer',
+                  !compact && 'xl:flex',
+                )}
               >
                 <Settings aria-hidden="true" className="size-4" />
                 {t('nav.admin')}
@@ -168,13 +199,15 @@ export const MainNav = ({ roles, coordinator = false, mobileHeader }: MainNavPro
               <ul
                 id={adminListId}
                 className={cn(
-                  'flex flex-col gap-1 pl-3 xl:absolute xl:top-full xl:right-0 xl:z-40 xl:mt-2 xl:min-w-48 xl:rounded-md xl:border xl:border-gold xl:bg-brand xl:p-2 xl:shadow-md',
-                  !isAdminOpen && 'xl:hidden',
+                  'flex flex-col gap-1 pl-3',
+                  !compact &&
+                    'xl:absolute xl:top-full xl:right-0 xl:z-40 xl:mt-2 xl:min-w-48 xl:rounded-md xl:border xl:border-gold xl:bg-brand xl:p-2 xl:shadow-md',
+                  !compact && !isAdminOpen && 'xl:hidden',
                 )}
               >
                 {adminItems.map((item) => (
                   <li key={item.to}>
-                    <NavItemLink item={item} count={countOf(item)} />
+                    <NavItemLink item={item} active={item.to === activeTo} count={countOf(item)} />
                   </li>
                 ))}
               </ul>

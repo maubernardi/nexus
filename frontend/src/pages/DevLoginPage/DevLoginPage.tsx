@@ -45,7 +45,9 @@ export const DevLoginPage = () => {
                   onClick={() => handleLogin(user.username)}
                 >
                   <span>{t('pages.devLogin.loginAs', { name: user.displayName })}</span>
-                  <span className="text-sm font-normal text-muted-foreground">{t(`roles.${user.role}`)}</span>
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {user.roles.map((r) => t(`roles.${r}`)).join(' · ')}
+                  </span>
                 </Button>
               </li>
             ))}

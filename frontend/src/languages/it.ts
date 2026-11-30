@@ -14,6 +14,8 @@ export const it = {
   nav: {
     home: 'Segnalazioni',
     beneficiaries: 'Beneficiari',
+    /** L'ADMIN che è anche Tutor ha due elenchi (US-117). */
+    allBeneficiaries: 'Tutti i beneficiari',
     companies: 'Aziende',
     board: 'Bacheca',
     catalogs: 'Cataloghi',
@@ -1597,10 +1599,17 @@ export const it = {
     CALL_CENTER: 'Operatore Call Center',
     ADMIN: 'Amministratore',
   },
+  /** Nell'intestazione, con più ruoli insieme (US-117): i nomi lunghi non ci starebbero. */
+  rolesShort: {
+    TUTOR: 'Tutor',
+    CALL_CENTER: 'Operatore',
+    ADMIN: 'Amministratore',
+  },
   user: {
     loggedAs: 'Utente collegato',
     profile: 'Il mio profilo',
     role: 'Ruolo',
+    roles: 'Ruoli',
     logout: 'Esci',
     loading: 'Caricamento del profilo utente…',
     loadError: 'Impossibile caricare il profilo utente. Riprova più tardi.',
@@ -1991,7 +2000,7 @@ export const it = {
   users: {
     heading: 'Utenti',
     intro:
-      'Chi può accedere a NEXUS e con quale ruolo. Un nuovo utente riceve per email il collegamento per impostare la password, valido 3 giorni.',
+      'Chi può accedere a NEXUS e con quali ruoli. Un nuovo utente riceve per email il collegamento per impostare la password, valido 3 giorni.',
     new: 'Nuovo utente',
     caption_one: 'Utenti: {{count}} persona',
     caption_other: 'Utenti: {{count}} persone',
@@ -2008,7 +2017,8 @@ export const it = {
     error: 'Operazione non riuscita. Controlla la connessione e riprova.',
     newHeading: 'Nuovo utente',
     newIntro:
-      'L’utente nasce in NEXUS e nell’account di accesso con il ruolo scelto, e riceve per email il collegamento per impostare la password. A un Tutor assegna poi i progetti dall’elenco degli utenti.',
+      'L’utente nasce in NEXUS e nell’account di accesso con i ruoli scelti, e riceve per email il collegamento per impostare la password. A un Tutor assegna poi i progetti dall’elenco degli utenti.',
+    rolesHint: 'Puoi sceglierne più d’uno: per esempio Tutor territoriale e Operatore Call Center.',
     create: 'Crea l’utente',
     creating: 'Creazione in corso…',
     backToList: 'Torna agli utenti',
@@ -2019,7 +2029,7 @@ export const it = {
       username: 'Username',
       email: 'Email',
       phone: 'Telefono',
-      role: 'Ruolo',
+      roles: 'Ruoli',
       projects: 'Progetti',
       status: 'Stato',
       actions: 'Azioni',
@@ -2041,20 +2051,20 @@ export const it = {
       saving: 'Salvataggio in corso…',
       saved: 'Progetti di {{name}} aggiornati.',
       notTutor:
-        'Solo i Tutor hanno progetti assegnati: il ruolo {{role}} vede già i ticket di tutti i progetti.',
+        'Solo i Tutor hanno progetti assegnati: per assegnarli, dagli prima il ruolo Tutor da «Accesso e ruoli».',
       noneInCatalog: 'Non ci sono progetti attivi.',
       toCatalogs: 'Aggiungili nei Cataloghi',
       loadError: 'Impossibile caricare l’utente o i progetti. Controlla la connessione e riprova.',
     },
     account: {
-      heading: 'Accesso e ruolo di {{name}}',
-      edit: 'Accesso e ruolo',
-      editFor: 'Accesso e ruolo di {{name}}',
-      self: 'Questo è il tuo utente: lo stato e il ruolo li cambia un altro ADMIN, così non resti mai senza accesso.',
+      heading: 'Accesso e ruoli di {{name}}',
+      edit: 'Accesso e ruoli',
+      editFor: 'Accesso e ruoli di {{name}}',
+      self: 'Questo è il tuo utente: non puoi disattivarlo, così non resti mai senza accesso. Se serve, lo fa un altro amministratore.',
       blocked_one:
-        'Ha {{count}} segnalazione aperta come Tutor: prima di disattivarlo o cambiargli il ruolo spostala su un altro Tutor dello stesso progetto.',
+        'Ha {{count}} segnalazione aperta come Tutor: prima di disattivarlo o togliergli il ruolo Tutor spostala su un altro Tutor dello stesso progetto.',
       blocked_other:
-        'Ha {{count}} segnalazioni aperte come Tutor: prima di disattivarlo o cambiargli il ruolo spostale su un altro Tutor dello stesso progetto.',
+        'Ha {{count}} segnalazioni aperte come Tutor: prima di disattivarlo o togliergli il ruolo Tutor spostale su un altro Tutor dello stesso progetto.',
       toTickets: 'Sposta le segnalazioni',
       statusHeading: 'Accesso',
       isActive: 'L’utente è attivo.',
@@ -2068,13 +2078,22 @@ export const it = {
         'Ha {{count}} ticket in carico come operatore: torneranno in coda e un collega potrà riprenderli.',
       deactivate: 'Disattiva l’utente',
       reactivate: 'Riattiva l’utente',
-      roleHeading: 'Ruolo',
-      roleHint: 'Il nuovo ruolo vale dal prossimo accesso: le sessioni aperte si chiudono.',
-      changeRole: 'Cambia ruolo',
-      becomesTutor: 'Da Tutor vedrà solo i progetti assegnati: assegnaglieli dopo il cambio.',
+      rolesHeading: 'Ruoli',
+      rolesLegend: 'Ruoli di {{name}}',
+      rolesHint:
+        'Puoi sceglierne più d’uno. I nuovi ruoli valgono dal prossimo accesso: le sessioni aperte si chiudono.',
+      rolesHintSelf:
+        'Puoi sceglierne più d’uno. I nuovi ruoli valgono dal tuo prossimo accesso: esci e rientra.',
+      adminSelf: 'Non puoi toglierti il ruolo di amministratore: lo fa un altro amministratore, se serve.',
+      tutorLocked_one: 'Resta finché ha {{count}} segnalazione aperta: spostala prima.',
+      tutorLocked_other: 'Resta finché ha {{count}} segnalazioni aperte: spostale prima.',
+      saveRoles: 'Salva i ruoli',
+      becomesTutor: 'Come Tutor segnala solo nei progetti assegnati: assegnaglieli dopo il cambio.',
+      losesCoordination: 'Senza il ruolo Tutor non coordina più: {{projects}}.',
       deactivated: '{{name}} è disattivato: non può più accedere.',
       reactivated: '{{name}} è di nuovo attivo.',
-      roleChanged: 'Il ruolo di {{name}} ora è {{role}}: vale dal prossimo accesso.',
+      rolesChanged: 'I ruoli di {{name}} ora sono: {{roles}}. Valgono dal prossimo accesso.',
+      rolesChangedSelf: 'I tuoi ruoli ora sono: {{roles}}. Valgono dal tuo prossimo accesso: esci e rientra.',
       loadError: 'Impossibile caricare l’utente. Controlla la connessione e riprova.',
     },
     tickets: {
@@ -2134,6 +2153,7 @@ export const it = {
       usernameLength: 'Almeno 3 caratteri',
       email: 'Scrivi un indirizzo email valido, ad esempio nome@dominio.it',
       phone: 'Solo cifre, spazi e + ( ) . / -',
+      roles: 'Scegli almeno un ruolo',
     },
   },
   profile: {
@@ -2141,6 +2161,7 @@ export const it = {
     account: 'Dati dell’account',
     name: 'Nome',
     role: 'Ruolo',
+    roles: 'Ruoli',
     email: 'Email',
     loadError: 'Impossibile caricare l’indirizzo email.',
     changeEmail: 'Cambia indirizzo email',
@@ -2322,6 +2343,10 @@ export const it = {
     },
   },
   board: {
+    /** Chi è insieme Tutor e Operatore (US-117) passa dalla gestione alle candidature. */
+    roleViews: 'Bacheca: gestione o candidature',
+    viewManage: 'Gestione degli annunci',
+    viewTutor: 'Candida un beneficiario',
     views: 'Stato degli annunci',
     view: {
       DRAFT: 'Bozze',
@@ -2484,7 +2509,7 @@ export const it = {
       title: 'Beneficiari',
     },
     userAccount: {
-      title: 'Accesso e ruolo dell’utente',
+      title: 'Accesso e ruoli dell’utente',
     },
     userDetails: {
       title: 'Dati dell’utente',

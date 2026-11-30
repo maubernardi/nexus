@@ -1,6 +1,7 @@
 package it.nexus.services;
 
 import java.util.List;
+import java.util.Set;
 
 import it.nexus.domain.dto.UserCreateDTO;
 import it.nexus.domain.dto.UserCreatedDTO;
@@ -74,11 +75,13 @@ public interface UserAdminService {
     UserDTO setActive(String id, boolean active);
 
     /**
-     * Cambia il ruolo in NEXUS e in Keycloak (US-105); vale dal login successivo, le sessioni si chiudono. Chi diventa
-     * Tutor lascia in coda i ticket che aveva in carico.
+     * Cambia i ruoli in NEXUS e in Keycloak (US-105, US-117); valgono dal login successivo, le sessioni degli altri si
+     * chiudono. Chi non è più né Operatore né ADMIN lascia in coda i ticket che aveva in carico; chi non è più Tutor
+     * perde il coordinamento.
      *
-     * @throws it.nexus.web.errors.BadRequestException l'ADMIN stesso, o un Tutor con segnalazioni aperte
+     * @throws it.nexus.web.errors.BadRequestException l'ADMIN che si toglie il ruolo ADMIN, l'ultimo ADMIN attivo, o un
+     *         Tutor con segnalazioni aperte che perde il ruolo Tutor
      * @throws it.nexus.web.errors.ServiceUnavailableException Keycloak non raggiungibile: nulla cambia
      */
-    UserDTO changeRole(String id, Role role);
+    UserDTO changeRoles(String id, Set<Role> roles);
 }

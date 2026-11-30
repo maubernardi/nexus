@@ -1,5 +1,7 @@
 package it.nexus.domain;
 
+import java.util.Set;
+
 import it.nexus.domain.enumeration.Gender;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.enumeration.TicketStatus;
@@ -36,6 +38,13 @@ public final class TestEntities {
         return user(username, role, "ext-" + username);
     }
 
+    /** Utente con più ruoli (US-117). */
+    public static AppUser user(String username, Set<Role> roles) {
+        AppUser user = user(username, Role.TUTOR, "ext-" + username);
+        user.setRoles(roles);
+        return user;
+    }
+
     public static AppUser user(String username, Role role, String externalId) {
         AppUser user = new AppUser();
         user.setExternalId(externalId);
@@ -43,7 +52,7 @@ public final class TestEntities {
         user.setFirstName("Nome");
         user.setLastName("Cognome");
         user.setEmail(username + "@nexus.test");
-        user.setRole(role);
+        user.setRoles(Set.of(role));
         return user;
     }
 
