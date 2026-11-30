@@ -1933,7 +1933,10 @@ Call Center e ADMIN, con un motivo obbligatorio, alle stesse condizioni dell'esc
 in lavorazione o riaperta). Nei dati finti la segnalazione riaperta di «Demo Sei Beneficiaria» (`tutor1`, GOL, in carico
 a `operatore.cc`) ha esclusa «Demo Logistica S.r.l.», che ha libera la mansione «Magazziniere carico e scarico».
 
-- [ ] **T-44.1 Togliere l'esclusione (US-606)**
+> Nota (30/11): T-44.1 … T-44.4 riuscite dal PO sul suo PC, con il collaudo della PR #229 (`1f4c3ec`). Unita con la
+> #229 (`0cd6ed1`) e in produzione con il deploy `0cd6ed1`.
+
+- [x] **T-44.1 Togliere l'esclusione (US-606)**
   1. Entra come `operatore.cc`, apri la segnalazione di «Demo Sei Beneficiaria» e, nelle mansioni compatibili, scegli
      «Tutte le zone». **Atteso:** nessuna mansione di «Demo Logistica S.r.l.»; sotto, in «Aziende escluse», «Demo
      Logistica S.r.l.» con il motivo e il pulsante «Togli l'esclusione».
@@ -1946,14 +1949,14 @@ a `operatore.cc`) ha esclusa «Demo Logistica S.r.l.», che ha libera la mansion
   6. Guarda la cronologia. **Atteso:** la voce «Esclusione tolta» con «Demo Logistica S.r.l. di nuovo tra le compatibili
      di questa segnalazione» e la nota «Ha ripreso ad assumere».
 
-- [ ] **T-44.2 Storico dell'azienda ed esclusione di nuovo (US-606)**
+- [x] **T-44.2 Storico dell'azienda ed esclusione di nuovo (US-606)**
   1. Premi «Dettagli» su «Magazziniere carico e scarico». **Atteso:** nello storico dell'azienda «Esclusione tolta –
      segnalazione n. …» con il motivo e, sotto, l'esclusione di prima, che resta.
   2. Nella stessa finestra premi «Escludi questa azienda», scrivi «Di nuovo senza posti» e conferma. **Atteso:** Demo
      Logistica di nuovo esclusa, sparisce dalle compatibili; in «Aziende escluse» con «Di nuovo senza posti» e in
      «Esclusioni tolte» resta quella di prima.
 
-- [ ] **T-44.3 Chi può e quando (US-606)**
+- [x] **T-44.3 Chi può e quando (US-606)**
   1. Come `admin`, apri la stessa segnalazione. **Atteso:** «Togli l'esclusione» c'è anche per l'ADMIN.
   2. Come `tutor1`, apri la stessa segnalazione. **Atteso:** nessun elenco delle escluse né «Togli l'esclusione».
   3. Come `operatore.cc` apri la segnalazione in due schede e in tutte e due premi «Togli l'esclusione» su Demo
@@ -1961,6 +1964,6 @@ a `operatore.cc`) ha esclusa «Demo Logistica S.r.l.», che ha libera la mansion
      «Demo Logistica S.r.l. non è esclusa per la segnalazione n. …: ricarica la pagina»; tra le tolte una sola voce
      nuova.
 
-- [ ] **T-44.4 Smartphone e tema scuro (US-606)**
+- [x] **T-44.4 Smartphone e tema scuro (US-606)**
   1. Apri il modulo con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** elenchi, campo ed
      esito leggibili, nessuno scorrimento di lato.

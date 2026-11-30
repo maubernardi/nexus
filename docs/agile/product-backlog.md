@@ -122,7 +122,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-603](#us-603) | E6 | Esclusione di un'azienda | Should | 2 | R2 | 🎉 Done (Sprint 5) |
 | [US-604](#us-604) | E6 | Dettagli di azienda e mansione durante l'abbinamento | Must | 5 | R1 | 🎉 Done (Sprint 4) |
 | [US-605](#us-605) | E6 | Una mansione per più segnalazioni, una per tipo di tirocinio | Must | 8 | R4 | 🎉 Done (Sprint 15) |
-| [US-606](#us-606) | E6 | Togliere l'esclusione di un'azienda per una segnalazione | Must | 3 | R4 | 🔨 In corso (Sprint 20) |
+| [US-606](#us-606) | E6 | Togliere l'esclusione di un'azienda per una segnalazione | Must | 3 | R4 | 🎉 Done (Sprint 20) |
 | [US-701](#us-701) | E7 | Accettazione della proposta | Must | 3 | R2 | 🎉 Done (Sprint 4) |
 | [US-702](#us-702) | E7 | Rifiuto della proposta | Should | 3 | R2 | 🎉 Done (Sprint 5) |
 | [US-703](#us-703) | E7 | Calendario dei giorni lavorativi | Must | 3 | R2 | 🎉 Done (Sprint 4) |
@@ -1035,7 +1035,7 @@ Criteri di accettazione:
 Dipendenze: US-301, US-602, US-115, US-206
 
 #### US-606
-**Togliere l'esclusione di un'azienda per una segnalazione** · Must · 3 punti · R4 · 🔨 In corso (Sprint 20)
+**Togliere l'esclusione di un'azienda per una segnalazione** · Must · 3 punti · R4 · 🎉 Done (Sprint 20)
 
 Come **Call Center** voglio togliere l'esclusione di un'azienda per una segnalazione, quando è stata messa per sbaglio
 o le cose sono cambiate, perché l'azienda torni tra le mansioni compatibili (ricerca A42, review dello Sprint 19).
