@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jayway.jsonpath.JsonPath;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.BusinessCategory;
@@ -302,8 +303,8 @@ class ContactRequestResourceIT {
     @Test
     void tentativi_dalPiuRecente_ancheIlTutorLiVede_laRichiestaRestaInCarico() throws Exception {
         String id = takenRequest();
-        String yesterday = java.time.LocalDate.now().minusDays(1).toString();
-        String today = java.time.LocalDate.now().toString();
+        String yesterday = java.time.LocalDate.now(TimeConfig.ZONE).minusDays(1).toString();
+        String today = java.time.LocalDate.now(TimeConfig.ZONE).toString();
         attempt("operatore.cc", id, """
                 {"date": "%s", "outcome": "NON_RAGGIUNGIBILE", "note": " Squilla a vuoto "}""".formatted(yesterday))
                 .andExpect(status().isCreated())
@@ -334,11 +335,12 @@ class ContactRequestResourceIT {
         assertThat(changes).contains("NON_RAGGIUNGIBILE").doesNotContain("Squilla");
     }
 
+    /** Le date sono quelle italiane, come nel servizio: tra mezzanotte e l'una la CI (UTC) è ancora al giorno prima. */
     @Test
     void tentativi_soloDiChiHaLaRichiesta_dataNonFutura() throws Exception {
         String open = JsonPath.read(send("tutor1", newCompany("Bar Centrale"))
                 .andReturn().getResponse().getContentAsString(), "$.id");
-        String today = java.time.LocalDate.now().toString();
+        String today = java.time.LocalDate.now(TimeConfig.ZONE).toString();
         attempt("operatore.cc", open, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message", containsString("prima prendila in carico")));
@@ -351,7 +353,7 @@ class ContactRequestResourceIT {
         attempt("tutor1", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
                 .andExpect(status().isForbidden());
         attempt("operatore.cc", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}"
-                .formatted(java.time.LocalDate.now().plusDays(1)))
+                .formatted(java.time.LocalDate.now(TimeConfig.ZONE).plusDays(1)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("date"));
         attempt("operatore.cc", id, "{\"date\": \"%s\"}".formatted(today))
