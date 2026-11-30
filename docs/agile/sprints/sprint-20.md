@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|
 | US-309 | Correzione del progetto e della mansione richiesta di una segnalazione | 3 | 🎉 Done | `add-ticket-request-correction` (archiviata) | [#225](https://github.com/maubernardi/nexus/pull/225) |
 | US-804 | Correzione dell'appuntamento registrato | 2 | 🎉 Done | `add-appointment-note-correction` (archiviata) | [#227](https://github.com/maubernardi/nexus/pull/227) |
-| US-606 | Togliere l'esclusione di un'azienda per una segnalazione | 3 | ✅ Ready | — | — |
+| US-606 | Togliere l'esclusione di un'azienda per una segnalazione | 3 | 🎉 Done | `remove-company-exclusion` (archiviata) | [#229](https://github.com/maubernardi/nexus/pull/229) |
 
 Le tre storie vengono dalla ricerca A42 (appendice della review dello Sprint 19). La quarta correzione, i dati della
 richiesta di contatto, si propone dopo, se serve.
@@ -47,4 +47,5 @@ percorsi principali (A49).
 | Inizio (28/11) | 8 |
 | US-309 Done: collaudo T-42.1 … T-42.5 sul PC e deploy `8ca5674` (30/11); nella riaperta solo la mansione (PO, 28/11) | 5 |
 | US-804 Done: collaudo T-43.1 … T-43.4 sul PC e deploy `5b6c2ce` (30/11); nota obbligatoria e mostrata nella proposta (PO, 30/11) | 3 |
+| US-606 Done: collaudo T-44.1 … T-44.4 sul PC e deploy `0cd6ed1` con V58 (30/11); le esclusioni tolte restano a parte | 0 |
 | Senza punti: raccolta delle cose nuove (C) | da fare |
