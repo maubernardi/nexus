@@ -3,7 +3,7 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 128 elementi, 522 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-19](sprints/sprint-19.md), il 27/11 ([review](sprints/sprint-19-review.md)); in corso lo [Sprint 20](sprints/sprint-20.md), dal 28/11.
+**Totale: 128 elementi, 522 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-20](sprints/sprint-20.md), il 30/11 ([review](sprints/sprint-20-review.md)); in corso lo [Sprint 21](sprints/sprint-21.md), dal 01/12.
 
 ## Epiche
 
@@ -53,13 +53,14 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | Q11 | Cosa vedono gli altri tutor dello stesso progetto del beneficiario (oltre al divieto su nome e cognome). | US-204 | Ogni tutor gestisce le proprie segnalazioni e vede **complete** (nome e cognome compresi) quelle del proprio progetto: dentro il progetto le informazioni sono condivise (PO, 01/10). |
 | Q12 | Un beneficiario può avere più segnalazioni aperte insieme (es. su progetti o mansioni diverse)? | US-301 | **No**: una sola segnalazione aperta alla volta (PO, 01/10). Aperta = qualunque stato tranne FORM_RESTITUZIONE. |
 | Q13 | Che cos'è un "servizio", a cui legare il calendario (patrono, chiusure)? | US-107, US-703 | Il "servizio" non esiste: era il **progetto** del Tutor. Il calendario (patrono, chiusure) è del progetto (PO, 01/10). **Aggiornata il 24/10 (review dello Sprint 3):** il calendario è **unico per tutti** i progetti: festività nazionali (senza il 4 ottobre), patrono del 24 giugno e chiusure, impostati dall'ADMIN. |
-| Q14 | Con il tutoraggio, chi modifica la scheda del beneficiario? *Proposta: il Tutor del tutoraggio aperto; senza tutoraggio aperto, il proprietario di oggi (chi l'ha registrato o l'ha ricevuto con lo spostamento delle segnalazioni).* | US-1403 | — |
-| Q15 | Un beneficiario con una segnalazione aperta in un progetto senza tutoraggio può essere avviato al tutoraggio da un altro Tutor, in un altro progetto? *Proposta: sì, sono circuiti distinti; l'avviso dice che c'è una segnalazione aperta.* | US-1403, US-1407 | — |
-| Q16 | Si può chiudere un tutoraggio con una segnalazione collegata ancora aperta? *Proposta: sì, la segnalazione prosegue e resta collegata al tutoraggio chiuso.* | US-1405, US-1407 | — |
-| Q17 | Un incontro registrato si può correggere o cancellare? *Proposta: il Tutor lo corregge finché il tutoraggio è aperto, con la correzione nell'audit; nessuna cancellazione.* | US-1404 | — |
-| Q18 | Quali grandi pulsanti nella Home di ogni ruolo? *Proposta in US-1315.* | US-1315 | — |
-| Q19 | Come si sposta un tutoraggio con un diario già scritto? *Idea del PO (30/11): chiuderlo e riaprirlo sul nuovo Tutor; da definire in un secondo momento.* | US-1409 | — |
-| Q20 | Cosa vedono del diario gli altri Tutor dello stesso progetto, dato che dentro il progetto le segnalazioni sono condivise (Q11)? *Proposta: solo date e tipologie, come per i tutoraggi precedenti; le note solo il Tutor e il Coordinatore.* | US-1404, US-1406 | — |
+| Q14 | Con il tutoraggio, chi modifica la scheda del beneficiario? *Proposta: il Tutor del tutoraggio aperto; senza tutoraggio aperto, il proprietario di oggi (chi l'ha registrato o l'ha ricevuto con lo spostamento delle segnalazioni).* | US-1403 | **Confermato** (PO, 30/11): il Tutor del tutoraggio aperto; senza tutoraggio aperto, il proprietario di oggi. |
+| Q15 | Un beneficiario con una segnalazione aperta in un progetto senza tutoraggio può essere avviato al tutoraggio da un altro Tutor, in un altro progetto? *Proposta: sì, sono circuiti distinti; l'avviso dice che c'è una segnalazione aperta.* | US-1403, US-1407 | **No** (PO, 30/11): con una segnalazione aperta il tutoraggio non si avvia. L'avviso dice il progetto se è un altro progetto, il Tutor se è lo stesso progetto. |
+| Q16 | Si può chiudere un tutoraggio con una segnalazione collegata ancora aperta? *Proposta: sì, la segnalazione prosegue e resta collegata al tutoraggio chiuso.* | US-1405, US-1407 | **Sì** (PO, 30/11): la segnalazione prosegue e resta collegata al tutoraggio chiuso. |
+| Q17 | Un incontro registrato si può correggere o cancellare? *Proposta: il Tutor lo corregge finché il tutoraggio è aperto, con la correzione nell'audit; nessuna cancellazione.* | US-1404 | **Sì alla proposta** (PO, 30/11): il Tutor corregge l'incontro finché il tutoraggio è aperto, con la correzione nell'audit; nessuna cancellazione. |
+| Q18 | Quali grandi pulsanti nella Home di ogni ruolo? *Proposta in US-1315.* | US-1315 | Elenco per ruolo proposto il 30/11 in US-1315 ([review dello Sprint 20](sprints/sprint-20-review.md), §8.3): da confermare. |
+| Q19 | Come si sposta un tutoraggio con un diario già scritto? *Idea del PO (30/11): chiuderlo e riaprirlo sul nuovo Tutor; da definire in un secondo momento.* | US-1409 | **OK** (PO, 30/11): chiudere e riaprire sul nuovo Tutor; i dettagli si definiscono più avanti. |
+| Q20 | Cosa vedono del diario gli altri Tutor dello stesso progetto, dato che dentro il progetto le segnalazioni sono condivise (Q11)? *Proposta: solo date e tipologie, come per i tutoraggi precedenti; le note solo il Tutor e il Coordinatore.* | US-1404, US-1406 | **Date, tipologie e nome del Tutor** (PO, 30/11): tra colleghi deve essere possibile sentirsi. Le note solo il Tutor e il Coordinatore. |
+| Q21 | Al contrario di Q15: un beneficiario in tutoraggio con un Tutor può ricevere una segnalazione da un altro Tutor, in un altro progetto? *Proposta: no, come in Q15: l'avviso dice il progetto se è un altro progetto, il Tutor se è lo stesso progetto. Nei progetti con entrambe le funzionalità la segnalazione nasce dal tutoraggio (US-1407).* | US-1407 | — |
 
 ## Elenco delle storie
 
@@ -188,12 +189,12 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 📋 Backlog |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | ✅ Ready |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | ✅ Ready |
-| [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 📋 Backlog |
-| [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | 📋 Backlog |
-| [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | 📋 Backlog |
-| [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | 📋 Backlog |
+| [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | ✅ Ready |
+| [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | ✅ Ready |
+| [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | ✅ Ready |
+| [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | ✅ Ready |
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 📋 Backlog |
-| [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 📋 Backlog |
+| [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | ✅ Ready |
 | [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | 📋 Backlog |
 
 ## Dettaglio per epica
@@ -2110,10 +2111,16 @@ a quello che devo fare (PO, 30/11).
 Criteri di accettazione:
 - La Home mostra **grandi pulsanti (CTA)** per le funzioni principali, raggruppati per ruolo quando la persona ne ha più
   d'uno (US-117).
-- Proposta, da confermare con il PO prima del Ready (Q18):
-  - **Tutor**: Nuova segnalazione, I miei beneficiari, I miei tutoraggi, Bacheca;
-  - **Operatore**: Coda del Call Center, Aziende, Bacheca, Richieste di contatto;
-  - **Admin**: Utenti, Progetti, Cataloghi, Modelli dei documenti, Beneficiari da anonimizzare.
+- Elenco per ruolo, da confermare con il PO prima del Ready (Q18). Quattro pulsanti grandi e qualche collegamento più
+  piccolo sotto:
+  - **Tutor**: Nuova segnalazione · I miei beneficiari (con «Nuovo beneficiario») · I miei tutoraggi (solo nei
+    progetti con il tutoraggio) · Bacheca. Più piccoli: Aziende, Le mie richieste di contatto, Coordinamento (solo
+    per i coordinatori);
+  - **Operatore**: Coda delle segnalazioni (con quante sono da prendere in carico) · Segnalazioni in carico a me ·
+    Richieste di contatto (con quante sono da prendere in carico) · Aziende (con «Nuova azienda»). Più piccolo:
+    Bacheca;
+  - **Admin**: Utenti (con «Nuovo utente») · Progetti e cataloghi · Beneficiari da anonimizzare (con quanti sono) ·
+    Modelli dei documenti. Più piccoli: Testi dei messaggi, Calendario, Accessi falliti.
 - Sotto i pulsanti restano gli elenchi di oggi (le mie segnalazioni, la coda), più compatti.
 - Accessibile come il resto: pulsanti con nome chiaro, ordine di lettura logico, smartphone e tema scuro.
 
@@ -2162,7 +2169,7 @@ Criteri di accettazione:
 Dipendenze: US-1401
 
 #### US-1403
-**Avvio del tutoraggio** · Must · 5 punti · R5 · 📋 Backlog
+**Avvio del tutoraggio** · Must · 5 punti · R5 · ✅ Ready
 
 Come **Tutor** voglio avviare il tutoraggio di un beneficiario in un mio progetto, per seguirlo e registrarne gli
 incontri (PO, 30/11).
@@ -2175,15 +2182,17 @@ Criteri di accettazione:
   con un avviso:
   - nello stesso progetto: «In tutoraggio con Mario Rossi»;
   - in un altro progetto: solo il nome del progetto.
+- Anche con una **segnalazione aperta** il tutoraggio non si avvia (Q15, PO 30/11). L'avviso dice il Tutor se la
+  segnalazione è nello stesso progetto, solo il progetto se è un altro.
 - Ogni avvio di tutoraggio è nuovo: un tutoraggio chiuso non si riapre (PO, 30/11).
-- Da aperto, il beneficiario compare tra quelli del Tutor e il Tutor ne può modificare la scheda (Q14).
+- Da aperto, il beneficiario compare tra quelli del Tutor e il Tutor ne può modificare la scheda; senza tutoraggio
+  aperto la modifica resta al proprietario di oggi (Q14, PO 30/11).
 - Avvio nell'audit e nella cronologia del beneficiario.
-- Domande aperte, da chiudere prima del Ready: Q14, Q15.
 
 Dipendenze: US-207, US-1401
 
 #### US-1404
-**Diario degli incontri** · Must · 5 punti · R5 · 📋 Backlog
+**Diario degli incontri** · Must · 5 punti · R5 · ✅ Ready
 
 Come **Tutor** voglio registrare gli incontri con il beneficiario nel diario del tutoraggio, per tenere traccia del
 percorso fatto insieme (PO, 30/11).
@@ -2191,17 +2200,18 @@ percorso fatto insieme (PO, 30/11).
 Criteri di accettazione:
 - Ogni incontro ha **data**, **tipologia** (tra quelle del progetto, US-1402) e **note**. Solo incontri già fatti: la data
   non può essere futura (PO, 30/11).
-- Il diario si scrive finché il tutoraggio è aperto, dal suo Tutor.
+- Il diario si scrive finché il tutoraggio è aperto, dal suo Tutor. Un incontro si **corregge** finché il tutoraggio è
+  aperto, con la correzione nell'audit; **non si cancella** (Q17, PO 30/11).
 - Le **note** le vedono **solo il Tutor e il Coordinatore** del progetto (PO, 30/11). Possono contenere dati delicati:
   mai nei log né nell'audit (solo «cambiate»).
+- Gli altri Tutor dello stesso progetto vedono **date, tipologie e il nome del Tutor**, senza note: tra colleghi deve
+  essere possibile sentirsi (Q20, PO 30/11).
 - Il Call Center non vede gli incontri (PO, 30/11).
-- Domande aperte, da chiudere prima del Ready: Q17 (correzione e cancellazione di un incontro), Q20 (cosa vedono gli
-  altri Tutor dello stesso progetto).
 
 Dipendenze: US-1402, US-1403
 
 #### US-1405
-**Chiusura del tutoraggio** · Must · 2 punti · R5 · 📋 Backlog
+**Chiusura del tutoraggio** · Must · 2 punti · R5 · ✅ Ready
 
 Come **Tutor** voglio chiudere il tutoraggio con un esito, perché il beneficiario possa essere seguito in seguito da un
 altro Tutor o in un altro progetto (PO, 30/11).
@@ -2211,20 +2221,21 @@ Criteri di accettazione:
   30/11).
 - Esito obbligatorio, uguale per tutti i progetti: **Concluso**, **Abbandono**, **Inserito al lavoro** (PO, 30/11).
 - Dopo la chiusura il diario è in sola lettura e il beneficiario si può avviare a un nuovo tutoraggio.
+- Si chiude anche con una segnalazione collegata aperta: la segnalazione prosegue e resta collegata (Q16, PO 30/11).
 - Chiusura nell'audit e nella cronologia del beneficiario.
-- Domanda aperta, da chiudere prima del Ready: Q16 (chiusura con una segnalazione collegata aperta).
 
 Dipendenze: US-1403
 
 #### US-1406
-**Storico dei tutoraggi nella scheda del beneficiario** · Must · 3 punti · R5 · 📋 Backlog
+**Storico dei tutoraggi nella scheda del beneficiario** · Must · 3 punti · R5 · ✅ Ready
 
 Come **Tutor** voglio vedere nella scheda del beneficiario i tutoraggi precedenti, per sapere cosa è già stato fatto con
 lui, anche in altri progetti (PO, 30/11).
 
 Criteri di accettazione:
 - Elenco dei tutoraggi: progetto, Tutor, date di avvio e chiusura, esito.
-- Dei tutoraggi di altri, il nuovo Tutor vede **solo date e tipologie** degli incontri, senza note (PO, 30/11).
+- Dei tutoraggi di altri, il nuovo Tutor vede **date e tipologie** degli incontri e il **nome del Tutor**, senza note
+  (PO, 30/11; Q20).
 - Tutor e Coordinatore del tutoraggio vedono anche le note (US-1404).
 - Il Call Center non vede gli incontri (PO, 30/11).
 
@@ -2243,12 +2254,13 @@ Criteri di accettazione:
   collegata: dalla segnalazione si apre il tutoraggio e viceversa.
 - Nei progetti con le sole segnalazioni non cambia nulla.
 - I dati restano separati: il Call Center vede la segnalazione, non il diario.
-- Domande aperte, da chiudere prima del Ready: Q15, Q16.
+- Il tutoraggio si chiude anche con la segnalazione collegata aperta, che prosegue (Q16, PO 30/11).
+- Domanda aperta, da chiudere prima del Ready: Q21 (segnalazione per un beneficiario in tutoraggio con un altro Tutor).
 
 Dipendenze: US-1401, US-1403
 
 #### US-1408
-**I miei tutoraggi** · Must · 3 punti · R5 · 📋 Backlog
+**I miei tutoraggi** · Must · 3 punti · R5 · ✅ Ready
 
 Come **Tutor** voglio l'elenco dei miei tutoraggi aperti, con la data dell'ultimo incontro, per sapere chi sto seguendo e
 chi non vedo da tempo.
@@ -2268,8 +2280,8 @@ Come **Coordinatore** o **ADMIN** voglio spostare un tutoraggio a un altro Tutor
 segue non può più farlo (PO, 30/11).
 
 Criteri di accettazione:
-- D'accordo sull'idea, ma non è semplice: con un diario già scritto, probabilmente il tutoraggio va **chiuso e riaperto
-  sul nuovo Tutor** (PO, 30/11). Da definire con il PO in un secondo momento (Q19).
+- D'accordo sull'idea, ma non è semplice: con un diario già scritto il tutoraggio va **chiuso e riaperto sul nuovo
+  Tutor** (PO, 30/11; Q19). I dettagli si definiscono con il PO in un secondo momento.
 - Come lo spostamento delle segnalazioni (US-111): audit, cronologia e notifica al nuovo Tutor.
 
 Dipendenze: US-111, US-1405

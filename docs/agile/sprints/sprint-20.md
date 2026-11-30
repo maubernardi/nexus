@@ -1,6 +1,7 @@
 # Sprint 20 — 28 – 30 novembre 2026
 
-**Stato:** 🔨 in corso dal 28/11.
+**Stato:** 🎉 concluso il 30/11: 8 punti su 8 (US-309, US-804, US-606), in produzione a `0cd6ed1`; raccolta delle
+novità fatta (15 storie, R5). Chiuso dal PO il 30/11 con velocity 8; [review](sprint-20-review.md).
 **Planning:** 27/11, dalla [review dello Sprint 19](sprint-19-review.md) (§8, §9).
 
 ## Obiettivo
@@ -38,7 +39,7 @@ percorsi principali (A49).
 ## Per il PO
 
 - [x] Raccontarmi le cose nuove da aggiungere (review, §8.2, C).
-- [ ] Collaudo di ogni storia sul PC prima del merge.
+- [x] Collaudo di ogni storia sul PC prima del merge.
 
 ## Burndown
 
