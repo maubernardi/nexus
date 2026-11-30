@@ -1890,3 +1890,35 @@ ADMIN no (PO, 28/11). Nei dati finti `tutor2` è in GOL e POLIS, `tutor1` solo i
 - [x] **T-42.5 Smartphone e tema scuro (US-309)**
   1. Apri il modulo con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** campi, suggerimenti
      ed esito leggibili, nessuno scorrimento di lato.
+
+## 43. Correzione della nota dell'appuntamento (Sprint 20)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). La nota la corregge solo
+il Tutor della segnalazione, finché è in «Appuntamento»; è obbligatoria (PO, 30/11). Nei dati finti la segnalazione di
+«Demo Sette Beneficiario» (`tutor2`, POLIS) ha la proposta accolta.
+
+- [ ] **T-43.1 Nota in vigore e correzione (US-804)**
+  1. Entra come `tutor2`, apri la segnalazione di «Demo Sette Beneficiario», premi «Appuntamento fissato», scrivi la nota
+     «Giovedì alle 10» e conferma. **Atteso:** nella proposta all'azienda «Nota dell'appuntamento: Giovedì alle 10» e il
+     pulsante «Correggi la nota dell'appuntamento».
+  2. Premilo. **Atteso:** il campo con «Giovedì alle 10» e il focus lì.
+  3. Cancella tutto e premi «Salva la nota». **Atteso:** «Campo obbligatorio» sul campo; nulla salvato.
+  4. Scrivi «Venerdì alle 11, chiedere di Paola» e salva. **Atteso:** «Nota dell'appuntamento corretta.» con il focus; la
+     proposta mostra la nota nuova.
+  5. Guarda la cronologia. **Atteso:** «Appuntamento fissato» con la nota «Giovedì alle 10» e, dopo, «Nota
+     dell'appuntamento corretta» con «Venerdì alle 11, chiedere di Paola» e il tuo nome.
+
+- [ ] **T-43.2 Chi la vede e chi no (US-804)**
+  1. Come `operatore.cc`, apri la stessa segnalazione. **Atteso:** la nota nuova nella proposta e in cronologia; nessun
+     «Correggi la nota dell'appuntamento»; nessuna notifica nuova per la correzione.
+  2. Come `admin`, apri la stessa segnalazione. **Atteso:** la nota, senza il comando.
+
+- [ ] **T-43.3 Due schede (US-804)**
+  1. Come `tutor2`, apri la segnalazione di «Demo Sette Beneficiario» in due schede e premi «Correggi la nota
+     dell'appuntamento» in tutte e due. Nella prima salva «Lunedì alle 9»; nella seconda salva «Martedì alle 9».
+     **Atteso:** nella seconda «La segnalazione n. … è cambiata nel frattempo: ricarica la pagina»; la nota resta
+     «Lunedì alle 9».
+
+- [ ] **T-43.4 Smartphone e tema scuro (US-804)**
+  1. Apri il modulo con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** nota, campo,
+     suggerimento ed esito leggibili, nessuno scorrimento di lato.

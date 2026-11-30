@@ -42,6 +42,7 @@ import {
   type TicketStatus,
 } from '@/lib/domainValues';
 import { FormField } from '@/molecules/FormField/FormField';
+import { AppointmentNoteCorrection } from '@/organisms/AppointmentNoteCorrection/AppointmentNoteCorrection';
 import { ClosureReportView } from '@/organisms/ClosureReportView/ClosureReportView';
 import { CompetenceSiteCorrection } from '@/organisms/CompetenceSiteCorrection/CompetenceSiteCorrection';
 import { InternshipTypeCorrection } from '@/organisms/InternshipTypeCorrection/InternshipTypeCorrection';
@@ -520,6 +521,7 @@ const KNOWN_ACTIONS = [
   'COMPETENCE_SITE_CHANGED',
   'INTERNSHIP_TYPE_CHANGED',
   'REQUEST_CORRECTED',
+  'APPOINTMENT_NOTE_CORRECTED',
   'STATUS',
 ] as const;
 
@@ -756,6 +758,16 @@ const ProposalSection = ({
             <dd>{t('work.timerDeadlineValue', { date: formatDay(d.timerDeadline) })}</dd>
           </>
         )}
+        {d.status === 'APPUNTAMENTO' && (
+          <>
+            <dt className="font-medium">{t('work.appointment.currentNote')}</dt>
+            <dd className="whitespace-pre-line">
+              {d.appointmentNote ?? (
+                <span className="text-muted-foreground">{t('work.appointment.noNote')}</span>
+              )}
+            </dd>
+          </>
+        )}
       </dl>
       {canAccept && !confirming && (
         <Button size="lg" onClick={() => setConfirming(true)}>
@@ -789,6 +801,7 @@ const ProposalSection = ({
       {d.myTicket && d.status === 'PROPOSTA_ACCOLTA' && (
         <AppointmentSetAction ticket={d} company={proposal.companyName} onOutcome={onOutcome} />
       )}
+      {d.canCorrectAppointmentNote && <AppointmentNoteCorrection ticket={d} />}
       {d.myTicket && d.status === 'APPUNTAMENTO' && (
         <AppointmentFailedAction ticket={d} company={proposal.companyName} onOutcome={onOutcome} />
       )}
@@ -1002,7 +1015,13 @@ const AppointmentFailedAction = ({
 
   if (!confirming) {
     return (
-      <Button size="lg" variant="outline" onClick={() => setConfirming(true)}>
+      // su smartphone il testo va a capo invece di uscire dal riquadro (WCAG 1.4.10)
+      <Button
+        size="lg"
+        variant="outline"
+        className="h-auto min-h-10 max-w-full py-2 whitespace-normal"
+        onClick={() => setConfirming(true)}
+      >
         {t('work.appointment.failed')}
       </Button>
     );

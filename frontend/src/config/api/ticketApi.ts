@@ -171,6 +171,10 @@ export type TicketDetail = {
   canCorrectRequest: boolean;
   /** ...e anche il progetto: solo prima della proposta; nella riaperta si corregge la mansione (PO, 28/11). */
   canCorrectProject: boolean;
+  /** Nota dell'appuntamento in vigore (US-804), solo in «Appuntamento»; l'API la omette se non c'è. */
+  appointmentNote?: string;
+  /** Il Tutor della segnalazione corregge la nota dell'appuntamento: solo in «Appuntamento». */
+  canCorrectAppointmentNote: boolean;
 };
 
 /**
@@ -523,6 +527,21 @@ export const correctTicketRequest = async ({
 }): Promise<TicketDetail> => {
   const { data } = await axiosInstance.put<TicketDetail>(
     `${ENDPOINTS.tickets}/${encodeURIComponent(id)}/request`,
+    form,
+  );
+  return data;
+};
+
+/** Correzione della nota dell'appuntamento (US-804): solo il Tutor della segnalazione, in «Appuntamento». */
+export const correctAppointmentNote = async ({
+  id,
+  form,
+}: {
+  id: string;
+  form: { version: number; note: string };
+}): Promise<TicketDetail> => {
+  const { data } = await axiosInstance.put<TicketDetail>(
+    `${ENDPOINTS.tickets}/${encodeURIComponent(id)}/appointment-note`,
     form,
   );
   return data;

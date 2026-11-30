@@ -41,6 +41,7 @@ import it.nexus.domain.TicketStatusHistory;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.AppointmentFailedDTO;
+import it.nexus.domain.dto.AppointmentNoteCorrectionDTO;
 import it.nexus.domain.dto.AppointmentSetDTO;
 import it.nexus.domain.dto.ApproveCategoryDTO;
 import it.nexus.domain.dto.ClosureReportDTO;
@@ -114,6 +115,8 @@ import it.nexus.web.errors.BadRequestException;
 import it.nexus.web.errors.ConflictException;
 import it.nexus.web.errors.FieldValidationException;
 import it.nexus.web.errors.NotFoundException;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -161,6 +164,7 @@ public class TicketServiceImpl implements TicketService {
     private final TicketInternshipTypeService ticketInternshipTypeService;
     private final InternshipRepository internshipRepository;
     private final InternshipEndReminderService internshipEndReminderService;
+    private final EntityManager entityManager;
 
     @Override
     @Transactional(readOnly = true)
@@ -337,6 +341,52 @@ public class TicketServiceImpl implements TicketService {
             auditService.record(AuditEntityType.TICKET, ticket.getId(), "REQUEST_CORRECTED", changes, null);
         }
         return detail(ticket, me);
+    }
+
+    @Override
+    public TicketDetailDTO correctAppointmentNote(String ticketId, AppointmentNoteCorrectionDTO dto) {
+        AppUser me = currentAppUserService.getCurrentAppUser();
+        Ticket ticket = ownTicket(ticketId, me, "correggere la nota dell'appuntamento");
+        if (ticket.getStatus() != TicketStatus.APPUNTAMENTO) {
+            throw new ConflictException("La nota dell'appuntamento si corregge solo con l'appuntamento fissato, prima "
+                    + "dell'avvio del tirocinio");
+        }
+        if (ticket.getVersion() != dto.version()) {
+            throw new ConflictException("La segnalazione n. %d è cambiata nel frattempo: ricarica la pagina",
+                    ticket.getNumber());
+        }
+        String before = appointmentNote(ticket);
+        String note = dto.note().strip();
+        if (!note.equals(before)) {
+            // la segnalazione non cambia, ma la versione sì: due correzioni insieme non si sovrascrivono
+            entityManager.lock(ticket, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
+            // testo libero (EN-2): nelle modifiche solo «cambiata»; la nota nuova è il motivo, come all'appuntamento
+            auditService.record(AuditEntityType.TICKET, ticket.getId(), APPOINTMENT_NOTE_CORRECTED,
+                    AuditChanges.of().redactedIfChanged("appointmentNote", before, note), note);
+        }
+        return detail(ticket, me);
+    }
+
+    private static final String APPOINTMENT_NOTE_CORRECTED = "APPOINTMENT_NOTE_CORRECTED";
+
+    /**
+     * Nota dell'appuntamento in vigore (US-804): l'ultima tra l'appuntamento fissato e le correzioni; per le segnalazioni
+     * nate prima dell'audit (EN-2), quella dello storico degli stati.
+     */
+    private String appointmentNote(Ticket t) {
+        Optional<AuditEvent> last = auditEventRepository
+                .findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.TICKET, t.getId()).stream()
+                .filter(e -> TicketTransitions.APPOINTMENT_SET.name().equals(e.getAction())
+                        || APPOINTMENT_NOTE_CORRECTED.equals(e.getAction()))
+                .reduce((first, second) -> second);
+        if (last.isPresent()) {
+            return last.get().getReason();
+        }
+        return historyRepository.findByTicketIdOrderByCreatedAtAsc(t.getId()).stream()
+                .filter(h -> h.getToStatus() == TicketStatus.APPUNTAMENTO)
+                .reduce((first, second) -> second)
+                .map(TicketStatusHistory::getNote)
+                .orElse(null);
     }
 
     @Override
@@ -1080,7 +1130,9 @@ public class TicketServiceImpl implements TicketService {
                 canChangeInternshipType(t, me)
                         ? internshipTypeRules.choosable(t.getProject(), t.getInternshipType()) : List.of(),
                 canCorrectRequest(t, me),
-                canCorrectRequest(t, me) && canCorrectProject(t));
+                canCorrectRequest(t, me) && canCorrectProject(t),
+                t.getStatus() == TicketStatus.APPUNTAMENTO ? appointmentNote(t) : null,
+                t.getStatus() == TicketStatus.APPUNTAMENTO && t.getTutor().getId().equals(me.getId()));
     }
 
     /** Stati prima della proposta all'azienda (US-309): progetto e mansione si correggono ancora. */

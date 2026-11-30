@@ -54,5 +54,9 @@ public record TicketDetailDTO(
         /** Il Tutor della segnalazione corregge la richiesta (US-309): prima della proposta o da riaperta. */
         boolean canCorrectRequest,
         /** ...e anche il progetto: solo prima della proposta; nella riaperta si corregge la mansione (PO, 28/11). */
-        boolean canCorrectProject) {
+        boolean canCorrectProject,
+        /** Nota dell'appuntamento in vigore (US-804), solo in «Appuntamento»: l'ultima corretta o quella iniziale. */
+        String appointmentNote,
+        /** Il Tutor della segnalazione corregge la nota dell'appuntamento: solo in «Appuntamento». */
+        boolean canCorrectAppointmentNote) {
 }
