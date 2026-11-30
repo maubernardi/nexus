@@ -49,28 +49,28 @@ public class ContactRequestResource {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Richieste aperte e in carico: prima quelle da prendere in carico, dalla più vecchia")
     public ResponseEntity<List<ContactRequestDTO>> queue() {
         return ResponseEntity.ok(service.queue());
     }
 
     @GetMapping("/open-count")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Numero delle richieste ancora da prendere in carico, per il menu")
     public ResponseEntity<Long> openCount() {
         return ResponseEntity.ok(service.openCount());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Pagina della richiesta con i tentativi (US-512): il Tutor solo le sue")
     public ResponseEntity<ContactRequestDetailDTO> detail(@PathVariable String id) {
         return ResponseEntity.ok(service.detail(id));
     }
 
     @PostMapping("/{id}/attempts")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Tentativo di contatto, solo da parte di chi ha la richiesta in carico (US-512)")
     public ResponseEntity<ContactRequestDetailDTO> addAttempt(@PathVariable String id,
             @RequestBody @Valid ContactAttemptFormDTO form) {
@@ -78,7 +78,7 @@ public class ContactRequestResource {
     }
 
     @PostMapping("/{id}/close")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Chiusura con l'esito, solo da parte di chi ha la richiesta in carico; avvisa il Tutor (US-512)")
     public ResponseEntity<ContactRequestDetailDTO> close(@PathVariable String id,
             @RequestBody @Valid ContactRequestCloseDTO form) {
@@ -86,7 +86,7 @@ public class ContactRequestResource {
     }
 
     @PostMapping("/{id}/take")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Prende in carico una richiesta aperta (409 se già presa o cambiata)")
     public ResponseEntity<ContactRequestDTO> take(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(service.take(id, body.version()));

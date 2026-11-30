@@ -56,8 +56,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: ['ADMIN'],
   },
   // il Tutor vede l'elenco in sola lettura (US-511)
-  { to: '/aziende', labelKey: 'nav.companies', icon: Building2, roles: ['TUTOR', 'CALL_CENTER', 'ADMIN'] },
-  // richieste di contatto di un'azienda (US-507); per l'ADMIN nel sottomenu, la riga è piena
+  { to: '/aziende', labelKey: 'nav.companies', icon: Building2, roles: ['TUTOR', 'CALL_CENTER'] },
+  // richieste di contatto di un'azienda (US-507): le invia il Tutor, le lavora il Call Center (l'ADMIN no, US-118)
   { to: '/richieste', labelKey: 'nav.myContactRequests', icon: PhoneOutgoing, roles: ['TUTOR'] },
   {
     to: '/richieste-contatto',
@@ -73,15 +73,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: ['TUTOR'],
     coordinatorOnly: true,
   },
-  { to: '/bacheca', labelKey: 'nav.board', icon: Megaphone, roles: [] },
-  {
-    to: '/richieste-contatto',
-    labelKey: 'nav.contactRequests',
-    icon: PhoneOutgoing,
-    roles: ['ADMIN'],
-    admin: true,
-    count: 'openContactRequests',
-  },
+  { to: '/bacheca', labelKey: 'nav.board', icon: Megaphone, roles: ['TUTOR', 'CALL_CENTER'] },
   { to: '/utenti', labelKey: 'nav.users', icon: UserCog, roles: ['ADMIN'], admin: true },
   { to: '/cataloghi', labelKey: 'nav.catalogs', icon: ListTree, roles: ['ADMIN'], admin: true },
   { to: '/modelli', labelKey: 'nav.documentTemplates', icon: FileText, roles: ['ADMIN'], admin: true },

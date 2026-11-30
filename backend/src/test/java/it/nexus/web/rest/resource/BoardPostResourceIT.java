@@ -150,7 +150,8 @@ class BoardPostResourceIT {
                 .andExpect(jsonPath("$[0].jobSlot.companyTrainingShip").value(false))
                 .andExpect(jsonPath("$[0].jobSlot.zone.code").value("BNORD"))
                 .andExpect(jsonPath("$[0].project.code").value("BGOL"));
-        mockMvc.perform(get(POSTS).param("status", "PUBLISHED").header(USER, "admin"))
+        mockMvc.perform(get(POSTS).param("status", "PUBLISHED").header(USER, "admin")).andExpect(status().isForbidden());
+        mockMvc.perform(get(POSTS).param("status", "PUBLISHED").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$[*].title", contains("Addetto pulizie")))
                 .andExpect(jsonPath("$[0].publishedAt").isNotEmpty());
         mockMvc.perform(get(POSTS + "/" + id(draft)).header(USER, "operatore.cc"))
@@ -300,7 +301,7 @@ class BoardPostResourceIT {
                 .andExpect(jsonPath("$.message", containsString("ha già l'annuncio #" + draft.getNumber())));
         // archiviato l'annuncio, se ne può creare un altro
         action(draft, "archive", 0).andExpect(status().isOk());
-        create(draftSlot, "admin").andExpect(status().isCreated());
+        create(draftSlot, "operatore.cc").andExpect(status().isCreated());
     }
 
     @Test

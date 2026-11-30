@@ -254,6 +254,28 @@ describe('<TicketPage>', () => {
     vi.mocked(matchTicket).mockReset();
   });
 
+  it('ADMIN che non è Operatore: la segnalazione in sola lettura, senza mansioni compatibili né esclusioni (US-118)', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue({
+      id: 'admin',
+      username: 'admin',
+      firstName: 'Amministratore',
+      lastName: 'Nexus',
+      roles: ['ADMIN'],
+    });
+    vi.mocked(fetchTicket).mockResolvedValue(detail({ assignedToMe: false }));
+    vi.mocked(fetchCompatibleJobSlots).mockClear();
+    renderPage();
+
+    expect(await screen.findByRole('heading', { level: 1, name: /Segnalazione n\. 9/ })).toBeInTheDocument();
+    expect(await screen.findByText(/Segnalazione inviata/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Aziende escluse' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Proponi|Prendi in carico|Prendila in carico tu/ }),
+    ).toBeNull();
+    expect(fetchCompatibleJobSlots).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+  });
+
   it('sede di competenza: la vede chiunque, la corregge solo chi può (US-308)', async () => {
     const user = userEvent.setup();
     const firenze = { id: 'S1', code: 'FIRENZE', name: 'Firenze' };

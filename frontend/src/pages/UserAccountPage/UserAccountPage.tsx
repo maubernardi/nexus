@@ -8,7 +8,7 @@ import type { AdminUser, UserImpact } from '@/config/api/userAdminApi';
 import type { Role } from '@/config/auth/types';
 import { useChangeUserRoles, useSetUserActive, useUser, useUserImpact } from '@/config/hooks/useUsers';
 import { useFocusAfterRender } from '@/hooks/useFocusAfterRender';
-import { hasGlobalVisibility } from '@/lib/roles';
+import { worksQueue } from '@/lib/roles';
 import type { UsersPageState } from '@/pages/UsersPage/UsersPage';
 import { BackLink } from '@/molecules/BackLink/BackLink';
 import { PageHeader } from '@/molecules/PageHeader/PageHeader';
@@ -76,7 +76,7 @@ const AccountForms = ({ user, impact }: AccountFormsProps) => {
   // un Tutor con segnalazioni aperte non si disattiva né perde il ruolo Tutor (decisione del PO, 06/11)
   const blocked = impact.openTickets > 0;
   const unchanged = roles.length === user.roles.length && roles.every((r) => user.roles.includes(r));
-  const leavesQueue = hasGlobalVisibility(user.roles) && !hasGlobalVisibility(roles);
+  const leavesQueue = worksQueue(user.roles) && !worksQueue(roles);
   const becomesTutor = roles.includes('TUTOR') && !user.roles.includes('TUTOR');
   const losesCoordination =
     !roles.includes('TUTOR') && user.roles.includes('TUTOR') && (user.coordinatedProjects ?? []).length > 0;

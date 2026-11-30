@@ -413,7 +413,7 @@ public class UserAdminServiceImpl implements UserAdminService {
             changes.value("coordinated", codes(coordinated, false), List.of());
             coordinated.forEach(up -> up.setCoordinator(false));
         }
-        // chi non lavora più la coda (né Operatore né ADMIN) lascia liberi i ticket che aveva in carico
+        // chi non lavora più la coda (non è più Operatore) lascia liberi i ticket che aveva in carico
         if (worksQueue(before) && !worksQueue(after)) {
             changes.merge(released(release(user)));
         }
@@ -434,8 +434,9 @@ public class UserAdminServiceImpl implements UserAdminService {
         return toDto(user, assignedProjects(user));
     }
 
+    /** Lavora la coda: solo l'Operatore, l'ADMIN è solo amministrazione (US-118). */
     private static boolean worksQueue(Set<Role> roles) {
-        return roles.contains(Role.CALL_CENTER) || roles.contains(Role.ADMIN);
+        return roles.contains(Role.CALL_CENTER);
     }
 
     /** Ruoli per l'audit, in ordine fisso. */

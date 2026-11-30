@@ -545,9 +545,11 @@ public class TicketServiceImpl implements TicketService {
     public List<TicketListItemDTO> list(TicketListView requested, TicketStatus status, String projectId) {
         AppUser me = currentAppUserService.getCurrentAppUser();
         Set<Role> roles = SecurityUtils.getCurrentUser().map(AuthenticatedUser::roles).orElse(Set.of());
+        // senza vista: l'Operatore la coda, il Tutor le sue, l'ADMIN (solo amministrazione, US-118) tutte in lettura
         TicketListView view = requested != null ? requested
-                : roles.contains(Role.TUTOR) && !currentAppUserService.hasGlobalVisibility() ? TicketListView.MINE
-                : TicketListView.TO_TAKE;
+                : roles.contains(Role.CALL_CENTER) ? TicketListView.TO_TAKE
+                : roles.contains(Role.TUTOR) ? TicketListView.MINE
+                : TicketListView.ALL;
         if (!view.allowedFor(roles)) {
             throw new BadRequestException("Vista non disponibile per il ruolo");
         }

@@ -76,6 +76,7 @@ class TicketTakeChargeIT {
     @Autowired AuditEventRepository audit;
 
     private AppUser operator;
+    private AppUser both;
     private Ticket nuova;
     private Ticket special;
 
@@ -84,6 +85,10 @@ class TicketTakeChargeIT {
         AppUser tutor = users.save(TestEntities.user("tutor1", Role.TUTOR, "00000000-0000-4000-8000-000000000001"));
         operator = users.save(TestEntities.user("operatore.cc", Role.CALL_CENTER, "00000000-0000-4000-8000-000000000003"));
         users.save(TestEntities.user("admin", Role.ADMIN, "00000000-0000-4000-8000-000000000004"));
+        // Tutor e Operatore insieme, con l'utente finto: è anche il secondo operatore (l'ADMIN non lavora la coda, US-118)
+        both = TestEntities.user("tutor.operatore", Set.of(Role.TUTOR, Role.CALL_CENTER));
+        both.setExternalId("00000000-0000-4000-8000-000000000005");
+        both = users.save(both);
         Project project = projects.save(TestEntities.project("PCARICO"));
         Zone zone = zones.save(TestEntities.zone("ZCARICO"));
         JobCategory category = categories.save(TestEntities.jobCategory("CCARICO"));
@@ -119,7 +124,7 @@ class TicketTakeChargeIT {
                 .andExpect(jsonPath("$[*].id", not(hasItem(id))));
         mockMvc.perform(get("/api/v1/tickets").param("view", "ASSIGNED_TO_ME").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$[*].id", hasItem(id)));
-        mockMvc.perform(get("/api/v1/tickets").param("view", "ASSIGNED_TO_ME").header(USER, "admin"))
+        mockMvc.perform(get("/api/v1/tickets").param("view", "ASSIGNED_TO_ME").header(USER, "tutor.operatore"))
                 .andExpect(jsonPath("$[*].id", not(hasItem(id))));
 
         em.flush();
@@ -141,9 +146,6 @@ class TicketTakeChargeIT {
     @Test
     void tutorEOperatore_prendeInCaricoLaPropriaSegnalazione_eVedeLeVisteDiTuttiEDue() throws Exception {
         // più ruoli insieme (US-117): chi è Tutor e Operatore lavora anche le segnalazioni che ha inviato (PO, 30/11)
-        AppUser both = users.save(TestEntities.user("tutor.operatore", Set.of(Role.TUTOR, Role.CALL_CENTER)));
-        both.setExternalId("00000000-0000-4000-8000-000000000005");
-        users.saveAndFlush(both);
         Ticket own = tickets.saveAndFlush(TestEntities.ticket(both, nuova.getProject(),
                 beneficiaries.save(TestEntities.beneficiary(both, nuova.getBeneficiary().getResidenceZone())),
                 nuova.getRequestedJobCategory()));
@@ -166,7 +168,7 @@ class TicketTakeChargeIT {
     void collegaUnIstantePrima_409() throws Exception {
         long vista = nuova.getVersion();
         take("operatore.cc", nuova, vista).andExpect(status().isOk());
-        take("admin", nuova, vista).andExpect(status().isConflict());
+        take("tutor.operatore", nuova, vista).andExpect(status().isConflict());
     }
 
     @Test
@@ -176,7 +178,7 @@ class TicketTakeChargeIT {
         em.clear();
         long aggiornata = tickets.findById(special.getId()).orElseThrow().getVersion();
 
-        take("admin", special, aggiornata)
+        take("tutor.operatore", special, aggiornata)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("già stata presa in carico")));
     }
@@ -194,8 +196,10 @@ class TicketTakeChargeIT {
     }
 
     @Test
-    void tutor_403_inesistente_404_versioneMancante_400() throws Exception {
+    void tutorEAdmin_403_inesistente_404_versioneMancante_400() throws Exception {
         take("tutor1", nuova, nuova.getVersion()).andExpect(status().isForbidden());
+        // l'ADMIN non lavora la coda (US-118)
+        take("admin", nuova, nuova.getVersion()).andExpect(status().isForbidden());
         mockMvc.perform(post("/api/v1/tickets/0000000000000/take-charge").header(USER, "operatore.cc")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"version\": 0}"))
                 .andExpect(status().isNotFound());

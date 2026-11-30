@@ -58,23 +58,26 @@ describe('<MainNav>', () => {
     await expectNoAxeViolations();
   });
 
-  it('ADMIN: richieste di contatto, Utenti, Cataloghi, Modelli e Calendario nel sottomenu «Amministrazione», che si chiude con Esc', async () => {
+  it('ADMIN: Utenti, Cataloghi, Modelli, Testi e Calendario nel sottomenu «Amministrazione», che si chiude con Esc', async () => {
     renderWithProviders(<MainNav roles={['ADMIN']} />);
     const user = userEvent.setup();
     const toggle = screen.getByRole('button', { name: 'Amministrazione' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    // le voci in vista restano quattro, più il sottomenu
+    // solo amministrazione (US-118): le segnalazioni in lettura e i beneficiari da conservare, niente lavoro del Call Center
+    expect(screen.getByRole('link', { name: 'Segnalazioni' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Beneficiari' })).toHaveAttribute('href', '/beneficiari/tutti');
+    for (const name of ['Aziende', 'Bacheca', /^Richieste di contatto/]) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+    }
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const submenu = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement;
-    // le richieste di contatto in testa (US-507): nella riga del menu non c'è più spazio
     expect(
       within(submenu)
         .getAllByRole('link')
         .map((l) => l.getAttribute('href')),
-    ).toEqual(['/richieste-contatto', '/utenti', '/cataloghi', '/modelli', '/testi', '/calendario']);
+    ).toEqual(['/utenti', '/cataloghi', '/modelli', '/testi', '/calendario']);
     await expectNoAxeViolations();
 
     await user.keyboard('{Escape}');
@@ -100,18 +103,12 @@ describe('<MainNav>', () => {
     await expectNoAxeViolations();
   });
 
-  it('per l’ADMIN le richieste di contatto stanno nel sottomenu «Amministrazione», con il numero', async () => {
-    renderWithProviders(<MainNav roles={['ADMIN']} />);
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Amministrazione' }));
-    const submenu = document.getElementById(
-      screen.getByRole('button', { name: 'Amministrazione' }).getAttribute('aria-controls') ?? '',
-    );
+  it('ADMIN e Operatore: le richieste di contatto, con il numero, nel menu del Call Center', async () => {
+    renderWithProviders(<MainNav roles={['CALL_CENTER', 'ADMIN']} />);
     expect(
-      await within(submenu as HTMLElement).findByRole('link', {
-        name: 'Richieste di contatto (2 da prendere in carico)',
-      }),
+      await screen.findByRole('link', { name: 'Richieste di contatto (2 da prendere in carico)' }),
     ).toHaveAttribute('href', '/richieste-contatto');
+    expect(screen.getByRole('link', { name: 'Aziende' })).toBeInTheDocument();
   });
 
   it('più ruoli insieme: le voci di tutti i ruoli, ognuna una volta sola (US-117)', async () => {

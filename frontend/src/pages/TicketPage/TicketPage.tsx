@@ -40,6 +40,7 @@ import {
   type AppointmentFailureCause,
   type TicketStatus,
 } from '@/lib/domainValues';
+import { worksQueue } from '@/lib/roles';
 import { FormField } from '@/molecules/FormField/FormField';
 import { AppointmentNoteCorrection } from '@/organisms/AppointmentNoteCorrection/AppointmentNoteCorrection';
 import { ClosureReportView } from '@/organisms/ClosureReportView/ClosureReportView';
@@ -87,7 +88,8 @@ export const TicketPage = () => {
   const { id = '' } = useParams();
   const ticket = useTicket(id);
   const { data: user } = useCurrentUser();
-  const isCallCenter = user?.roles.some((r) => r === 'CALL_CENTER' || r === 'ADMIN') ?? false;
+  // le azioni del Call Center sono dell'Operatore: l'ADMIN consulta in sola lettura (US-118)
+  const isCallCenter = worksQueue(user?.roles ?? []);
   const outcomeRef = useRef<HTMLDivElement>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const takeOver = useTakeOver();

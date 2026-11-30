@@ -161,7 +161,7 @@ export const it = {
       text: '{{name}} è stato registrato ed è pronto per essere segnalato.',
       another: 'Registra un altro beneficiario',
       home: 'Torna alla Home',
-      report: 'Segnala questo beneficiario',
+      report: 'Inserisci segnalazione',
     },
     new: 'Nuovo beneficiario',
     search: 'Cerca per nome o cognome',

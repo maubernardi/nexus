@@ -174,8 +174,13 @@ class TicketListIT {
         mockMvc.perform(get(LIST).param("view", "ASSIGNED_TO_ME").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$[*].number", contains((int) assignedNum)))
                 .andExpect(jsonPath("$[0].assignedOperatorName").value("Nome Cognome"));
+        // l'ADMIN non lavora la coda (US-118): niente «In carico a me», ma «Tutte» in lettura, anche senza vista
         mockMvc.perform(get(LIST).param("view", "ASSIGNED_TO_ME").header(USER, "admin"))
-                .andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get(LIST).param("view", "TO_TAKE").header(USER, "admin")).andExpect(status().isBadRequest());
+        mockMvc.perform(get(LIST).header(USER, "admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(6)));
     }
 
     @Test

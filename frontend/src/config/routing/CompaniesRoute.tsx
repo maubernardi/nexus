@@ -6,25 +6,25 @@ import { TutorCompaniesPage } from '@/pages/TutorCompaniesPage/TutorCompaniesPag
 import { TutorCompanyPage } from '@/pages/TutorCompanyPage/TutorCompanyPage';
 
 /**
- * «Aziende» (US-511): Call Center e ADMIN hanno l'anagrafica completa; il Tutor l'elenco in sola lettura con i soli dati
- * essenziali. Stesso indirizzo, pagina scelta in base al ruolo.
+ * «Aziende» (US-511): il Call Center ha l'anagrafica completa; il Tutor l'elenco in sola lettura con i soli dati
+ * essenziali. Stesso indirizzo, pagina scelta in base al ruolo; l'ADMIN non lavora le aziende (US-118).
  */
 export const CompaniesRoute = () => {
   const { data: user } = useCurrentUser();
   const roles = user?.roles ?? [];
-  if (roles.includes('CALL_CENTER') || roles.includes('ADMIN')) return <CompaniesPage />;
+  if (roles.includes('CALL_CENTER')) return <CompaniesPage />;
   if (roles.includes('TUTOR')) return <TutorCompaniesPage />;
   return <ForbiddenPage />;
 };
 
 /**
- * Scheda di un'azienda (US-1104): Call Center e ADMIN la modificano; il Tutor la vede in sola lettura, con le valutazioni
+ * Scheda di un'azienda (US-1104): il Call Center la modifica; il Tutor la vede in sola lettura, con le valutazioni
  * dei tirocini.
  */
 export const CompanyRoute = () => {
   const { data: user } = useCurrentUser();
   const roles = user?.roles ?? [];
-  if (roles.includes('CALL_CENTER') || roles.includes('ADMIN')) return <CompanyEditPage />;
+  if (roles.includes('CALL_CENTER')) return <CompanyEditPage />;
   if (roles.includes('TUTOR')) return <TutorCompanyPage />;
   return <ForbiddenPage />;
 };

@@ -35,7 +35,7 @@ public class CompanyLegalDataResource {
     private final CompanyLegalDataService service;
 
     @GetMapping("/legal-representative")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Legale rappresentante dell'azienda (204 se non ancora indicato)")
     public ResponseEntity<LegalRepresentativeDTO> legalRepresentative(@PathVariable String companyId) {
         return service.legalRepresentative(companyId).map(ResponseEntity::ok)
@@ -43,7 +43,7 @@ public class CompanyLegalDataResource {
     }
 
     @PutMapping("/legal-representative")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Registra o corregge il legale rappresentante (versione nulla alla prima registrazione)")
     public ResponseEntity<LegalRepresentativeDTO> saveLegalRepresentative(@PathVariable String companyId,
             @RequestBody @Valid LegalRepresentativeFormDTO dto) {
@@ -51,14 +51,14 @@ public class CompanyLegalDataResource {
     }
 
     @GetMapping("/ateco-codes")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Codici ATECO dell'azienda")
     public ResponseEntity<List<AtecoCodeDTO>> atecoCodes(@PathVariable String companyId) {
         return ResponseEntity.ok(service.atecoCodes(companyId));
     }
 
     @PostMapping("/ateco-codes")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Aggiunge un codice ATECO all'azienda")
     public ResponseEntity<AtecoCodeDTO> addAtecoCode(@PathVariable String companyId,
             @RequestBody @Valid AtecoCodeFormDTO dto) {
@@ -66,7 +66,7 @@ public class CompanyLegalDataResource {
     }
 
     @DeleteMapping("/ateco-codes/{atecoCodeId}")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Toglie un codice ATECO dall'azienda")
     public ResponseEntity<Void> removeAtecoCode(@PathVariable String companyId, @PathVariable String atecoCodeId) {
         service.removeAtecoCode(companyId, atecoCodeId);

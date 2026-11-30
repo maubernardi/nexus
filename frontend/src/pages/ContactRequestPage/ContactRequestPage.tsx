@@ -8,7 +8,7 @@ import type { ContactRequestDetail } from '@/config/api/contactRequestApi';
 import { apiError } from '@/config/api/errors';
 import { useContactRequest, useTakeContactRequest } from '@/config/hooks/useContactRequests';
 import { useCurrentUser } from '@/config/hooks/useCurrentUser';
-import { hasGlobalVisibility } from '@/lib/roles';
+import { worksQueue } from '@/lib/roles';
 import { BackLink } from '@/molecules/BackLink/BackLink';
 import { PageHeader } from '@/molecules/PageHeader/PageHeader';
 import { ContactAttemptForm } from '@/organisms/ContactAttemptForm/ContactAttemptForm';
@@ -34,7 +34,7 @@ export const ContactRequestPage = () => {
   const [notice, setNotice] = useState<{ kind: 'done' | 'error'; message: string } | null>(null);
   const noticeRef = useRef<HTMLParagraphElement>(null);
   // chi è anche Operatore (US-117) torna all'elenco del Call Center, che le ha tutte, e può prenderle in carico
-  const isTutor = !hasGlobalVisibility(user?.roles ?? []);
+  const isTutor = !worksQueue(user?.roles ?? []);
   const back = isTutor ? (
     <BackLink to="/richieste">{t('contactRequest.detail.backTutor')}</BackLink>
   ) : (

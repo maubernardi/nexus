@@ -30,14 +30,14 @@ public class CompanyNoteResource {
     private final CompanyNoteService noteService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Diario delle note dell'azienda, dalla più recente")
     public ResponseEntity<List<CompanyNoteDTO>> list(@PathVariable String companyId) {
         return ResponseEntity.ok(noteService.list(companyId));
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Aggiunge una nota al diario dell'azienda (le note non si modificano né si cancellano)")
     public ResponseEntity<CompanyNoteDTO> add(@PathVariable String companyId, @RequestBody @Valid CompanyNoteFormDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(noteService.add(companyId, dto));

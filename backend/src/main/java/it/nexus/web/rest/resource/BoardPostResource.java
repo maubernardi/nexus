@@ -35,21 +35,21 @@ public class BoardPostResource {
     private final BoardPostService boardPostService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Annunci della bacheca in uno stato, dal più recente (gestione, con l'azienda)")
     public ResponseEntity<List<BoardPostDTO>> list(@RequestParam(defaultValue = "DRAFT") BoardPostStatus status) {
         return ResponseEntity.ok(boardPostService.list(status));
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Dettaglio di un annuncio (gestione, con l'azienda)")
     public ResponseEntity<BoardPostDTO> get(@PathVariable String id) {
         return ResponseEntity.ok(boardPostService.get(id));
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Crea una bozza da una mansione libera (un solo annuncio attivo per mansione)")
     public ResponseEntity<BoardPostDTO> create(@RequestBody @Valid BoardPostCreateDTO dto) {
         BoardPostDTO created = boardPostService.create(dto);
@@ -57,28 +57,28 @@ public class BoardPostResource {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Modifica un annuncio non archiviato; il progetto solo nella bozza")
     public ResponseEntity<BoardPostDTO> update(@PathVariable String id, @RequestBody @Valid BoardPostFormDTO dto) {
         return ResponseEntity.ok(boardPostService.update(id, dto));
     }
 
     @PostMapping("/{id}/publish")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Pubblica una bozza (mansione libera e a disposizione)")
     public ResponseEntity<BoardPostDTO> publish(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(boardPostService.publish(id, body.version()));
     }
 
     @PostMapping("/{id}/make-public")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Rende visibile a tutti un annuncio riservato, dopo 7 giorni solari dalla pubblicazione")
     public ResponseEntity<BoardPostDTO> makePublic(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(boardPostService.makePublic(id, body.version()));
     }
 
     @PostMapping("/{id}/archive")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Archivia una bozza o un annuncio pubblicato")
     public ResponseEntity<BoardPostDTO> archive(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(boardPostService.archive(id, body.version()));
