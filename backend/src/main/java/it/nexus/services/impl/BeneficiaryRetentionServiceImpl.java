@@ -49,14 +49,14 @@ public class BeneficiaryRetentionServiceImpl implements BeneficiaryRetentionServ
 
     @Override
     public int review(Instant now) {
-        // prima chi ha avuto attività dopo il segno: i 2 anni ripartono
-        List<Long> active = beneficiaryRepository.findIdsActiveAfterDue();
+        Instant threshold = now.atZone(ROME).minus(applicationProperties.getRetention().getPeriod()).toInstant();
+        // prima chi non è più da anonimizzare: attività dopo il segno (il conteggio riparte) o periodo allungato
+        List<Long> active = beneficiaryRepository.findIdsNoLongerDue(threshold);
         if (!active.isEmpty()) {
             beneficiaryRepository.setAnonymizationDue(active, null);
             active.forEach(id -> auditService.record(AuditEntityType.BENEFICIARY, id, "ANONYMIZATION_CANCELLED",
                     AuditChanges.of().value("retention", RetentionStatus.TO_ANONYMIZE.name(), null), null));
         }
-        Instant threshold = now.atZone(ROME).minus(applicationProperties.getRetention().getPeriod()).toInstant();
         List<Long> inactive = beneficiaryRepository.findIdsInactiveSince(threshold);
         if (!inactive.isEmpty()) {
             beneficiaryRepository.setAnonymizationDue(inactive, now);

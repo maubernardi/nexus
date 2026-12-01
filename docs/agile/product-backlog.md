@@ -46,7 +46,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | Q4 | Festività da escludere: solo nazionali o anche il patrono locale? Chiusure della cooperativa? | US-703, US-107 | Festività nazionali + **patrono configurabile per progetto** (24 giugno per l'attuale) + chiusure; vale il calendario del progetto del ticket (PO, 01/10). **Aggiornata il 24/10 (review dello Sprint 3):** il calendario è **unico per tutti** i progetti: festività nazionali (senza il 4 ottobre), patrono del 24 giugno e chiusure, impostati dall'ADMIN. |
 | Q5 | Campi della scheda amministrativa e template Word reali di Convenzione e Progetto Formativo. | US-1001..1005 | Per ora **segnaposto**; i documenti reali arriveranno più avanti. I modelli dovranno essere modificabili (modalità da definire: il PO ci sta pensando) (PO, 01/10). **Risolta il 09/11:** arrivati i modelli reali di GOL (Extracurriculare e Inclusione); li carica l'ADMIN da una pagina di NEXUS, con le condizioni (documento, progetto, tipo di tirocinio, ente): US-1007…US-1011, EN-8. |
 | Q6 | Voci esatte dei gradimenti 1–5 del report di restituzione. | US-1101 | Soddisfazione dell'azienda (1–5), soddisfazione del beneficiario (1–5), obiettivi raggiunti (testo), difficoltà riscontrate (testo); assunto sì → formula (menu), no → motivo (menu). Voci dei menu provvisorie, definitive più avanti (PO, 01/10). Le voci si gestiscono come cataloghi dell'ADMIN, US-109 (review dello Sprint 7, §8.4). |
-| Q7 | Durata di conservazione dei dati dei beneficiari (decisione della cooperativa/DPO). | US-1303 | **Parametrica**, per ora 2 anni (PO, 01/10). |
+| Q7 | Durata di conservazione dei dati dei beneficiari (decisione della cooperativa/DPO). | US-1303 | **Parametrica**, per ora 2 anni (PO, 01/10). Dal 30/11 **10 anni** dall'ultima attività delle segnalazioni (US-1314). |
 | Q8 | Chi approva la mansione a testo libero (ADMIN?) e se, approvata, entra nel catalogo. | US-302 | **ADMIN**; non entra da sola nel catalogo, l'ADMIN può aggiungerla con un clic; se respinta il Tutor vede il motivo (PO, 01/10). **Aggiornata il 24/10:** approva un **operatore** del Call Center (o l'ADMIN) e la tipologia approvata **entra nel catalogo**; se respinta, l'operatore sceglie la tipologia corretta e il Tutor riceve una notifica. |
 | Q9 | Canali delle notifiche per evento (solo app, app + email) e destinatari. | US-1201, US-1202 | **In app e via email**, alla controparte del passaggio (Tutor ↔ operatore, già definiti per ogni fase) (PO, 01/10). |
 | Q10 | Elenco reale di zone e tipologie di mansione. | US-106 | Maschere di inserimento per l'ADMIN (US-106). Intanto: zone = quartieri di Firenze e comuni dell'hinterland (EN-3); tipologie ancora segnaposto (PO, 01/10). |
@@ -2115,6 +2115,11 @@ Criteri di accettazione:
 - La regola è scritta nella documentazione della privacy, con il motivo dei 10 anni indicato dal PO.
 - Motivo (PO, 01/12): **cautelativo**, «occorre poter risalire all'indietro ai dati per un po' di tempo»; per ora 10
   anni, poi si valuta se ridurli.
+- Fatto il 01/12:
+  - `RETENTION_PERIOD` predefinito `P10Y`, nessuna migrazione;
+  - senza segnalazioni si conta dalla registrazione; gli incontri del diario entreranno nel conteggio con US-1404;
+  - chi era segnato con i 2 anni e non è fermo da 10 perde il segno alla prima notte, con l'audit;
+  - regola e motivo in `docs/security/conservazione-dati.md`; nel collaudo sul PC il controllo gira ogni 2 minuti.
 
 Dipendenze: US-1303
 

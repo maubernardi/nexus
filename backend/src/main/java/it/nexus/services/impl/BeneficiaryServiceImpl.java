@@ -103,8 +103,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         if (beneficiary.getAnonymizedAt() != null) {
             throw new BadRequestException("Il beneficiario è anonimizzato: i suoi dati non si modificano più");
         }
-        // nuova attività: non è più da anonimizzare (US-1303)
-        beneficiary.clearAnonymizationDue();
+        // la sola modifica della scheda non conta come attività e non toglie il segno (US-1314)
         Zone zone = beneficiary.getResidenceZone().getId().equals(TsidMapper.toInternal(dto.residenceZoneId()))
                 // la zona già assegnata resta valida anche se nel frattempo è stata disattivata
                 ? beneficiary.getResidenceZone()

@@ -166,7 +166,7 @@ public class Beneficiary extends AbstractTsidEntity {
         return anonymizationDueSince != null ? RetentionStatus.TO_ANONYMIZE : null;
     }
 
-    /** Nuova attività: i 2 anni ripartono e il beneficiario non è più da anonimizzare (decisione del PO, 07/11). */
+    /** Nuova segnalazione: il conteggio riparte e il beneficiario non è più da anonimizzare (US-1303, US-1314). */
     public void clearAnonymizationDue() {
         anonymizationDueSince = null;
     }

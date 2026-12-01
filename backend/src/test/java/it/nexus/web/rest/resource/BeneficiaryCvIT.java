@@ -163,9 +163,9 @@ class BeneficiaryCvIT {
     @Test
     void anonimizzato_ilCvSiCancellaENonSiCaricaPiu() throws Exception {
         upload("tutor1", "cv.pdf", PDF).andExpect(status().isOk());
-        Instant old = Instant.now().minusSeconds(3L * 365 * 24 * 3600);
-        jdbc.update("UPDATE beneficiary SET updated_at = ? WHERE id = ?", java.sql.Timestamp.from(old),
-                beneficiary.getId());
+        // registrato più di 10 anni fa e senza segnalazioni (US-1314)
+        java.sql.Timestamp old = java.sql.Timestamp.from(Instant.now().minusSeconds(11L * 366 * 24 * 3600));
+        jdbc.update("UPDATE beneficiary SET created_at = ?, updated_at = ? WHERE id = ?", old, old, beneficiary.getId());
         retention.review(Instant.now());
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
