@@ -2104,7 +2104,10 @@ segnalazioni e se fa tutoraggio con il diario degli incontri; i progetti di oggi
 tutoraggio spento (PO, 30/11). Il tutoraggio si avvia con US-1403: per ora il suo interruttore si salva soltanto. Nei dati
 finti `tutor2` ha GOL e POLIS, e tutti i suoi beneficiari hanno già una segnalazione aperta.
 
-- [ ] **T-48.1 Le funzionalità dei progetti (US-1401)**
+> Nota (01/12): T-48.1 … T-48.5 riuscite dal PO sul suo PC, con il collaudo della PR #240 (`8e54b86`). Unita con la
+> #240 (`91b5cea`); in produzione con il prossimo deploy (migrazione V61).
+
+- [x] **T-48.1 Le funzionalità dei progetti (US-1401)**
   1. Entra come `admin` e apri «Cataloghi». **Atteso:** subito dopo «Progetti» la sezione «Funzionalità dei progetti»,
      con GOL e POLIS a «Sì» per le segnalazioni e «No» per il tutoraggio con diario.
   2. Premi «Modifica le funzionalità» di POLIS. **Atteso:** il modulo con il focus sul titolo, le caselle «Segnalazioni»
@@ -2112,22 +2115,22 @@ finti `tutor2` ha GOL e POLIS, e tutti i suoi beneficiari hanno già una segnala
   3. Togli «Segnalazioni», spunta «Tutoraggio con diario» e salva. **Atteso:** «Funzionalità di «POLIS …» salvate.» e in
      tabella POLIS a «No» e «Sì».
 
-- [ ] **T-48.2 Nuova segnalazione solo nei progetti che le hanno (US-1401)**
+- [x] **T-48.2 Nuova segnalazione solo nei progetti che le hanno (US-1401)**
   1. Entra come `tutor2`, apri «Beneficiari» e registra un beneficiario nuovo, per esempio con il codice fiscale
      `RSSMRA85T10A562S`; poi premi «Inserisci segnalazione». **Atteso:** come progetto c'è solo GOL; POLIS non c'è.
 
-- [ ] **T-48.3 Le segnalazioni aperte proseguono (US-1401)**
+- [x] **T-48.3 Le segnalazioni aperte proseguono (US-1401)**
   1. Sempre come `tutor2`, apri la segnalazione di «Demo Quattro Beneficiaria», che è di POLIS, e premi «Correggi
      progetto e mansione». **Atteso:** tra i progetti GOL e POLIS (quello di oggi resta).
   2. Cambia solo la mansione e salva. **Atteso:** la correzione si salva e la segnalazione resta di POLIS.
 
-- [ ] **T-48.4 Nessun progetto con le segnalazioni (US-1401)**
+- [x] **T-48.4 Nessun progetto con le segnalazioni (US-1401)**
   1. Come `admin`, spegni le segnalazioni anche di GOL.
   2. Come `tutor2`, premi «Nuova segnalazione». **Atteso:** «Nessun progetto con le segnalazioni» con la spiegazione,
      senza il modulo.
   3. Come `admin`, riaccendi le segnalazioni di GOL e di POLIS. **Atteso:** `tutor2` ritrova i due progetti nel modulo.
 
-- [ ] **T-48.5 Smartphone e tema scuro (US-1401)**
+- [x] **T-48.5 Smartphone e tema scuro (US-1401)**
   1. Come `admin`, apri «Cataloghi» con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** la
      sezione e il suo modulo leggibili; la tabella scorre dentro il suo riquadro, la pagina non scorre di lato.
 
