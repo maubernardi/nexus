@@ -313,6 +313,41 @@ class TicketMatchingIT {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void ruoloDellAutore_nellaCronologiaENelloStorico() throws Exception {
+        // Tutor e Operatore: abbinare ed escludere sono azioni del Call Center, quindi agisce come Operatore (US-119)
+        Ticket mine = workingTicket(users.findByUsername("tutor.operatore").orElseThrow());
+        doMatch("tutor.operatore", mine, match, match.getVersion()).andExpect(status().isOk());
+        em.flush();
+        assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.TICKET, mine.getId()))
+                .singleElement().satisfies(e -> {
+                    assertThat(e.getAction()).isEqualTo("MATCH");
+                    assertThat(e.getActorRoles()).containsExactly(Role.CALL_CENTER);
+                });
+        mockMvc.perform(get("/api/v1/tickets/" + id(mine) + "/history").header(USER, "tutor.operatore"))
+                .andExpect(jsonPath("$[?(@.action == 'MATCH')].authorRoles[*]").value(contains("CALL_CENTER")));
+        mockMvc.perform(get("/api/v1/companies/" + TsidMapper.toExternal(match.getCompany().getId()) + "/history")
+                        .header(USER, "operatore.cc"))
+                .andExpect(jsonPath("$.events[?(@.type == 'PROPOSTA_INVIATA')].authorRoles[*]")
+                        .value(contains("CALL_CENTER")));
+
+        // l'esclusione dei dati di prova è nata senza utente: senza ruolo; chi la toglie ha il suo
+        Company esclusa = companies.findAll().stream().filter(c -> "Esclusa S.p.A.".equals(c.getName()))
+                .findFirst().orElseThrow();
+        removeExclusion("tutor.operatore", ticket, esclusa, "Ha ripreso ad assumere").andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/companies/" + TsidMapper.toExternal(esclusa.getId()) + "/history")
+                        .header(USER, "operatore.cc"))
+                .andExpect(jsonPath("$.events[*].type", contains("ESCLUSIONE_TOLTA", "ESCLUSIONE")))
+                .andExpect(jsonPath("$.events[0].authorRoles", contains("CALL_CENTER")))
+                .andExpect(jsonPath("$.events[1].authorRoles").doesNotExist());
+        // esclusa di nuovo: ruolo anche sull'esclusione
+        exclude("tutor.operatore", ticket, esclusa, "Di nuovo senza posti").andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/companies/" + TsidMapper.toExternal(esclusa.getId()) + "/history")
+                        .header(USER, "operatore.cc"))
+                .andExpect(jsonPath("$.events[0].type").value("ESCLUSIONE"))
+                .andExpect(jsonPath("$.events[0].authorRoles", contains("CALL_CENTER")));
+    }
+
     private ResultActions exclude(String user, Ticket t, Company c, String reason) throws Exception {
         return mockMvc.perform(post("/api/v1/tickets/" + id(t) + "/exclusions").header(USER, user)
                 .contentType(MediaType.APPLICATION_JSON)

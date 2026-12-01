@@ -53,6 +53,7 @@ describe('<CompanyHistorySection>', () => {
           ticketNumber: 7,
           detail: 'Ha ripreso ad assumere',
           authorName: 'Anna Bianchi',
+          authorRoles: ['CALL_CENTER', 'TUTOR'],
         },
         {
           at: '2026-10-20T09:30:00Z',
@@ -69,6 +70,7 @@ describe('<CompanyHistorySection>', () => {
           ticketNumber: 7,
           detail: '«Magazziniere»',
           authorName: 'Paolo Verdi',
+          authorRoles: ['CALL_CENTER'],
         },
         {
           at: '2026-10-01T09:30:00Z',
@@ -86,6 +88,10 @@ describe('<CompanyHistorySection>', () => {
     // l'esclusione tolta (US-606): la rimozione con il motivo, e l'esclusione resta
     expect(items[0]).toHaveTextContent('Esclusione tolta – segnalazione n. 7');
     expect(items[0]).toHaveTextContent('Ha ripreso ad assumere');
+    // il ruolo con cui l'autore ha agito (US-119), più d'uno in ordine fisso; gli eventi di prima senza
+    expect(items[0]).toHaveTextContent(/· Anna Bianchi \(Tutor, Operatore\)$/);
+    expect(items[1]).toHaveTextContent(/· Paolo Verdi$/);
+    expect(items[2]).toHaveTextContent(/· Paolo Verdi \(Operatore\)$/);
     expect(items[1]).toHaveTextContent('Azienda esclusa – segnalazione n. 7');
     expect(items[1]).toHaveTextContent('Orari non compatibili');
     expect(within(items[1]).getByRole('link', { name: 'segnalazione n. 7' })).toHaveAttribute(

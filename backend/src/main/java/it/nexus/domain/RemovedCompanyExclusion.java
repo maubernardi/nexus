@@ -5,14 +5,21 @@ import java.time.Instant;
 
 import org.hibernate.Hibernate;
 import org.hibernate.annotations.Immutable;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
+import it.nexus.config.security.ActingRoles;
+import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.id.TsidId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -57,6 +64,25 @@ public class RemovedCompanyExclusion extends AbstractCreationAuditingEntity {
     @Column(name = "reason", nullable = false, updatable = false, length = 500)
     private String reason;
 
+    /** Ruoli di chi aveva messo l'esclusione, copiati dall'esclusione (US-119). */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "excluded_by_roles", updatable = false, length = 20)
+    private Role[] excludedByRoles;
+
+    /** Ruoli con cui l'autore ha agito (US-119); {@code null} senza utente e nelle righe registrate prima di V63. */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "actor_roles", updatable = false, length = 20)
+    private Role[] actorRoles;
+
+    @PrePersist
+    void stampActorRoles() {
+        if (actorRoles == null) {
+            actorRoles = ActingRoles.current();
+        }
+    }
+
     /** La rimozione dell'esclusione {@code exclusion}, con il motivo. */
     public RemovedCompanyExclusion(TicketCompanyBlacklist exclusion, String reason) {
         this.ticket = exclusion.getTicket();
@@ -64,6 +90,7 @@ public class RemovedCompanyExclusion extends AbstractCreationAuditingEntity {
         this.exclusionReason = exclusion.getReason();
         this.excludedAt = exclusion.getCreatedAt();
         this.excludedBy = exclusion.getCreatedBy();
+        this.excludedByRoles = exclusion.getActorRoles();
         this.reason = reason;
     }
 

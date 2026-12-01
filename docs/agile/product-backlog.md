@@ -514,6 +514,12 @@ Criteri di accettazione:
   dell'utente, li registra tutti.
 - Cronologia della segnalazione e storico dell'azienda mostrano il ruolo accanto al nome: «Mario Rossi (Operatore)».
 - Gli eventi già registrati restano come sono, senza ruolo.
+- Fatto il 02/12:
+  - migrazione V63, `actor_roles` in `audit_event`, `company_audit_event`, `ticket_company_blacklist` e
+    `removed_company_exclusion` (qui anche `excluded_by_roles`);
+  - i ruoli sono quelli dell'utente ammessi dal `@PreAuthorize` dell'endpoint, scritti al salvataggio dell'evento;
+    senza utente (controlli notturni, importazione) nessun ruolo;
+  - nello storico dell'azienda anche le esclusioni messe e tolte hanno il ruolo.
 
 Dipendenze: US-117
 

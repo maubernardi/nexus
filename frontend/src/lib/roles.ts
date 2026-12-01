@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+
 import type { Role } from '@/config/auth/types';
 
 /** Ruoli NEXUS nell'ordine fisso in cui si salvano e si mostrano (US-117). */
@@ -12,3 +14,17 @@ export const hasGlobalVisibility = (roles: readonly Role[]): boolean =>
 
 /** Lavora la coda, le aziende, la bacheca e le richieste di contatto: solo l'Operatore (US-118). */
 export const worksQueue = (roles: readonly Role[]): boolean => roles.includes('CALL_CENTER');
+
+/**
+ * L'autore di un evento con i ruoli con cui ha agito (US-119): «Mario Rossi (Operatore)», «Mario Rossi (Tutor,
+ * Operatore)». Gli eventi registrati prima non hanno ruoli: il solo nome.
+ */
+export const authorWithRoles = (t: TFunction, name: string, roles?: readonly Role[]): string =>
+  roles && roles.length > 0
+    ? t('common.authorWithRoles', {
+        name,
+        roles: sortRoles(roles)
+          .map((r) => t(`rolesShort.${r}`))
+          .join(', '),
+      })
+    : name;

@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import type { CompanyHistoryEvent, CompanyHistorySummary } from '@/config/api/companyHistoryApi';
 import { useCompanyHistory } from '@/config/hooks/useCompanyHistory';
 import { COMPANY_EVENT_TYPES } from '@/lib/domainValues';
+import { authorWithRoles } from '@/lib/roles';
 
 const dateTime = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -97,7 +98,8 @@ export const CompanyHistorySection = ({
                   </p>
                   {e.detail && <p className="break-words">{e.detail}</p>}
                   <p className="text-sm text-muted-foreground">
-                    <time dateTime={e.at}>{dateTime.format(new Date(e.at))}</time> · {e.authorName}
+                    <time dateTime={e.at}>{dateTime.format(new Date(e.at))}</time> ·{' '}
+                    {authorWithRoles(t, e.authorName, e.authorRoles)}
                   </p>
                 </li>
               ))}

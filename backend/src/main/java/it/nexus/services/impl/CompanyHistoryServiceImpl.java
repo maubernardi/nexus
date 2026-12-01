@@ -19,6 +19,7 @@ import it.nexus.domain.TicketCompanyBlacklist;
 import it.nexus.domain.dto.CompanyHistoryDTO;
 import it.nexus.domain.enumeration.AppointmentFailureCause;
 import it.nexus.domain.enumeration.CompanyEventType;
+import it.nexus.domain.enumeration.Role;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.CompanyAuditEventRepository;
 import it.nexus.repository.CompanyRepository;
@@ -63,14 +64,14 @@ public class CompanyHistoryServiceImpl implements CompanyHistoryService {
         // un'esclusione tolta conserva l'evento dell'esclusione e aggiunge quello della rimozione (US-606)
         List<CompanyHistoryDTO.Event> items = Stream.of(
                 events.stream().map(e -> event(e.getCreatedAt(), e.getEventType(), e.getTicket(), describe(e),
-                        names.get(e.getCreatedBy()))),
+                        names.get(e.getCreatedBy()), e.getActorRoles())),
                 exclusions.stream().map(x -> event(x.getCreatedAt(), EXCLUSION, x.getTicket(), x.getReason(),
-                        names.get(x.getCreatedBy()))),
+                        names.get(x.getCreatedBy()), x.getActorRoles())),
                 removed.stream().flatMap(x -> Stream.of(
                         event(x.getExcludedAt(), EXCLUSION, x.getTicket(), x.getExclusionReason(),
-                                names.get(x.getExcludedBy())),
+                                names.get(x.getExcludedBy()), x.getExcludedByRoles()),
                         event(x.getCreatedAt(), EXCLUSION_REMOVED, x.getTicket(), x.getReason(),
-                                names.get(x.getCreatedBy())))))
+                                names.get(x.getCreatedBy()), x.getActorRoles()))))
                 .flatMap(Function.identity())
                 .sorted(Comparator.comparing(CompanyHistoryDTO.Event::at).reversed())
                 .toList();
@@ -133,10 +134,11 @@ public class CompanyHistoryServiceImpl implements CompanyHistoryService {
         return null;
     }
 
+    /** {@code roles}: i ruoli con cui l'autore ha agito (US-119), {@code null} negli eventi registrati prima. */
     private static CompanyHistoryDTO.Event event(Instant at, String type, Ticket ticket, String detail,
-            String authorName) {
+            String authorName, Role[] roles) {
         return new CompanyHistoryDTO.Event(at, type,
                 ticket == null ? null : TsidMapper.toExternal(ticket.getId()),
-                ticket == null ? null : ticket.getNumber(), detail, authorName);
+                ticket == null ? null : ticket.getNumber(), detail, authorName, roles == null ? null : List.of(roles));
     }
 }

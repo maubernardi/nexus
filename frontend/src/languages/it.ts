@@ -33,6 +33,8 @@ export const it = {
     openContactRequests_other: '({{count}} da prendere in carico)',
   },
   common: {
+    /** Nella cronologia e nello storico (US-119): l'autore con i ruoli con cui ha agito. */
+    authorWithRoles: '{{name}} ({{roles}})',
     loading: 'Caricamento in corso…',
     loadError: 'Impossibile caricare i dati. Controlla la connessione e riprova.',
     retry: 'Riprova',
