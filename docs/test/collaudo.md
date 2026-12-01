@@ -2031,7 +2031,10 @@ all'amministrazione; il lavoro del Call Center chiede il ruolo Operatore (PO, 30
 Admin, `operatore.cc` solo Operatore, `tutor.operatore` Tutor e Operatore. Insieme c'è la correzione del PO sul pulsante
 dopo la registrazione del beneficiario.
 
-- [ ] **T-46.1 L'Admin che non è Operatore (US-118)**
+> Nota (01/12): T-46.1 … T-46.4 riuscite dal PO sul suo PC, con il collaudo della PR #235 (`1132f88`). Unita con la
+> #235 (`81f28de`) e in produzione con il deploy `81f28de`.
+
+- [x] **T-46.1 L'Admin che non è Operatore (US-118)**
   1. Entra come `admin`. **Atteso:** nel menu Segnalazioni, Beneficiari e «Amministrazione» (Utenti, Cataloghi, Modelli
      dei documenti, Testi dei messaggi, Calendario); niente Aziende, Bacheca, Richieste di contatto.
   2. Guarda la Home. **Atteso:** la sola vista «Tutte», senza «Nuova segnalazione» né «Prendi in carico».
@@ -2039,7 +2042,7 @@ dopo la registrazione del beneficiario.
      senza mansioni compatibili, esclusioni né altre azioni del Call Center.
   4. Scrivi nella barra dell'indirizzo http://localhost:8090/aziende. **Atteso:** «Accesso non consentito».
 
-- [ ] **T-46.2 L'Admin che è anche Operatore (US-118)**
+- [x] **T-46.2 L'Admin che è anche Operatore (US-118)**
   1. Come `admin`, apri «Accesso e ruoli» del tuo utente, spunta Operatore Call Center e salva; poi esci e rientra.
      **Atteso:** nel menu tornano Aziende, Bacheca e Richieste di contatto (il menu è a tendina, le voci sono tante);
      nella Home ci sono anche le viste della coda.
@@ -2047,11 +2050,11 @@ dopo la registrazione del beneficiario.
   3. Togliti di nuovo Operatore Call Center. **Atteso:** l'avviso che i ticket in carico torneranno in coda; salvato,
      esci e rientra: la segnalazione presa al passo 2 è di nuovo in «Da prendere in carico» per `operatore.cc`.
 
-- [ ] **T-46.3 «Inserisci segnalazione» (correzione del PO, 30/11)**
+- [x] **T-46.3 «Inserisci segnalazione» (correzione del PO, 30/11)**
   1. Come `tutor1`, apri «Beneficiari», premi «Nuovo beneficiario», compila e registra. **Atteso:** «Beneficiario
      registrato» con il pulsante «Inserisci segnalazione» (non più «Segnala questo beneficiario»), che apre il modulo
      della segnalazione con il beneficiario già scelto.
 
-- [ ] **T-46.4 Smartphone e tema scuro (US-118)**
+- [x] **T-46.4 Smartphone e tema scuro (US-118)**
   1. Come `admin`, apri Home e una segnalazione con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** tutto leggibile, nessuno scorrimento di lato.

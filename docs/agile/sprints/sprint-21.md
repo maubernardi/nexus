@@ -13,7 +13,7 @@ con velocity 11; [review](sprint-21-review.md).
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
 | US-117 | Più ruoli per lo stesso utente | 8 | 🎉 Done | `allow-multiple-user-roles` (archiviata) | [#233](https://github.com/maubernardi/nexus/pull/233) |
-| US-118 | L'Admin solo per l'amministrazione | 3 | ✅ Ready | — | — |
+| US-118 | L'Admin solo per l'amministrazione | 3 | 🎉 Done | `restrict-admin-to-administration` (archiviata) | [#235](https://github.com/maubernardi/nexus/pull/235) |
 
 Le due storie vengono dalla raccolta dello Sprint 20 (R5). US-119, il ruolo nello storico, viene dopo.
 
@@ -43,4 +43,5 @@ Le due storie vengono dalla raccolta dello Sprint 20 (R5). US-119, il ruolo nell
 |---|---|
 | Inizio (01/12) | 11 |
 | US-117 Done: collaudo T-45.1 … T-45.5 sul PC e deploy `dfe398e` con V59 (30/11, iniziata la sera del planning); menu a tendina oltre 5 voci | 3 |
-| Senza punti: «Inserisci segnalazione» al posto di «Segnala il beneficiario» (PO, 30/11), insieme a US-118 | da fare |
+| US-118 Done: collaudo T-46.1 … T-46.4 sul PC e deploy `81f28de` (01/12); l'Admin consulta in sola lettura | 0 |
+| Senza punti: «Inserisci segnalazione» al posto di «Segnala questo beneficiario» (PO, 30/11), fatto con US-118 | 0 |
