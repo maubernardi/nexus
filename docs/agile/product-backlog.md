@@ -187,8 +187,8 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 📋 Backlog |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | ✅ Ready |
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | ✅ Ready |
-| [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🔨 In corso (Sprint 22) |
-| [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | ✅ Ready |
+| [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
+| [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🔨 In corso (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | ✅ Ready |
 | [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | ✅ Ready |
 | [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | ✅ Ready |
@@ -2152,7 +2152,7 @@ Parole scelte con il PO (30/11): **tutoraggio** per il processo («Avvia il tuto
 del Call Center sulla segnalazione.
 
 #### US-1401
-**Tutoraggio e segnalazioni come funzionalità del progetto** · Must · 3 punti · R5 · 🔨 In corso (Sprint 22)
+**Tutoraggio e segnalazioni come funzionalità del progetto** · Must · 3 punti · R5 · 🎉 Done (Sprint 22)
 
 Come **ADMIN** voglio accendere per ogni progetto il tutoraggio e le segnalazioni, perché non tutti i progetti seguono il
 beneficiario con un diario degli incontri (PO, 30/11).
@@ -2171,11 +2171,12 @@ Criteri di accettazione:
   - il server rifiuta segnalazione, candidatura dalla bacheca e correzione del progetto verso un progetto con le
     segnalazioni spente; nella correzione si può tenere il progetto di oggi;
   - il controllo sull'avvio del tutoraggio arriva con US-1403.
+- Collaudo T-48.1 … T-48.5 sul PC del PO il 01/12; unita con la PR #240 (`91b5cea`).
 
 Dipendenze: US-102
 
 #### US-1402
-**Tipologie di incontro per progetto** · Must · 3 punti · R5 · ✅ Ready
+**Tipologie di incontro per progetto** · Must · 3 punti · R5 · 🔨 In corso (Sprint 22)
 
 Come **ADMIN** voglio un catalogo delle tipologie di incontro e scegliere quali valgono in ogni progetto, perché ogni
 progetto ha le sue (PO, 30/11).
