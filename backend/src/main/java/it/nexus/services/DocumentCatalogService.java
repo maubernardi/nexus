@@ -7,6 +7,8 @@ import it.nexus.domain.dto.CareAgencyFormDTO;
 import it.nexus.domain.dto.CompetenceSiteDTO;
 import it.nexus.domain.dto.ProjectDocumentsDTO;
 import it.nexus.domain.dto.ProjectDocumentsFormDTO;
+import it.nexus.domain.dto.ProjectFeaturesDTO;
+import it.nexus.domain.dto.ProjectFeaturesFormDTO;
 import it.nexus.domain.dto.ProjectInternshipTypesDTO;
 
 /**
@@ -25,6 +27,11 @@ public interface DocumentCatalogService {
 
     /** Tipi ammessi da un progetto; vuoto = tutti. Si aggiungono solo tipi attivi. */
     ProjectInternshipTypesDTO setProjectInternshipTypes(String projectId, List<String> internshipTypeIds);
+
+    List<ProjectFeaturesDTO> projectFeatures();
+
+    /** Segnalazioni e tutoraggio di un progetto (US-1401): spenti, non se ne avviano di nuovi; cambi nell'audit. */
+    ProjectFeaturesDTO setProjectFeatures(String projectId, ProjectFeaturesFormDTO form);
 
     List<ProjectDocumentsDTO> projectDocuments();
 

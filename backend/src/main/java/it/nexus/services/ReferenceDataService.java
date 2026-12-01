@@ -2,6 +2,7 @@ package it.nexus.services;
 
 import java.util.List;
 
+import it.nexus.domain.dto.MyProjectDTO;
 import it.nexus.domain.dto.ReferenceItemDTO;
 
 public interface ReferenceDataService {
@@ -39,6 +40,6 @@ public interface ReferenceDataService {
 
     List<ReferenceItemDTO> activeProjects();
 
-    /** Progetti attivi a cui è assegnato l'utente corrente. */
-    List<ReferenceItemDTO> myActiveProjects();
+    /** Progetti attivi a cui è assegnato l'utente corrente, con le funzionalità accese (US-1401). */
+    List<MyProjectDTO> myActiveProjects();
 }

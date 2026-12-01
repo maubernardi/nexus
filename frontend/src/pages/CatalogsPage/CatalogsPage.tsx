@@ -6,13 +6,14 @@ import {
   CareAgenciesSection,
   CompetenceSitesSection,
   ProjectDocumentsSection,
+  ProjectFeaturesSection,
   ProjectInternshipTypesSection,
 } from '@/organisms/DocumentCatalogSections/DocumentCatalogSections';
 import { MunicipalitiesSection } from '@/organisms/MunicipalitiesSection/MunicipalitiesSection';
 
 /**
  * Cataloghi per l'ADMIN: progetti (US-102), zone e tipologie di mansione (US-106), tipi di tirocinio (US-108), formule di assunzione e
- * motivi della mancata assunzione del report di restituzione (US-109), comuni e province dell'ISTAT (US-114), sedi di competenza, tipi per progetto ed enti di presa in carico (US-115), intestazione e avviso dei documenti (US-1011), categorie merceologiche delle aziende (US-509). I valori reali della cooperativa senza rilasci.
+ * motivi della mancata assunzione del report di restituzione (US-109), comuni e province dell'ISTAT (US-114), sedi di competenza, tipi per progetto ed enti di presa in carico (US-115), segnalazioni e tutoraggio per progetto (US-1401), intestazione e avviso dei documenti (US-1011), categorie merceologiche delle aziende (US-509). I valori reali della cooperativa senza rilasci.
  */
 export const CatalogsPage = () => {
   const { t } = useTranslation();
@@ -21,6 +22,7 @@ export const CatalogsPage = () => {
       <PageHeading>{t('pages.catalogs.heading')}</PageHeading>
       <p className="text-muted-foreground">{t('pages.catalogs.intro')}</p>
       <CatalogSection kind="projects" />
+      <ProjectFeaturesSection />
       <CatalogSection kind="zones" />
       <CatalogSection kind="job-categories" />
       <CatalogSection kind="business-categories" />

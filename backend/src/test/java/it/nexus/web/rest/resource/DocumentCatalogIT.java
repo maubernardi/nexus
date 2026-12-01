@@ -20,6 +20,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.jayway.jsonpath.JsonPath;
+
 import it.nexus.TestcontainersConfiguration;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.Project;
@@ -131,6 +133,49 @@ class DocumentCatalogIT {
                 .andExpect(jsonPath("$.internshipTypes.length()").value(0));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_event WHERE entity_type = 'PROJECT' "
                 + "AND entity_id = ? AND action = 'UPDATE'", Integer.class, gol.getId())).isEqualTo(2);
+    }
+
+    @Test
+    void funzionalitaDeiProgetti_segnalazioniAcceseTutoraggioSpento_conAudit() throws Exception {
+        String row = "$[?(@.project.id == '%s')]".formatted(id(gol));
+        mockMvc.perform(get(BASE + "/project-features").header(USER, "admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".referrals").value(true))
+                .andExpect(jsonPath(row + ".tutoring").value(false));
+
+        putJson("admin", "/projects/" + id(gol) + "/features", "{\"referrals\": true, \"tutoring\": true}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.project.id").value(id(gol)))
+                .andExpect(jsonPath("$.referrals").value(true))
+                .andExpect(jsonPath("$.tutoring").value(true));
+        em.flush();
+        assertThat(jdbc.queryForList("SELECT changes::text FROM audit_event WHERE entity_type = 'PROJECT' "
+                + "AND entity_id = ? AND action = 'UPDATE'", String.class, gol.getId()))
+                .singleElement().asString().contains("tutoring").doesNotContain("referrals");
+        // niente da cambiare: nessun evento
+        putJson("admin", "/projects/" + id(gol) + "/features", "{\"referrals\": true, \"tutoring\": true}")
+                .andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_event WHERE entity_type = 'PROJECT' "
+                + "AND entity_id = ?", Integer.class, gol.getId())).isEqualTo(1);
+
+        putJson("admin", "/projects/" + id(gol) + "/features", "{\"tutoring\": false}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("referrals"));
+        mockMvc.perform(get(BASE + "/project-features").header(USER, "tutor1")).andExpect(status().isForbidden());
+        putJson("operatore.cc", "/projects/" + id(gol) + "/features", "{\"referrals\": false, \"tutoring\": false}")
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void progettoNuovo_segnalazioniAcceseTutoraggioSpento() throws Exception {
+        String body = mockMvc.perform(post("/api/v1/catalogs/projects").header(USER, "admin")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\": \"FSE Inclusione prova\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String created = JsonPath.read(body, "$.id");
+        String row = "$[?(@.project.id == '%s')]".formatted(created);
+        mockMvc.perform(get(BASE + "/project-features").header(USER, "admin"))
+                .andExpect(jsonPath(row + ".referrals").value(true))
+                .andExpect(jsonPath(row + ".tutoring").value(false));
     }
 
     @Test

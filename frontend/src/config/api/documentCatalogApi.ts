@@ -19,6 +19,14 @@ export type ProjectInternshipTypes = {
   internshipTypes: ReferenceItem[];
 };
 
+/** Funzionalità accese in un progetto (US-1401). */
+export type ProjectFeatures = {
+  project: ReferenceItem;
+  active: boolean;
+  referrals: boolean;
+  tutoring: boolean;
+};
+
 /**
  * Dati dei documenti di un progetto (US-1011): il riferimento all'avviso in vigore (`defaultNotice` = è il testo
  * predefinito) e la riga di intestazione con codice e CUP, omessa se manca.
@@ -135,6 +143,28 @@ export const setProjectInternshipTypes = async ({
   const { data } = await axiosInstance.put<ProjectInternshipTypes>(
     `${base}/projects/${encodeURIComponent(id)}/internship-types`,
     { ids },
+  );
+  return data;
+};
+
+export const fetchProjectFeatures = async (): Promise<ProjectFeatures[]> => {
+  const { data } = await axiosInstance.get<ProjectFeatures[]>(`${base}/project-features`);
+  return data;
+};
+
+/** Accende o spegne segnalazioni e tutoraggio: spenti, non se ne avviano di nuovi; gli aperti proseguono. */
+export const setProjectFeatures = async ({
+  id,
+  referrals,
+  tutoring,
+}: {
+  id: string;
+  referrals: boolean;
+  tutoring: boolean;
+}): Promise<ProjectFeatures> => {
+  const { data } = await axiosInstance.put<ProjectFeatures>(
+    `${base}/projects/${encodeURIComponent(id)}/features`,
+    { referrals, tutoring },
   );
   return data;
 };

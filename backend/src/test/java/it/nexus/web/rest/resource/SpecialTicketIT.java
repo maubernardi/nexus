@@ -140,6 +140,24 @@ class SpecialTicketIT {
     }
 
     @Test
+    void progettoSenzaSegnalazioni_candidaturaRifiutata() throws Exception {
+        Beneficiary mario = scenarios.beneficiary(actors.tutor2(), place);
+        polis.setReferralsEnabled(false);
+        em.flush();
+        // annuncio riservato a un progetto con le segnalazioni spente (US-1401)
+        candidate("tutor2", forPolis, mario, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(
+                        "L'annuncio #%d è del progetto %s, dove le segnalazioni non sono attive"
+                                .formatted(forPolis.getNumber(), polis.getName())));
+        // annuncio aperto a tutti: il progetto scelto deve avere le segnalazioni accese
+        candidate("tutor2", forAll, mario, polis)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
+        candidate("tutor2", forAll, mario, gol).andExpect(status().isCreated());
+    }
+
+    @Test
     void unaSolaCandidaturaPerAnnuncio() throws Exception {
         candidate("tutor1", forAll, scenarios.beneficiary(actors.tutor1(), place), gol)
                 .andExpect(status().isCreated());

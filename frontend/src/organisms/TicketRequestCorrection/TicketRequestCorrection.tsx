@@ -151,7 +151,9 @@ const CorrectionForm = (props: CorrectionFormProps) => {
   if (!projects.data || !categories.data) {
     return <p role="status">{t('ticket.loading')}</p>;
   }
-  return <CorrectionFields {...props} projects={projects.data} categories={categories.data} />;
+  // verso i progetti con le segnalazioni accese; quello di oggi resta anche se le ha spente (US-1401)
+  const choices = projects.data.filter((p) => p.referrals || p.id === props.ticket.project.id);
+  return <CorrectionFields {...props} projects={choices} categories={categories.data} />;
 };
 
 type CorrectionFieldsProps = CorrectionFormProps & { projects: ReferenceItem[]; categories: ReferenceItem[] };

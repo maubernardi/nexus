@@ -30,8 +30,8 @@ vi.mock('@/config/api/ticketApi', () => ({
   fetchInternshipsToClose: vi.fn(async () => []),
 }));
 
-const GOL = { id: 'PR1', code: 'GOL', name: 'GOL' };
-const POLIS = { id: 'PR2', code: 'POLIS', name: 'POLIS' };
+const GOL = { id: 'PR1', code: 'GOL', name: 'GOL', referrals: true, tutoring: false };
+const POLIS = { id: 'PR2', code: 'POLIS', name: 'POLIS', referrals: true, tutoring: false };
 
 // come lo manda l'API: i campi vuoti (età, progetto se aperto a tutti) sono omessi
 const post = (overrides: Partial<TutorBoardPost> = {}): TutorBoardPost => ({

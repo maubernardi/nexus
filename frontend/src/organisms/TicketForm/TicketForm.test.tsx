@@ -45,8 +45,8 @@ const GIULIA: BeneficiarySummary = {
   birthYear: 2001,
   residenceZoneName: 'Sud',
 };
-const GOL = { id: 'P1', code: 'GOL', name: 'GOL' };
-const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS' };
+const GOL = { id: 'P1', code: 'GOL', name: 'GOL', referrals: true, tutoring: false };
+const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS', referrals: true, tutoring: false };
 
 const renderForm = (props: Partial<Parameters<typeof TicketForm>[0]> = {}) =>
   renderWithProviders(
@@ -228,6 +228,28 @@ describe('<TicketForm>', () => {
 
     expect(await screen.findByRole('heading', { name: 'Nessun progetto assegnato' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+  });
+
+  it('solo i progetti con le segnalazioni accese (US-1401)', async () => {
+    vi.mocked(fetchMyProjects).mockResolvedValue([GOL, { ...POLIS, referrals: false, tutoring: true }]);
+    renderForm();
+
+    // un solo progetto con le segnalazioni: è già scelto e POLIS non c'è
+    const project = await screen.findByRole('combobox', { name: /^Progetto/ });
+    expect(project).toHaveValue('P1');
+    expect(screen.queryByRole('option', { name: 'POLIS' })).not.toBeInTheDocument();
+  });
+
+  it('nessun progetto con le segnalazioni accese: lo spiega (US-1401)', async () => {
+    vi.mocked(fetchMyProjects).mockResolvedValue([{ ...GOL, referrals: false, tutoring: true }]);
+    renderForm();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Nessun progetto con le segnalazioni' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/chiedi all’amministratore di attivarle/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+    await expectNoAxeViolations();
   });
 
   it('tipo di tirocinio: spento senza progetto, poi i tipi del progetto, obbligatorio (US-605)', async () => {

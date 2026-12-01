@@ -19,6 +19,8 @@ import it.nexus.domain.dto.CompetenceSiteDTO;
 import it.nexus.domain.dto.IdsFormDTO;
 import it.nexus.domain.dto.ProjectDocumentsDTO;
 import it.nexus.domain.dto.ProjectDocumentsFormDTO;
+import it.nexus.domain.dto.ProjectFeaturesDTO;
+import it.nexus.domain.dto.ProjectFeaturesFormDTO;
 import it.nexus.domain.dto.ProjectInternshipTypesDTO;
 import it.nexus.services.DocumentCatalogService;
 import it.nexus.web.rest.PathAPI;
@@ -27,8 +29,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Dettagli dei cataloghi per i documenti reali (US-115), solo per l'ADMIN: progetti delle sedi di competenza, tipi
- * ammessi dai progetti, dati dei documenti dei progetti (US-1011), dati degli enti di presa in carico. Aggiunta, nome
- * e stato: {@code /catalogs/{kind}}.
+ * ammessi dai progetti, funzionalità dei progetti (US-1401), dati dei documenti dei progetti (US-1011), dati degli enti
+ * di presa in carico. Aggiunta, nome e stato: {@code /catalogs/{kind}}.
  */
 @RestController
 @RequestMapping(PathAPI.BASE_PATH_V1 + "/document-catalogs")
@@ -66,6 +68,21 @@ public class DocumentCatalogResource {
     public ResponseEntity<ProjectInternshipTypesDTO> setProjectInternshipTypes(@PathVariable String id,
             @RequestBody @Valid IdsFormDTO form) {
         return ResponseEntity.ok(service.setProjectInternshipTypes(id, form.ids()));
+    }
+
+    @GetMapping("/project-features")
+    @PreAuthorize("hasRole(@requestsAuthorizer.ADMIN)")
+    @Operation(summary = "Segnalazioni e tutoraggio accesi in ogni progetto (US-1401)")
+    public ResponseEntity<List<ProjectFeaturesDTO>> projectFeatures() {
+        return ResponseEntity.ok(service.projectFeatures());
+    }
+
+    @PutMapping("/projects/{id}/features")
+    @PreAuthorize("hasRole(@requestsAuthorizer.ADMIN)")
+    @Operation(summary = "Accende o spegne segnalazioni e tutoraggio di un progetto (US-1401)")
+    public ResponseEntity<ProjectFeaturesDTO> setProjectFeatures(@PathVariable String id,
+            @RequestBody @Valid ProjectFeaturesFormDTO form) {
+        return ResponseEntity.ok(service.setProjectFeatures(id, form));
     }
 
     @GetMapping("/project-documents")

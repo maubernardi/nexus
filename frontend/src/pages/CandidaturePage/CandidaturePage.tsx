@@ -195,11 +195,20 @@ const CandidatureForm = ({
       </Notice>
     );
   }
+  // solo i progetti con le segnalazioni accese (US-1401)
+  const referralProjects = (projects.data ?? []).filter((project) => project.referrals);
+  if (!p.project && referralProjects.length === 0) {
+    return (
+      <Notice id="candidature-no-referral-projects" heading={t('ticket.empty.referralProjectsHeading')}>
+        <p>{t('ticket.empty.referralProjectsText')}</p>
+      </Notice>
+    );
+  }
   return (
     <CandidatureFields
       post={p}
       beneficiaries={beneficiaries.data}
-      projects={projects.data ?? []}
+      projects={referralProjects}
       onSuccess={onSuccess}
     />
   );

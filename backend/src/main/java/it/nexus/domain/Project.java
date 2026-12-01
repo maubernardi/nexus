@@ -54,6 +54,18 @@ public class Project extends AbstractReferenceEntity {
     @Column(name = "header_line", length = 300)
     private String headerLine;
 
+    /** Il progetto fa segnalazioni (US-1401): spente, non se ne inviano di nuove; quelle aperte proseguono. */
+    @Getter
+    @Setter
+    @Column(name = "referrals_enabled", nullable = false)
+    private boolean referralsEnabled = true;
+
+    /** Il progetto fa tutoraggio con il diario degli incontri (US-1401): spento, non se ne avviano di nuovi. */
+    @Getter
+    @Setter
+    @Column(name = "tutoring_enabled", nullable = false)
+    private boolean tutoringEnabled;
+
     /** Dati del soggetto promotore nei documenti (US-1013); {@code null} quando non ce n'è nessuno. */
     @Embedded
     private ProjectPromoter promoter;
