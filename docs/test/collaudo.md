@@ -2065,7 +2065,10 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
 beneficiario è obbligatorio e unico; i beneficiari registrati prima ne sono senza e risultano «da completare» (PO, 30/11).
 Nei dati finti hanno un codice fittizio valido Demo Uno, Due, Tre, Quattro, Sette e Otto; Demo Cinque e Demo Sei no.
 
-- [ ] **T-47.1 Nuovo beneficiario con il codice fiscale (US-207)**
+> Nota (01/12): T-47.1 … T-47.5 riuscite dal PO sul suo PC, con il collaudo della PR #238 (`56c4f68`). Unita con la
+> #238 (`c55867d`); in produzione con il prossimo deploy (migrazione V60).
+
+- [x] **T-47.1 Nuovo beneficiario con il codice fiscale (US-207)**
   1. Entra come `tutor1`, apri «Beneficiari» e premi «Nuovo beneficiario». **Atteso:** il campo «Codice fiscale
      (obbligatorio)» dopo il cognome, con la spiegazione nella (i).
   2. Compila i campi obbligatori ma non il codice, e registra. **Atteso:** nel riepilogo «Codice fiscale: Campo
@@ -2075,22 +2078,22 @@ Nei dati finti hanno un codice fittizio valido Demo Uno, Due, Tre, Quattro, Sett
   4. Scrivi `rssmra85t10a562s`, in minuscolo, e registra. **Atteso:** registrato; nella scheda «Codice fiscale
      RSSMRA85T10A562S».
 
-- [ ] **T-47.2 Codice già registrato (US-207)**
+- [x] **T-47.2 Codice già registrato (US-207)**
   1. Come `tutor2`, registra un nuovo beneficiario con il codice di Demo Uno, `DMNBFC98A01D612F`. **Atteso:** sul campo
      «Questo codice fiscale è già registrato per un altro beneficiario», senza il nome di chi lo segue; nulla salvato.
 
-- [ ] **T-47.3 Beneficiario da completare (US-207)**
+- [x] **T-47.3 Beneficiario da completare (US-207)**
   1. Come `tutor1`, apri «Beneficiari». **Atteso:** sotto «Demo Sei Beneficiaria» l'avviso «Codice fiscale da
      inserire»; non sotto Demo Uno.
   2. Apri la scheda di Demo Sei. **Atteso:** alla voce «Codice fiscale» «Da inserire: usa «Modifica»».
   3. Premi «Modifica» e salva senza toccare nulla. **Atteso:** «Codice fiscale: Campo obbligatorio».
   4. Scrivi `DMSBFC94A41D612X` e salva. **Atteso:** salvato; nell'elenco l'avviso sparisce.
 
-- [ ] **T-47.4 Proposto nella scheda del tirocinio (US-207)**
+- [x] **T-47.4 Proposto nella scheda del tirocinio (US-207)**
   1. Come `tutor2`, apri la segnalazione di «Demo Sette Beneficiario», premi «Appuntamento fissato» e conferma; poi apri
      la scheda del tirocinio. **Atteso:** il codice fiscale `DMSBFC88A01D612V` già scritto, da salvare con la scheda.
 
-- [ ] **T-47.5 Smartphone e tema scuro (US-207)**
+- [x] **T-47.5 Smartphone e tema scuro (US-207)**
   1. Apri il modulo e l'elenco dei beneficiari con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** campo, avvisi ed errori leggibili, nessuno scorrimento di lato.
 

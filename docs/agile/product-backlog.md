@@ -101,7 +101,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-204](#us-204) | E2 | Visibilità dei beneficiari per progetto | Must | 3 | R1 | 🎉 Done (Sprint 3) |
 | [US-205](#us-205) | E2 | Curriculum del beneficiario | Could | 5 | — | 🎉 Done (Sprint 11) |
 | [US-206](#us-206) | E2 | Contatti, ente di presa in carico e case manager del beneficiario | Must | 5 | R4 | 🎉 Done (Sprint 12) |
-| [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | 🔨 In corso (Sprint 22) |
+| [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-301](#us-301) | E3 | Nuova segnalazione | Must | 5 | R1 | 🎉 Done (Sprint 1) |
 | [US-302](#us-302) | E3 | Nuova tipologia di mansione dal Tutor, approvata dal Call Center | Should | 5 | R2 | 🎉 Done (Sprint 4) |
 | [US-303](#us-303) | E3 | Elenco delle segnalazioni (Home) | Must | 5 | R1 | 🎉 Done (Sprint 3) |
@@ -591,7 +591,7 @@ Criteri di accettazione:
   nell'audit solo quali campi cambiano, senza i valori.
 
 #### US-207
-**Codice fiscale del beneficiario** · Must · 5 punti · R5 · 🔨 In corso (Sprint 22)
+**Codice fiscale del beneficiario** · Must · 5 punti · R5 · 🎉 Done (Sprint 22)
 
 Come **Tutor** voglio che ogni beneficiario abbia il suo codice fiscale, perché con il tutoraggio lo stesso beneficiario
 passa tra Tutor e progetti diversi e deve essere riconosciuto con certezza, senza doppioni (PO, 30/11).
@@ -607,6 +607,7 @@ Criteri di accettazione:
 - La scheda del tirocinio, che già chiede il codice fiscale, lo propone già compilato dalla scheda del beneficiario.
 - Fatto il 01/12: migrazione V60 (`ck_beneficiary_fiscal_code`, `uq_beneficiary_fiscal_code`); per ora solo il codice di
   16 caratteri, non quello provvisorio di 11 cifre; nei dati finti un codice fittizio valido per sei beneficiari su otto.
+- Collaudo T-47.1 … T-47.5 sul PC del PO il 01/12; unita con la PR #238 (`c55867d`).
 
 Dipendenze: US-201, US-203
 
@@ -2112,6 +2113,8 @@ Criteri di accettazione:
   quale delle due è più recente. La sola modifica della scheda del beneficiario non fa più ripartire il conteggio.
 - Restano come oggi il controllo notturno, la scelta tra anonimizzare e tenere per sempre, e cosa si cancella (US-1303).
 - La regola è scritta nella documentazione della privacy, con il motivo dei 10 anni indicato dal PO.
+- Motivo (PO, 01/12): **cautelativo**, «occorre poter risalire all'indietro ai dati per un po' di tempo»; per ora 10
+  anni, poi si valuta se ridurli.
 
 Dipendenze: US-1303
 
