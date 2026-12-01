@@ -117,11 +117,20 @@ export const TicketForm = ({ onSuccess, initialBeneficiaryId = null }: TicketFor
       </Notice>
     );
   }
+  // solo i progetti con le segnalazioni accese (US-1401)
+  const referralProjects = projects.data.filter((p) => p.referrals);
+  if (referralProjects.length === 0) {
+    return (
+      <Notice id="ticket-no-referral-projects" heading={t('ticket.empty.referralProjectsHeading')}>
+        <p>{t('ticket.empty.referralProjectsText')}</p>
+      </Notice>
+    );
+  }
 
   return (
     <TicketFormFields
       beneficiaries={beneficiaries.data}
-      projects={projects.data}
+      projects={referralProjects}
       categories={categories.data}
       initialBeneficiaryId={initialBeneficiaryId}
       onSuccess={onSuccess}

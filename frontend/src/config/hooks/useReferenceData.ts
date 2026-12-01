@@ -13,6 +13,7 @@ import {
   fetchProjectInternshipTypes,
   fetchProjects,
   fetchZones,
+  type MyProject,
   type ReferenceItem,
 } from '@/config/api/referenceApi';
 
@@ -59,7 +60,7 @@ export const useProjects = (enabled = true): UseQueryResult<ReferenceItem[]> =>
   useQuery({ queryKey: ['reference', 'projects'], queryFn: fetchProjects, staleTime: STALE, enabled });
 
 // le assegnazioni ai progetti le cambia l'ADMIN: niente cache lunga
-export const useMyProjects = (enabled = true): UseQueryResult<ReferenceItem[]> =>
+export const useMyProjects = (enabled = true): UseQueryResult<MyProject[]> =>
   useQuery({ queryKey: ['me', 'projects'], queryFn: fetchMyProjects, enabled });
 
 /** Sedi di competenza attive del progetto scelto (US-308); nessuna richiesta senza progetto. */

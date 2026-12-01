@@ -305,6 +305,28 @@ class TicketRequestCorrectionIT {
     }
 
     @Test
+    void progettoConLeSegnalazioniSpente_nonSiSceglie_quelleApertoProseguono() throws Exception {
+        String ticketId = submit(null);
+        polis.setReferralsEnabled(false);
+        gol.setReferralsEnabled(false);
+        em.flush();
+        // verso un progetto con le segnalazioni spente no (US-1401)
+        Map<String, Object> form = correction(ticketId);
+        form.put("projectId", id(polis.getId()));
+        form.put("competenceSiteId", id(prato.getId()));
+        correct("tutor1", ticketId, form).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message")
+                        .value("Nel progetto %s le segnalazioni non sono attive".formatted(polis.getName())));
+        // la segnalazione già aperta su GOL prosegue: la mansione si corregge ancora
+        form = correction(ticketId);
+        form.put("jobCategoryId", id(cameriere.getId()));
+        correct("tutor1", ticketId, form).andExpect(status().isOk())
+                .andExpect(jsonPath("$.project.id").value(id(gol.getId())))
+                .andExpect(jsonPath("$.requestedJobCategory.id").value(id(cameriere.getId())));
+    }
+
+    @Test
     void candidaturaDallaBacheca_no() throws Exception {
         Ticket special = scenarios.specialTicket(actors.tutor1(), gol,
                 scenarios.publishedPost(scenarios.freeSlot(place, "Cameriere"), gol), null);

@@ -2,14 +2,16 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-import type { ProjectInternshipTypes } from '@/config/api/documentCatalogApi';
+import type { ProjectFeatures, ProjectInternshipTypes } from '@/config/api/documentCatalogApi';
 import { useCatalog } from '@/config/hooks/useCatalogs';
 import {
   useCareAgencies,
   useCompetenceSites,
   useProjectDocuments,
+  useProjectFeatures,
   useProjectInternshipTypes,
   useSetCompetenceSiteProjects,
+  useSetProjectFeatures,
   useSetProjectInternshipTypes,
 } from '@/config/hooks/useDocumentCatalogs';
 import { CareAgencyForm } from '@/organisms/CareAgencyForm/CareAgencyForm';
@@ -147,11 +149,50 @@ const ProjectTypesEditor = ({
   );
 };
 
+const FEATURES = ['referrals', 'tutoring'] as const;
+
+/** Segnalazioni e tutoraggio con diario di un progetto (US-1401), come due caselle. */
+const ProjectFeaturesEditor = ({
+  row,
+  onDone,
+  onCancel,
+}: {
+  row: ProjectFeatures;
+  onDone: () => void;
+  onCancel: () => void;
+}) => {
+  const { t } = useTranslation();
+  const save = useSetProjectFeatures();
+  return (
+    <ChecklistForm
+      legend={t('documentCatalogs.projectFeatures.legend')}
+      hint={t('documentCatalogs.projectFeatures.hint')}
+      options={FEATURES.map((f) => ({ value: f, label: t(`documentCatalogs.projectFeatures.${f}`) }))}
+      initial={FEATURES.filter((f) => row[f])}
+      onSave={async (chosen) => {
+        await save.mutateAsync({
+          id: row.project.id,
+          referrals: chosen.includes('referrals'),
+          tutoring: chosen.includes('tutoring'),
+        });
+        onDone();
+      }}
+      onCancel={onCancel}
+    />
+  );
+};
+
 type ProjectRow = { project: { id: string; name: string }; active: boolean };
+
+const SECTION_IDS = {
+  projectFeatures: 'project-features',
+  projectTypes: 'project-types',
+  projectDocuments: 'project-documents',
+} as const;
 
 type ProjectsSectionProps<T extends ProjectRow> = {
   /** Prefisso dei testi in `documentCatalogs` e degli id. */
-  name: 'projectTypes' | 'projectDocuments';
+  name: keyof typeof SECTION_IDS;
   rows: { data?: T[]; isError: boolean };
   columns: { header: string; cell: (row: T) => ReactNode }[];
   editor: (row: T, onDone: () => void, onCancel: () => void) => ReactNode;
@@ -169,8 +210,8 @@ const ProjectsSection = <T extends ProjectRow>({ name, rows, columns, editor }: 
   const outcomeRef = useRef<HTMLDivElement>(null);
   const th = 'px-3 py-2 text-left text-sm font-semibold whitespace-nowrap';
   const td = 'px-3 py-2 align-top';
-  const headingId = `catalog-${name === 'projectTypes' ? 'project-types' : 'project-documents'}-heading`;
-  const captionId = `catalog-${name === 'projectTypes' ? 'project-types' : 'project-documents'}-caption`;
+  const headingId = `catalog-${SECTION_IDS[name]}-heading`;
+  const captionId = `catalog-${SECTION_IDS[name]}-caption`;
 
   useEffect(() => {
     if (editing) headingRef.current?.focus();
@@ -280,6 +321,27 @@ const ProjectsSection = <T extends ProjectRow>({ name, rows, columns, editor }: 
         </div>
       )}
     </section>
+  );
+};
+
+/** Segnalazioni e tutoraggio con diario accesi in ogni progetto (US-1401). */
+export const ProjectFeaturesSection = () => {
+  const { t } = useTranslation();
+  const rows = useProjectFeatures();
+  const state = (on: boolean) =>
+    t(on ? 'documentCatalogs.projectFeatures.on' : 'documentCatalogs.projectFeatures.off');
+  return (
+    <ProjectsSection
+      name="projectFeatures"
+      rows={rows}
+      columns={[
+        { header: t('documentCatalogs.projectFeatures.referrals'), cell: (row) => state(row.referrals) },
+        { header: t('documentCatalogs.projectFeatures.tutoring'), cell: (row) => state(row.tutoring) },
+      ]}
+      editor={(row, onDone, onCancel) => (
+        <ProjectFeaturesEditor row={row} onDone={onDone} onCancel={onCancel} />
+      )}
+    />
   );
 };
 

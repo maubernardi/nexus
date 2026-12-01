@@ -204,6 +204,28 @@ class TicketResourceIT {
     }
 
     @Test
+    void progettoSenzaSegnalazioni_400SulCampo_eIMieiProgettiLoDicono() throws Exception {
+        Project gol = projects.findById(TsidMapper.toInternal(projectId)).orElseThrow();
+        gol.setReferralsEnabled(false);
+        gol.setTutoringEnabled(true);
+        projects.flush();
+        submit("tutor1", beneficiaryId, projectId, categoryId)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message")
+                        .value("Nel progetto %s le segnalazioni non sono attive".formatted(gol.getName())));
+        assertThat(tickets.count()).isZero();
+        // US-1401: i progetti del Tutor dicono quali funzionalità hanno accese
+        mockMvc.perform(get("/api/v1/me/projects").header(USER, "tutor1"))
+                .andExpect(jsonPath("$[0].code").value("TGOL"))
+                .andExpect(jsonPath("$[0].referrals").value(false))
+                .andExpect(jsonPath("$[0].tutoring").value(true))
+                .andExpect(jsonPath("$[1].code").value("TPOLIS"))
+                .andExpect(jsonPath("$[1].referrals").value(true))
+                .andExpect(jsonPath("$[1].tutoring").value(false));
+    }
+
+    @Test
     void beneficiarioDiUnAltroTutor_400SulCampoComeSeNonEsistesse() throws Exception {
         String altrui = submit("tutor1", otherTutorBeneficiaryId, projectId, categoryId)
                 .andExpect(status().isBadRequest())

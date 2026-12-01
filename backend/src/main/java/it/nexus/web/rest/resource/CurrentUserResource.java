@@ -18,7 +18,7 @@ import it.nexus.domain.dto.CurrentUserDTO;
 import it.nexus.domain.dto.EmailChangeConfirmDTO;
 import it.nexus.domain.dto.EmailChangeFormDTO;
 import it.nexus.domain.dto.EmailStatusDTO;
-import it.nexus.domain.dto.ReferenceItemDTO;
+import it.nexus.domain.dto.MyProjectDTO;
 import it.nexus.services.CurrentUserService;
 import it.nexus.services.EmailChangeService;
 import it.nexus.services.ReferenceDataService;
@@ -44,8 +44,8 @@ public class CurrentUserResource {
 
     @GetMapping("/projects")
     @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
-    @Operation(summary = "Progetti attivi a cui è assegnato l'utente autenticato")
-    public ResponseEntity<List<ReferenceItemDTO>> getMyProjects() {
+    @Operation(summary = "Progetti attivi a cui è assegnato l'utente autenticato, con le funzionalità accese")
+    public ResponseEntity<List<MyProjectDTO>> getMyProjects() {
         return ResponseEntity.ok(referenceDataService.myActiveProjects());
     }
 

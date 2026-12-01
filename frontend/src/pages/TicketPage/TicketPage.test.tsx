@@ -1260,7 +1260,7 @@ describe('<TicketPage>', () => {
   });
 
   describe('correzione di progetto e mansione (US-309)', () => {
-    const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS' };
+    const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS', referrals: true, tutoring: false };
     const CAM = { id: 'J2', code: 'CAMERIERE', name: 'Cameriere di sala e addetto al servizio ai tavoli' };
     const EXTRA = { id: 'IT2', code: 'EXTRACURRICULARE', name: 'Extracurriculare' };
 
@@ -1272,7 +1272,10 @@ describe('<TicketPage>', () => {
         lastName: 'Uno',
         roles: ['TUTOR'],
       });
-      vi.mocked(fetchMyProjects).mockResolvedValue([{ id: 'P1', code: 'GOL', name: 'GOL' }, POLIS]);
+      vi.mocked(fetchMyProjects).mockResolvedValue([
+        { id: 'P1', code: 'GOL', name: 'GOL', referrals: true, tutoring: false },
+        POLIS,
+      ]);
       vi.mocked(fetchJobCategories).mockResolvedValue([MAG, CAM]);
       vi.mocked(fetchProjectInternshipTypes).mockResolvedValue([
         { id: 'IT1', code: 'CURRICULARE', name: 'Curriculare' },
@@ -1342,6 +1345,37 @@ describe('<TicketPage>', () => {
       );
       await waitFor(() => expect(outcome).toHaveFocus());
       expect(screen.queryByRole('form', { name: 'Correzione di progetto e mansione' })).toBeNull();
+    });
+
+    it('progetti con le segnalazioni accese, più quello di oggi anche se le ha spente (US-1401)', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchMyProjects).mockResolvedValue([
+        { id: 'P1', code: 'GOL', name: 'GOL', referrals: false, tutoring: true },
+        POLIS,
+        { id: 'P3', code: 'ALISEO', name: 'ALISEO', referrals: false, tutoring: true },
+      ]);
+      vi.mocked(fetchTicket).mockResolvedValue(
+        detail({
+          status: 'NUOVA',
+          myTicket: true,
+          canCorrectRequest: true,
+          canCorrectProject: true,
+          assignedOperatorName: null,
+          assignedToMe: false,
+        }),
+      );
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: 'Correggi progetto e mansione' }));
+      const form = screen.getByRole('form', { name: 'Correzione di progetto e mansione' });
+      const project = within(form).getByRole('combobox', { name: /^Progetto/ });
+      expect(project).toHaveValue('P1');
+      expect(
+        within(project)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(expect.arrayContaining(['GOL', 'POLIS']));
+      expect(within(project).queryByRole('option', { name: 'ALISEO' })).toBeNull();
     });
 
     it('nuova tipologia in attesa: si corregge il testo; un rifiuto del server si annuncia', async () => {

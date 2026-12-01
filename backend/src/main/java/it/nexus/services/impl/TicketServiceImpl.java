@@ -198,7 +198,7 @@ public class TicketServiceImpl implements TicketService {
             throw new FieldValidationException("beneficiaryId",
                     "Il beneficiario ha già una segnalazione aperta (n. %d)".formatted(open.getNumber()));
         });
-        Project project = assignedProject(dto.projectId(), me);
+        Project project = referralProject(assignedProject(dto.projectId(), me));
         Ticket ticket = new Ticket(me, project, beneficiary, TicketType.NORMAL);
         ticket.setCompetenceSite(competenceSite(project, dto.competenceSiteId()));
         ticket.setInternshipType(internshipType(dto.internshipTypeId(), project, beneficiary));
@@ -235,7 +235,12 @@ public class TicketServiceImpl implements TicketService {
             throw new ConflictException("L'annuncio #%d ha già una candidatura in valutazione", post.getNumber());
         });
         // annuncio riservato: vale il suo progetto; aperto a tutti: uno dei progetti del Tutor
-        Project project = post.getProject() != null ? post.getProject() : assignedProject(dto.projectId(), me);
+        if (post.getProject() != null && !post.getProject().isReferralsEnabled()) {
+            throw new ConflictException("L'annuncio #%d è del progetto %s, dove le segnalazioni non sono attive",
+                    post.getNumber(), post.getProject().getName());
+        }
+        Project project = post.getProject() != null ? post.getProject()
+                : referralProject(assignedProject(dto.projectId(), me));
         Ticket ticket = new Ticket(me, project, beneficiary, TicketType.SPECIAL);
         ticket.setCompetenceSite(competenceSite(project, dto.competenceSiteId()));
         ticket.setInternshipType(internshipType(dto.internshipTypeId(), project, beneficiary));
@@ -285,6 +290,8 @@ public class TicketServiceImpl implements TicketService {
         } else {
             Project project = assignedProject(dto.projectId(), me);
             if (!project.equals(projectBefore)) {
+                // il progetto di partenza può avere le segnalazioni spente: quelle aperte proseguono (US-1401)
+                referralProject(project);
                 // con il progetto nuovo, sede e tipo devono valere per lui (US-308, US-605)
                 CompetenceSite siteBefore = ticket.getCompetenceSite();
                 CompetenceSite site = competenceSite(project, dto.competenceSiteId());
@@ -1249,6 +1256,15 @@ public class TicketServiceImpl implements TicketService {
                 .flatMap(projectRepository::findById)
                 .filter(Project::isActive)
                 .orElseThrow(() -> new FieldValidationException("projectId", "Progetto non valido o non assegnato"));
+    }
+
+    /** Una segnalazione nasce solo in un progetto con le segnalazioni accese (US-1401). */
+    private static Project referralProject(Project project) {
+        if (!project.isReferralsEnabled()) {
+            throw new FieldValidationException("projectId",
+                    "Nel progetto %s le segnalazioni non sono attive".formatted(project.getName()));
+        }
+        return project;
     }
 
     private JobCategory activeJobCategory(String jobCategoryId) {

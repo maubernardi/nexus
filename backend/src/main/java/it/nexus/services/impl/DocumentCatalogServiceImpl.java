@@ -30,6 +30,8 @@ import it.nexus.domain.dto.CareAgencyFormDTO;
 import it.nexus.domain.dto.CompetenceSiteDTO;
 import it.nexus.domain.dto.ProjectDocumentsDTO;
 import it.nexus.domain.dto.ProjectDocumentsFormDTO;
+import it.nexus.domain.dto.ProjectFeaturesDTO;
+import it.nexus.domain.dto.ProjectFeaturesFormDTO;
 import it.nexus.domain.dto.ProjectInternshipTypesDTO;
 import it.nexus.domain.dto.ProjectPromoterDTO;
 import it.nexus.domain.dto.ProjectVariableDTO;
@@ -110,6 +112,28 @@ public class DocumentCatalogServiceImpl implements DocumentCatalogService {
                     AuditChanges.of().value("internshipTypes", before, after), null);
         }
         return toDto(projects.saveAndFlush(project));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProjectFeaturesDTO> projectFeatures() {
+        return projects.findAllByOrderByActiveDescNameAsc().stream().map(this::toFeaturesDto).toList();
+    }
+
+    @Override
+    public ProjectFeaturesDTO setProjectFeatures(String projectId, ProjectFeaturesFormDTO form) {
+        Project project = find(projects, projectId, "Progetto non trovato");
+        // spegnere non chiude nulla: le segnalazioni e i tutoraggi aperti proseguono fino alla fine (US-1401)
+        AuditChanges changes = AuditChanges.of()
+                .value("referrals", project.isReferralsEnabled(), form.referrals())
+                .value("tutoring", project.isTutoringEnabled(), form.tutoring());
+        project.setReferralsEnabled(form.referrals());
+        project.setTutoringEnabled(form.tutoring());
+        Project saved = projects.saveAndFlush(project);
+        if (!changes.asMap().isEmpty()) {
+            auditService.record(AuditEntityType.PROJECT, saved.getId(), "UPDATE", changes, null);
+        }
+        return toFeaturesDto(saved);
     }
 
     @Override
@@ -232,6 +256,11 @@ public class DocumentCatalogServiceImpl implements DocumentCatalogService {
     private ProjectInternshipTypesDTO toDto(Project project) {
         return new ProjectInternshipTypesDTO(referenceMapper.toDto(project), project.isActive(),
                 sorted(project.getAllowedInternshipTypes()));
+    }
+
+    private ProjectFeaturesDTO toFeaturesDto(Project project) {
+        return new ProjectFeaturesDTO(referenceMapper.toDto(project), project.isActive(), project.isReferralsEnabled(),
+                project.isTutoringEnabled());
     }
 
     private ProjectDocumentsDTO toDocumentsDto(Project project) {

@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.nexus.domain.dto.MyProjectDTO;
 import it.nexus.domain.dto.ReferenceItemDTO;
 import it.nexus.mapper.ReferenceMapper;
 import it.nexus.mapper.TsidMapper;
@@ -114,8 +115,11 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
     }
 
     @Override
-    public List<ReferenceItemDTO> myActiveProjects() {
+    public List<MyProjectDTO> myActiveProjects() {
         Long userId = currentAppUserService.getCurrentAppUser().getId();
-        return projectRepository.findActiveAssignedTo(userId).stream().map(mapper::toDto).toList();
+        return projectRepository.findActiveAssignedTo(userId).stream()
+                .map(p -> new MyProjectDTO(TsidMapper.toExternal(p.getId()), p.getCode(), p.getName(),
+                        p.isReferralsEnabled(), p.isTutoringEnabled()))
+                .toList();
     }
 }

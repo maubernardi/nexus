@@ -14,9 +14,12 @@ export const fetchProjects = async (): Promise<ReferenceItem[]> => {
   return data;
 };
 
+/** Progetto dell'utente con le funzionalità accese (US-1401): segnalazioni e tutoraggio con diario. */
+export type MyProject = ReferenceItem & { referrals: boolean; tutoring: boolean };
+
 /** Progetti attivi a cui è assegnato l'utente corrente. */
-export const fetchMyProjects = async (): Promise<ReferenceItem[]> => {
-  const { data } = await axiosInstance.get<ReferenceItem[]>(ENDPOINTS.myProjects);
+export const fetchMyProjects = async (): Promise<MyProject[]> => {
+  const { data } = await axiosInstance.get<MyProject[]>(ENDPOINTS.myProjects);
   return data;
 };
 

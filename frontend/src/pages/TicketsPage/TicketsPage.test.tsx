@@ -95,7 +95,9 @@ describe('<TicketsPage>', () => {
       { id: 'P1', code: 'GOL', name: 'GOL' },
       { id: 'P2', code: 'POLIS', name: 'POLIS' },
     ]);
-    vi.mocked(fetchMyProjects).mockResolvedValue([{ id: 'P1', code: 'GOL', name: 'GOL' }]);
+    vi.mocked(fetchMyProjects).mockResolvedValue([
+      { id: 'P1', code: 'GOL', name: 'GOL', referrals: true, tutoring: false },
+    ]);
     vi.mocked(takeCharge).mockReset();
   });
 

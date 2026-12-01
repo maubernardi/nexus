@@ -546,6 +546,36 @@ class DomainConstraintsIT {
         }
     }
 
+    /** Funzionalità del progetto (US-1401, V61): i progetti di oggi fanno solo segnalazioni. */
+    @Nested
+    class FunzionalitaDelProgetto {
+
+        @Test
+        void predefinite_segnalazioniAcceseTutoraggioSpento() {
+            // come i progetti già in produzione: righe scritte senza le colonne nuove
+            jdbc.update("INSERT INTO project (id, code, name, active, created_at, created_by, updated_at, updated_by) "
+                    + "VALUES (915606978083600001, 'V61_PROVA', 'Progetto V61', true, now(), 'test', now(), 'test')");
+            assertThat(jdbc.queryForMap("SELECT referrals_enabled, tutoring_enabled FROM project WHERE id = ?",
+                    915606978083600001L))
+                    .containsEntry("referrals_enabled", true)
+                    .containsEntry("tutoring_enabled", false);
+        }
+
+        @Test
+        void segnalazioniObbligatorie() {
+            Long id = fixtures.graph().project().getId();
+            assertViolates("referrals_enabled",
+                    () -> jdbc.update("UPDATE project SET referrals_enabled = NULL WHERE id = ?", id));
+        }
+
+        @Test
+        void tutoraggioObbligatorio() {
+            Long id = fixtures.graph().project().getId();
+            assertViolates("tutoring_enabled",
+                    () -> jdbc.update("UPDATE project SET tutoring_enabled = NULL WHERE id = ?", id));
+        }
+    }
+
     /** Esclusioni tolte (US-606, V58): motivo obbligatorio, in sola aggiunta. */
     @Nested
     class EsclusioniTolte {

@@ -32,7 +32,9 @@ describe('<TicketNewPage>', () => {
   beforeEach(() => {
     vi.mocked(fetchInternshipsToClose).mockResolvedValue([]);
     vi.mocked(fetchMyBeneficiaries).mockResolvedValue([MARIO, { ...MARIO, id: 'C2', firstName: 'Luca' }]);
-    vi.mocked(fetchMyProjects).mockResolvedValue([{ id: 'P1', code: 'GOL', name: 'GOL' }]);
+    vi.mocked(fetchMyProjects).mockResolvedValue([
+      { id: 'P1', code: 'GOL', name: 'GOL', referrals: true, tutoring: false },
+    ]);
     vi.mocked(fetchJobCategories).mockResolvedValue([
       { id: 'J1', code: 'MAGAZZINIERE', name: 'Magazziniere' },
     ]);

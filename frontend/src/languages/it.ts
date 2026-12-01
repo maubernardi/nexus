@@ -239,6 +239,9 @@ export const it = {
       projectsHeading: 'Nessun progetto assegnato',
       projectsText:
         'Non sei assegnato a nessun progetto attivo. Chiedi all’amministratore di assegnartene uno.',
+      referralProjectsHeading: 'Nessun progetto con le segnalazioni',
+      referralProjectsText:
+        'Nei tuoi progetti le segnalazioni non sono attive. Se ti serve, chiedi all’amministratore di attivarle.',
     },
     success: {
       heading: 'Segnalazione n. {{number}} inviata',
@@ -1653,6 +1656,23 @@ export const it = {
       legend: 'Progetti della sede',
       hint: 'Il Tutor vede la sede solo nelle segnalazioni di questi progetti. Si aggiungono solo progetti attivi.',
       saved: 'Progetti di «{{name}}» salvati.',
+    },
+    projectFeatures: {
+      heading: 'Funzionalità dei progetti',
+      intro:
+        'Per ogni progetto, se fa segnalazioni e se segue i beneficiari con il tutoraggio e il diario degli incontri.',
+      caption: 'Funzionalità accese per progetto',
+      project: 'Progetto',
+      referrals: 'Segnalazioni',
+      tutoring: 'Tutoraggio con diario',
+      on: 'Sì',
+      off: 'No',
+      inactive: '(disattivato)',
+      action: 'Modifica le funzionalità',
+      editHeading: 'Funzionalità di «{{name}}»',
+      legend: 'Funzionalità accese',
+      hint: 'Spegnendo una funzionalità non se ne avviano di nuove: le segnalazioni e i tutoraggi già aperti proseguono fino alla fine.',
+      saved: 'Funzionalità di «{{name}}» salvate.',
     },
     projectTypes: {
       heading: 'Tipi di tirocinio per progetto',

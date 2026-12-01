@@ -8,8 +8,10 @@ import {
   fetchCareAgencies,
   fetchCompetenceSites,
   fetchProjectDocuments,
+  fetchProjectFeatures,
   fetchProjectInternshipTypes,
   setCompetenceSiteProjects,
+  setProjectFeatures,
   setProjectInternshipTypes,
   updateCareAgency,
   updateProjectDocuments,
@@ -20,6 +22,7 @@ import {
   CareAgenciesSection,
   CompetenceSitesSection,
   ProjectDocumentsSection,
+  ProjectFeaturesSection,
   ProjectInternshipTypesSection,
 } from '@/organisms/DocumentCatalogSections/DocumentCatalogSections';
 import { expectNoAxeViolations } from '@/tests/axe';
@@ -35,6 +38,8 @@ vi.mock('@/config/api/documentCatalogApi', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   fetchCompetenceSites: vi.fn(),
   fetchProjectInternshipTypes: vi.fn(),
+  fetchProjectFeatures: vi.fn(),
+  setProjectFeatures: vi.fn(),
   fetchProjectDocuments: vi.fn(),
   updateProjectDocuments: vi.fn(),
   fetchCareAgencies: vi.fn(),
@@ -106,6 +111,11 @@ describe('cataloghi dei documenti (US-115)', () => {
       { project: polis, active: true, internshipTypes: [] },
     ]);
     vi.mocked(fetchCareAgencies).mockResolvedValue([comune]);
+    vi.mocked(fetchProjectFeatures).mockResolvedValue([
+      { project: gol, active: true, referrals: true, tutoring: false },
+      { project: polis, active: false, referrals: true, tutoring: true },
+    ]);
+    vi.mocked(setProjectFeatures).mockReset();
     vi.mocked(fetchProjectDocuments).mockResolvedValue([
       {
         project: gol,
@@ -152,6 +162,57 @@ describe('cataloghi dei documenti (US-115)', () => {
 
     expect(vi.mocked(setCompetenceSiteProjects).mock.calls[0][0]).toEqual({ id: 'S1', ids: ['P1', 'P2'] });
     expect(await screen.findByText('Progetti di «Firenze» salvati.')).toBeInTheDocument();
+  });
+
+  it('funzionalità dei progetti (US-1401): tabella, modifica ed errore del server', async () => {
+    const user = userEvent.setup();
+    render(<ProjectFeaturesSection />);
+
+    const table = await screen.findByRole('table', { name: 'Funzionalità accese per progetto' });
+    const golRow = within(table).getByRole('row', { name: /^GOL/ });
+    expect(
+      within(golRow)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    ).toEqual(['Sì', 'No', 'Modifica le funzionalità GOL']);
+    expect(within(table).getByRole('rowheader', { name: 'POLIS (disattivato)' })).toBeInTheDocument();
+    await expectNoAxeViolations();
+
+    await user.click(within(table).getByRole('button', { name: 'Modifica le funzionalità GOL' }));
+    expect(await screen.findByRole('heading', { name: 'Funzionalità di «GOL»' })).toHaveFocus();
+    const group = screen.getByRole('group', { name: /^Funzionalità accese/ });
+    expect(group).toHaveAccessibleDescription(/le segnalazioni e i tutoraggi già aperti proseguono/);
+    expect(within(group).getByRole('checkbox', { name: 'Segnalazioni' })).toBeChecked();
+    const tutoring = within(group).getByRole('checkbox', { name: 'Tutoraggio con diario' });
+    expect(tutoring).not.toBeChecked();
+    await user.click(tutoring);
+    await expectNoAxeViolations();
+
+    vi.mocked(setProjectFeatures).mockRejectedValueOnce(
+      new AxiosError('400', '400', undefined, undefined, {
+        status: 400,
+        statusText: '400',
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+        data: { status: 400, message: 'Progetto non trovato' },
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Salva' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Progetto non trovato');
+
+    vi.mocked(setProjectFeatures).mockResolvedValueOnce({
+      project: gol,
+      active: true,
+      referrals: true,
+      tutoring: true,
+    });
+    await user.click(screen.getByRole('button', { name: 'Salva' }));
+    expect(vi.mocked(setProjectFeatures).mock.calls[1][0]).toEqual({
+      id: 'P1',
+      referrals: true,
+      tutoring: true,
+    });
+    expect(await screen.findByText('Funzionalità di «GOL» salvate.')).toBeInTheDocument();
   });
 
   it('tipi per progetto: «Tutti i tipi» se nessuno, e modifica', async () => {
