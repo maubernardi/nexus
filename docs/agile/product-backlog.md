@@ -85,7 +85,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-116](#us-116) | E1 | Correzione dei dati di un utente | Must | 5 | R4 | 🎉 Done (Sprint 17) |
 | [US-117](#us-117) | E1 | Più ruoli per lo stesso utente | Must | 8 | R5 | 🎉 Done (Sprint 21) |
 | [US-118](#us-118) | E1 | L'Admin solo per l'amministrazione | Must | 3 | R5 | 🎉 Done (Sprint 21) |
-| [US-119](#us-119) | E1 | Il ruolo con cui si è agito, nello storico | Should | 3 | R5 | ✅ Ready |
+| [US-119](#us-119) | E1 | Il ruolo con cui si è agito, nello storico | Should | 3 | R5 | 🔨 In corso (Sprint 22) |
 | [US-107](#us-107) | E1 | Calendario unico (patrono e chiusure) | Must | 3 | R2 | 🎉 Done (Sprint 4) |
 | [EN-3](#en-3) | E1 | Zone iniziali: Firenze e hinterland | Must | 2 | R1 | 🎉 Done (Sprint 2) |
 | [EN-4](#en-4) | E13 | Contatti dei referenti aziendali nell'audit senza valori | Must | 1 | R1 | 🎉 Done (Sprint 3) |
@@ -185,7 +185,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | 📋 Backlog |
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 📋 Backlog |
-| [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🔨 In corso (Sprint 22) |
+| [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | ✅ Ready |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
@@ -504,7 +504,7 @@ Criteri di accettazione:
 Dipendenze: US-117
 
 #### US-119
-**Il ruolo con cui si è agito, nello storico** · Should · 3 punti · R5 · ✅ Ready
+**Il ruolo con cui si è agito, nello storico** · Should · 3 punti · R5 · 🔨 In corso (Sprint 22)
 
 Come **ADMIN** voglio sapere con quale ruolo una persona ha fatto un'azione, perché con i ruoli sommati il solo nome non
 basta a capire se ha agito come Tutor o come Operatore (PO, 30/11).
@@ -2102,7 +2102,7 @@ Criteri di accettazione:
 Dipendenze: US-1306, US-1309
 
 #### US-1314
-**Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione** · Must · 3 punti · R5 · 🔨 In corso (Sprint 22)
+**Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione** · Must · 3 punti · R5 · 🎉 Done (Sprint 22)
 
 Come **responsabile della privacy** voglio conservare i dati dei beneficiari per 10 anni, perché con il tutoraggio il
 beneficiario è seguito nel tempo e la sua storia deve restare disponibile più a lungo (PO, 30/11).
@@ -2120,6 +2120,7 @@ Criteri di accettazione:
   - senza segnalazioni si conta dalla registrazione; gli incontri del diario entreranno nel conteggio con US-1404;
   - chi era segnato con i 2 anni e non è fermo da 10 perde il segno alla prima notte, con l'audit;
   - regola e motivo in `docs/security/conservazione-dati.md`; nel collaudo sul PC il controllo gira ogni 2 minuti.
+- Collaudo T-50.1 … T-50.5 sul PC del PO il 02/12; unita con la PR #244 (`5736f70`).
 
 Dipendenze: US-1303
 
