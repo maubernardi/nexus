@@ -39,6 +39,17 @@ INSERT INTO beneficiary (id, owner_tutor_id, first_name, last_name, birth_year, 
      now() - interval '3 years', 'seed', now() - interval '3 years', 'seed')
 ON CONFLICT DO NOTHING;
 
+-- Codici fiscali FITTIZI ma validi (US-207: struttura e carattere di controllo; comune D612 = Firenze). Demo Cinque e
+-- Demo Sei restano senza, per vedere i beneficiari «da completare». Solo dove manca: le riesecuzioni non cambiano nulla.
+UPDATE beneficiary SET fiscal_code = v.code
+FROM (VALUES (892398395572130071, 'DMNBFC98A01D612F'),
+             (892398395572130072, 'DMDBFC01A41D612V'),
+             (892398395572130073, 'DMTBFC90A01D612R'),
+             (892398395572130074, 'DMQBFC85A41D612Q'),
+             (892398395576324401, 'DMSBFC88A01D612V'),
+             (892398395576324402, 'DMTBFC85A42D612D')) AS v(id, code)
+WHERE beneficiary.id = v.id AND beneficiary.fiscal_code IS NULL;
+
 INSERT INTO beneficiary_language (id, beneficiary_id, language, level, created_at, created_by, updated_at, updated_by) VALUES
     (892398395572130076, 892398395572130071, 'it', 'MADRELINGUA', now(), 'seed', now(), 'seed'),
     (892398395572130077, 892398395572130071, 'en', 'B1', now(), 'seed', now(), 'seed'),

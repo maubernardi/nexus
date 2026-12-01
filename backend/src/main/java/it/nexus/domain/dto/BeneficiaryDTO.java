@@ -15,6 +15,8 @@ public record BeneficiaryDTO(
         String id,
         String firstName,
         String lastName,
+        /** Assente nei beneficiari «da completare» (US-207). */
+        String fiscalCode,
         Integer birthYear,
         Gender gender,
         String nationality,

@@ -25,6 +25,7 @@ import {
   type LicenseType,
   type TransportMode,
 } from '@/lib/domainValues';
+import { isValidFiscalCode, normalizeFiscalCode } from '@/lib/fiscalCode';
 import { countryOptions, languageOptions } from '@/lib/isoNames';
 import { CheckboxGroup } from '@/molecules/CheckboxGroup/CheckboxGroup';
 import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorSummary';
@@ -33,6 +34,7 @@ import { FormField } from '@/molecules/FormField/FormField';
 export type BeneficiaryFormValues = {
   firstName: string;
   lastName: string;
+  fiscalCode: string;
   birthYear: string;
   gender: Gender | '';
   nationality: string;
@@ -57,6 +59,7 @@ export type BeneficiaryFormValues = {
 const EMPTY: BeneficiaryFormValues = {
   firstName: '',
   lastName: '',
+  fiscalCode: '',
   birthYear: '',
   gender: '',
   nationality: '',
@@ -87,6 +90,7 @@ const fieldId = (path: string): string => `beneficiary-${path.replace(/\./g, '-'
 const toPayload = (v: BeneficiaryFormValues): BeneficiaryCreate => ({
   firstName: v.firstName.trim(),
   lastName: v.lastName.trim(),
+  fiscalCode: normalizeFiscalCode(v.fiscalCode),
   birthYear: Number(v.birthYear),
   gender: v.gender as Gender,
   nationality: v.nationality || null,
@@ -111,6 +115,7 @@ const toPayload = (v: BeneficiaryFormValues): BeneficiaryCreate => ({
 const toValues = (b: Beneficiary): BeneficiaryFormValues => ({
   firstName: b.firstName,
   lastName: b.lastName,
+  fiscalCode: b.fiscalCode ?? '',
   birthYear: String(b.birthYear),
   gender: b.gender,
   nationality: b.nationality ?? '',
@@ -200,6 +205,7 @@ export const BeneficiaryForm = ({
   const labels: Record<string, string> = {
     firstName: t('beneficiary.fields.firstName'),
     lastName: t('beneficiary.fields.lastName'),
+    fiscalCode: t('beneficiary.fields.fiscalCode'),
     birthYear: t('beneficiary.fields.birthYear'),
     gender: t('beneficiary.fields.gender'),
     nationality: t('beneficiary.fields.nationality'),
@@ -327,6 +333,27 @@ export const BeneficiaryForm = ({
                   required,
                   maxLength: { value: 100, message: t('form.errors.maxLength', { max: 100 }) },
                   validate: notBlank,
+                })}
+              />
+            )}
+          </FormField>
+          <FormField
+            id={fieldId('fiscalCode')}
+            label={labels.fiscalCode}
+            required
+            hint={t('beneficiary.fields.fiscalCodeHint')}
+            error={errorOf('fiscalCode')}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={20}
+                className="max-w-64 uppercase"
+                {...register('fiscalCode', {
+                  required,
+                  validate: (value) => isValidFiscalCode(value) || t('beneficiary.errors.fiscalCode'),
                 })}
               />
             )}

@@ -46,6 +46,8 @@ describe('<BeneficiariesPage>', () => {
         birthYear: 2001,
         residenceZoneName: 'Fiesole',
         openTicketNumber: null,
+        // registrata prima del codice fiscale obbligatorio (US-207)
+        fiscalCodeMissing: true,
       },
     ]);
   });
@@ -60,6 +62,11 @@ describe('<BeneficiariesPage>', () => {
     expect(screen.getByRole('status')).toHaveTextContent('2 beneficiari');
     expect(screen.getByRole('cell', { name: 'n. 12' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Nessuna' })).toBeInTheDocument();
+    // da completare: solo chi non ha il codice fiscale (US-207)
+    expect(screen.getAllByText('Codice fiscale da inserire')).toHaveLength(1);
+    expect(screen.getByRole('rowheader', { name: /^Verdi Lucía/ })).toHaveTextContent(
+      'Codice fiscale da inserire',
+    );
     await expectNoAxeViolations();
   });
 

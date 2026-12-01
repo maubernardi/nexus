@@ -101,7 +101,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-204](#us-204) | E2 | Visibilità dei beneficiari per progetto | Must | 3 | R1 | 🎉 Done (Sprint 3) |
 | [US-205](#us-205) | E2 | Curriculum del beneficiario | Could | 5 | — | 🎉 Done (Sprint 11) |
 | [US-206](#us-206) | E2 | Contatti, ente di presa in carico e case manager del beneficiario | Must | 5 | R4 | 🎉 Done (Sprint 12) |
-| [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | ✅ Ready |
+| [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | 🔨 In corso (Sprint 22) |
 | [US-301](#us-301) | E3 | Nuova segnalazione | Must | 5 | R1 | 🎉 Done (Sprint 1) |
 | [US-302](#us-302) | E3 | Nuova tipologia di mansione dal Tutor, approvata dal Call Center | Should | 5 | R2 | 🎉 Done (Sprint 4) |
 | [US-303](#us-303) | E3 | Elenco delle segnalazioni (Home) | Must | 5 | R1 | 🎉 Done (Sprint 3) |
@@ -591,7 +591,7 @@ Criteri di accettazione:
   nell'audit solo quali campi cambiano, senza i valori.
 
 #### US-207
-**Codice fiscale del beneficiario** · Must · 5 punti · R5 · ✅ Ready
+**Codice fiscale del beneficiario** · Must · 5 punti · R5 · 🔨 In corso (Sprint 22)
 
 Come **Tutor** voglio che ogni beneficiario abbia il suo codice fiscale, perché con il tutoraggio lo stesso beneficiario
 passa tra Tutor e progetti diversi e deve essere riconosciuto con certezza, senza doppioni (PO, 30/11).
@@ -605,6 +605,8 @@ Criteri di accettazione:
   fino ad allora non si possono avviare al tutoraggio (US-1403).
 - È un dato personale: mai nei log né nell'audit (solo «cambiato»); l'anonimizzazione lo cancella (US-1303).
 - La scheda del tirocinio, che già chiede il codice fiscale, lo propone già compilato dalla scheda del beneficiario.
+- Fatto il 01/12: migrazione V60 (`ck_beneficiary_fiscal_code`, `uq_beneficiary_fiscal_code`); per ora solo il codice di
+  16 caratteri, non quello provvisorio di 11 cifre; nei dati finti un codice fittizio valido per sei beneficiari su otto.
 
 Dipendenze: US-201, US-203
 

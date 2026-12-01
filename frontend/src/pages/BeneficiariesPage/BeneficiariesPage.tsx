@@ -189,6 +189,12 @@ export const BeneficiariesPage = () => {
                     <Link to={`/beneficiari/${b.id}`} className="text-primary underline underline-offset-4">
                       {b.lastName} {b.firstName}
                     </Link>
+                    {/* senza codice fiscale: da completare (US-207) */}
+                    {b.fiscalCodeMissing && (
+                      <span className="mt-1 block w-fit rounded-md border border-warning bg-warning px-2 py-0.5 text-xs font-medium text-warning-foreground">
+                        {t('beneficiary.fiscalCodeMissing')}
+                      </span>
+                    )}
                   </th>
                   <td className={`${td} tabular-nums`}>{b.birthYear}</td>
                   <td className={td}>{b.residenceZoneName}</td>

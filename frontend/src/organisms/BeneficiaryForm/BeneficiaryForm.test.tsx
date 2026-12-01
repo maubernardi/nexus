@@ -19,6 +19,8 @@ vi.mock('@/config/api/beneficiaryApi', () => ({ createBeneficiary: vi.fn(), fetc
 const fillRequired = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
   await user.type(screen.getByLabelText(/^Nome \(obbligatorio\)/), 'Mario');
   await user.type(screen.getByLabelText(/^Cognome/), 'Rossi');
+  // minuscolo e con uno spazio: si salva pulito e maiuscolo (US-207)
+  await user.type(screen.getByLabelText(/^Codice fiscale/), 'rssmra85t10a562s ');
   await user.type(screen.getByLabelText(/^Anno di nascita/), '1998');
   await user.selectOptions(screen.getByLabelText(/^Genere/), 'M');
   await user.selectOptions(await screen.findByLabelText(/^Zona di residenza/), 'Z1');
@@ -38,7 +40,11 @@ describe('<BeneficiaryForm>', () => {
 
     const summary = await screen.findByRole('alert');
     await waitFor(() => expect(summary).toHaveFocus());
-    expect(summary).toHaveTextContent('Correggi 5 errori');
+    expect(summary).toHaveTextContent('Correggi 6 errori');
+    expect(screen.getByRole('link', { name: 'Codice fiscale: Campo obbligatorio' })).toHaveAttribute(
+      'href',
+      '#beneficiary-fiscalCode',
+    );
     expect(screen.getByRole('link', { name: 'Cognome: Campo obbligatorio' })).toHaveAttribute(
       'href',
       '#beneficiary-lastName',
@@ -92,6 +98,7 @@ describe('<BeneficiaryForm>', () => {
     expect(vi.mocked(createBeneficiary).mock.calls[0]?.[0]).toEqual({
       firstName: 'Mario',
       lastName: 'Rossi',
+      fiscalCode: 'RSSMRA85T10A562S',
       birthYear: 1998,
       gender: 'M',
       nationality: null,
@@ -156,5 +163,24 @@ describe('<BeneficiaryForm>', () => {
       await screen.findByRole('link', { name: 'Zona di residenza: Zona non valida' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/^Zona di residenza/)).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('codice fiscale con il carattere di controllo sbagliato: errore sul campo, nessuna richiesta (US-207)', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<BeneficiaryForm onSuccess={vi.fn()} />);
+    await fillRequired(user);
+    const field = screen.getByLabelText(/^Codice fiscale/);
+    await user.clear(field);
+    await user.type(field, 'RSSMRA85T10A562T');
+    await user.click(screen.getByRole('button', { name: 'Registra beneficiario' }));
+
+    expect(
+      await screen.findByRole('link', {
+        name: 'Codice fiscale: Codice fiscale non valido: controlla le 16 lettere e cifre',
+      }),
+    ).toBeInTheDocument();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(createBeneficiary).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
   });
 });

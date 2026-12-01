@@ -110,11 +110,17 @@ export const it = {
       confidential: 'Informazioni riservate',
       care: 'Presa in carico',
     },
+    /** Beneficiari registrati prima del codice fiscale obbligatorio (US-207). */
+    fiscalCodeMissing: 'Codice fiscale da inserire',
+    fiscalCodeMissingEdit: 'Da inserire: usa «Modifica»',
     confidentialNote:
       'Dati riservati: li vedono solo tu, i tutor dei progetti in cui lo segnali, il Call Center e l’amministrazione. Inserisci solo quanto necessario al tirocinio.',
     fields: {
       firstName: 'Nome',
       lastName: 'Cognome',
+      fiscalCode: 'Codice fiscale',
+      fiscalCodeHint:
+        '16 lettere e cifre: si controlla anche il carattere finale. Serve a riconoscere il beneficiario anche in altri progetti.',
       birthYear: 'Anno di nascita',
       birthYearHint: 'Solo l’anno, per esempio 1998',
       gender: 'Genere',
@@ -151,6 +157,7 @@ export const it = {
     caseManagerRequiredNote:
       'Il beneficiario ha un tirocinio di inclusione aperto: nome, mail e telefono del case manager sono obbligatori.',
     errors: {
+      fiscalCode: 'Codice fiscale non valido: controlla le 16 lettere e cifre',
       email: 'Inserisci un indirizzo email valido, ad esempio nome@dominio.it',
       phone: 'Usa solo cifre, spazi e i simboli + ( ) . - /',
     },

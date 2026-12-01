@@ -45,6 +45,7 @@ import it.nexus.repository.InternshipRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.services.BeneficiaryRetentionService;
 import it.nexus.support.WorkflowScenarios;
+import it.nexus.support.TestFiscalCodes;
 import it.nexus.support.WorkflowScenarios.Actors;
 import it.nexus.support.WorkflowScenarios.Place;
 
@@ -82,6 +83,7 @@ class BeneficiaryRetentionIT {
     private Beneficiary inactive() {
         Beneficiary beneficiary = scenarios.beneficiary(actors.tutor1(), place);
         beneficiary.setConstraints("Solo mattina");
+        beneficiary.setFiscalCode(TestFiscalCodes.next());
         beneficiaries.saveAndFlush(beneficiary);
         Ticket ticket = TestEntities.ticket(actors.tutor1(), gol, beneficiary, place.category());
         ticket.setStatus(TicketStatus.CLOSED);
@@ -119,10 +121,10 @@ class BeneficiaryRetentionIT {
     /** Scheda valida del beneficiario, per provare la modifica. */
     private String form() {
         return """
-                {"firstName": "Mario", "lastName": "Rossi", "birthYear": 1995, "gender": "M",
+                {"firstName": "Mario", "lastName": "Rossi", "fiscalCode": "%s", "birthYear": 1995, "gender": "M",
                  "nationality": "IT", "citizenship": "IT", "residenceZoneId": "%s",
                  "licenseTypes": [], "hasVehicle": false, "hasLaw68": false, "languages": []}
-                """.formatted(TsidMapper.toExternal(place.zone().getId()));
+                """.formatted(TestFiscalCodes.next(), TsidMapper.toExternal(place.zone().getId()));
     }
 
     @Test
@@ -189,6 +191,8 @@ class BeneficiaryRetentionIT {
         assertThat(anonymized.getFirstName()).isEqualTo("M");
         assertThat(anonymized.getLastName()).isEqualTo("R");
         assertThat(anonymized.getConstraints()).isNull();
+        // il codice fiscale si cancella (US-207)
+        assertThat(anonymized.getFiscalCode()).isNull();
         assertThat(anonymized.getBirthYear()).isEqualTo(1995);
         assertThat(anonymized.getRetention()).isEqualTo(RetentionStatus.ANONYMIZED);
         Internship internship = internships.findByBeneficiaryId(old.getId()).getFirst();

@@ -8,6 +8,7 @@ import it.nexus.domain.enumeration.Gender;
 import it.nexus.domain.enumeration.LicenseType;
 import it.nexus.domain.enumeration.TransportMode;
 import it.nexus.validation.BirthYear;
+import it.nexus.validation.FiscalCode;
 import it.nexus.validation.IsoCountry;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -23,6 +24,8 @@ import jakarta.validation.constraints.Size;
 public record BeneficiaryFormDTO(
         @NotBlank @Size(max = 100) String firstName,
         @NotBlank @Size(max = 100) String lastName,
+        /* obbligatorio (US-207): struttura e carattere di controllo, anche con omocodia */
+        @NotBlank(message = "Scrivi il codice fiscale") @FiscalCode String fiscalCode,
         @NotNull @BirthYear Integer birthYear,
         @NotNull Gender gender,
         @IsoCountry String nationality,

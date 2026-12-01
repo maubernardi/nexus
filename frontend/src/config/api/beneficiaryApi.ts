@@ -8,6 +8,8 @@ export type BeneficiaryLanguage = { language: string; level: LanguageLevel };
 export type BeneficiaryCreate = {
   firstName: string;
   lastName: string;
+  /** Obbligatorio (US-207), in maiuscolo. */
+  fiscalCode: string;
   birthYear: number;
   gender: Gender;
   nationality: string | null;
@@ -32,6 +34,7 @@ export type BeneficiaryCreate = {
 
 export type Beneficiary = Omit<
   BeneficiaryCreate,
+  | 'fiscalCode'
   | 'residenceZoneId'
   | 'careAgencyId'
   | 'email'
@@ -43,6 +46,8 @@ export type Beneficiary = Omit<
 > & {
   id: string;
   residenceZone: ReferenceItem;
+  /** Assente nei beneficiari registrati prima di US-207: «da completare». */
+  fiscalCode?: string;
   /** L'API omette i campi vuoti. */
   email?: string;
   phone?: string;
@@ -75,6 +80,8 @@ export type BeneficiarySummary = {
   openTicketNumber?: number | null;
   /** Conservazione dei dati (US-1303); assente se normale. */
   retention?: RetentionStatus;
+  /** Senza codice fiscale: «da completare» (US-207). */
+  fiscalCodeMissing?: boolean;
 };
 
 /** Conservazione dei dati di un beneficiario (US-1303). */

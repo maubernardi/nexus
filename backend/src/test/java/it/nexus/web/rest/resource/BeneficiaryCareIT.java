@@ -31,6 +31,7 @@ import it.nexus.domain.Ticket;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.services.BeneficiaryRetentionService;
 import it.nexus.support.WorkflowScenarios;
+import it.nexus.support.TestFiscalCodes;
 import it.nexus.support.WorkflowScenarios.Actors;
 import it.nexus.support.WorkflowScenarios.Place;
 import jakarta.persistence.EntityManager;
@@ -61,6 +62,8 @@ class BeneficiaryCareIT {
     private Place place;
     private Ticket ticket;
     private Beneficiary beneficiary;
+    /** Lo stesso codice fiscale in tutte le modifiche del test (US-207). */
+    private final String fiscalCode = TestFiscalCodes.next();
 
     @BeforeEach
     void setUp() {
@@ -78,9 +81,10 @@ class BeneficiaryCareIT {
 
     private String body(String extra) {
         return """
-                {"firstName": "Mario", "lastName": "Rossi", "birthYear": 1998, "gender": "M",
+                {"firstName": "Mario", "lastName": "Rossi", "fiscalCode": "%s", "birthYear": 1998, "gender": "M",
                  "residenceZoneId": "%s", "licenseTypes": [], "hasVehicle": false, "hasLaw68": false,
-                 "languages": [] %s}""".formatted(TsidMapper.toExternal(beneficiary.getResidenceZone().getId()), extra);
+                 "languages": [] %s}""".formatted(fiscalCode, TsidMapper.toExternal(beneficiary.getResidenceZone().getId()),
+                extra);
     }
 
     private ResultActions update(String extra) throws Exception {

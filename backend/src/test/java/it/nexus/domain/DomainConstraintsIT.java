@@ -72,6 +72,7 @@ import it.nexus.repository.TicketCompanyBlacklistRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
+import it.nexus.support.TestFiscalCodes;
 import jakarta.persistence.EntityManager;
 
 /**
@@ -509,6 +510,39 @@ class DomainConstraintsIT {
             em.clear();
             assertViolates("pk_ticket_company_blacklist",
                     () -> blacklist.saveAndFlush(new TicketCompanyBlacklist(t, g.company(), "seconda esclusione")));
+        }
+    }
+
+    /** Codice fiscale del beneficiario (US-207, V60): 16 caratteri maiuscoli, unico, facoltativo per i vecchi. */
+    @Nested
+    class CodiceFiscaleDelBeneficiario {
+
+        @Test
+        void formaNonValida() {
+            Long id = fixtures.graph().beneficiary().getId();
+            assertViolates("ck_beneficiary_fiscal_code",
+                    () -> jdbc.update("UPDATE beneficiary SET fiscal_code = 'rssmra85t10a562s' WHERE id = ?", id));
+            assertViolates("ck_beneficiary_fiscal_code",
+                    () -> jdbc.update("UPDATE beneficiary SET fiscal_code = 'RSSMRA85' WHERE id = ?", id));
+        }
+
+        @Test
+        void duplicato() {
+            String code = TestFiscalCodes.next();
+            Beneficiary first = fixtures.graph().beneficiary();
+            first.setFiscalCode(code);
+            beneficiaries.saveAndFlush(first);
+            Beneficiary second = fixtures.graph().beneficiary();
+            second.setFiscalCode(code);
+            assertViolates("uq_beneficiary_fiscal_code", () -> beneficiaries.saveAndFlush(second));
+        }
+
+        @Test
+        void piùBeneficiariSenzaCodice() {
+            fixtures.graph();
+            fixtures.graph();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM beneficiary WHERE fiscal_code IS NULL", Long.class))
+                    .isGreaterThanOrEqualTo(2);
         }
     }
 

@@ -57,7 +57,7 @@ class BeneficiaryServiceTest {
     private static final String ZONE_ID = TsidMapper.toExternal(123L);
 
     private static BeneficiaryFormDTO dto(List<BeneficiaryLanguageDTO> languages) {
-        return new BeneficiaryFormDTO(" Mario ", "Rossi", 1998, Gender.M, "IT", "IT", ZONE_ID,
+        return new BeneficiaryFormDTO(" Mario ", "Rossi", " rssmra85t10a562s ", 1998, Gender.M, "IT", "IT", ZONE_ID,
                 Set.of(LicenseType.CQC, LicenseType.B), false, null, false, null, "", languages, null, null, null,
                 null, null, null, null);
     }
@@ -75,6 +75,8 @@ class BeneficiaryServiceTest {
         verify(beneficiaries).save(saved.capture());
         assertThat(saved.getValue().getOwnerTutor()).isSameAs(tutor);
         assertThat(saved.getValue().getFirstName()).isEqualTo("Mario");
+        // codice fiscale senza spazi e in maiuscolo (US-207)
+        assertThat(saved.getValue().getFiscalCode()).isEqualTo("RSSMRA85T10A562S");
         assertThat(saved.getValue().isHasDrivingLicense()).isTrue();
         assertThat(saved.getValue().getLicenseTypes()).containsExactly(LicenseType.B, LicenseType.CQC);
         assertThat(saved.getValue().getConstraints()).isNull();
