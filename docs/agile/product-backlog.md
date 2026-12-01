@@ -185,10 +185,10 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | 📋 Backlog |
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 📋 Backlog |
-| [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | ✅ Ready |
+| [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🔨 In corso (Sprint 22) |
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | ✅ Ready |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
-| [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🔨 In corso (Sprint 22) |
+| [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | ✅ Ready |
 | [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | ✅ Ready |
 | [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | ✅ Ready |
@@ -2102,7 +2102,7 @@ Criteri di accettazione:
 Dipendenze: US-1306, US-1309
 
 #### US-1314
-**Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione** · Must · 3 punti · R5 · ✅ Ready
+**Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione** · Must · 3 punti · R5 · 🔨 In corso (Sprint 22)
 
 Come **responsabile della privacy** voglio conservare i dati dei beneficiari per 10 anni, perché con il tutoraggio il
 beneficiario è seguito nel tempo e la sua storia deve restare disponibile più a lungo (PO, 30/11).
@@ -2181,7 +2181,7 @@ Criteri di accettazione:
 Dipendenze: US-102
 
 #### US-1402
-**Tipologie di incontro per progetto** · Must · 3 punti · R5 · 🔨 In corso (Sprint 22)
+**Tipologie di incontro per progetto** · Must · 3 punti · R5 · 🎉 Done (Sprint 22)
 
 Come **ADMIN** voglio un catalogo delle tipologie di incontro e scegliere quali valgono in ogni progetto, perché ogni
 progetto ha le sue (PO, 30/11).
@@ -2200,6 +2200,7 @@ Criteri di accettazione:
     mostra solo i progetti con il tutoraggio acceso;
   - «Pregresso» non si disattiva e non è tra le caselle del progetto: c'è sempre;
   - gli esempi del PO sono solo nei dati finti (GOL con A3, B3 e B4; Orientamento e Verifica da assegnare).
+- Collaudo T-49.1 … T-49.5 sul PC del PO il 01/12; unita con la PR #242 (`e663118`).
 
 Dipendenze: US-1401
 
