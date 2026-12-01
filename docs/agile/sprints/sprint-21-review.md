@@ -6,8 +6,8 @@ https://portalenexus.it, versione `81f28de`, ancora pre-produzione · **Collaudo
 [docs/test/collaudo.md](../../test/collaudo.md): tutte le prove dello sprint riuscite (T-45 e T-46, 9 prove).
 
 > Documento unico e asincrono: review (§1–§6), retrospettiva (§7), decisioni da prendere (§8) e proposta per lo
-> Sprint 22 (§9). La PR resta in **bozza** finché non abbiamo finito di discuterne (A12). Le storie sono chiuse e le
-> change archiviate nelle PR di chiusura (#234 unita, #236 da unire).
+> Sprint 22 (§9). Le decisioni di §8 le hai prese il 01/12. Le storie sono chiuse e le change archiviate nelle PR di
+> chiusura (#234, #236).
 
 ---
 
@@ -20,7 +20,7 @@ https://portalenexus.it, versione `81f28de`, ancora pre-produzione · **Collaudo
 | **Impegno / completato** | 11 punti al planning; completati **11** (2 storie su 2) |
 | **Extra** | Menu a tendina oltre 5 voci (sconfinava già quello del Tutor coordinatore); test che controlla tutte le API; test corretto che sbagliava tra mezzanotte e l'una |
 | **Velocity** | Sprint 1: 21 · 2: 25 · 3: 21 · 4: 24 · 5: 21 · 6: 20 · 7: 31 · 8: 23 · 9: 25 · 10: 22 · 11: 15 · 12: 21 · 13: 22 · 14: 29 · 15: 27 · 16: 18 · 17: 29 · 18: 23 · 19: 10 · 20: 8 · 21: **11** · media 21,2 |
-| **PR** | Unite: #232 (review dello Sprint 20), #233 (US-117), #234 (chiusura US-117), #235 (US-118). Da unire: #236 (chiusura US-118) e questa |
+| **PR unite** | 5: #232 (review dello Sprint 20), #233 (US-117), #234 (chiusura US-117), #235 (US-118), #236 (chiusura US-118). Aperte: questa |
 | **Migrazioni del database** | 1: **V59** (ruoli dell'utente in un array). La prossima è **V60** |
 | **Deploy** | 2: `dfe398e` (30/11, US-117 con V59), `81f28de` (01/12, US-118) |
 | **CI** | Verde in tutte le PR unite, dopo due correzioni: lo script di prova del collaudo (#233) e il test delle date (#235) |
@@ -108,7 +108,7 @@ Da segnalare:
 ### 8.1 Chiusura dello Sprint 21
 *Proposta:* Sprint 21 chiuso con velocity **11**: le due storie sono fatte, collaudate e in produzione.
 
-> ⏳ **Da decidere.**
+> ✅ **Deciso (PO, 01/12):** Sprint 21 chiuso con velocity 11.
 
 ### 8.2 Che cosa fare nello Sprint 22
 Le storie pronte vengono tutte dalla raccolta dello Sprint 20.
@@ -121,38 +121,43 @@ Le storie pronte vengono tutte dalla raccolta dello Sprint 20.
 
 *Proposta:* **A**, e US-1314 se avanza tempo.
 
-> ⏳ **Da decidere.**
+> ✅ **Deciso (PO, 01/12):** «Spingiamoci avanti, mettiamoci dentro tutte le cose»: A, B e C insieme, più la Home
+> (US-1315), ora pronta con la conferma di Q18 (§8.3). Sono 22 punti, il ritmo dei primi sprint (§9).
 
 ### 8.3 La Home con i pulsanti principali (Q18)
 L'elenco per ruolo della review scorsa (§8.3) è in US-1315. Lo confermi o lo cambi?
 
-> ⏳ **Da decidere.** Blocca solo US-1315.
+> ✅ **Deciso (PO, 01/12):** confermato: «vediamo come torna, al massimo ristrutturiamo». US-1315 è pronta.
 
 ### 8.4 Segnalazione per un beneficiario in tutoraggio con un altro Tutor (Q21)
 *Proposta:* no, come in Q15. L'avviso dice il progetto se è un altro progetto, il Tutor se è lo stesso.
 
-> ⏳ **Da decidere.** Blocca solo US-1407.
+> ✅ **Deciso (PO, 01/12):** come la proposta. US-1407 è pronta.
 
-## 9. Proposta per lo Sprint 22
+## 9. Sprint 22
 
-**Date:** tre giorni dalla conferma del planning. **Obiettivo proposto:** *ogni beneficiario si riconosce dal codice
-fiscale, e ogni progetto dice se fa tutoraggio e con quali incontri.*
+**Date:** 2 – 4 dicembre 2026. **Obiettivo:** *ogni beneficiario si riconosce dal codice fiscale, ogni progetto dice se
+fa tutoraggio e con quali incontri, e ognuno trova nella Home le funzioni dei suoi ruoli.*
 
 | Ordine | ID | Storia | Punti |
 |---|---|---|---|
 | 1 | US-207 | Codice fiscale del beneficiario | 5 |
 | 2 | US-1401 | Tutoraggio e segnalazioni come funzionalità del progetto | 3 |
 | 3 | US-1402 | Tipologie di incontro per progetto | 3 |
-| | | **Totale** | **11** |
+| 4 | US-1314 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | 3 |
+| 5 | US-119 | Il ruolo con cui si è agito, nello storico | 3 |
+| 6 | US-1315 | Home con le funzioni principali di ogni ruolo | 5 |
+| | | **Totale** | **22** |
 
-Migrazioni previste: **V60** (codice fiscale), **V61** (funzionalità del progetto), **V62** (tipologie di incontro);
-i numeri si fissano quando le PR arrivano su `main`.
+Prima le basi del tutoraggio, poi la conservazione (che conta anche gli incontri), il ruolo nello storico e la Home.
+Migrazioni previste: **V60** (codice fiscale), **V61** (funzionalità del progetto), **V62** (tipologie di incontro),
+**V63** (ruolo nell'audit); i numeri si fissano quando le PR arrivano su `main`. Dettagli in [sprint-22](sprint-22.md).
 
 ## 10. Azioni a carico del PO
 
 - [ ] Se non l'hai già fatto: aggiungerti il ruolo Operatore Call Center da «Accesso e ruoli», poi uscire e rientrare.
-- [ ] Unire la #236 (chiusura di US-118).
-- [ ] Decidere i punti §8.1 … §8.4.
+- [x] Unire la #236 (chiusura di US-118) (01/12).
+- [x] Decidere i punti §8.1 … §8.4 (01/12).
 - [ ] Unire questa PR dopo le decisioni.
 - [ ] (dagli sprint precedenti) Gli account degli utenti, dopo l'azzeramento; il blocco dello schermo dei PC del Call
   Center; i 30 giorni dei backup nel registro dei trattamenti; la prova T-10.1 della PWA sullo smartphone.

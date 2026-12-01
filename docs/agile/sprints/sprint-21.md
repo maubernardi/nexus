@@ -1,7 +1,7 @@
 # Sprint 21 — 1 – 3 dicembre 2026
 
-**Stato:** 🎉 concluso il 01/12: 11 punti su 11 (US-117 e US-118), in produzione a `81f28de`; la chiusura si decide
-nella [review](sprint-21-review.md) (§8.1).
+**Stato:** 🎉 concluso il 01/12: 11 punti su 11 (US-117 e US-118), in produzione a `81f28de`. Chiuso dal PO il 01/12
+con velocity 11; [review](sprint-21-review.md).
 **Planning:** 30/11, dalla [review dello Sprint 20](sprint-20-review.md) (§8, §9).
 
 ## Obiettivo
