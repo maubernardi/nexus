@@ -27,6 +27,17 @@ export type ProjectFeatures = {
   tutoring: boolean;
 };
 
+/** Codice di «Pregresso», la tipologia di incontro che c'è sempre nei progetti con il tutoraggio (US-1402). */
+export const PRIOR_MEETING_TYPE = 'PREGRESSO';
+
+/** Tipologie di incontro di un progetto (US-1402): prima «Pregresso», poi quelle scelte per nome. */
+export type ProjectMeetingTypes = {
+  project: ReferenceItem;
+  active: boolean;
+  tutoring: boolean;
+  meetingTypes: ReferenceItem[];
+};
+
 /**
  * Dati dei documenti di un progetto (US-1011): il riferimento all'avviso in vigore (`defaultNotice` = è il testo
  * predefinito) e la riga di intestazione con codice e CUP, omessa se manca.
@@ -165,6 +176,26 @@ export const setProjectFeatures = async ({
   const { data } = await axiosInstance.put<ProjectFeatures>(
     `${base}/projects/${encodeURIComponent(id)}/features`,
     { referrals, tutoring },
+  );
+  return data;
+};
+
+export const fetchProjectMeetingTypes = async (): Promise<ProjectMeetingTypes[]> => {
+  const { data } = await axiosInstance.get<ProjectMeetingTypes[]>(`${base}/project-meeting-types`);
+  return data;
+};
+
+/** Tipologie ammesse oltre a «Pregresso», che c'è sempre. */
+export const setProjectMeetingTypes = async ({
+  id,
+  ids,
+}: {
+  id: string;
+  ids: string[];
+}): Promise<ProjectMeetingTypes> => {
+  const { data } = await axiosInstance.put<ProjectMeetingTypes>(
+    `${base}/projects/${encodeURIComponent(id)}/meeting-types`,
+    { ids },
   );
   return data;
 };

@@ -25,5 +25,7 @@ public enum AuditEntityType {
     /** Testi dei messaggi cambiati dall'ADMIN (US-1204). */
     MESSAGE_TEXT,
     /** Richieste di contatto di un'azienda (US-507). */
-    CONTACT_REQUEST
+    CONTACT_REQUEST,
+    /** Tipologie di incontro del tutoraggio (US-1402). */
+    MEETING_TYPE
 }

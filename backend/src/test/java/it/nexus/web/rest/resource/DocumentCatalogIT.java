@@ -1,6 +1,7 @@
 package it.nexus.web.rest.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -31,7 +32,7 @@ import jakarta.persistence.EntityManager;
 
 /**
  * Cataloghi per i documenti reali (US-115, US-1011): sedi di competenza, tipi per progetto, dati dei documenti dei
- * progetti, enti di presa in carico.
+ * progetti, enti di presa in carico; funzionalità (US-1401) e tipologie di incontro (US-1402) dei progetti.
  */
 @SpringBootTest
 @Transactional
@@ -75,6 +76,13 @@ class DocumentCatalogIT {
     private String typeId(String code) {
         return TsidMapper.toExternal(jdbc.queryForObject("SELECT id FROM internship_type WHERE code = ?", Long.class,
                 code));
+    }
+
+    /** Una tipologia di incontro nuova, come la aggiunge l'ADMIN (in test c'è solo «Pregresso»). */
+    private String meetingTypeId(String name) throws Exception {
+        return JsonPath.read(mockMvc.perform(post("/api/v1/catalogs/meeting-types").header(USER, "admin")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\": \"%s\"}".formatted(name)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
     }
 
     private int audits(String entityType) {
@@ -163,6 +171,54 @@ class DocumentCatalogIT {
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("referrals"));
         mockMvc.perform(get(BASE + "/project-features").header(USER, "tutor1")).andExpect(status().isForbidden());
         putJson("operatore.cc", "/projects/" + id(gol) + "/features", "{\"referrals\": false, \"tutoring\": false}")
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void tipologieDiIncontroPerProgetto_pregressoSempre_conAudit() throws Exception {
+        String prior = TsidMapper.toExternal(893700000000000541L);
+        String a3 = meetingTypeId("A3");
+        String b3 = meetingTypeId("B3");
+        String row = "$[?(@.project.id == '%s')]".formatted(id(gol));
+        gol.setTutoringEnabled(true);
+        em.flush();
+        mockMvc.perform(get(BASE + "/project-meeting-types").header(USER, "admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".tutoring").value(contains(true)))
+                .andExpect(jsonPath(row + ".meetingTypes[*].code").value(contains("PREGRESSO")))
+                .andExpect(jsonPath("$[?(@.project.id == '%s')].tutoring".formatted(id(polis))).value(contains(false)));
+
+        // «Pregresso» prima, poi le scelte per nome; se arriva tra le scelte non si salva
+        putJson("admin", "/projects/" + id(gol) + "/meeting-types",
+                "{\"ids\": [\"%s\", \"%s\", \"%s\"]}".formatted(b3, prior, a3))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meetingTypes[*].code").value(contains("PREGRESSO", "A3", "B3")));
+        assertThat(jdbc.queryForList("SELECT t.code FROM project_meeting_type p JOIN meeting_type t "
+                + "ON t.id = p.meeting_type_id WHERE p.project_id = ?", String.class, gol.getId()))
+                .containsExactlyInAnyOrder("A3", "B3");
+        em.flush();
+        assertThat(jdbc.queryForList("SELECT changes::text FROM audit_event WHERE entity_type = 'PROJECT' "
+                + "AND entity_id = ? AND action = 'UPDATE'", String.class, gol.getId()))
+                .singleElement().asString().contains("meetingTypes").contains("A3").contains("B3")
+                .doesNotContain("PREGRESSO");
+
+        // una tipologia disattivata resta dov'era, ma non si aggiunge altrove
+        jdbc.update("UPDATE meeting_type SET active = false WHERE code = 'B3'");
+        em.clear();
+        putJson("admin", "/projects/" + id(gol) + "/meeting-types", "{\"ids\": [\"%s\", \"%s\"]}".formatted(a3, b3))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meetingTypes[*].code").value(contains("PREGRESSO", "A3", "B3")));
+        putJson("admin", "/projects/" + id(polis) + "/meeting-types", "{\"ids\": [\"%s\"]}".formatted(b3))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("meetingTypeIds"));
+
+        // tolte tutte: resta «Pregresso»
+        putJson("admin", "/projects/" + id(gol) + "/meeting-types", "{\"ids\": []}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meetingTypes[*].code").value(contains("PREGRESSO")));
+
+        mockMvc.perform(get(BASE + "/project-meeting-types").header(USER, "tutor1")).andExpect(status().isForbidden());
+        putJson("operatore.cc", "/projects/" + id(gol) + "/meeting-types", "{\"ids\": []}")
                 .andExpect(status().isForbidden());
     }
 

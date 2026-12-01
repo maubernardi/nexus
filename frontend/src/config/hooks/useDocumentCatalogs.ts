@@ -12,9 +12,11 @@ import {
   fetchProjectDocuments,
   fetchProjectFeatures,
   fetchProjectInternshipTypes,
+  fetchProjectMeetingTypes,
   setCompetenceSiteProjects,
   setProjectFeatures,
   setProjectInternshipTypes,
+  setProjectMeetingTypes,
   updateCareAgency,
   updateProjectDocuments,
   type CareAgency,
@@ -24,6 +26,7 @@ import {
   type ProjectDocumentsUpdate,
   type ProjectFeatures,
   type ProjectInternshipTypes,
+  type ProjectMeetingTypes,
 } from '@/config/api/documentCatalogApi';
 
 const key = ['document-catalogs'] as const;
@@ -36,6 +39,9 @@ export const useProjectInternshipTypes = (): UseQueryResult<ProjectInternshipTyp
 
 export const useProjectFeatures = (): UseQueryResult<ProjectFeatures[]> =>
   useQuery({ queryKey: [...key, 'project-features'], queryFn: fetchProjectFeatures });
+
+export const useProjectMeetingTypes = (): UseQueryResult<ProjectMeetingTypes[]> =>
+  useQuery({ queryKey: [...key, 'project-meeting-types'], queryFn: fetchProjectMeetingTypes });
 
 export const useProjectDocuments = (): UseQueryResult<ProjectDocuments[]> =>
   useQuery({ queryKey: [...key, 'project-documents'], queryFn: fetchProjectDocuments });
@@ -75,6 +81,12 @@ export const useSetProjectFeatures = (): UseMutationResult<
   unknown,
   { id: string; referrals: boolean; tutoring: boolean }
 > => useDocumentCatalogMutation(setProjectFeatures);
+
+export const useSetProjectMeetingTypes = (): UseMutationResult<
+  ProjectMeetingTypes,
+  unknown,
+  { id: string; ids: string[] }
+> => useDocumentCatalogMutation(setProjectMeetingTypes);
 
 export const useUpdateProjectDocuments = (): UseMutationResult<
   ProjectDocuments,

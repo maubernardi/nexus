@@ -2188,6 +2188,12 @@ Criteri di accettazione:
   una nota, gli incontri fatti prima di NEXUS (PO, 30/11).
 - Una tipologia già usata non si cancella: si disattiva, e gli incontri registrati la conservano.
 - Per ora nessuna durata nella tipologia né nell'incontro (PO, 30/11).
+- Fatto il 01/12:
+  - migrazione V62, tabelle `meeting_type` (con «Pregresso», codice `PREGRESSO`) e `project_meeting_type`;
+  - due sezioni nei «Cataloghi», dopo «Funzionalità dei progetti»: il catalogo e le tipologie per progetto, che
+    mostra solo i progetti con il tutoraggio acceso;
+  - «Pregresso» non si disattiva e non è tra le caselle del progetto: c'è sempre;
+  - gli esempi del PO sono solo nei dati finti (GOL con A3, B3 e B4; Orientamento e Verifica da assegnare).
 
 Dipendenze: US-1401
 
