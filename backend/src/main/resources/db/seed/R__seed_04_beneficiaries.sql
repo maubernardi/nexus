@@ -33,10 +33,15 @@ INSERT INTO beneficiary (id, owner_tutor_id, first_name, last_name, birth_year, 
     (892398395576324401, (SELECT id FROM app_user WHERE username = 'tutor2'), 'Beneficiario', 'Demo Sette', 1988, 'M', 'IT', 'IT', (SELECT id FROM zone WHERE code = 'ISOLOTTO'),
      false, '{}', false, 'BICICLETTA', false, 'LICENZA_MEDIA', NULL,
      now(), 'seed', now(), 'seed'),
-    -- k8: fermo da 3 anni, per provare l'anonimizzazione (US-1303): il controllo notturno lo segna «da anonimizzare»
+    -- k8: registrata 3 anni fa, con la segnalazione t8 (seed 07): con i 10 anni (US-1314) non è da anonimizzare
     (892398395576324402, (SELECT id FROM app_user WHERE username = 'tutor1'), 'Beneficiaria', 'Demo Otto', 1985, 'F', 'IT', 'IT', (SELECT id FROM zone WHERE code = 'RIFREDI'),
      false, '{}', false, 'MEZZI_PUBBLICI', false, 'LAUREA_TRIENNALE', 'Dato fittizio: solo mattina.',
-     now() - interval '3 years', 'seed', now() - interval '3 years', 'seed')
+     now() - interval '3 years', 'seed', now() - interval '3 years', 'seed'),
+    -- k9: registrata 11 anni fa e mai segnalata, scheda modificata da poco: per provare la conservazione (US-1314), il
+    -- controllo notturno la segna «da anonimizzare» perché la modifica della scheda non conta
+    (892398395576324403, (SELECT id FROM app_user WHERE username = 'tutor1'), 'Beneficiaria', 'Demo Nove', 1980, 'F', 'IT', 'IT', (SELECT id FROM zone WHERE code = 'ISOLOTTO'),
+     false, '{}', false, 'MEZZI_PUBBLICI', false, 'LICENZA_MEDIA', NULL,
+     now() - interval '11 years', 'seed', now() - interval '2 days', 'seed')
 ON CONFLICT DO NOTHING;
 
 -- Codici fiscali FITTIZI ma validi (US-207: struttura e carattere di controllo; comune D612 = Firenze). Demo Cinque e
@@ -47,7 +52,8 @@ FROM (VALUES (892398395572130071, 'DMNBFC98A01D612F'),
              (892398395572130073, 'DMTBFC90A01D612R'),
              (892398395572130074, 'DMQBFC85A41D612Q'),
              (892398395576324401, 'DMSBFC88A01D612V'),
-             (892398395576324402, 'DMTBFC85A42D612D')) AS v(id, code)
+             (892398395576324402, 'DMTBFC85A42D612D'),
+             (892398395576324403, 'DMNVBF80A41D612J')) AS v(id, code)
 WHERE beneficiary.id = v.id AND beneficiary.fiscal_code IS NULL;
 
 INSERT INTO beneficiary_language (id, beneficiary_id, language, level, created_at, created_by, updated_at, updated_by) VALUES

@@ -1973,7 +1973,7 @@ export const it = {
     anonymizeFor: 'Anonimizza {{name}}',
     anonymizeTitle: 'Anonimizzare {{name}}?',
     anonymizeDescription:
-      'Nessuna attività da più di 2 anni. Di nome e cognome restano le iniziali; si cancellano CV, vincoli e, nelle schede dei tirocini, codice fiscale, data e luogo di nascita, residenza e note. Restano i dati per le statistiche (anno di nascita, genere, cittadinanza, zona, titolo di studio, patente, lingue, esiti). Non si torna indietro.',
+      'Nessuna attività sulle sue segnalazioni da più di 10 anni (senza segnalazioni: registrato da più di 10 anni). Di nome e cognome restano le iniziali; si cancellano CV, vincoli e, nelle schede dei tirocini, codice fiscale, data e luogo di nascita, residenza e note. Restano i dati per le statistiche (anno di nascita, genere, cittadinanza, zona, titolo di studio, patente, lingue, esiti). Non si torna indietro.',
     anonymizeConfirm: 'Anonimizza definitivamente',
     anonymized: '{{name}} è stato anonimizzato.',
     keep: 'Tieni i dati',
@@ -1988,7 +1988,7 @@ export const it = {
     error: 'Operazione non riuscita. Controlla la connessione e riprova.',
     adminHeading: 'Beneficiari',
     adminIntro:
-      'Tutti i beneficiari. Ogni notte quelli senza attività da 2 anni diventano «Da anonimizzare»: decidi tu o il loro Tutor se anonimizzarli o tenerne i dati.',
+      'Tutti i beneficiari. Ogni notte quelli senza attività sulle segnalazioni da 10 anni (o registrati da 10 anni, se non ne hanno) diventano «Da anonimizzare»: decidi tu o il loro Tutor se anonimizzarli o tenerne i dati. La sola modifica della scheda non conta come attività.',
     adminCaption_one: 'Beneficiari: {{count}}',
     adminCaption_other: 'Beneficiari: {{count}}',
     tutor: 'Tutor',

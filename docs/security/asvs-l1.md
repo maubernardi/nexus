@@ -85,7 +85,7 @@ Legenda: ✅ soddisfatto · ⚠️ lacuna, con azione proposta · — non applic
 |---|---|---|
 | 8.2.1 Niente dati sensibili in cache | ✅ | API con `Cache-Control: no-store`; il service worker della PWA non mette mai in cache `/api` |
 | 8.3.1 Dati sensibili non nell'URL | ✅ | Nell'indirizzo solo identificativi e filtri |
-| 8.3.4 Conservazione limitata | ✅ | Beneficiari anonimizzati dopo 2 anni senza attività con conferma (US-1303); registro degli accessi 12 mesi |
+| 8.3.4 Conservazione limitata | ✅ | Beneficiari anonimizzati con conferma dopo 10 anni senza attività sulle segnalazioni (US-1303, US-1314, [regola](conservazione-dati.md)); registro degli accessi 12 mesi |
 
 ## V9 — Comunicazioni
 

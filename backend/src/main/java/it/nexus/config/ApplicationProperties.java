@@ -65,12 +65,15 @@ public class ApplicationProperties {
         private String clientSecret = "";
     }
 
-    /** Conservazione dei dati dei beneficiari (US-1303, Q7): parametrica, per ora 2 anni dall'ultima attività. */
+    /**
+     * Conservazione dei dati dei beneficiari (US-1303, Q7): parametrica, 10 anni dall'ultima attività delle
+     * segnalazioni (US-1314, PO 30/11; motivo cautelativo, PO 01/12).
+     */
     @Getter
     @Setter
     public static class Retention {
 
-        private Period period = Period.ofYears(2);
+        private Period period = Period.ofYears(10);
     }
 
     /** Elenco dei comuni dell'ISTAT (US-114). */
