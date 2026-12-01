@@ -111,6 +111,15 @@ export const BeneficiaryPage = () => {
         id="beneficiary-personal"
         title={t('beneficiary.sections.personal')}
         rows={[
+          {
+            label: t('beneficiary.fields.fiscalCode'),
+            // senza codice fiscale: da completare con «Modifica» (US-207)
+            value: b.fiscalCode ?? (
+              <span className="rounded-md border border-warning bg-warning px-2 py-0.5 font-medium text-warning-foreground">
+                {t(b.editable ? 'beneficiary.fiscalCodeMissingEdit' : 'beneficiary.fiscalCodeMissing')}
+              </span>
+            ),
+          },
           { label: t('beneficiary.fields.birthYear'), value: b.birthYear },
           { label: t('beneficiary.fields.gender'), value: t(`enums.gender.${b.gender}`) },
           {

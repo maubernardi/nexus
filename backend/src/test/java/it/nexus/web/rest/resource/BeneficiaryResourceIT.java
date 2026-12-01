@@ -52,6 +52,7 @@ import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
+import it.nexus.support.TestFiscalCodes;
 
 @SpringBootTest
 @Transactional
@@ -87,14 +88,19 @@ class BeneficiaryResourceIT {
         inactiveZoneId = TsidMapper.toExternal(zones.saveAndFlush(inactive).getId());
     }
 
+    /** Modulo valido, con un codice fiscale nuovo a ogni chiamata (US-207: un codice, un beneficiario). */
     private String body(String overrides) {
+        return body(TestFiscalCodes.next(), overrides);
+    }
+
+    private String body(String fiscalCode, String overrides) {
         return """
-                {"firstName": "Mario", "lastName": "Rossi", "birthYear": 1998, "gender": "M",
+                {"firstName": "Mario", "lastName": "Rossi", "fiscalCode": "%s", "birthYear": 1998, "gender": "M",
                  "nationality": "IT", "citizenship": "IT", "residenceZoneId": "%s",
                  "licenseTypes": ["B", "CQC"], "hasVehicle": true, "transportMode": "AUTO_PROPRIA",
                  "hasLaw68": false, "educationLevel": "DIPLOMA", "constraints": "  ",
                  "languages": [{"language": "it", "level": "MADRELINGUA"}, {"language": "en", "level": "B1"}] %s}
-                """.formatted(zoneId, overrides);
+                """.formatted(fiscalCode, zoneId, overrides);
     }
 
     private ResultActions register(String user, String json) throws Exception {
@@ -154,6 +160,58 @@ class BeneficiaryResourceIT {
     }
 
     @Test
+    void codiceFiscale_inMaiuscolo_obbligatorio_controllato_unico() throws Exception {
+        String code = TestFiscalCodes.next();
+        String id = JsonPath.read(register("tutor1", body(" " + code.toLowerCase() + " ", ""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fiscalCode").value(code))
+                .andReturn().getResponse().getContentAsString(), "$.id");
+
+        register("tutor1", body("").replaceFirst("\"fiscalCode\": \"[A-Z0-9]+\", ", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"));
+        // carattere di controllo sbagliato
+        String wrong = code.substring(0, 15) + (code.charAt(15) == 'A' ? 'B' : 'A');
+        register("tutor1", body(wrong, ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"));
+        // già registrato, anche da un altro Tutor: l'avviso non dice chi lo segue
+        register("tutor2", body(code, "").replace("Mario", "Luigi"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"))
+                .andExpect(jsonPath("$.fieldErrors[0].message")
+                        .value("Questo codice fiscale è già registrato per un altro beneficiario"));
+        // in modifica lo stesso beneficiario tiene il suo codice
+        update("tutor1", id, body(code, "").replace("Mario", "Marco")).andExpect(status().isOk());
+    }
+
+    @Test
+    void senzaCodiceFiscale_daCompletare_eLaModificaLoChiede() throws Exception {
+        // registrato prima della regola (US-207): nessun codice
+        Beneficiary old = beneficiaries.saveAndFlush(TestEntities.beneficiary(users.findByUsername("tutor1").orElseThrow(),
+                zones.findById(TsidMapper.toInternal(zoneId)).orElseThrow()));
+        registered("tutor1");
+
+        mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor1"))
+                .andExpect(jsonPath("$[?(@.id == '%s')].fiscalCodeMissing".formatted(TsidMapper.toExternal(old.getId())))
+                        .value(hasItem(true)))
+                .andExpect(jsonPath("$[?(@.firstName == 'Mario')].fiscalCodeMissing").value(hasItem(false)));
+        mockMvc.perform(get("/api/v1/beneficiaries/" + TsidMapper.toExternal(old.getId())).header(USER, "tutor1"))
+                .andExpect(jsonPath("$.fiscalCode").doesNotExist());
+        update("tutor1", TsidMapper.toExternal(old.getId()),
+                body("").replaceFirst("\"fiscalCode\": \"[A-Z0-9]+\", ", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"));
+        update("tutor1", TsidMapper.toExternal(old.getId()), body("")).andExpect(status().isOk());
+
+        // nell'audit solo «cambiato», mai il valore
+        assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
+                old.getId()).getLast().getChanges()).containsEntry("fiscalCode", Map.of("redacted", true));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_event WHERE changes::text LIKE '%TSTBNF%'",
+                Long.class)).isZero();
+    }
+
+    @Test
     void callCenterNonPuoRegistrare_403() throws Exception {
         register("operatore.cc", body("")).andExpect(status().isForbidden());
     }
@@ -210,14 +268,18 @@ class BeneficiaryResourceIT {
         return mockMvc.perform(put("/api/v1/beneficiaries/" + id).header(USER, user).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
+    /** Codice fiscale dell'ultimo beneficiario registrato con {@link #registered}: le modifiche lo ripetono. */
+    private String cf;
+
     private String registered(String user) throws Exception {
-        return JsonPath.read(register(user, body("")).andReturn().getResponse().getContentAsString(), "$.id");
+        cf = TestFiscalCodes.next();
+        return JsonPath.read(register(user, body(cf, "")).andReturn().getResponse().getContentAsString(), "$.id");
     }
 
     @Test
     void modificaDelProprietario_campiELingueAggiornati() throws Exception {
         String id = registered("tutor1");
-        String changed = body("").replace("Mario", "Luigi").replace("[\"B\", \"CQC\"]", "[]")
+        String changed = body(cf, "").replace("Mario", "Luigi").replace("[\"B\", \"CQC\"]", "[]")
                 .replace("{\"language\": \"en\", \"level\": \"B1\"}", "{\"language\": \"fr\", \"level\": \"A2\"}")
                 .replace("\"MADRELINGUA\"", "\"C2\"");
 
@@ -233,10 +295,10 @@ class BeneficiaryResourceIT {
     @Test
     void modifica_auditConISoliNomiDeiCampi() throws Exception {
         String id = registered("tutor1");
-        update("tutor1", id, body("").replace("Mario", "Luigi").replace("\"hasLaw68\": false", "\"hasLaw68\": true"))
+        update("tutor1", id, body(cf, "").replace("Mario", "Luigi").replace("\"hasLaw68\": false", "\"hasLaw68\": true"))
                 .andExpect(status().isOk());
         // nessuna modifica: nessun nuovo evento
-        update("tutor1", id, body("").replace("Mario", "Luigi").replace("\"hasLaw68\": false", "\"hasLaw68\": true"))
+        update("tutor1", id, body(cf, "").replace("Mario", "Luigi").replace("\"hasLaw68\": false", "\"hasLaw68\": true"))
                 .andExpect(status().isOk());
 
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
@@ -254,11 +316,11 @@ class BeneficiaryResourceIT {
     @Test
     void modifica_soloIlProprietario() throws Exception {
         String id = registered("tutor1");
-        update("tutor2", id, body("")).andExpect(status().isNotFound());
+        update("tutor2", id, body(cf, "")).andExpect(status().isNotFound());
         shareProject("tutor1", "tutor2", id);
 
-        update("tutor2", id, body("")).andExpect(status().isForbidden());
-        update("operatore.cc", id, body("")).andExpect(status().isForbidden());
+        update("tutor2", id, body(cf, "")).andExpect(status().isForbidden());
+        update("operatore.cc", id, body(cf, "")).andExpect(status().isForbidden());
     }
 
     @Test
@@ -266,8 +328,8 @@ class BeneficiaryResourceIT {
         String id = registered("tutor1");
         zones.findById(TsidMapper.toInternal(zoneId)).orElseThrow().setActive(false);
 
-        update("tutor1", id, body("").replace("Mario", "Luigi")).andExpect(status().isOk());
-        update("tutor1", id, body("").replace(zoneId, inactiveZoneId))
+        update("tutor1", id, body(cf, "").replace("Mario", "Luigi")).andExpect(status().isOk());
+        update("tutor1", id, body(cf, "").replace(zoneId, inactiveZoneId))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("residenceZoneId"));
     }

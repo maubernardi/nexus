@@ -83,6 +83,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     public BeneficiaryDTO register(BeneficiaryFormDTO dto) {
         Zone zone = activeZone(dto.residenceZoneId());
         requireDistinctLanguages(dto);
+        requireUniqueFiscalCode(dto, null);
 
         Beneficiary beneficiary = new Beneficiary(currentAppUserService.getCurrentAppUser());
         apply(beneficiary, dto, zone, careAgency(dto.careAgencyId(), null));
@@ -109,6 +110,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
                 ? beneficiary.getResidenceZone()
                 : activeZone(dto.residenceZoneId());
         requireDistinctLanguages(dto);
+        requireUniqueFiscalCode(dto, beneficiary.getId());
         CareAgency agency = careAgency(dto.careAgencyId(), beneficiary.getCareAgency());
         requireCareRules(beneficiary, dto, agency);
 
@@ -330,6 +332,25 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         return beneficiary.getOwnerTutor().getId().equals(currentAppUserService.getCurrentAppUser().getId());
     }
 
+    /** Codice fiscale come si salva: senza spazi e in maiuscolo, come nella scheda del tirocinio (US-207). */
+    private static String fiscalCode(BeneficiaryFormDTO dto) {
+        return dto.fiscalCode().strip().toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * Un codice fiscale, un beneficiario (US-207). L'avviso non dice chi segue l'altro: lo si ritrova con il tutoraggio
+     * (US-1403). Il vincolo del database copre due registrazioni nello stesso istante.
+     */
+    private void requireUniqueFiscalCode(BeneficiaryFormDTO dto, Long currentId) {
+        String code = fiscalCode(dto);
+        boolean taken = currentId == null ? beneficiaryRepository.existsByFiscalCode(code)
+                : beneficiaryRepository.existsByFiscalCodeAndIdNot(code, currentId);
+        if (taken) {
+            throw new FieldValidationException("fiscalCode",
+                    "Questo codice fiscale è già registrato per un altro beneficiario");
+        }
+    }
+
     private static void requireDistinctLanguages(BeneficiaryFormDTO dto) {
         Set<String> seen = new HashSet<>();
         for (BeneficiaryLanguageDTO language : dto.languages()) {
@@ -342,6 +363,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     private static void apply(Beneficiary beneficiary, BeneficiaryFormDTO dto, Zone zone, CareAgency agency) {
         beneficiary.setFirstName(dto.firstName().strip());
         beneficiary.setLastName(dto.lastName().strip());
+        beneficiary.setFiscalCode(fiscalCode(dto));
         beneficiary.setBirthYear(dto.birthYear());
         beneficiary.setGender(dto.gender());
         beneficiary.setNationality(dto.nationality());
@@ -380,6 +402,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("firstName", b.getFirstName());
         values.put("lastName", b.getLastName());
+        values.put("fiscalCode", b.getFiscalCode());
         values.put("birthYear", b.getBirthYear());
         values.put("gender", b.getGender());
         values.put("nationality", b.getNationality());

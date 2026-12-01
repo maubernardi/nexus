@@ -82,6 +82,18 @@ describe('<BeneficiaryPage>', () => {
     await expectNoAxeViolations();
   });
 
+  it('codice fiscale: c’è, oppure «da inserire» con l’invito alla modifica (US-207)', async () => {
+    vi.mocked(fetchBeneficiary).mockResolvedValue({ ...mario, fiscalCode: 'RSSMRA85T10A562S' });
+    const { unmount } = renderPage();
+    expect(await screen.findByText('RSSMRA85T10A562S')).toBeInTheDocument();
+    unmount();
+
+    vi.mocked(fetchBeneficiary).mockResolvedValue({ ...mario, fiscalCode: undefined });
+    renderPage();
+    expect(await screen.findByText('Da inserire: usa «Modifica»')).toBeInTheDocument();
+    await expectNoAxeViolations();
+  });
+
   it('a chi non è proprietario mostra i dati senza modifica', async () => {
     vi.mocked(fetchBeneficiary).mockResolvedValue({ ...mario, editable: false });
     renderPage();

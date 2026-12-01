@@ -32,6 +32,7 @@ import com.jayway.jsonpath.JsonPath;
 import it.nexus.TestcontainersConfiguration;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AuditEvent;
+import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Company;
 import it.nexus.domain.CompanyAtecoCode;
 import it.nexus.domain.Internship;
@@ -45,10 +46,12 @@ import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.domain.enumeration.TicketStatus;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.AuditEventRepository;
+import it.nexus.repository.BeneficiaryRepository;
 import it.nexus.repository.CompanyAtecoCodeRepository;
 import it.nexus.repository.InternshipRepository;
 import it.nexus.repository.InternshipTypeRepository;
 import it.nexus.support.WorkflowScenarios;
+import it.nexus.support.TestFiscalCodes;
 import it.nexus.support.WorkflowScenarios.Actors;
 import it.nexus.support.WorkflowScenarios.Place;
 import jakarta.persistence.EntityManager;
@@ -64,6 +67,7 @@ class InternshipIT {
     private static final String USER = MockHeaderAuthenticationFilter.HEADER;
 
     @Autowired MockMvc mockMvc;
+    @Autowired BeneficiaryRepository beneficiaries;
     @Autowired EntityManager em;
     @Autowired WorkflowScenarios scenarios;
     @Autowired AuditEventRepository audit;
@@ -171,6 +175,20 @@ class InternshipIT {
                         "non è ammesso dal progetto")));
         mockMvc.perform(get(base).header(USER, "tutor1"))
                 .andExpect(jsonPath("$.internshipTypes.length()").value(1));
+    }
+
+    @Test
+    void codiceFiscale_propostoDallaSchedaDelBeneficiario_finchéIlCampoÈVuoto() throws Exception {
+        // la scheda del tirocinio è vuota: propone il codice del beneficiario (US-207)
+        String code = TestFiscalCodes.next();
+        Beneficiary beneficiary = ticket.getBeneficiary();
+        beneficiary.setFiscalCode(code);
+        beneficiaries.saveAndFlush(beneficiary);
+        mockMvc.perform(get(base).header(USER, "tutor1")).andExpect(jsonPath("$.fiscalCode").value(code));
+
+        // salvato un altro codice nella scheda del tirocinio, vale quello
+        save("tutor1", form("\"fiscalCode\": \"rssmra85t10a562s\", \"version\": null")).andExpect(status().isOk());
+        mockMvc.perform(get(base).header(USER, "tutor1")).andExpect(jsonPath("$.fiscalCode").value("RSSMRA85T10A562S"));
     }
 
     @Test

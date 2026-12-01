@@ -614,7 +614,9 @@ public class InternshipServiceImpl implements InternshipService {
                 internshipTypeRules.choosable(ticket.getProject(), i.getInternshipType()), i.getStartDate(), i.getExpectedEndDate(),
                 i.getSite(), MunicipalityMapper.toDto(i.getSiteMunicipality()),
                 i.getAtecoCode() == null ? null : TsidMapper.toExternal(i.getAtecoCode().getId()), tutors(i),
-                i.getFiscalCode(), i.getBirthDate(), i.getBirthPlace(),
+                // campo ancora vuoto: si propone il codice della scheda del beneficiario (US-207)
+                i.getFiscalCode() != null ? i.getFiscalCode() : ticket.getBeneficiary().getFiscalCode(),
+                i.getBirthDate(), i.getBirthPlace(),
                 MunicipalityMapper.toDto(i.getResidenceMunicipality()), i.getResidenceStreet(),
                 i.getResidenceStreetNumber(), suspensions(i), i.getNotes(),
                 ticket.getJobSlot() == null ? null : ticket.getJobSlot().getTitle(),

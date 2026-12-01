@@ -1,6 +1,6 @@
 # Sprint 22 — 2 – 4 dicembre 2026
 
-**Stato:** 📋 pianificato il 01/12, parte il 02/12.
+**Stato:** 🔨 in corso dal 01/12 (US-207 iniziata subito dopo il planning).
 **Planning:** 01/12, dalla [review dello Sprint 21](sprint-21-review.md) (§8, §9).
 
 ## Obiettivo
@@ -12,7 +12,7 @@
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-207 | Codice fiscale del beneficiario | 5 | ✅ Ready | — | — |
+| US-207 | Codice fiscale del beneficiario | 5 | 🔨 In corso | `add-beneficiary-fiscal-code` | — |
 | US-1401 | Tutoraggio e segnalazioni come funzionalità del progetto | 3 | ✅ Ready | — | — |
 | US-1402 | Tipologie di incontro per progetto | 3 | ✅ Ready | — | — |
 | US-1314 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | 3 | ✅ Ready | — | — |

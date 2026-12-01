@@ -29,6 +29,7 @@ const mario: Beneficiary = {
   id: 'B1',
   firstName: 'Mario',
   lastName: 'Rossi',
+  fiscalCode: 'RSSMRA85T10A562S',
   birthYear: 1998,
   gender: 'M',
   nationality: 'IT',

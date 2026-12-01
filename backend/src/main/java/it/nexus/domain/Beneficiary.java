@@ -135,6 +135,10 @@ public class Beneficiary extends AbstractTsidEntity {
     @Column(name = "case_manager_email", length = 254)
     private String caseManagerEmail;
 
+    /** Codice fiscale (US-207), in maiuscolo; manca nei beneficiari registrati prima, «da completare». */
+    @Column(name = "fiscal_code", length = 16)
+    private String fiscalCode;
+
     @Column(name = "anonymized_at")
     private Instant anonymizedAt;
 
@@ -182,6 +186,7 @@ public class Beneficiary extends AbstractTsidEntity {
         lastName = initial(lastName);
         constraints = null;
         cvFile = null;
+        fiscalCode = null;
         email = null;
         phone = null;
         careAgency = null;
