@@ -17,14 +17,15 @@ import it.nexus.domain.Beneficiary;
 public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> {
 
     /**
-     * Ultima attività di un beneficiario (US-1303): la sua scheda, le sue segnalazioni e le schede dei tirocini. Il segno
-     * «da anonimizzare» si scrive con un update diretto, che non tocca {@code updated_at}: non conta come attività.
+     * Ultima attività di un beneficiario (US-1314): le sue segnalazioni e le schede dei tirocini; senza segnalazioni,
+     * la registrazione. La modifica della scheda del beneficiario non conta. Gli incontri del diario si aggiungeranno
+     * con US-1404. {@code GREATEST} ignora i {@code NULL} delle sottoquery senza righe.
      */
     String LAST_ACTIVITY = """
-            GREATEST(b.updated_at,
-                COALESCE((SELECT max(t.updated_at) FROM ticket t WHERE t.beneficiary_id = b.id), b.updated_at),
-                COALESCE((SELECT max(i.updated_at) FROM internship i JOIN ticket t ON t.id = i.ticket_id
-                          WHERE t.beneficiary_id = b.id), b.updated_at))
+            GREATEST(b.created_at,
+                (SELECT max(t.updated_at) FROM ticket t WHERE t.beneficiary_id = b.id),
+                (SELECT max(i.updated_at) FROM internship i JOIN ticket t ON t.id = i.ticket_id
+                 WHERE t.beneficiary_id = b.id))
             """;
 
     @EntityGraph(attributePaths = "residenceZone")
@@ -39,10 +40,14 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> 
             + " AND b.anonymization_due_since IS NULL AND " + LAST_ACTIVITY + " < :threshold", nativeQuery = true)
     List<Long> findIdsInactiveSince(@Param("threshold") Instant threshold);
 
-    /** Segnati che hanno avuto attività dopo il segno: non sono più da anonimizzare. */
-    @Query(value = "SELECT b.id FROM beneficiary b WHERE b.anonymization_due_since IS NOT NULL AND "
-            + LAST_ACTIVITY + " > b.anonymization_due_since", nativeQuery = true)
-    List<Long> findIdsActiveAfterDue();
+    /**
+     * Segnati che non sono più da anonimizzare: hanno avuto attività dopo il segno, oppure dopo {@code threshold}
+     * (il periodo di conservazione è stato allungato, US-1314).
+     */
+    @Query(value = "SELECT b.id FROM beneficiary b WHERE b.anonymization_due_since IS NOT NULL"
+            + " AND b.anonymized_at IS NULL AND (" + LAST_ACTIVITY + " > b.anonymization_due_since OR "
+            + LAST_ACTIVITY + " >= :threshold)", nativeQuery = true)
+    List<Long> findIdsNoLongerDue(@Param("threshold") Instant threshold);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update Beneficiary b set b.anonymizationDueSince = :due where b.id in :ids")

@@ -19,6 +19,8 @@ services:
       APP_URL: http://localhost:8090
       MAIL_HOST: mailpit
       MAIL_PORT: "1025"
+      # conservazione dei dati (US-1314): il controllo della notte gira ogni 2 minuti, per provarlo senza aspettare
+      RETENTION_CRON: "0 */2 * * * *"
       # Mailpit accetta la posta senza TLS né autenticazione
       SPRING_APPLICATION_JSON: >-
         {"spring":{"mail":{"properties":{"mail.smtp.auth":"false","mail.smtp.starttls.enable":"false","mail.smtp.starttls.required":"false"}}}}

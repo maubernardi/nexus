@@ -181,11 +181,11 @@ class BeneficiaryCareIT {
         update(", \"email\": \"mario.rossi@esempio.it\", \"phone\": \"333 1234567\"" + CASE_MANAGER)
                 .andExpect(status().isOk());
         em.flush();
-        Instant old = Instant.now().minusSeconds(3L * 365 * 24 * 3600);
-        jdbc.update("UPDATE beneficiary SET updated_at = ? WHERE id = ?", java.sql.Timestamp.from(old),
-                beneficiary.getId());
-        jdbc.update("UPDATE ticket SET status = 'FORM_RESTITUZIONE', updated_at = ? WHERE id = ?",
-                java.sql.Timestamp.from(old), ticket.getId());
+        // fermo da più di 10 anni (US-1314): registrazione, segnalazione e scheda del tirocinio
+        java.sql.Timestamp old = java.sql.Timestamp.from(Instant.now().minusSeconds(11L * 366 * 24 * 3600));
+        jdbc.update("UPDATE beneficiary SET created_at = ?, updated_at = ? WHERE id = ?", old, old, beneficiary.getId());
+        jdbc.update("UPDATE ticket SET status = 'FORM_RESTITUZIONE', updated_at = ? WHERE id = ?", old, ticket.getId());
+        jdbc.update("UPDATE internship SET updated_at = ? WHERE ticket_id = ?", old, ticket.getId());
         em.clear();
         retention.review(Instant.now());
         mockMvc.perform(post(url() + "/anonymize").header(USER, "tutor1")).andExpect(status().isNoContent());

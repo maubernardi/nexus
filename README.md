@@ -131,7 +131,8 @@ requisiti in `openspec/specs/domain-model`.
 - **Integrità nel database**: vincoli `CHECK`, unicità, chiavi esterne e trigger, verificati da `DomainConstraintsIT`.
 - **Audit e concorrenza**: `created/updated at/by` su tutte le tabelle; blocco ottimistico su ticket, mansioni e post.
 - **GDPR**: i beneficiari contengono dati di categoria particolare. Accesso controllato, nessun dato personale nei log,
-  `anonymized_at` predisposto per l'anonimizzazione.
+  anonimizzazione dopo 10 anni senza attività: regola e motivo in
+  [docs/security/conservazione-dati.md](docs/security/conservazione-dati.md).
 
 ## Profili backend
 
@@ -373,7 +374,8 @@ rm -rf ~/ripristino ~/archivio.tar && $C up -d
 ```
 
 **Privacy:** un dato cancellato o anonimizzato (US-1303) resta nei backup fino a 30 giorni: va scritto nel registro
-dei trattamenti, con il DPO.
+dei trattamenti, con il DPO, insieme alla regola di conservazione
+([docs/security/conservazione-dati.md](docs/security/conservazione-dati.md)).
 
 ### Aggiornare PostgreSQL
 

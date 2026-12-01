@@ -49,7 +49,10 @@ import it.nexus.support.TestFiscalCodes;
 import it.nexus.support.WorkflowScenarios.Actors;
 import it.nexus.support.WorkflowScenarios.Place;
 
-/** Conservazione dei dati dei beneficiari (US-1303): segno notturno, anonimizzazione confermata o dati tenuti. */
+/**
+ * Conservazione dei dati dei beneficiari (US-1303): segno notturno, anonimizzazione confermata o dati tenuti. 10 anni
+ * dall'ultima attività delle segnalazioni o dalla registrazione; la modifica della scheda non conta (US-1314).
+ */
 @SpringBootTest
 @Transactional
 @AutoConfigureMockMvc
@@ -79,7 +82,15 @@ class BeneficiaryRetentionIT {
         gol = scenarios.project("GOL", actors.tutor1(), actors.tutor2());
     }
 
-    /** Beneficiario di tutor1 con una segnalazione chiusa e la scheda del tirocinio, fermo da 25 mesi. */
+    /** Più di 10 anni fa (US-1314). */
+    private static final Instant OLD = Instant.now().minus(10 * 366L + 30, ChronoUnit.DAYS);
+
+    private void age(String table, Long id, Instant when) {
+        java.sql.Timestamp at = java.sql.Timestamp.from(when);
+        jdbc.update("UPDATE " + table + " SET created_at = ?, updated_at = ? WHERE id = ?", at, at, id);
+    }
+
+    /** Beneficiario di tutor1 con una segnalazione chiusa e la scheda del tirocinio, fermo da più di 10 anni. */
     private Beneficiary inactive() {
         Beneficiary beneficiary = scenarios.beneficiary(actors.tutor1(), place);
         beneficiary.setConstraints("Solo mattina");
@@ -97,11 +108,9 @@ class BeneficiaryRetentionIT {
         internship.setResidenceStreetNumber("1");
         internship.setNotes("Note del Tutor");
         internships.saveAndFlush(internship);
-        Instant old = Instant.now().minus(25 * 31L, ChronoUnit.DAYS);
-        jdbc.update("UPDATE beneficiary SET updated_at = ? WHERE id = ?", java.sql.Timestamp.from(old), beneficiary.getId());
-        jdbc.update("UPDATE ticket SET updated_at = ? WHERE id = ?", java.sql.Timestamp.from(old), ticket.getId());
-        jdbc.update("UPDATE internship SET updated_at = ? WHERE id = ?", java.sql.Timestamp.from(old),
-                internship.getId());
+        age("beneficiary", beneficiary.getId(), OLD);
+        age("ticket", ticket.getId(), OLD);
+        age("internship", internship.getId(), OLD);
         return beneficiary;
     }
 
@@ -128,15 +137,55 @@ class BeneficiaryRetentionIT {
     }
 
     @Test
-    void modificaDelTutor_ilSegnoSiToglieSubito() throws Exception {
+    void modificaDellaScheda_nonContaComeAttivita() throws Exception {
         Beneficiary old = inactive();
+        Beneficiary edited = inactive();
         retention.review(Instant.now());
 
+        // segnato: la modifica non toglie il segno, né la notte dopo
         mockMvc.perform(put("/api/v1/beneficiaries/" + id(old)).header(USER, "tutor1")
                         .contentType(MediaType.APPLICATION_JSON).content(form()))
                 .andExpect(status().isOk());
+        assertThat(reload(old).getRetention()).isEqualTo(RetentionStatus.TO_ANONYMIZE);
+        // non ancora segnato: modificato oggi, la notte lo segna lo stesso
+        jdbc.update("UPDATE beneficiary SET anonymization_due_since = NULL WHERE id = ?", edited.getId());
+        mockMvc.perform(put("/api/v1/beneficiaries/" + id(edited)).header(USER, "tutor1")
+                        .contentType(MediaType.APPLICATION_JSON).content(form()))
+                .andExpect(status().isOk());
+        assertThat(retention.review(Instant.now())).isEqualTo(1);
+        assertThat(reload(old).getRetention()).isEqualTo(RetentionStatus.TO_ANONYMIZE);
+        assertThat(reload(edited).getRetention()).isEqualTo(RetentionStatus.TO_ANONYMIZE);
+        assertThat(actions(old)).doesNotContain("ANONYMIZATION_CANCELLED");
+    }
+
+    @Test
+    void senzaSegnalazioni_siContaDallaRegistrazione() {
+        Beneficiary registered11YearsAgo = scenarios.beneficiary(actors.tutor1(), place);
+        Beneficiary registered3YearsAgo = scenarios.beneficiary(actors.tutor1(), place);
+        beneficiaries.flush();
+        age("beneficiary", registered11YearsAgo.getId(), OLD);
+        age("beneficiary", registered3YearsAgo.getId(), Instant.now().minus(3 * 366L, ChronoUnit.DAYS));
+
+        assertThat(retention.review(Instant.now())).isEqualTo(1);
+
+        assertThat(reload(registered11YearsAgo).getRetention()).isEqualTo(RetentionStatus.TO_ANONYMIZE);
+        assertThat(reload(registered3YearsAgo).getRetention()).isNull();
+    }
+
+    @Test
+    void periodoAllungato_ilSegnoSiToglie() {
+        // segnato con i 2 anni di prima, l'ultima segnalazione si è mossa 3 anni fa
+        Beneficiary old = inactive();
+        Instant threeYearsAgo = Instant.now().minus(3 * 366L, ChronoUnit.DAYS);
+        jdbc.update("UPDATE ticket SET updated_at = ? WHERE beneficiary_id = ?", java.sql.Timestamp.from(threeYearsAgo),
+                old.getId());
+        jdbc.update("UPDATE beneficiary SET anonymization_due_since = ? WHERE id = ?",
+                java.sql.Timestamp.from(Instant.now().minus(30, ChronoUnit.DAYS)), old.getId());
+
+        assertThat(retention.review(Instant.now())).isZero();
 
         assertThat(reload(old).getRetention()).isNull();
+        assertThat(actions(old)).containsExactly("ANONYMIZATION_CANCELLED");
     }
 
     private ResultActions keep(String user, Beneficiary b, String reason) throws Exception {
@@ -145,7 +194,7 @@ class BeneficiaryRetentionIT {
     }
 
     @Test
-    void ilJobSegnaSoloChiNonHaAttivitaDa2Anni_eNonTocca_updatedAt() {
+    void ilJobSegnaSoloChiNonHaAttivitaDa10Anni_eNonTocca_updatedAt() {
         Beneficiary old = inactive();
         Beneficiary recent = scenarios.beneficiary(actors.tutor1(), place);
         Instant before = jdbc.queryForObject("SELECT updated_at FROM beneficiary WHERE id = ?", java.sql.Timestamp.class,

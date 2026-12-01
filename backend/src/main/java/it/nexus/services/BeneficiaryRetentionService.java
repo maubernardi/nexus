@@ -13,8 +13,8 @@ import it.nexus.domain.dto.BeneficiaryRetentionItemDTO;
 public interface BeneficiaryRetentionService {
 
     /**
-     * Controllo notturno: toglie il segno a chi ha avuto attività e segna chi non ne ha da prima di
-     * {@code now - periodo}.
+     * Controllo notturno: toglie il segno a chi ha avuto attività dopo il segno o dopo {@code now - periodo}, e segna
+     * chi non ne ha da prima di {@code now - periodo} (US-1314: 10 anni dall'ultima attività delle segnalazioni).
      *
      * @return quanti beneficiari sono stati segnati
      */
