@@ -3,7 +3,7 @@ import { ENDPOINTS } from '@/config/api/Endpoint';
 
 /**
  * Cataloghi gestiti dall'ADMIN (US-106, tipi di tirocinio US-108, report di restituzione US-109, progetti US-102, sedi di
- * competenza ed enti di presa in carico US-115, categorie merceologiche US-509).
+ * competenza ed enti di presa in carico US-115, categorie merceologiche US-509, tipologie di incontro US-1402).
  */
 export type CatalogKind =
   | 'projects'
@@ -16,7 +16,8 @@ export type CatalogKind =
   | 'business-categories'
   | 'contact-roles'
   | 'competence-sites'
-  | 'care-agencies';
+  | 'care-agencies'
+  | 'meeting-types';
 
 export type CatalogItem = {
   id: string;

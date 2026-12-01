@@ -2133,3 +2133,39 @@ finti `tutor2` ha GOL e POLIS, e tutti i suoi beneficiari hanno già una segnala
 - [x] **T-48.5 Smartphone e tema scuro (US-1401)**
   1. Come `admin`, apri «Cataloghi» con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** la
      sezione e il suo modulo leggibili; la tabella scorre dentro il suo riquadro, la pagina non scorre di lato.
+
+## 49. Tipologie di incontro per progetto (Sprint 22)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Ogni incontro del diario
+del tutoraggio (US-1404) avrà una tipologia tra quelle del suo progetto. «Pregresso» c'è sempre e riassume gli incontri
+fatti prima di NEXUS (PO, 30/11). Nei dati finti il catalogo ha anche Orientamento, Verifica, A3, B3 e B4, e GOL ha già
+A3, B3 e B4; GOL e POLIS hanno il tutoraggio spento. In produzione le tipologie le inserisci tu.
+
+- [ ] **T-49.1 Il catalogo delle tipologie di incontro (US-1402)**
+  1. Entra come `admin` e apri «Cataloghi». **Atteso:** dopo «Funzionalità dei progetti» la sezione «Tipologie di
+     incontro» con A3, B3, B4, Orientamento, Pregresso e Verifica, tutte attive.
+  2. Premi «Disattiva» su «Pregresso». **Atteso:** «Operazione non possibile: «Pregresso» non si disattiva: c'è sempre
+     nei progetti con il tutoraggio»; la voce resta attiva.
+  3. Aggiungi «Colloquio di gruppo». **Atteso:** la voce compare tra le attive.
+
+- [ ] **T-49.2 Solo i progetti con il tutoraggio (US-1402)**
+  1. Sempre in «Cataloghi», guarda la sezione «Tipologie di incontro per progetto». **Atteso:** «Nessun progetto ha il
+     tutoraggio acceso», con il rimando a «Funzionalità dei progetti»; nessuna tabella.
+  2. In «Funzionalità dei progetti» accendi «Tutoraggio con diario» per GOL. **Atteso:** nella sezione delle tipologie
+     compare GOL con «Pregresso, A3, B3, B4».
+
+- [ ] **T-49.3 Le tipologie di un progetto (US-1402)**
+  1. Premi «Modifica le tipologie» di GOL. **Atteso:** il modulo con il focus sul titolo e la spiegazione che
+     «Pregresso» c'è sempre; tra le caselle A3, B3 e B4 spuntate, Orientamento, Verifica e Colloquio di gruppo no;
+     «Pregresso» non è tra le caselle.
+  2. Togli B4, spunta «Colloquio di gruppo» e salva. **Atteso:** «Tipologie di incontro di «GOL …» salvate.» e in
+     tabella «Pregresso, A3, B3, Colloquio di gruppo».
+
+- [ ] **T-49.4 Una tipologia disattivata (US-1402)**
+  1. Nel catalogo disattiva A3. **Atteso:** in «Tipologie di incontro per progetto» GOL la conserva.
+  2. Riapri «Modifica le tipologie» di GOL. **Atteso:** A3 è ancora tra le caselle, spuntata (resta perché già scelta).
+  3. Accendi il tutoraggio di POLIS e apri le sue tipologie. **Atteso:** A3 non c'è tra le caselle.
+
+- [ ] **T-49.5 Smartphone e tema scuro (US-1402)**
+  1. Apri «Cataloghi» con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** le due sezioni e
+     il modulo leggibili; le tabelle scorrono dentro il loro riquadro, la pagina non scorre di lato.

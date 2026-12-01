@@ -39,6 +39,13 @@ public class Project extends AbstractReferenceEntity {
             inverseJoinColumns = @JoinColumn(name = "internship_type_id"))
     private Set<InternshipType> allowedInternshipTypes = new HashSet<>();
 
+    /** Tipologie di incontro ammesse dal tutoraggio (US-1402), oltre a «Pregresso» che c'è sempre. */
+    @Getter
+    @ManyToMany
+    @JoinTable(name = "project_meeting_type", joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "meeting_type_id"))
+    private Set<MeetingType> meetingTypes = new HashSet<>();
+
     /**
      * Riferimento all'avviso nei documenti (US-1011): vuoto = {@link #DEFAULT_NOTICE_REFERENCE}, così chi aggiunge un
      * progetto non deve riscriverlo.

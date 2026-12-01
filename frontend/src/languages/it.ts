@@ -1674,6 +1674,22 @@ export const it = {
       hint: 'Spegnendo una funzionalità non se ne avviano di nuove: le segnalazioni e i tutoraggi già aperti proseguono fino alla fine.',
       saved: 'Funzionalità di «{{name}}» salvate.',
     },
+    projectMeetingTypes: {
+      heading: 'Tipologie di incontro per progetto',
+      intro:
+        'Per ogni progetto con il tutoraggio, le tipologie che il Tutor può scegliere per gli incontri del diario. «Pregresso» c’è sempre: riassume gli incontri fatti prima di NEXUS.',
+      caption: 'Tipologie di incontro ammesse per progetto',
+      project: 'Progetto',
+      types: 'Tipologie ammesse',
+      empty:
+        'Nessun progetto ha il tutoraggio acceso: accendilo in «Funzionalità dei progetti» e poi scegli qui le sue tipologie.',
+      inactive: '(disattivato)',
+      action: 'Modifica le tipologie',
+      editHeading: 'Tipologie di incontro di «{{name}}»',
+      legend: 'Tipologie ammesse oltre a «Pregresso»',
+      hint: '«Pregresso» c’è sempre e non si toglie. Una tipologia tolta resta sugli incontri già registrati.',
+      saved: 'Tipologie di incontro di «{{name}}» salvate.',
+    },
     projectTypes: {
       heading: 'Tipi di tirocinio per progetto',
       intro:
@@ -2329,6 +2345,15 @@ export const it = {
       newHeading: 'Nuovo motivo di chiusura',
       caption_one: 'Motivi di chiusura del tirocinio: {{count}} voce',
       caption_other: 'Motivi di chiusura del tirocinio: {{count}} voci',
+    },
+    'meeting-types': {
+      heading: 'Tipologie di incontro',
+      intro:
+        'Le tipologie degli incontri del diario del tutoraggio (per esempio Orientamento, Verifica). Ogni progetto ammette le sue, scelte qui sotto. «Pregresso» riassume gli incontri fatti prima di NEXUS e non si disattiva.',
+      add: 'Aggiungi tipologia di incontro',
+      newHeading: 'Nuova tipologia di incontro',
+      caption_one: 'Tipologie di incontro: {{count}} voce',
+      caption_other: 'Tipologie di incontro: {{count}} voci',
     },
     'competence-sites': {
       heading: 'Sedi di competenza',

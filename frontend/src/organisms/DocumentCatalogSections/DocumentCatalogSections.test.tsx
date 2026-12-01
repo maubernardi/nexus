@@ -10,9 +10,11 @@ import {
   fetchProjectDocuments,
   fetchProjectFeatures,
   fetchProjectInternshipTypes,
+  fetchProjectMeetingTypes,
   setCompetenceSiteProjects,
   setProjectFeatures,
   setProjectInternshipTypes,
+  setProjectMeetingTypes,
   updateCareAgency,
   updateProjectDocuments,
   PROMOTER_FIELDS,
@@ -24,6 +26,7 @@ import {
   ProjectDocumentsSection,
   ProjectFeaturesSection,
   ProjectInternshipTypesSection,
+  ProjectMeetingTypesSection,
 } from '@/organisms/DocumentCatalogSections/DocumentCatalogSections';
 import { expectNoAxeViolations } from '@/tests/axe';
 import { renderWithProviders } from '@/tests/renderWithProviders';
@@ -40,6 +43,8 @@ vi.mock('@/config/api/documentCatalogApi', async (original) => ({
   fetchProjectInternshipTypes: vi.fn(),
   fetchProjectFeatures: vi.fn(),
   setProjectFeatures: vi.fn(),
+  fetchProjectMeetingTypes: vi.fn(),
+  setProjectMeetingTypes: vi.fn(),
   fetchProjectDocuments: vi.fn(),
   updateProjectDocuments: vi.fn(),
   fetchCareAgencies: vi.fn(),
@@ -68,7 +73,16 @@ const catalogs: Partial<Record<CatalogKind, CatalogItem[]>> = {
   ],
   'competence-sites': [item('S1', 'Firenze', 'FIRENZE'), item('S2', 'Empoli', 'EMPOLI')],
   'care-agencies': [item('E1', 'Comune di Firenze', 'COMUNE_DI_FIRENZE')],
+  'meeting-types': [
+    item('M1', 'Pregresso', 'PREGRESSO'),
+    item('M2', 'A3', 'A3'),
+    item('M3', 'B3', 'B3'),
+    item('M4', 'B4', 'B4', false),
+  ],
 };
+const pregresso = { id: 'M1', code: 'PREGRESSO', name: 'Pregresso' };
+const a3 = { id: 'M2', code: 'A3', name: 'A3' };
+const b4 = { id: 'M4', code: 'B4', name: 'B4' };
 
 const AVVISO = 'Avviso pubblico n. 10 per l’attuazione del Programma Garanzia Occupabilità dei Lavoratori';
 
@@ -213,6 +227,56 @@ describe('cataloghi dei documenti (US-115)', () => {
       tutoring: true,
     });
     expect(await screen.findByText('Funzionalità di «GOL» salvate.')).toBeInTheDocument();
+  });
+
+  it('tipologie di incontro per progetto (US-1402): solo con il tutoraggio, «Pregresso» sempre', async () => {
+    vi.mocked(fetchProjectMeetingTypes).mockResolvedValue([
+      { project: gol, active: true, tutoring: true, meetingTypes: [pregresso, a3, b4] },
+      { project: polis, active: true, tutoring: false, meetingTypes: [pregresso] },
+    ]);
+    vi.mocked(setProjectMeetingTypes).mockResolvedValue({
+      project: gol,
+      active: true,
+      tutoring: true,
+      meetingTypes: [pregresso, a3],
+    });
+    const user = userEvent.setup();
+    render(<ProjectMeetingTypesSection />);
+
+    const table = await screen.findByRole('table', { name: 'Tipologie di incontro ammesse per progetto' });
+    expect(within(table).getByRole('rowheader', { name: 'GOL' })).toBeInTheDocument();
+    // POLIS non ha il tutoraggio: non c'è
+    expect(within(table).queryByRole('rowheader', { name: 'POLIS' })).not.toBeInTheDocument();
+    expect(within(table).getByText('Pregresso, A3, B4')).toBeInTheDocument();
+    await expectNoAxeViolations();
+
+    await user.click(within(table).getByRole('button', { name: 'Modifica le tipologie GOL' }));
+    expect(await screen.findByRole('heading', { name: 'Tipologie di incontro di «GOL»' })).toHaveFocus();
+    const group = screen.getByRole('group', { name: /^Tipologie ammesse oltre a «Pregresso»/ });
+    expect(group).toHaveAccessibleDescription(/«Pregresso» c’è sempre e non si toglie/);
+    // «Pregresso» non è tra le caselle; B4, disattivata, resta perché già scelta
+    expect(await within(group).findByRole('checkbox', { name: 'A3' })).toBeChecked();
+    expect(within(group).queryByRole('checkbox', { name: 'Pregresso' })).not.toBeInTheDocument();
+    expect(within(group).getByRole('checkbox', { name: 'B3' })).not.toBeChecked();
+    const b4Box = within(group).getByRole('checkbox', { name: 'B4' });
+    expect(b4Box).toBeChecked();
+    await user.click(b4Box);
+    await expectNoAxeViolations();
+    await user.click(screen.getByRole('button', { name: 'Salva' }));
+
+    expect(vi.mocked(setProjectMeetingTypes).mock.calls[0][0]).toEqual({ id: 'P1', ids: ['M2'] });
+    expect(await screen.findByText('Tipologie di incontro di «GOL» salvate.')).toBeInTheDocument();
+  });
+
+  it('tipologie di incontro per progetto (US-1402): nessun progetto con il tutoraggio', async () => {
+    vi.mocked(fetchProjectMeetingTypes).mockResolvedValue([
+      { project: gol, active: true, tutoring: false, meetingTypes: [pregresso] },
+    ]);
+    render(<ProjectMeetingTypesSection />);
+
+    expect(await screen.findByText(/Nessun progetto ha il tutoraggio acceso/)).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    await expectNoAxeViolations();
   });
 
   it('tipi per progetto: «Tutti i tipi» se nessuno, e modifica', async () => {

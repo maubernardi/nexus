@@ -56,6 +56,13 @@ describe('<CatalogsPage>', () => {
     expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent('Progetti');
     // subito dopo, segnalazioni e tutoraggio per progetto (US-1401)
     expect(screen.getAllByRole('heading', { level: 2 })[1]).toHaveTextContent('Funzionalità dei progetti');
+    // poi le tipologie di incontro e quelle di ogni progetto (US-1402)
+    expect(screen.getAllByRole('heading', { level: 2 })[2]).toHaveTextContent('Tipologie di incontro');
+    expect(screen.getAllByRole('heading', { level: 2 })[3]).toHaveTextContent(
+      'Tipologie di incontro per progetto',
+    );
+    expect(fetchCatalog).toHaveBeenCalledWith('meeting-types');
+    expect(screen.getByRole('button', { name: 'Aggiungi tipologia di incontro' })).toBeInTheDocument();
     expect(await screen.findByRole('table', { name: 'Zone: 1 voce' })).toBeInTheDocument();
     expect(await screen.findByRole('table', { name: 'Tipologie di mansione: 1 voce' })).toBeInTheDocument();
     expect(fetchCatalog).toHaveBeenCalledWith('zones');

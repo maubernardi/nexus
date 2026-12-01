@@ -22,6 +22,7 @@ import it.nexus.domain.dto.ProjectDocumentsFormDTO;
 import it.nexus.domain.dto.ProjectFeaturesDTO;
 import it.nexus.domain.dto.ProjectFeaturesFormDTO;
 import it.nexus.domain.dto.ProjectInternshipTypesDTO;
+import it.nexus.domain.dto.ProjectMeetingTypesDTO;
 import it.nexus.services.DocumentCatalogService;
 import it.nexus.web.rest.PathAPI;
 import jakarta.validation.Valid;
@@ -68,6 +69,21 @@ public class DocumentCatalogResource {
     public ResponseEntity<ProjectInternshipTypesDTO> setProjectInternshipTypes(@PathVariable String id,
             @RequestBody @Valid IdsFormDTO form) {
         return ResponseEntity.ok(service.setProjectInternshipTypes(id, form.ids()));
+    }
+
+    @GetMapping("/project-meeting-types")
+    @PreAuthorize("hasRole(@requestsAuthorizer.ADMIN)")
+    @Operation(summary = "Tipologie di incontro di ogni progetto, con «Pregresso» sempre (US-1402)")
+    public ResponseEntity<List<ProjectMeetingTypesDTO>> projectMeetingTypes() {
+        return ResponseEntity.ok(service.projectMeetingTypes());
+    }
+
+    @PutMapping("/projects/{id}/meeting-types")
+    @PreAuthorize("hasRole(@requestsAuthorizer.ADMIN)")
+    @Operation(summary = "Tipologie di incontro ammesse da un progetto, oltre a «Pregresso» (US-1402)")
+    public ResponseEntity<ProjectMeetingTypesDTO> setProjectMeetingTypes(@PathVariable String id,
+            @RequestBody @Valid IdsFormDTO form) {
+        return ResponseEntity.ok(service.setProjectMeetingTypes(id, form.ids()));
     }
 
     @GetMapping("/project-features")

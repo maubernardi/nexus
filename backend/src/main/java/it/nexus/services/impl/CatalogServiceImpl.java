@@ -19,6 +19,7 @@ import it.nexus.domain.CompetenceSite;
 import it.nexus.domain.ContactRole;
 import it.nexus.domain.HiringFormula;
 import it.nexus.domain.InternshipType;
+import it.nexus.domain.MeetingType;
 import it.nexus.domain.NoHireReason;
 import it.nexus.domain.Project;
 import it.nexus.domain.JobCategory;
@@ -36,6 +37,7 @@ import it.nexus.repository.CompetenceSiteRepository;
 import it.nexus.repository.ContactRoleRepository;
 import it.nexus.repository.HiringFormulaRepository;
 import it.nexus.repository.InternshipTypeRepository;
+import it.nexus.repository.MeetingTypeRepository;
 import it.nexus.repository.NoHireReasonRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.JobCategoryRepository;
@@ -63,6 +65,7 @@ public class CatalogServiceImpl implements CatalogService {
     private final ClosureReasonRepository closureReasonRepository;
     private final BusinessCategoryRepository businessCategoryRepository;
     private final ContactRoleRepository contactRoleRepository;
+    private final MeetingTypeRepository meetingTypeRepository;
     private final AuditService auditService;
 
     /** Le operazioni che servono su un catalogo: i due repository hanno metodi omonimi ma tipi diversi. */
@@ -120,6 +123,10 @@ public class CatalogServiceImpl implements CatalogService {
                     careAgencyRepository::findById, careAgencyRepository::findFirstByNameIgnoreCaseAndActiveTrue,
                     careAgencyRepository::existsByCode, CareAgency::new,
                     e -> careAgencyRepository.saveAndFlush((CareAgency) e));
+            case MEETING_TYPES -> new Store(meetingTypeRepository::findAllByOrderByActiveDescNameAsc,
+                    meetingTypeRepository::findById, meetingTypeRepository::findFirstByNameIgnoreCaseAndActiveTrue,
+                    meetingTypeRepository::existsByCode, MeetingType::new,
+                    e -> meetingTypeRepository.saveAndFlush((MeetingType) e));
         };
     }
 
@@ -171,6 +178,11 @@ public class CatalogServiceImpl implements CatalogService {
         if (!active && item instanceof ClosureReason reason && reason.isRegular()) {
             throw new ConflictException("«%s» non si disattiva: è il motivo automatico dei tirocini chiusi alla data "
                     + "prevista", item.getName());
+        }
+        // «Pregresso» riassume gli incontri fatti prima di NEXUS in tutti i progetti con il tutoraggio (US-1402)
+        if (!active && item instanceof MeetingType type && type.isPrior()) {
+            throw new ConflictException("«%s» non si disattiva: c'è sempre nei progetti con il tutoraggio",
+                    item.getName());
         }
         if (active) {
             store.activeByName().apply(item.getName()).ifPresent(other -> {

@@ -57,6 +57,22 @@ SELECT p.id, t.id FROM project p CROSS JOIN internship_type t
 WHERE p.code = 'GOL' AND t.code IN ('EXTRACURRICULARE', 'INCLUSIONE')
 ON CONFLICT DO NOTHING;
 
+-- Tipologie di incontro (US-1402) dagli esempi del PO: GOL con A3, B3 e B4; Orientamento e Verifica (di ALISEO, che
+-- qui non c'è) restano da assegnare. In produzione le inserisce l'ADMIN; «Pregresso» è della V62. Il tutoraggio di GOL
+-- resta spento: si accende dai Cataloghi.
+INSERT INTO meeting_type (id, code, name, active, created_at, created_by, updated_at, updated_by) VALUES
+    (892398395572130121, 'ORIENTAMENTO', 'Orientamento', true, now(), 'seed', now(), 'seed'),
+    (892398395572130122, 'VERIFICA', 'Verifica', true, now(), 'seed', now(), 'seed'),
+    (892398395572130123, 'A3', 'A3', true, now(), 'seed', now(), 'seed'),
+    (892398395572130124, 'B3', 'B3', true, now(), 'seed', now(), 'seed'),
+    (892398395572130125, 'B4', 'B4', true, now(), 'seed', now(), 'seed')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO project_meeting_type (project_id, meeting_type_id)
+SELECT p.id, t.id FROM project p CROSS JOIN meeting_type t
+WHERE p.code = 'GOL' AND t.code IN ('A3', 'B3', 'B4')
+ON CONFLICT DO NOTHING;
+
 UPDATE care_agency SET fiscal_code = '00000000001', legal_address = 'Piazza della Prova 1, 50100 Firenze',
     representative_name = 'Anna Esempio', representative_role = 'Dirigente del servizio sociale',
     referent_name = 'Anna Esempio', referent_phone = '055 0000001', referent_email = 'referente.comune@esempio.it'

@@ -21,7 +21,9 @@ public enum CatalogKind {
     PROJECTS("projects", AuditEntityType.PROJECT, "PROGETTO"),
     /** Sedi di competenza e enti di presa in carico (US-115). */
     COMPETENCE_SITES("competence-sites", AuditEntityType.COMPETENCE_SITE, "SEDE"),
-    CARE_AGENCIES("care-agencies", AuditEntityType.CARE_AGENCY, "ENTE");
+    CARE_AGENCIES("care-agencies", AuditEntityType.CARE_AGENCY, "ENTE"),
+    /** Tipologie di incontro del tutoraggio (US-1402). */
+    MEETING_TYPES("meeting-types", AuditEntityType.MEETING_TYPE, "TIPOLOGIA");
 
     private final String path;
     private final AuditEntityType auditType;

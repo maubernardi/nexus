@@ -1,6 +1,7 @@
 package it.nexus.web.rest.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
@@ -247,6 +248,38 @@ class CatalogResourceIT {
                         "Interruzione anticipata per assunzione altrove")));
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.CLOSURE_REASON,
                 TsidMapper.toInternal(other))).extracting(e -> e.getAction()).containsExactly("CREATE");
+    }
+
+    @Test
+    void tipologieDiIncontro_pregressoFinDallInizioENonSiDisattiva() throws Exception {
+        String path = "/api/v1/catalogs/meeting-types";
+        String prior = TsidMapper.toExternal(893700000000000541L);
+        mockMvc.perform(get(path).header(USER, "admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.code == 'PREGRESSO')].id").value(contains(prior)))
+                .andExpect(jsonPath("$[?(@.code == 'PREGRESSO')].name").value(contains("Pregresso")))
+                .andExpect(jsonPath("$[?(@.code == 'PREGRESSO')].active").value(contains(true)));
+        action(path, prior, "deactivate")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(
+                        "«Pregresso» non si disattiva: c'è sempre nei progetti con il tutoraggio"));
+
+        // le altre si aggiungono, si rinominano e si disattivano come in ogni catalogo (US-106)
+        String added = JsonPath.read(create(path, "Orientamento")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value("ORIENTAMENTO"))
+                .andReturn().getResponse().getContentAsString(), "$.id");
+        create(path, "orientamento")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("name"));
+        action(path, added, "deactivate").andExpect(status().isOk()).andExpect(jsonPath("$.active").value(false));
+        assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.MEETING_TYPE,
+                TsidMapper.toInternal(added))).extracting(e -> e.getAction()).containsExactly("CREATE", "DEACTIVATE");
+
+        // solo l'ADMIN
+        mockMvc.perform(get(path).header(USER, "tutor1")).andExpect(status().isForbidden());
+        mockMvc.perform(post(path).header(USER, "operatore.cc").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"Verifica\"}")).andExpect(status().isForbidden());
     }
 
     @Test

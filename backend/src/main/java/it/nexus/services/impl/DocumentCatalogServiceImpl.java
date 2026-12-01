@@ -1,5 +1,6 @@
 package it.nexus.services.impl;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -21,6 +22,7 @@ import it.nexus.domain.AbstractReferenceEntity;
 import it.nexus.domain.CareAgency;
 import it.nexus.domain.CompetenceSite;
 import it.nexus.domain.InternshipType;
+import it.nexus.domain.MeetingType;
 import it.nexus.domain.Project;
 import it.nexus.domain.ProjectPromoter;
 import it.nexus.domain.ProjectVariable;
@@ -33,6 +35,7 @@ import it.nexus.domain.dto.ProjectDocumentsFormDTO;
 import it.nexus.domain.dto.ProjectFeaturesDTO;
 import it.nexus.domain.dto.ProjectFeaturesFormDTO;
 import it.nexus.domain.dto.ProjectInternshipTypesDTO;
+import it.nexus.domain.dto.ProjectMeetingTypesDTO;
 import it.nexus.domain.dto.ProjectPromoterDTO;
 import it.nexus.domain.dto.ProjectVariableDTO;
 import it.nexus.domain.dto.ReferenceItemDTO;
@@ -42,6 +45,7 @@ import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.CareAgencyRepository;
 import it.nexus.repository.CompetenceSiteRepository;
 import it.nexus.repository.InternshipTypeRepository;
+import it.nexus.repository.MeetingTypeRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.ProjectVariableRepository;
 import it.nexus.services.AuditService;
@@ -69,6 +73,7 @@ public class DocumentCatalogServiceImpl implements DocumentCatalogService {
     private final AuditService auditService;
     private final ProjectVariableRepository variables;
     private final DocumentTemplateService documentTemplates;
+    private final MeetingTypeRepository meetingTypes;
 
     @Override
     @Transactional(readOnly = true)
@@ -134,6 +139,31 @@ public class DocumentCatalogServiceImpl implements DocumentCatalogService {
             auditService.record(AuditEntityType.PROJECT, saved.getId(), "UPDATE", changes, null);
         }
         return toFeaturesDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProjectMeetingTypesDTO> projectMeetingTypes() {
+        MeetingType prior = prior();
+        return projects.findAllByOrderByActiveDescNameAsc().stream().map(p -> toMeetingTypesDto(p, prior)).toList();
+    }
+
+    @Override
+    public ProjectMeetingTypesDTO setProjectMeetingTypes(String projectId, List<String> meetingTypeIds) {
+        Project project = find(projects, projectId, "Progetto non trovato");
+        Set<MeetingType> chosen = choose(meetingTypes, meetingTypeIds, project.getMeetingTypes(), MeetingType::isActive,
+                "meetingTypeIds", "Tipologia di incontro non valida");
+        // «Pregresso» c'è sempre: non si salva tra quelle scelte
+        chosen.removeIf(MeetingType::isPrior);
+        List<String> before = codes(project.getMeetingTypes());
+        project.getMeetingTypes().retainAll(chosen);
+        project.getMeetingTypes().addAll(chosen);
+        List<String> after = codes(project.getMeetingTypes());
+        if (!before.equals(after)) {
+            auditService.record(AuditEntityType.PROJECT, project.getId(), "UPDATE",
+                    AuditChanges.of().value("meetingTypes", before, after), null);
+        }
+        return toMeetingTypesDto(projects.saveAndFlush(project), prior());
     }
 
     @Override
@@ -261,6 +291,20 @@ public class DocumentCatalogServiceImpl implements DocumentCatalogService {
     private ProjectFeaturesDTO toFeaturesDto(Project project) {
         return new ProjectFeaturesDTO(referenceMapper.toDto(project), project.isActive(), project.isReferralsEnabled(),
                 project.isTutoringEnabled());
+    }
+
+    private MeetingType prior() {
+        return meetingTypes.findByCode(MeetingType.PRIOR)
+                .orElseThrow(() -> new IllegalStateException("Manca la tipologia Pregresso (V62)"));
+    }
+
+    /** Prima «Pregresso», poi le tipologie scelte per nome. */
+    private ProjectMeetingTypesDTO toMeetingTypesDto(Project project, MeetingType prior) {
+        List<ReferenceItemDTO> types = new ArrayList<>();
+        types.add(referenceMapper.toDto(prior));
+        types.addAll(sorted(project.getMeetingTypes()));
+        return new ProjectMeetingTypesDTO(referenceMapper.toDto(project), project.isActive(),
+                project.isTutoringEnabled(), types);
     }
 
     private ProjectDocumentsDTO toDocumentsDto(Project project) {

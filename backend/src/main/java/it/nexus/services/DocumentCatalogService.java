@@ -10,11 +10,12 @@ import it.nexus.domain.dto.ProjectDocumentsFormDTO;
 import it.nexus.domain.dto.ProjectFeaturesDTO;
 import it.nexus.domain.dto.ProjectFeaturesFormDTO;
 import it.nexus.domain.dto.ProjectInternshipTypesDTO;
+import it.nexus.domain.dto.ProjectMeetingTypesDTO;
 
 /**
  * Dettagli dei cataloghi per i documenti reali (US-115): progetti delle sedi di competenza, tipi di tirocinio ammessi
- * dai progetti, dati dei documenti dei progetti (US-1011), dati degli enti di presa in carico. Aggiunta, nome e
- * stato passano da {@link CatalogService}.
+ * dai progetti, dati dei documenti dei progetti (US-1011), dati degli enti di presa in carico; funzionalità (US-1401) e
+ * tipologie di incontro (US-1402) dei progetti. Aggiunta, nome e stato passano da {@link CatalogService}.
  */
 public interface DocumentCatalogService {
 
@@ -32,6 +33,14 @@ public interface DocumentCatalogService {
 
     /** Segnalazioni e tutoraggio di un progetto (US-1401): spenti, non se ne avviano di nuovi; cambi nell'audit. */
     ProjectFeaturesDTO setProjectFeatures(String projectId, ProjectFeaturesFormDTO form);
+
+    List<ProjectMeetingTypesDTO> projectMeetingTypes();
+
+    /**
+     * Tipologie di incontro di un progetto (US-1402): si aggiungono solo tipologie attive; «Pregresso» c'è sempre e non
+     * si sceglie. Cambi nell'audit del progetto.
+     */
+    ProjectMeetingTypesDTO setProjectMeetingTypes(String projectId, List<String> meetingTypeIds);
 
     List<ProjectDocumentsDTO> projectDocuments();
 

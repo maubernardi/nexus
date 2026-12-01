@@ -2,7 +2,12 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-import type { ProjectFeatures, ProjectInternshipTypes } from '@/config/api/documentCatalogApi';
+import {
+  PRIOR_MEETING_TYPE,
+  type ProjectFeatures,
+  type ProjectInternshipTypes,
+  type ProjectMeetingTypes,
+} from '@/config/api/documentCatalogApi';
 import { useCatalog } from '@/config/hooks/useCatalogs';
 import {
   useCareAgencies,
@@ -10,9 +15,11 @@ import {
   useProjectDocuments,
   useProjectFeatures,
   useProjectInternshipTypes,
+  useProjectMeetingTypes,
   useSetCompetenceSiteProjects,
   useSetProjectFeatures,
   useSetProjectInternshipTypes,
+  useSetProjectMeetingTypes,
 } from '@/config/hooks/useDocumentCatalogs';
 import { CareAgencyForm } from '@/organisms/CareAgencyForm/CareAgencyForm';
 import { CatalogSection } from '@/organisms/CatalogSection/CatalogSection';
@@ -20,7 +27,7 @@ import { ChecklistForm } from '@/organisms/ChecklistForm/ChecklistForm';
 import { ProjectDocumentsForm } from '@/organisms/ProjectDocumentsForm/ProjectDocumentsForm';
 
 /** Voci attive di un catalogo più quelle già scelte (che restano anche se disattivate), come opzioni. */
-const useOptions = (kind: 'projects' | 'internship-types', chosen: readonly string[]) => {
+const useOptions = (kind: 'projects' | 'internship-types' | 'meeting-types', chosen: readonly string[]) => {
   const items = useCatalog(kind);
   return (items.data ?? [])
     .filter((i) => i.active || chosen.includes(i.id))
@@ -149,6 +156,37 @@ const ProjectTypesEditor = ({
   );
 };
 
+/** Tipologie di incontro di un progetto (US-1402): «Pregresso» c'è sempre e non è tra le caselle. */
+const ProjectMeetingTypesEditor = ({
+  row,
+  onDone,
+  onCancel,
+}: {
+  row: ProjectMeetingTypes;
+  onDone: () => void;
+  onCancel: () => void;
+}) => {
+  const { t } = useTranslation();
+  const save = useSetProjectMeetingTypes();
+  const catalog = useCatalog('meeting-types');
+  const prior = (catalog.data ?? []).find((i) => i.code === PRIOR_MEETING_TYPE)?.id;
+  const initial = row.meetingTypes.filter((m) => m.code !== PRIOR_MEETING_TYPE).map((m) => m.id);
+  const options = useOptions('meeting-types', initial).filter((o) => o.value !== prior);
+  return (
+    <ChecklistForm
+      legend={t('documentCatalogs.projectMeetingTypes.legend')}
+      hint={t('documentCatalogs.projectMeetingTypes.hint')}
+      options={options}
+      initial={initial}
+      onSave={async (ids) => {
+        await save.mutateAsync({ id: row.project.id, ids });
+        onDone();
+      }}
+      onCancel={onCancel}
+    />
+  );
+};
+
 const FEATURES = ['referrals', 'tutoring'] as const;
 
 /** Segnalazioni e tutoraggio con diario di un progetto (US-1401), come due caselle. */
@@ -186,6 +224,7 @@ type ProjectRow = { project: { id: string; name: string }; active: boolean };
 
 const SECTION_IDS = {
   projectFeatures: 'project-features',
+  projectMeetingTypes: 'project-meeting-types',
   projectTypes: 'project-types',
   projectDocuments: 'project-documents',
 } as const;
@@ -196,13 +235,21 @@ type ProjectsSectionProps<T extends ProjectRow> = {
   rows: { data?: T[]; isError: boolean };
   columns: { header: string; cell: (row: T) => ReactNode }[];
   editor: (row: T, onDone: () => void, onCancel: () => void) => ReactNode;
+  /** Il testo al posto della tabella quando non c'è nessun progetto da mostrare. */
+  empty?: string;
 };
 
 /**
  * Una tabella con una riga per progetto e un pulsante per modificarla: il modulo si apre sopra la tabella con il focus
  * sul titolo, l'esito prende il focus dopo il salvataggio.
  */
-const ProjectsSection = <T extends ProjectRow>({ name, rows, columns, editor }: ProjectsSectionProps<T>) => {
+const ProjectsSection = <T extends ProjectRow>({
+  name,
+  rows,
+  columns,
+  editor,
+  empty,
+}: ProjectsSectionProps<T>) => {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<T | null>(null);
   const [outcome, setOutcome] = useState<string | null>(null);
@@ -261,6 +308,8 @@ const ProjectsSection = <T extends ProjectRow>({ name, rows, columns, editor }: 
         </p>
       ) : !rows.data ? (
         <p>{t('common.loading')}</p>
+      ) : rows.data.length === 0 && empty ? (
+        <p className="rounded-md border border-border bg-card p-4">{empty}</p>
       ) : (
         <div
           role="region"
@@ -340,6 +389,29 @@ export const ProjectFeaturesSection = () => {
       ]}
       editor={(row, onDone, onCancel) => (
         <ProjectFeaturesEditor row={row} onDone={onDone} onCancel={onCancel} />
+      )}
+    />
+  );
+};
+
+/** Tipologie di incontro dei progetti con il tutoraggio acceso (US-1402), con «Pregresso» sempre per prima. */
+export const ProjectMeetingTypesSection = () => {
+  const { t } = useTranslation();
+  const query = useProjectMeetingTypes();
+  const rows = { data: query.data?.filter((row) => row.tutoring), isError: query.isError };
+  return (
+    <ProjectsSection
+      name="projectMeetingTypes"
+      rows={rows}
+      empty={t('documentCatalogs.projectMeetingTypes.empty')}
+      columns={[
+        {
+          header: t('documentCatalogs.projectMeetingTypes.types'),
+          cell: (row) => row.meetingTypes.map((m) => m.name).join(', '),
+        },
+      ]}
+      editor={(row, onDone, onCancel) => (
+        <ProjectMeetingTypesEditor row={row} onDone={onDone} onCancel={onCancel} />
       )}
     />
   );

@@ -576,6 +576,69 @@ class DomainConstraintsIT {
         }
     }
 
+    /** Tipologie di incontro (US-1402, V62). */
+    @Nested
+    class TipologieDiIncontro {
+
+        private int insert(long id, String code, String name) {
+            return jdbc.update("""
+                    INSERT INTO meeting_type (id, code, name, active, created_at, created_by, updated_at, updated_by)
+                    VALUES (?, ?, ?, true, now(), 'test', now(), 'test')""", id, code, name);
+        }
+
+        @Test
+        void pregressoFinDallInizio() {
+            assertThat(jdbc.queryForMap("SELECT code, name, active FROM meeting_type WHERE id = 893700000000000541"))
+                    .containsEntry("code", "PREGRESSO")
+                    .containsEntry("name", "Pregresso")
+                    .containsEntry("active", true);
+        }
+
+        @Test
+        void codiceDuplicato() {
+            assertViolates("uq_meeting_type_code", () -> insert(915606978083600011L, "PREGRESSO", "Pregresso bis"));
+        }
+
+        @Test
+        void codiceFuoriFormato() {
+            assertViolates("ck_meeting_type_code", () -> insert(915606978083600012L, "tipo-1", "Tipo di prova"));
+        }
+
+        @Test
+        void nomeVuoto() {
+            assertViolates("ck_meeting_type_name", () -> insert(915606978083600013L, "VUOTA", "  "));
+        }
+
+        @Test
+        void nomeAttivoDuplicato() {
+            assertViolates("uq_meeting_type_active_name",
+                    () -> insert(915606978083600014L, "PREGRESSO_2", "pregresso"));
+        }
+
+        @Test
+        void tipologiaDelProgettoUnaSolaVolta() {
+            Long project = fixtures.graph().project().getId();
+            jdbc.update("INSERT INTO project_meeting_type (project_id, meeting_type_id) VALUES (?, 893700000000000541)",
+                    project);
+            assertViolates("pk_project_meeting_type", () -> jdbc.update(
+                    "INSERT INTO project_meeting_type (project_id, meeting_type_id) VALUES (?, 893700000000000541)",
+                    project));
+        }
+
+        @Test
+        void tipologiaDelProgettoEsistente() {
+            Long project = fixtures.graph().project().getId();
+            assertViolates("fk_project_meeting_type_type", () -> jdbc.update(
+                    "INSERT INTO project_meeting_type (project_id, meeting_type_id) VALUES (?, 1)", project));
+        }
+
+        @Test
+        void progettoDellaTipologiaEsistente() {
+            assertViolates("fk_project_meeting_type_project", () -> jdbc.update(
+                    "INSERT INTO project_meeting_type (project_id, meeting_type_id) VALUES (1, 893700000000000541)"));
+        }
+    }
+
     /** Esclusioni tolte (US-606, V58): motivo obbligatorio, in sola aggiunta. */
     @Nested
     class EsclusioniTolte {
