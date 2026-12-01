@@ -12,7 +12,7 @@
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-207 | Codice fiscale del beneficiario | 5 | 🔨 In corso | `add-beneficiary-fiscal-code` | — |
+| US-207 | Codice fiscale del beneficiario | 5 | 🎉 Done | `add-beneficiary-fiscal-code` | [#238](https://github.com/maubernardi/nexus/pull/238) |
 | US-1401 | Tutoraggio e segnalazioni come funzionalità del progetto | 3 | ✅ Ready | — | — |
 | US-1402 | Tipologie di incontro per progetto | 3 | ✅ Ready | — | — |
 | US-1314 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | 3 | ✅ Ready | — | — |
@@ -40,7 +40,8 @@ Le storie vengono dalla raccolta dello Sprint 20 (R5).
 ## Per il PO
 
 - [ ] Se non l'hai già fatto: aggiungerti il ruolo Operatore Call Center da «Accesso e ruoli».
-- [ ] Per US-1314: il motivo dei 10 anni, da scrivere nella documentazione della privacy.
+- [x] Per US-1314: il motivo dei 10 anni (01/12): «cautelativo: occorre poter risalire all'indietro ai dati per un po'
+  di tempo; per ora 10 anni, poi vediamo se ridurlo». Va nella documentazione della privacy con US-1314.
 - [ ] Collaudo di ogni storia sul PC prima del merge.
 
 ## Burndown
@@ -48,3 +49,4 @@ Le storie vengono dalla raccolta dello Sprint 20 (R5).
 | Momento | Punti residui |
 |---|---|
 | Inizio (02/12) | 22 |
+| US-207 Done: collaudo T-47.1 … T-47.5 sul PC (01/12), unita con la #238 (`c55867d`, V60); deploy quando lo chiedi | 17 |
