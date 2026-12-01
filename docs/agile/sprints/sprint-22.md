@@ -14,8 +14,8 @@
 |---|---|---|---|---|---|
 | US-207 | Codice fiscale del beneficiario | 5 | 🎉 Done | `add-beneficiary-fiscal-code` | [#238](https://github.com/maubernardi/nexus/pull/238) |
 | US-1401 | Tutoraggio e segnalazioni come funzionalità del progetto | 3 | 🎉 Done | `add-project-features` | [#240](https://github.com/maubernardi/nexus/pull/240) |
-| US-1402 | Tipologie di incontro per progetto | 3 | 🔨 In corso | `add-meeting-types` | — |
-| US-1314 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | 3 | ✅ Ready | — | — |
+| US-1402 | Tipologie di incontro per progetto | 3 | 🎉 Done | `add-meeting-types` | [#242](https://github.com/maubernardi/nexus/pull/242) |
+| US-1314 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | 3 | 🔨 In corso | `extend-data-retention` | — |
 | US-119 | Il ruolo con cui si è agito, nello storico | 3 | ✅ Ready | — | — |
 | US-1315 | Home con le funzioni principali di ogni ruolo | 5 | ✅ Ready | — | — |
 
@@ -51,3 +51,4 @@ Le storie vengono dalla raccolta dello Sprint 20 (R5).
 | Inizio (02/12) | 22 |
 | US-207 Done: collaudo T-47.1 … T-47.5 sul PC (01/12), unita con la #238 (`c55867d`, V60); deploy quando lo chiedi | 17 |
 | US-1401 Done: collaudo T-48.1 … T-48.5 sul PC (01/12), unita con la #240 (`91b5cea`, V61); deploy quando lo chiedi | 14 |
+| US-1402 Done: collaudo T-49.1 … T-49.5 sul PC (01/12), unita con la #242 (`e663118`, V62); deploy quando lo chiedi | 11 |
