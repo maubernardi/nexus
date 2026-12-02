@@ -16,8 +16,8 @@
 | US-1401 | Tutoraggio e segnalazioni come funzionalità del progetto | 3 | 🎉 Done | `add-project-features` | [#240](https://github.com/maubernardi/nexus/pull/240) |
 | US-1402 | Tipologie di incontro per progetto | 3 | 🎉 Done | `add-meeting-types` | [#242](https://github.com/maubernardi/nexus/pull/242) |
 | US-1314 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | 3 | 🎉 Done | `extend-data-retention` | [#244](https://github.com/maubernardi/nexus/pull/244) |
-| US-119 | Il ruolo con cui si è agito, nello storico | 3 | 🔨 In corso | `add-audit-actor-roles` | — |
-| US-1315 | Home con le funzioni principali di ogni ruolo | 5 | ✅ Ready | — | — |
+| US-119 | Il ruolo con cui si è agito, nello storico | 3 | 🎉 Done | `add-audit-actor-roles` | [#246](https://github.com/maubernardi/nexus/pull/246) |
+| US-1315 | Home con le funzioni principali di ogni ruolo | 5 | 🔨 In corso | `add-home-shortcuts` | — |
 
 Le storie vengono dalla raccolta dello Sprint 20 (R5).
 
@@ -53,3 +53,4 @@ Le storie vengono dalla raccolta dello Sprint 20 (R5).
 | US-1401 Done: collaudo T-48.1 … T-48.5 sul PC (01/12), unita con la #240 (`91b5cea`, V61); deploy quando lo chiedi | 14 |
 | US-1402 Done: collaudo T-49.1 … T-49.5 sul PC (01/12), unita con la #242 (`e663118`, V62); deploy quando lo chiedi | 11 |
 | US-1314 Done: collaudo T-50.1 … T-50.5 sul PC (02/12), unita con la #244 (`5736f70`, nessuna migrazione); deploy quando lo chiedi | 8 |
+| US-119 Done: collaudo T-51.1 … T-51.4 sul PC (02/12), unita con la #246 (`adba719`, V63); deploy quando lo chiedi | 5 |
