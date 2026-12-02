@@ -2467,3 +2467,45 @@ in GOL e POLIS.
   1. Come `tutor1`, apri la scheda di Demo Nove e premi «Registra un incontro», con la finestra stretta come uno
      smartphone e con il tema scuro (🌙). **Atteso:** diario e finestra leggibili, i campi interi; la pagina non scorre
      di lato. Chiudi con «Annulla».
+
+## 56. La chiusura del tutoraggio (Sprint 23)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Il Tutor del tutoraggio,
+o il Coordinatore del progetto, lo chiude con l'esito; dopo, la scheda torna a chi l'ha inserita e il beneficiario si
+può avviare a un nuovo tutoraggio. Nei dati finti `tutor1` è in GOL, `tutor2` in GOL e POLIS.
+
+- [ ] **T-56.1 Due tutoraggi da chiudere (US-1405)**
+  1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» premi «Modifica le
+     funzionalità» di GOL; spunta «Tutoraggio con diario» e salva.
+  2. Entra come `tutor1`; in «I miei beneficiari», in «Trova con il codice fiscale», scrivi `DMDCBF92C15D612V` (Demo
+     Dieci, di `tutor2`) e premi «Trova»; premi «Avvia il tutoraggio» e poi «Avvia il tutoraggio» nella finestra.
+  3. Apri la scheda di «Demo Otto Beneficiaria», che ha una tua segnalazione aperta, e avvia il tutoraggio allo stesso
+     modo. **Atteso:** in tutte e due le schede il pulsante «Chiudi il tutoraggio».
+
+- [ ] **T-56.2 L'esito è obbligatorio (US-1405)**
+  1. Nella scheda di Demo Dieci premi «Chiudi il tutoraggio». **Atteso:** la finestra «Chiudi il tutoraggio di
+     Beneficiario Demo Dieci» con «Esito»: Concluso, Abbandono, Inserito al lavoro.
+  2. Premi «Chiudi il tutoraggio» nella finestra senza scegliere. **Atteso:** «Scegli l’esito».
+  3. Scegli «Inserito al lavoro» e premi «Chiudi il tutoraggio». **Atteso:** «Tutoraggio chiuso con l’esito «Inserito
+     al lavoro».», «Non è in tutoraggio.» con il pulsante «Avvia il tutoraggio», nessun diario e niente «Modifica»: la
+     scheda è di nuovo di `tutor2`.
+  4. Apri «I miei tutoraggi» dalla Home. **Atteso:** c'è solo Demo Otto.
+
+- [ ] **T-56.3 Dopo la chiusura (US-1405)**
+  1. Entra come `tutor2` e apri la scheda di Demo Dieci. **Atteso:** «Non è in tutoraggio.», il pulsante «Modifica» e
+     il pulsante «Avvia il tutoraggio»: si può avviare un tutoraggio nuovo.
+
+- [ ] **T-56.4 Il Coordinatore chiude (US-1405)**
+  1. Sempre come `tutor2`, in «Trova con il codice fiscale» cerca `DMTBFC85A42D612D` (Demo Otto, in tutoraggio con
+     `tutor1` in GOL) e premi «Apri la scheda». **Atteso:** «In tutoraggio con Tutor Uno …» e nessun «Chiudi il
+     tutoraggio».
+  2. Come `admin`, in «Utenti» apri i progetti di `tutor2` e nominalo Coordinatore di GOL.
+  3. Come `tutor2`, riapri la scheda di Demo Otto. **Atteso:** «Chiudi il tutoraggio». Chiudilo con «Abbandono».
+     **Atteso:** «Tutoraggio chiuso con l’esito «Abbandono».».
+  4. Come `tutor1`, apri «I miei beneficiari». **Atteso:** Demo Otto ha ancora la sua segnalazione aperta nella colonna
+     «Segnalazione aperta»: la segnalazione prosegue.
+
+- [ ] **T-56.5 Smartphone e tema scuro (US-1405)**
+  1. Come `tutor2`, apri la scheda di Demo Dieci, avvia il tutoraggio in GOL e premi «Chiudi il tutoraggio», con la
+     finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** la finestra leggibile, le tre scelte
+     intere; la pagina non scorre di lato. Chiudi con «Annulla».

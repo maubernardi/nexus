@@ -1,5 +1,6 @@
 import { axiosInstance } from '@/config/api/axiosInstance';
 import { ENDPOINTS } from '@/config/api/Endpoint';
+import type { TutoringOutcome } from '@/config/api/beneficiaryApi';
 import type { ReferenceItem } from '@/config/api/referenceApi';
 
 /** Avvio del tutoraggio (US-1403): il beneficiario si indica con il codice fiscale, nel corpo della richiesta. */
@@ -83,4 +84,9 @@ export const correctMeeting = async (
 ): Promise<Meeting> => {
   const { data } = await axiosInstance.put<Meeting>(`${meetingsUrl(tutoringId)}/${meetingId}`, form);
   return data;
+};
+
+/** Chiusura del tutoraggio con l'esito (US-1405): il suo Tutor o il Coordinatore del progetto. */
+export const closeTutoring = async (tutoringId: string, outcome: TutoringOutcome): Promise<void> => {
+  await axiosInstance.post(`${ENDPOINTS.tutorings}/${tutoringId}/close`, { outcome });
 };

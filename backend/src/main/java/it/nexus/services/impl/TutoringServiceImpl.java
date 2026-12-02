@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,7 @@ import it.nexus.domain.Project;
 import it.nexus.domain.Tutoring;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.ReferenceItemDTO;
+import it.nexus.domain.dto.TutoringCloseDTO;
 import it.nexus.domain.dto.TutoringItemDTO;
 import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
@@ -36,6 +38,7 @@ import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.TutoringRules;
 import it.nexus.services.TutoringService;
 import it.nexus.web.errors.BadRequestException;
+import it.nexus.web.errors.ConflictException;
 import it.nexus.web.errors.FieldValidationException;
 import it.nexus.web.errors.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -77,6 +80,26 @@ public class TutoringServiceImpl implements TutoringService {
         auditService.record(AuditEntityType.BENEFICIARY, beneficiary.getId(), "TUTORING_STARTED",
                 AuditChanges.of().value("project", null, project.getCode()).value("tutoring", null, tutoringId), null);
         return new TutoringStartedDTO(tutoringId, TsidMapper.toExternal(beneficiary.getId()));
+    }
+
+    @Override
+    public void close(String tutoringId, TutoringCloseDTO dto) {
+        Tutoring tutoring = Optional.ofNullable(TsidMapper.toInternal(tutoringId))
+                .flatMap(tutoringRepository::findById)
+                .orElseThrow(() -> new NotFoundException("Tutoraggio non trovato"));
+        if (!tutoringRules.canClose(tutoring)) {
+            throw new AccessDeniedException("Il tutoraggio lo chiude il suo Tutor o il Coordinatore del progetto");
+        }
+        if (!tutoring.isOpen()) {
+            throw new ConflictException("Il tutoraggio è già chiuso");
+        }
+        tutoring.close(clock.instant(), dto.outcome());
+        tutoringRepository.saveAndFlush(tutoring);
+        auditService.record(AuditEntityType.BENEFICIARY, tutoring.getBeneficiary().getId(), "TUTORING_CLOSED",
+                AuditChanges.of()
+                        .value("tutoring", null, TsidMapper.toExternal(tutoring.getId()))
+                        .value("outcome", null, dto.outcome().name()),
+                null);
     }
 
     @Override

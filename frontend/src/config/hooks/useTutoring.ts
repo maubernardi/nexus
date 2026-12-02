@@ -7,8 +7,10 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 
+import type { TutoringOutcome } from '@/config/api/beneficiaryApi';
 import {
   addMeeting,
+  closeTutoring,
   correctMeeting,
   fetchTutoringDiary,
   fetchTutorings,
@@ -64,5 +66,20 @@ export const useSaveMeeting = (tutoringId: string): UseMutationResult<Meeting, u
     mutationFn: ({ meetingId, form }: MeetingSave) =>
       meetingId ? correctMeeting(tutoringId, meetingId, form) : addMeeting(tutoringId, form),
     onSettled: () => queryClient.invalidateQueries({ queryKey: TUTORINGS_KEY }),
+  });
+};
+
+export type TutoringClose = { tutoringId: string; outcome: TutoringOutcome };
+
+/** Chiusura del tutoraggio (US-1405): cambiano la scheda, i beneficiari del Tutor e i suoi tutoraggi. */
+export const useCloseTutoring = (): UseMutationResult<void, unknown, TutoringClose> => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ tutoringId, outcome }: TutoringClose) => closeTutoring(tutoringId, outcome),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: BENEFICIARIES_KEY }),
+        queryClient.invalidateQueries({ queryKey: TUTORINGS_KEY }),
+      ]),
   });
 };

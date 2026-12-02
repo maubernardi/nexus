@@ -285,7 +285,7 @@ class TutoringDiaryIT {
     void tutoraggioChiuso_ilDiarioNonSiModifica() throws Exception {
         Tutoring tutoring = tutoring(actors.tutor1(), gol);
         String meeting = added(tutoring, today, a3);
-        jdbc.update("UPDATE tutoring SET closed_at = started_at WHERE id = ?", tutoring.getId());
+        jdbc.update("UPDATE tutoring SET closed_at = started_at, outcome = 'CONCLUDED' WHERE id = ?", tutoring.getId());
         entityManager.clear();
 
         add("tutor1", tutoring, form(today, id(a3), NOTES)).andExpect(status().isForbidden());

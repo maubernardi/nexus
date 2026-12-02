@@ -330,7 +330,8 @@ class TutoringIT {
         Beneficiary b = beneficiaryOf(actors.tutor1());
         String first = JsonPath.read(start("tutor1", b, gol).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(), "$.id");
-        jdbc.update("UPDATE tutoring SET closed_at = started_at WHERE beneficiary_id = ?", b.getId());
+        jdbc.update("UPDATE tutoring SET closed_at = started_at, outcome = 'CONCLUDED' WHERE beneficiary_id = ?",
+                b.getId());
 
         String second = JsonPath.read(start("tutor1", b, gol).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(), "$.id");

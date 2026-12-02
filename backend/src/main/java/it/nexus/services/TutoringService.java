@@ -2,11 +2,12 @@ package it.nexus.services;
 
 import java.util.List;
 
+import it.nexus.domain.dto.TutoringCloseDTO;
 import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
 import it.nexus.domain.dto.TutoringStartedDTO;
 
-/** Tutoraggio dei beneficiari (US-1403, US-1408). */
+/** Tutoraggio dei beneficiari (US-1403, US-1405, US-1408). */
 public interface TutoringService {
 
     /** Righe per pagina di «I miei tutoraggi», come le aziende (US-513). */
@@ -20,6 +21,14 @@ public interface TutoringService {
      * 02/12). Nell'audit del beneficiario.
      */
     TutoringStartedDTO start(TutoringStartDTO dto);
+
+    /**
+     * Chiude il tutoraggio con l'esito (US-1405): il suo Tutor o il Coordinatore del progetto. Il diario diventa di
+     * sola lettura e il beneficiario si può avviare a un nuovo tutoraggio; nell'audit del beneficiario.
+     *
+     * @throws it.nexus.web.errors.ConflictException se è già chiuso
+     */
+    void close(String tutoringId, TutoringCloseDTO dto);
 
     /**
      * «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor corrente e, se è Coordinatore, quelli dei progetti che

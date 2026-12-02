@@ -269,9 +269,9 @@ class BeneficiaryRetentionIT {
         retention.review(Instant.now());
         // un tutoraggio di più di 10 anni fa con un incontro del diario (US-1404)
         java.sql.Timestamp longAgo = java.sql.Timestamp.from(OLD);
-        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, closed_at,"
+        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, closed_at, outcome,"
                 + " created_at, created_by, updated_at, updated_by)"
-                + " VALUES (915606978083600311, ?, ?, ?, ?, ?, ?, 'test', ?, 'test')",
+                + " VALUES (915606978083600311, ?, ?, ?, ?, ?, 'CONCLUDED', ?, 'test', ?, 'test')",
                 old.getId(), gol.getId(), actors.tutor1().getId(), longAgo, longAgo, longAgo, longAgo);
         jdbc.update("INSERT INTO tutoring_meeting (id, tutoring_id, meeting_date, meeting_type_id, notes, created_at,"
                 + " created_by, updated_at, updated_by) VALUES (915606978083600312, 915606978083600311, current_date"

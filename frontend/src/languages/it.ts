@@ -2052,6 +2052,18 @@ export const it = {
     confirm: 'Avvia il tutoraggio',
     started: 'Tutoraggio avviato: ora segui tu {{name}}.',
     error: 'Il tutoraggio non è partito: riprova.',
+    /** Chiusura con l'esito (US-1405). */
+    close: 'Chiudi il tutoraggio',
+    closeFor: 'Chiudi il tutoraggio di {{name}}',
+    closeTitle: 'Chiudi il tutoraggio di {{name}}',
+    closeDescription:
+      'Dopo la chiusura il diario non si modifica più e il beneficiario si può avviare a un nuovo tutoraggio.',
+    outcome: 'Esito',
+    outcomes: { CONCLUDED: 'Concluso', DROPPED_OUT: 'Abbandono', EMPLOYED: 'Inserito al lavoro' },
+    outcomeRequired: 'Scegli l’esito',
+    closeConfirm: 'Chiudi il tutoraggio',
+    closed: 'Tutoraggio chiuso con l’esito «{{outcome}}».',
+    closeError: 'Il tutoraggio non è stato chiuso: riprova.',
   },
   /** Ricerca per codice fiscale esatto in «I miei beneficiari» (US-1403). */
   /** «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor e, per il Coordinatore, dei suoi progetti. */

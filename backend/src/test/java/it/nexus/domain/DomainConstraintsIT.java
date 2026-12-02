@@ -2019,11 +2019,16 @@ class DomainConstraintsIT {
     class Tutoraggio {
 
         private static final String INSERT = "INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, "
-                + "started_at, closed_at, created_at, created_by, updated_at, updated_by) "
-                + "VALUES (?, ?, ?, ?, now(), %s, now(), 'test', now(), 'test')";
+                + "started_at, closed_at, outcome, created_at, created_by, updated_at, updated_by) "
+                + "VALUES (?, ?, ?, ?, now(), %s, ?, now(), 'test', now(), 'test')";
 
+        /** Chiuso con l'esito «Concluso», aperto senza esito (US-1405). */
         private int insert(long id, Long beneficiary, Long project, Long tutor, String closedAt) {
-            return jdbc.update(INSERT.formatted(closedAt), id, beneficiary, project, tutor);
+            return insert(id, beneficiary, project, tutor, closedAt, "NULL".equals(closedAt) ? null : "CONCLUDED");
+        }
+
+        private int insert(long id, Long beneficiary, Long project, Long tutor, String closedAt, String outcome) {
+            return jdbc.update(INSERT.formatted(closedAt), id, beneficiary, project, tutor, outcome);
         }
 
         @Test
@@ -2070,6 +2075,27 @@ class DomainConstraintsIT {
             Graph g = fixtures.graph();
             assertViolates("fk_tutoring_tutor", () -> insert(915606978083600108L, g.beneficiary().getId(),
                     g.project().getId(), -1L, "NULL"));
+        }
+
+        @Test
+        void esitoSconosciuto() {
+            Graph g = fixtures.graph();
+            assertViolates("ck_tutoring_outcome", () -> insert(915606978083600109L, g.beneficiary().getId(),
+                    g.project().getId(), g.tutor().getId(), "now() + interval '1 minute'", "RINUNCIA"));
+        }
+
+        @Test
+        void chiusoSenzaEsito() {
+            Graph g = fixtures.graph();
+            assertViolates("ck_tutoring_closed_outcome", () -> insert(915606978083600110L, g.beneficiary().getId(),
+                    g.project().getId(), g.tutor().getId(), "now() + interval '1 minute'", null));
+        }
+
+        @Test
+        void esitoSenzaChiusura() {
+            Graph g = fixtures.graph();
+            assertViolates("ck_tutoring_closed_outcome", () -> insert(915606978083600111L, g.beneficiary().getId(),
+                    g.project().getId(), g.tutor().getId(), "NULL", "CONCLUDED"));
         }
     }
 

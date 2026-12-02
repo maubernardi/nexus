@@ -45,7 +45,7 @@ const mario: Beneficiary = {
   editable: true,
   careAgencyLocked: false,
   caseManagerRequired: false,
-  tutoring: { startProjects: [], startable: false },
+  tutoring: { startProjects: [], startable: false, closable: false },
 };
 
 const renderPage = (initialPath: InitialEntry = '/beneficiari/B1') =>
@@ -75,6 +75,7 @@ describe('<BeneficiaryPage>', () => {
         open: { projectName: 'GOL', tutorName: 'Tutor Uno', startedAt: '2026-12-02T10:00:00Z', mine: true },
         startProjects: [{ id: 'P1', code: 'GOL', name: 'GOL' }],
         startable: false,
+        closable: false,
       },
     });
     renderPage({ pathname: '/beneficiari/B1', state: { tutoringStarted: true } });
