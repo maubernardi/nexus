@@ -48,7 +48,7 @@ class DemoCleanupIT {
     private static final List<String> REMOVED = List.of("ticket", "board_post", "ticket_status_history",
             "ticket_company_blacklist", "removed_company_exclusion", "beneficiary", "beneficiary_language", "app_user", "user_project", "company",
             "company_contact", "company_note", "company_audit_event", "job_slot", "contact_request",
-            "contact_request_attempt", "tutoring");
+            "contact_request_attempt", "tutoring", "tutoring_meeting");
 
     /** Configurazione e cataloghi, che restano come sono. */
     private static final List<String> KEPT = List.of("project", "job_category", "zone", "competence_site",

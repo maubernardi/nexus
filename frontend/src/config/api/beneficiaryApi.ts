@@ -90,7 +90,14 @@ export type BeneficiarySummary = {
  * Tutoraggio aperto o segnalazione aperta di un beneficiario, come li vede l'utente (US-1403, Q15): nome del Tutor e
  * data solo a chi è dello stesso progetto; agli altri solo il progetto. «mine»: il Tutor è l’utente.
  */
-export type TutoringNotice = { projectName: string; tutorName?: string; startedAt?: string; mine: boolean };
+export type TutoringNotice = {
+  projectName: string;
+  tutorName?: string;
+  startedAt?: string;
+  mine: boolean;
+  /** Il tutoraggio aperto, solo a chi ne vede il diario degli incontri (US-1404). */
+  id?: string;
+};
 
 /**
  * Tutoraggio nella scheda (US-1403): «open» il tutoraggio aperto, «openTicket» la segnalazione aperta di un altro

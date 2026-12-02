@@ -2273,6 +2273,17 @@ Criteri di accettazione:
 - Il Call Center non vede gli incontri (PO, 30/11).
 - In «I miei tutoraggi» (US-1408) la data dell'ultimo incontro e il numero di incontri: US-1408 viene prima del diario
   (planning dello Sprint 23).
+- Fatto il 02/12:
+  - migrazione V65, tabella `tutoring_meeting` con `ck_tutoring_meeting_notes` (note scritte, al più 4000 caratteri);
+  - data, tipologia e note obbligatorie; la data non futura in ora italiana, anche prima dell'avvio (per «Pregresso» e
+    gli incontri già fatti); le tipologie sono quelle attive del progetto più «Pregresso», in fondo; una tipologia
+    disattivata dopo resta all'incontro che la usa;
+  - il diario è nella sezione «Tutoraggio» della scheda, dal più recente; il Coordinatore legge le note ma non scrive;
+    l'ADMIN, come il Call Center, non vede il diario;
+  - nell'audit del beneficiario `MEETING_ADDED` e `MEETING_CORRECTED`, delle note solo che sono cambiate;
+  - un incontro registrato o corretto conta per i 10 anni della conservazione e toglie il segno «Da anonimizzare»;
+    l'anonimizzazione cancella le note degli incontri, data e tipologia restano;
+  - in «I miei tutoraggi» le colonne «Ultimo incontro» e «Incontri».
 
 Dipendenze: US-1402, US-1403
 

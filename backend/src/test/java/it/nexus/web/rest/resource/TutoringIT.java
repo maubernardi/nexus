@@ -49,6 +49,7 @@ import it.nexus.support.TestFiscalCodes;
 import it.nexus.support.WorkflowScenarios;
 import it.nexus.support.WorkflowScenarios.Actors;
 import it.nexus.support.WorkflowScenarios.Place;
+import jakarta.persistence.EntityManager;
 
 /**
  * Avvio del tutoraggio (US-1403): dalla scheda o con il codice fiscale esatto, un solo tutoraggio aperto, nessun avvio
@@ -73,6 +74,7 @@ class TutoringIT {
     @Autowired TutoringRepository tutorings;
     @Autowired AuditEventRepository audit;
     @Autowired JdbcTemplate jdbc;
+    @Autowired EntityManager entityManager;
 
     private Actors actors;
     private Place place;
@@ -342,10 +344,14 @@ class TutoringIT {
     void lAvvioContaComeAttivita_eTogliIlSegno() throws Exception {
         Beneficiary b = beneficiaryOf(actors.tutor1());
         jdbc.update("UPDATE beneficiary SET anonymization_due_since = now() WHERE id = ?", b.getId());
+        // il segno scritto con SQL deve arrivare al servizio: niente entità già in memoria
+        entityManager.clear();
 
         start("tutor1", b, gol).andExpect(status().isCreated());
 
-        assertThat(beneficiaries.findById(b.getId()).orElseThrow().getRetention()).isNull();
+        entityManager.flush();
+        assertThat(jdbc.queryForObject("SELECT anonymization_due_since IS NULL FROM beneficiary WHERE id = ?",
+                Boolean.class, b.getId())).isTrue();
     }
 
     @Test

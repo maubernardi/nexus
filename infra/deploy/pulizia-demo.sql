@@ -27,8 +27,8 @@ ALTER TABLE removed_company_exclusion DISABLE TRIGGER USER;
 TRUNCATE contact_request_attempt, contact_request, closure_report, internship_training_project, internship_extension, internship_schedule_day,
     internship_suspension, internship_company_tutor, internship, notification, ticket_status_history,
     ticket_company_blacklist, removed_company_exclusion, company_audit_event, board_post, ticket, job_slot, company_contact, company_note,
-    company_legal_representative, company_ateco_code, legacy_call, company, tutoring, beneficiary_language, beneficiary,
-    email_change_request, user_project, app_user;
+    company_legal_representative, company_ateco_code, legacy_call, company, tutoring_meeting, tutoring,
+    beneficiary_language, beneficiary, email_change_request, user_project, app_user;
 
 -- curriculum dei beneficiari: i file che nessun modello dei documenti usa (il contenuto se ne va in cascata)
 DELETE FROM stored_file f WHERE NOT EXISTS (SELECT 1 FROM document_template t WHERE t.file_id = f.id);
@@ -55,7 +55,8 @@ DECLARE
 BEGIN
     FOREACH t IN ARRAY ARRAY['ticket', 'board_post', 'internship', 'closure_report', 'notification', 'beneficiary',
             'app_user', 'company', 'job_slot', 'company_contact', 'company_note', 'company_audit_event',
-            'contact_request', 'contact_request_attempt', 'removed_company_exclusion', 'tutoring'] LOOP
+            'contact_request', 'contact_request_attempt', 'removed_company_exclusion', 'tutoring',
+            'tutoring_meeting'] LOOP
         EXECUTE format('SELECT count(*) FROM nexus.%I', t) INTO n;
         IF n <> 0 THEN
             RAISE EXCEPTION 'pulizia incompleta: % righe in %', n, t;

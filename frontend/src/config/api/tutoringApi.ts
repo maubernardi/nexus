@@ -22,6 +22,9 @@ export type TutoringItem = {
   tutorName: string;
   startedAt: string;
   mine: boolean;
+  /** Data ISO dell'ultimo incontro (US-1404); assente senza incontri. */
+  lastMeetingDate?: string;
+  meetingCount: number;
 };
 
 /** Una pagina di «I miei tutoraggi», «page» da 0; «projects»: i progetti per il filtro. */
@@ -39,4 +42,45 @@ export const fetchTutorings = async (params: TutoringSearch): Promise<TutoringPa
   const { data } = await axiosInstance.get<TutoringPage>(ENDPOINTS.tutorings, { params });
   // l'API omette i campi vuoti
   return { ...data, tutorings: data.tutorings ?? [], projects: data.projects ?? [] };
+};
+
+/** Un incontro del diario (US-1404); «notes» solo al Tutor del tutoraggio e al Coordinatore del progetto. */
+export type Meeting = { id: string; date: string; type: ReferenceItem; notes?: string };
+
+/**
+ * Diario degli incontri come lo vede l'utente (US-1404): «editable» per il Tutor del tutoraggio aperto, con le
+ * tipologie che può scegliere; «notesVisible» per lui e per il Coordinatore.
+ */
+export type TutoringDiary = {
+  tutoringId: string;
+  tutorName: string;
+  notesVisible: boolean;
+  editable: boolean;
+  meetings: Meeting[];
+  types: ReferenceItem[];
+};
+
+/** Incontro nuovo o corretto: data ISO, tipologia, note. */
+export type MeetingForm = { date: string; meetingTypeId: string; notes: string };
+
+const meetingsUrl = (tutoringId: string): string => `${ENDPOINTS.tutorings}/${tutoringId}/meetings`;
+
+export const fetchTutoringDiary = async (tutoringId: string): Promise<TutoringDiary> => {
+  const { data } = await axiosInstance.get<TutoringDiary>(meetingsUrl(tutoringId));
+  // l'API omette i campi vuoti
+  return { ...data, meetings: data.meetings ?? [], types: data.types ?? [] };
+};
+
+export const addMeeting = async (tutoringId: string, form: MeetingForm): Promise<Meeting> => {
+  const { data } = await axiosInstance.post<Meeting>(meetingsUrl(tutoringId), form);
+  return data;
+};
+
+export const correctMeeting = async (
+  tutoringId: string,
+  meetingId: string,
+  form: MeetingForm,
+): Promise<Meeting> => {
+  const { data } = await axiosInstance.put<Meeting>(`${meetingsUrl(tutoringId)}/${meetingId}`, form);
+  return data;
 };

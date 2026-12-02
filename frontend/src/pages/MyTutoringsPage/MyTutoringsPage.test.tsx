@@ -34,6 +34,7 @@ const item = (overrides: Partial<TutoringItem> = {}): TutoringItem => ({
   tutorName: 'Mario Rossi',
   startedAt: '2026-12-02T10:00:00Z',
   mine: true,
+  meetingCount: 0,
   ...overrides,
 });
 
@@ -70,7 +71,17 @@ describe('<MyTutoringsPage> (US-1408)', () => {
 
   it('i miei tutoraggi aperti: beneficiario, progetto e avvio; il nome apre la scheda', async () => {
     vi.mocked(fetchTutorings).mockResolvedValue(
-      pageOf([item(), item({ id: 'TU2', beneficiaryId: 'B2', firstName: 'Carlo', lastName: 'Conti' })]),
+      pageOf([
+        item(),
+        item({
+          id: 'TU2',
+          beneficiaryId: 'B2',
+          firstName: 'Carlo',
+          lastName: 'Conti',
+          lastMeetingDate: '2026-12-01',
+          meetingCount: 3,
+        }),
+      ]),
     );
     const user = userEvent.setup();
     renderPage();
@@ -80,8 +91,10 @@ describe('<MyTutoringsPage> (US-1408)', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Beneficiario', 'Progetto', 'Avviato il']);
-    expect(within(table).getAllByRole('row')[1]).toHaveTextContent('Bianchi AnnaGOL2 dicembre 2026');
+    ).toEqual(['Beneficiario', 'Progetto', 'Avviato il', 'Ultimo incontro', 'Incontri']);
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent('Bianchi AnnaGOL2 dicembre 2026Nessuno0');
+    // ultimo incontro e numero di incontri dal diario (US-1404)
+    expect(within(table).getAllByRole('row')[2]).toHaveTextContent('1 dicembre 20263');
     expect(screen.getByRole('status')).toHaveTextContent('2 tutoraggi aperti');
     expect(
       screen.getByText('I tutoraggi aperti che segui. Apri il nome per la scheda del beneficiario.'),
@@ -113,7 +126,7 @@ describe('<MyTutoringsPage> (US-1408)', () => {
         within(table)
           .getAllByRole('columnheader')
           .map((h) => h.textContent),
-      ).toEqual(['Beneficiario', 'Progetto', 'Tutor', 'Avviato il']),
+      ).toEqual(['Beneficiario', 'Progetto', 'Tutor', 'Avviato il', 'Ultimo incontro', 'Incontri']),
     );
     expect(within(table).getAllByRole('row')[2]).toHaveTextContent('Lucia Verdi');
   });

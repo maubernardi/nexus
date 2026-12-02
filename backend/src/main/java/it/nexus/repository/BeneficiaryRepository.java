@@ -18,9 +18,9 @@ import it.nexus.domain.Beneficiary;
 public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> {
 
     /**
-     * Ultima attività di un beneficiario (US-1314): le sue segnalazioni, le schede dei tirocini e l'avvio dei tutoraggi
-     * (US-1403); senza né segnalazioni né tutoraggi, la registrazione. La modifica della scheda del beneficiario non
-     * conta. Gli incontri del diario si aggiungeranno con US-1404. {@code GREATEST} ignora i {@code NULL} delle
+     * Ultima attività di un beneficiario (US-1314): le sue segnalazioni, le schede dei tirocini, l'avvio dei tutoraggi
+     * (US-1403) e gli incontri del diario, registrati o corretti (US-1404); senza né segnalazioni né tutoraggi, la
+     * registrazione. La modifica della scheda del beneficiario non conta. {@code GREATEST} ignora i {@code NULL} delle
      * sottoquery senza righe.
      */
     String LAST_ACTIVITY = """
@@ -28,7 +28,9 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> 
                 (SELECT max(t.updated_at) FROM ticket t WHERE t.beneficiary_id = b.id),
                 (SELECT max(i.updated_at) FROM internship i JOIN ticket t ON t.id = i.ticket_id
                  WHERE t.beneficiary_id = b.id),
-                (SELECT max(tu.started_at) FROM tutoring tu WHERE tu.beneficiary_id = b.id))
+                (SELECT max(tu.started_at) FROM tutoring tu WHERE tu.beneficiary_id = b.id),
+                (SELECT max(m.updated_at) FROM tutoring_meeting m JOIN tutoring tu ON tu.id = m.tutoring_id
+                 WHERE tu.beneficiary_id = b.id))
             """;
 
     @EntityGraph(attributePaths = "residenceZone")

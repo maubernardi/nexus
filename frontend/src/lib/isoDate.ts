@@ -21,3 +21,8 @@ export const dayBefore = (iso: string): string => {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 };
+
+const longDate = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' });
+
+/** Data ISO → «2 dicembre 2026», senza spostamenti di fuso. */
+export const formatIsoDateLong = (iso: string): string => longDate.format(new Date(`${iso}T00:00:00Z`));

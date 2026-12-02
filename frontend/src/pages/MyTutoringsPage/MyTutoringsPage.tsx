@@ -9,6 +9,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { COMPANY_PAGE_SIZES, DEFAULT_COMPANY_PAGE_SIZE } from '@/config/api/companyApi';
 import { useCurrentUser } from '@/config/hooks/useCurrentUser';
 import { useTutorings } from '@/config/hooks/useTutoring';
+import { formatIsoDateLong } from '@/lib/isoDate';
 import { parsePage, parsePageSize } from '@/lib/pageParams';
 import { Pagination } from '@/molecules/Pagination/Pagination';
 
@@ -25,7 +26,7 @@ type Filters = { q: string; project: string };
 
 /**
  * «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor e, per il Coordinatore, quelli dei Tutor dei progetti che
- * coordina, con la colonna del Tutor. Ricerca per nome e cognome, filtro per progetto e pagine stanno nell'indirizzo,
+ * coordina, con la colonna del Tutor; ultimo incontro e numero di incontri dal diario (US-1404). Ricerca per nome e cognome, filtro per progetto e pagine stanno nell'indirizzo,
  * come nelle aziende (US-513); dal nome si apre la scheda del beneficiario.
  */
 export const MyTutoringsPage = () => {
@@ -211,6 +212,12 @@ export const MyTutoringsPage = () => {
                     <th scope="col" className={th}>
                       {t('myTutorings.startedAt')}
                     </th>
+                    <th scope="col" className={th}>
+                      {t('myTutorings.lastMeeting')}
+                    </th>
+                    <th scope="col" className={th}>
+                      {t('myTutorings.meetingCount')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -227,6 +234,12 @@ export const MyTutoringsPage = () => {
                       <td className={td}>{tu.projectName}</td>
                       {coordinator && <td className={td}>{tu.tutorName}</td>}
                       <td className={td}>{dateFormat.format(new Date(tu.startedAt))}</td>
+                      <td className={td}>
+                        {tu.lastMeetingDate
+                          ? formatIsoDateLong(tu.lastMeetingDate)
+                          : t('myTutorings.noMeeting')}
+                      </td>
+                      <td className={td}>{tu.meetingCount}</td>
                     </tr>
                   ))}
                 </tbody>

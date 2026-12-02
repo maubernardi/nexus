@@ -190,6 +190,26 @@ class BeneficiaryRetentionIT {
     }
 
     @Test
+    void unIncontroDelDiario_contaComeAttivita() {
+        // registrato e in tutoraggio da più di 10 anni, ma con un incontro registrato un anno fa (US-1404)
+        Beneficiary followed = scenarios.beneficiary(actors.tutor1(), place);
+        beneficiaries.flush();
+        age("beneficiary", followed.getId(), OLD);
+        java.sql.Timestamp old = java.sql.Timestamp.from(OLD);
+        java.sql.Timestamp oneYearAgo = java.sql.Timestamp.from(Instant.now().minus(366, ChronoUnit.DAYS));
+        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, created_at,"
+                + " created_by, updated_at, updated_by) VALUES (915606978083600301, ?, ?, ?, ?, ?, 'test', ?, 'test')",
+                followed.getId(), gol.getId(), actors.tutor1().getId(), old, old, old);
+        jdbc.update("INSERT INTO tutoring_meeting (id, tutoring_id, meeting_date, meeting_type_id, notes, created_at,"
+                + " created_by, updated_at, updated_by) VALUES (915606978083600302, 915606978083600301, current_date"
+                + " - 366, 893700000000000541, 'Colloquio', ?, 'test', ?, 'test')", oneYearAgo, oneYearAgo);
+
+        assertThat(retention.review(Instant.now())).isZero();
+
+        assertThat(reload(followed).getRetention()).isNull();
+    }
+
+    @Test
     void periodoAllungato_ilSegnoSiToglie() {
         // segnato con i 2 anni di prima, l'ultima segnalazione si è mossa 3 anni fa
         Beneficiary old = inactive();
@@ -247,6 +267,15 @@ class BeneficiaryRetentionIT {
     void ilTutorAnonimizza_restanoLeIniziali_eLaSchedaDelTirocinioSiSvuota() throws Exception {
         Beneficiary old = inactive();
         retention.review(Instant.now());
+        // un tutoraggio di più di 10 anni fa con un incontro del diario (US-1404)
+        java.sql.Timestamp longAgo = java.sql.Timestamp.from(OLD);
+        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, closed_at,"
+                + " created_at, created_by, updated_at, updated_by)"
+                + " VALUES (915606978083600311, ?, ?, ?, ?, ?, ?, 'test', ?, 'test')",
+                old.getId(), gol.getId(), actors.tutor1().getId(), longAgo, longAgo, longAgo, longAgo);
+        jdbc.update("INSERT INTO tutoring_meeting (id, tutoring_id, meeting_date, meeting_type_id, notes, created_at,"
+                + " created_by, updated_at, updated_by) VALUES (915606978083600312, 915606978083600311, current_date"
+                + " - 4000, 893700000000000541, 'Disponibile la mattina', ?, 'test', ?, 'test')", longAgo, longAgo);
 
         mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor1"))
                 .andExpect(jsonPath("$[?(@.id == '" + id(old) + "')].retention", contains("TO_ANONYMIZE")));
@@ -269,6 +298,9 @@ class BeneficiaryRetentionIT {
         assertThat(internship.getResidenceStreet()).isNull();
         assertThat(internship.getResidenceStreetNumber()).isNull();
         assertThat(internship.getNotes()).isNull();
+        // le note degli incontri si cancellano; data e tipologia restano
+        assertThat(jdbc.queryForObject("SELECT notes FROM tutoring_meeting WHERE id = 915606978083600312",
+                String.class)).isEqualTo("Note cancellate con l'anonimizzazione.");
         assertThat(actions(old)).containsExactly("ANONYMIZATION_DUE", "ANONYMIZE");
         // nell'audit nessun valore personale
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY, old.getId())

@@ -7,6 +7,7 @@ import type { BeneficiaryTutoring, TutoringNotice } from '@/config/api/beneficia
 import { apiError } from '@/config/api/errors';
 import type { TutoringStarted } from '@/config/api/tutoringApi';
 import { useStartTutoring } from '@/config/hooks/useTutoring';
+import { TutoringDiary } from '@/organisms/TutoringDiary/TutoringDiary';
 
 const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' });
 
@@ -22,6 +23,8 @@ type BeneficiaryTutoringSectionProps = {
   headingLevel?: 2 | 3;
   /** Dopo l'avvio; senza, l'esito si annuncia nella sezione. */
   onStarted?: (started: TutoringStarted) => void;
+  /** Il diario degli incontri del tutoraggio aperto, a chi lo vede (US-1404); non nel risultato della ricerca. */
+  diary?: boolean;
 };
 
 /**
@@ -57,6 +60,7 @@ export const BeneficiaryTutoringSection = ({
   tutoring,
   headingLevel = 2,
   onStarted,
+  diary = true,
 }: BeneficiaryTutoringSectionProps) => {
   const { t } = useTranslation();
   const headingId = useId();
@@ -94,6 +98,9 @@ export const BeneficiaryTutoringSection = ({
         </p>
       )}
       <p>{status}</p>
+      {diary && tutoring.open?.id && (
+        <TutoringDiary tutoringId={tutoring.open.id} headingLevel={headingLevel === 2 ? 3 : 4} />
+      )}
       {tutoring.startable && fiscalCode && (
         <>
           <Button
