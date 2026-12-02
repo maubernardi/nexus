@@ -1539,6 +1539,7 @@ export const it = {
       newTicket: 'Nuova segnalazione',
       beneficiaries: 'I miei beneficiari',
       newBeneficiary: 'Nuovo beneficiario',
+      tutorings: 'I miei tutoraggi',
       board: 'Bacheca',
       companies: 'Aziende',
       myContactRequests: 'Le mie richieste di contatto',
@@ -2053,6 +2054,28 @@ export const it = {
     error: 'Il tutoraggio non è partito: riprova.',
   },
   /** Ricerca per codice fiscale esatto in «I miei beneficiari» (US-1403). */
+  /** «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor e, per il Coordinatore, dei suoi progetti. */
+  myTutorings: {
+    search: 'Cerca per nome e cognome',
+    searchSubmit: 'Cerca',
+    projectFilter: 'Progetto',
+    allProjects: 'Tutti i progetti',
+    resetFilters: 'Azzera i filtri',
+    caption: 'Tutoraggi aperti, in ordine di cognome',
+    beneficiary: 'Beneficiario',
+    project: 'Progetto',
+    tutor: 'Tutor',
+    startedAt: 'Avviato il',
+    count_one: '1 tutoraggio aperto',
+    count_other: '{{total}} tutoraggi aperti',
+    /** Più di una pagina: quanti sono in tutto e quali si vedono. */
+    countRange: '{{total}} tutoraggi aperti: dal {{from}} al {{to}}',
+    empty: 'Nessun tutoraggio aperto.',
+    emptyFiltered: 'Nessun tutoraggio corrisponde alla ricerca.',
+    pageSize: 'Tutoraggi per pagina',
+    pages: 'Pagine dei tutoraggi',
+    loadError: 'Impossibile caricare i tutoraggi. Controlla la connessione e riprova.',
+  },
   fiscalCodeLookup: {
     heading: 'Trova con il codice fiscale',
     intro:
@@ -2679,6 +2702,13 @@ export const it = {
     },
     beneficiary: {
       title: 'Beneficiario',
+    },
+    myTutorings: {
+      title: 'I miei tutoraggi',
+      heading: 'I miei tutoraggi',
+      intro: 'I tutoraggi aperti che segui. Apri il nome per la scheda del beneficiario.',
+      introCoordinator:
+        'I tutoraggi aperti che segui e quelli dei Tutor dei progetti che coordini. Apri il nome per la scheda del beneficiario.',
     },
     beneficiaryEdit: {
       title: 'Modifica beneficiario',

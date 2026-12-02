@@ -2271,6 +2271,8 @@ Criteri di accettazione:
 - Gli altri Tutor dello stesso progetto vedono **date, tipologie e il nome del Tutor**, senza note: tra colleghi deve
   essere possibile sentirsi (Q20, PO 30/11).
 - Il Call Center non vede gli incontri (PO, 30/11).
+- In «I miei tutoraggi» (US-1408) la data dell'ultimo incontro e il numero di incontri: US-1408 viene prima del diario
+  (planning dello Sprint 23).
 
 Dipendenze: US-1402, US-1403
 
@@ -2337,6 +2339,15 @@ Criteri di accettazione:
 - Il **Coordinatore** vede anche quelli dei Tutor del suo progetto.
 - Ricerca per nome e cognome, filtro per progetto; a pagine come le aziende (US-513).
 - Collegato alla Home (US-1315).
+- Fatto il 02/12:
+  - la pagina `/tutoraggi`, in ordine di cognome; dal nome si apre la scheda del beneficiario; il Coordinatore ha in più
+    la colonna «Tutor»;
+  - la ricerca trova le parole del nome e del cognome in qualsiasi ordine, senza badare a maiuscole e accenti; il
+    filtro per progetto compare con più di un progetto;
+  - nella Home il pulsante grande «I miei tutoraggi», prima di «Bacheca», per il Tutor con un progetto con il
+    tutoraggio o con un tutoraggio aperto; nel menu no, perché con sei voci il menu del Tutor non sta più in riga;
+  - ultimo incontro e numero di incontri arrivano con il diario (US-1404);
+  - nuovo `GET /tutorings` e `tutoring` in `/me`, nessuna migrazione.
 
 Dipendenze: US-1403
 

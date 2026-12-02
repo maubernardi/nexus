@@ -1,0 +1,187 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { fetchTutorings, type TutoringItem, type TutoringPage } from '@/config/api/tutoringApi';
+import { fetchCurrentUser } from '@/config/api/userApi';
+import type { CurrentUser } from '@/config/auth/types';
+import { MyTutoringsPage } from '@/pages/MyTutoringsPage/MyTutoringsPage';
+import { expectNoAxeViolations } from '@/tests/axe';
+import { renderRoutes } from '@/tests/renderWithProviders';
+
+vi.mock('@/config/api/tutoringApi', () => ({ fetchTutorings: vi.fn() }));
+vi.mock('@/config/api/userApi', () => ({ fetchCurrentUser: vi.fn() }));
+
+const GOL = { id: 'P1', code: 'GOL', name: 'GOL' };
+const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS' };
+
+const tutor = (coordinator = false): CurrentUser => ({
+  id: 'U1',
+  username: 'tutor1',
+  firstName: 'Mario',
+  lastName: 'Rossi',
+  roles: ['TUTOR'],
+  coordinator,
+  tutoring: true,
+});
+
+const item = (overrides: Partial<TutoringItem> = {}): TutoringItem => ({
+  id: 'TU1',
+  beneficiaryId: 'B1',
+  firstName: 'Anna',
+  lastName: 'Bianchi',
+  projectName: 'GOL',
+  tutorName: 'Mario Rossi',
+  startedAt: '2026-12-02T10:00:00Z',
+  mine: true,
+  ...overrides,
+});
+
+const pageOf = (tutorings: TutoringItem[], overrides: Partial<TutoringPage> = {}): TutoringPage => ({
+  tutorings,
+  total: tutorings.length,
+  page: 0,
+  size: 25,
+  projects: [GOL],
+  ...overrides,
+});
+
+const renderPage = (path = '/tutoraggi') =>
+  renderRoutes({
+    routes: [
+      {
+        path: '/tutoraggi',
+        element: (
+          <main>
+            <MyTutoringsPage />
+          </main>
+        ),
+      },
+      { path: '/beneficiari/:id', element: <p>Scheda del beneficiario</p> },
+    ],
+    initialPath: path,
+  });
+
+describe('<MyTutoringsPage> (US-1408)', () => {
+  beforeEach(() => {
+    vi.mocked(fetchTutorings).mockReset();
+    vi.mocked(fetchCurrentUser).mockResolvedValue(tutor());
+  });
+
+  it('i miei tutoraggi aperti: beneficiario, progetto e avvio; il nome apre la scheda', async () => {
+    vi.mocked(fetchTutorings).mockResolvedValue(
+      pageOf([item(), item({ id: 'TU2', beneficiaryId: 'B2', firstName: 'Carlo', lastName: 'Conti' })]),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const table = await screen.findByRole('table', { name: 'Tutoraggi aperti, in ordine di cognome' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Beneficiario', 'Progetto', 'Avviato il']);
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent('Bianchi AnnaGOL2 dicembre 2026');
+    expect(screen.getByRole('status')).toHaveTextContent('2 tutoraggi aperti');
+    expect(
+      screen.getByText('I tutoraggi aperti che segui. Apri il nome per la scheda del beneficiario.'),
+    ).toBeInTheDocument();
+    // un solo progetto: niente filtro
+    expect(screen.queryByRole('combobox', { name: 'Progetto' })).not.toBeInTheDocument();
+    expect(fetchTutorings).toHaveBeenCalledWith({ page: 0, size: 25 });
+    await expectNoAxeViolations();
+
+    await user.click(screen.getByRole('link', { name: 'Bianchi Anna' }));
+    expect(await screen.findByText('Scheda del beneficiario')).toBeInTheDocument();
+  });
+
+  it('il Coordinatore vede anche il Tutor di ogni tutoraggio', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue(tutor(true));
+    vi.mocked(fetchTutorings).mockResolvedValue(
+      pageOf([item(), item({ id: 'TU2', lastName: 'Conti', tutorName: 'Lucia Verdi', mine: false })]),
+    );
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        'I tutoraggi aperti che segui e quelli dei Tutor dei progetti che coordini. Apri il nome per la scheda del beneficiario.',
+      ),
+    ).toBeInTheDocument();
+    const table = await screen.findByRole('table');
+    await waitFor(() =>
+      expect(
+        within(table)
+          .getAllByRole('columnheader')
+          .map((h) => h.textContent),
+      ).toEqual(['Beneficiario', 'Progetto', 'Tutor', 'Avviato il']),
+    );
+    expect(within(table).getAllByRole('row')[2]).toHaveTextContent('Lucia Verdi');
+  });
+
+  it('ricerca per nome e cognome e filtro per progetto, nell’indirizzo', async () => {
+    vi.mocked(fetchTutorings).mockResolvedValue(pageOf([item()], { projects: [GOL, POLIS] }));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(
+      await screen.findByRole('searchbox', { name: 'Cerca per nome e cognome' }),
+      'anna bianchi',
+    );
+    await user.click(screen.getByRole('button', { name: 'Cerca' }));
+    await waitFor(() =>
+      expect(fetchTutorings).toHaveBeenLastCalledWith({ search: 'anna bianchi', page: 0, size: 25 }),
+    );
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Progetto' }), 'POLIS');
+    await waitFor(() =>
+      expect(fetchTutorings).toHaveBeenLastCalledWith({
+        search: 'anna bianchi',
+        projectId: 'P2',
+        page: 0,
+        size: 25,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Azzera i filtri' }));
+    await waitFor(() => expect(fetchTutorings).toHaveBeenLastCalledWith({ page: 0, size: 25 }));
+    await expectNoAxeViolations();
+  });
+
+  it('nessun tutoraggio aperto, o nessuno con la ricerca', async () => {
+    vi.mocked(fetchTutorings).mockResolvedValue(pageOf([], { projects: [] }));
+    const { unmount } = renderPage();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Nessun tutoraggio aperto.'));
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    unmount();
+
+    renderPage('/tutoraggi?q=zeta');
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Nessun tutoraggio corrisponde alla ricerca.'),
+    );
+  });
+
+  it('a pagine come le aziende', async () => {
+    const many = Array.from({ length: 10 }, (_, i) =>
+      item({ id: `TU${i}`, beneficiaryId: `B${i}`, lastName: `Cognome${i}` }),
+    );
+    vi.mocked(fetchTutorings).mockResolvedValue(pageOf(many, { total: 12, size: 10 }));
+    const user = userEvent.setup();
+    renderPage('/tutoraggi?perPagina=10');
+
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('12 tutoraggi aperti: dal 1 al 10'),
+    );
+    const pages = screen.getByRole('navigation', { name: 'Pagine dei tutoraggi' });
+    await user.click(within(pages).getByRole('button', { name: /successiva/i }));
+    await waitFor(() => expect(fetchTutorings).toHaveBeenLastCalledWith({ page: 1, size: 10 }));
+  });
+
+  it('errore di caricamento con «Riprova»', async () => {
+    vi.mocked(fetchTutorings).mockRejectedValue(new Error('rete'));
+    renderPage();
+    expect(await screen.findByRole('alert', {}, { timeout: 3000 })).toHaveTextContent(
+      'Impossibile caricare i tutoraggi.',
+    );
+    expect(screen.getByRole('button', { name: 'Riprova' })).toBeInTheDocument();
+  });
+});

@@ -4,7 +4,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import it.nexus.domain.Tutoring;
@@ -23,4 +26,18 @@ public interface TutoringRepository extends JpaRepository<Tutoring, Long> {
 
     /** Il beneficiario ha tutoraggi nei progetti indicati: dentro il progetto le informazioni sono condivise (Q11). */
     boolean existsByBeneficiaryIdAndProjectIdIn(Long beneficiaryId, Collection<Long> projectIds);
+
+    /**
+     * Tutoraggi aperti del Tutor e quelli dei progetti che coordina (US-1408), con beneficiario, progetto e Tutor.
+     * {@code projectIds} mai vuoto: senza progetti coordinati, un id che non esiste.
+     */
+    @EntityGraph(attributePaths = {"beneficiary", "project", "tutor"})
+    @Query("""
+            select t from Tutoring t
+            where t.closedAt is null and (t.tutor.id = :tutorId or t.project.id in :projectIds)
+            """)
+    List<Tutoring> findOpenVisibleTo(@Param("tutorId") Long tutorId, @Param("projectIds") Collection<Long> projectIds);
+
+    /** Il Tutor (per identificativo di Keycloak) ha almeno un tutoraggio aperto: vede «I miei tutoraggi» (US-1408). */
+    boolean existsByTutorExternalIdAndClosedAtIsNull(String externalId);
 }

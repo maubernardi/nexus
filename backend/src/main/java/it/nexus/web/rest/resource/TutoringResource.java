@@ -4,13 +4,16 @@ import java.net.URI;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
 import it.nexus.domain.dto.TutoringStartedDTO;
 import it.nexus.services.TutoringService;
@@ -25,6 +28,16 @@ import lombok.RequiredArgsConstructor;
 public class TutoringResource {
 
     private final TutoringService tutoringService;
+
+    @GetMapping
+    @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
+    @Operation(summary = "I miei tutoraggi aperti e, per il Coordinatore, quelli dei suoi progetti (US-1408)")
+    public ResponseEntity<TutoringPageDTO> mine(@RequestParam(required = false) String search,
+            @RequestParam(required = false) String projectId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "" + TutoringService.DEFAULT_PAGE_SIZE) int size) {
+        return ResponseEntity.ok(tutoringService.mine(search, projectId, page, size));
+    }
 
     @PostMapping
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")

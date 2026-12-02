@@ -20,6 +20,7 @@ import it.nexus.config.security.UserAuthenticationToken;
 import it.nexus.domain.dto.CurrentUserDTO;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.mapper.CurrentUserMapper;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.services.impl.CurrentUserServiceImpl;
 
@@ -31,6 +32,9 @@ class CurrentUserServiceTest {
 
     @Mock
     UserProjectRepository userProjectRepository;
+
+    @Mock
+    TutoringRepository tutoringRepository;
 
     @InjectMocks
     CurrentUserServiceImpl service;
@@ -44,11 +48,26 @@ class CurrentUserServiceTest {
     void getCurrentUser_returnsDto_whenAuthenticated() {
         AuthenticatedUser user = new AuthenticatedUser("id-1", "tutor1", "Tutor", "Uno", "t@x.it", Set.of(Role.TUTOR));
         SecurityContextHolder.getContext().setAuthentication(new UserAuthenticationToken(user, null));
-        CurrentUserDTO dto = new CurrentUserDTO("id-1", "tutor1", "Tutor", "Uno", "t@x.it", Set.of(Role.TUTOR), false);
+        CurrentUserDTO dto = new CurrentUserDTO("id-1", "tutor1", "Tutor", "Uno", "t@x.it", Set.of(Role.TUTOR), false,
+                false);
         when(mapper.toDto(user)).thenReturn(dto);
         when(userProjectRepository.existsByUserExternalIdAndCoordinatorTrue("id-1")).thenReturn(true);
+        when(userProjectRepository.hasTutoringProject("id-1")).thenReturn(false);
+        when(tutoringRepository.existsByTutorExternalIdAndClosedAtIsNull("id-1")).thenReturn(true);
 
-        assertThat(service.getCurrentUser()).isEqualTo(dto.withCoordinator(true));
+        assertThat(service.getCurrentUser()).isEqualTo(dto.withCoordinator(true).withTutoring(true));
+    }
+
+    @Test
+    void getCurrentUser_senzaRuoloTutor_nienteCoordinamentoNeTutoraggi() {
+        AuthenticatedUser user = new AuthenticatedUser("id-2", "operatore.cc", "Op", "Cc", "o@x.it",
+                Set.of(Role.CALL_CENTER));
+        SecurityContextHolder.getContext().setAuthentication(new UserAuthenticationToken(user, null));
+        CurrentUserDTO dto = new CurrentUserDTO("id-2", "operatore.cc", "Op", "Cc", "o@x.it", Set.of(Role.CALL_CENTER),
+                false, false);
+        when(mapper.toDto(user)).thenReturn(dto);
+
+        assertThat(service.getCurrentUser()).isEqualTo(dto);
     }
 
     @Test

@@ -1,8 +1,14 @@
 package it.nexus.services.impl;
 
+import java.text.Normalizer;
 import java.time.Clock;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,16 +18,22 @@ import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Project;
 import it.nexus.domain.Tutoring;
 import it.nexus.domain.audit.AuditChanges;
+import it.nexus.domain.dto.ReferenceItemDTO;
+import it.nexus.domain.dto.TutoringItemDTO;
+import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
 import it.nexus.domain.dto.TutoringStartedDTO;
 import it.nexus.domain.enumeration.AuditEntityType;
+import it.nexus.mapper.ReferenceMapper;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.BeneficiaryRepository;
 import it.nexus.repository.TutoringRepository;
+import it.nexus.repository.UserProjectRepository;
 import it.nexus.services.AuditService;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.TutoringRules;
 import it.nexus.services.TutoringService;
+import it.nexus.web.errors.BadRequestException;
 import it.nexus.web.errors.FieldValidationException;
 import it.nexus.web.errors.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -31,10 +43,15 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TutoringServiceImpl implements TutoringService {
 
+    /** Id che non è di nessun progetto: un filtro non valido, o nessun progetto coordinato. */
+    private static final long NO_MATCH = -1L;
+
     private final TutoringRepository tutoringRepository;
     private final BeneficiaryRepository beneficiaryRepository;
+    private final UserProjectRepository userProjectRepository;
     private final TutoringRules tutoringRules;
     private final CurrentAppUserService currentAppUserService;
+    private final ReferenceMapper referenceMapper;
     private final AuditService auditService;
     private final Clock clock;
 
@@ -57,6 +74,77 @@ public class TutoringServiceImpl implements TutoringService {
         auditService.record(AuditEntityType.BENEFICIARY, beneficiary.getId(), "TUTORING_STARTED",
                 AuditChanges.of().value("project", null, project.getCode()).value("tutoring", null, tutoringId), null);
         return new TutoringStartedDTO(tutoringId, TsidMapper.toExternal(beneficiary.getId()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TutoringPageDTO mine(String search, String projectId, int page, int size) {
+        if (page < 0) {
+            throw new BadRequestException("Pagina non valida: %d", page);
+        }
+        if (!PAGE_SIZES.contains(size)) {
+            throw new BadRequestException("Tutoraggi per pagina: uno tra %s", PAGE_SIZES);
+        }
+        AppUser me = currentAppUserService.getCurrentAppUser();
+        Set<Long> coordinated = userProjectRepository.findCoordinatedBy(me.getId()).stream()
+                .map(up -> up.getProject().getId())
+                .collect(Collectors.toSet());
+        List<Tutoring> visible = tutoringRepository.findOpenVisibleTo(me.getId(),
+                coordinated.isEmpty() ? Set.of(NO_MATCH) : coordinated);
+
+        List<ReferenceItemDTO> projects = visible.stream()
+                .map(Tutoring::getProject)
+                .distinct()
+                .sorted(Comparator.comparing((Project p) -> p.getName().toLowerCase(Locale.ROOT))
+                        .thenComparing(Project::getId))
+                .map(referenceMapper::toDto)
+                .toList();
+        Long project = projectFilter(projectId);
+        List<String> words = words(search);
+        List<Tutoring> matching = visible.stream()
+                .filter(t -> project == null || t.getProject().getId().equals(project))
+                .filter(t -> words.stream().allMatch(fold(fullName(t.getBeneficiary()))::contains))
+                .sorted(Comparator.comparing((Tutoring t) -> fold(t.getBeneficiary().getLastName()))
+                        .thenComparing(t -> fold(t.getBeneficiary().getFirstName()))
+                        .thenComparing(Tutoring::getId))
+                .toList();
+        List<TutoringItemDTO> items = matching.stream()
+                .skip((long) page * size)
+                .limit(size)
+                .map(t -> item(t, me))
+                .toList();
+        return new TutoringPageDTO(items, matching.size(), page, size, projects);
+    }
+
+    private static TutoringItemDTO item(Tutoring t, AppUser me) {
+        Beneficiary b = t.getBeneficiary();
+        AppUser tutor = t.getTutor();
+        return new TutoringItemDTO(TsidMapper.toExternal(t.getId()), TsidMapper.toExternal(b.getId()),
+                b.getFirstName(), b.getLastName(), t.getProject().getName(),
+                tutor.getFirstName() + " " + tutor.getLastName(), t.getStartedAt(), tutor.getId().equals(me.getId()));
+    }
+
+    /** Id interno del progetto del filtro: {@code null} senza filtro; un id non valido non è di nessun progetto. */
+    private static Long projectFilter(String projectId) {
+        if (projectId == null || projectId.isBlank()) {
+            return null;
+        }
+        Long id = TsidMapper.toInternal(projectId.strip());
+        return id == null ? NO_MATCH : id;
+    }
+
+    private static String fullName(Beneficiary b) {
+        return b.getFirstName() + " " + b.getLastName();
+    }
+
+    private static List<String> words(String search) {
+        return search == null ? List.of()
+                : Arrays.stream(fold(search).split("\\s+")).filter(w -> !w.isEmpty()).toList();
+    }
+
+    /** Minuscole e senza accenti, per la ricerca e l'ordine. */
+    private static String fold(String value) {
+        return Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
     }
 
     /** Progetto del Tutor con il tutoraggio acceso; altrimenti errore sul campo. */
