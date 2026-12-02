@@ -14,11 +14,12 @@ peerDependencyRules:
     eslint-plugin-jsx-a11y>eslint: '10'
 
 # Vulnerabilità nelle dipendenze indirette senza una versione del pacchetto padre che le corregga (EN-6): workbox-build
-# 7.4.1 (ultima) chiede glob ^11, vulnerabile fino alla 14.0.1. Forzate alle versioni corrette, verificate con la build
+# 7.4.1 (ultima) chiede glob ^11, vulnerabile fino alla 14.0.5. Forzate alle versioni corrette, verificate con la build
 # del service worker. ESLint 10.14 chiede minimatch ^10, vulnerabile: 11 forzato solo in ESLint (verificato con il lint);
 # forzato ovunque romperebbe un plugin che usa la vecchia interfaccia. Da togliere quando i pacchetti padre aggiornano.
+# 02/12: glob 14.0.7 (GHSA-qxr8-q827-836c) e minimatch 11.0.10 (GHSA-cf2h-pxjq-68xw, vulnerabile da 11.0.0 a 11.0.6).
 overrides:
-  workbox-build>glob: 14.0.4
-  eslint>minimatch: 11.0.5
-  '@eslint/config-array>minimatch': 11.0.5
-  '@typescript-eslint/typescript-estree>minimatch': 11.0.5
+  workbox-build>glob: 14.0.7
+  eslint>minimatch: 11.0.10
+  '@eslint/config-array>minimatch': 11.0.10
+  '@typescript-eslint/typescript-estree>minimatch': 11.0.10
