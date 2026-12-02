@@ -1,7 +1,7 @@
 # Sprint 22 — 2 – 4 dicembre 2026
 
 **Stato:** 🎉 concluso il 02/12: 22 punti su 22 (tutte e sei le storie), in produzione a `e6a3144` con V60 … V63;
-review da fare.
+[review](sprint-22-review.md) in attesa delle tue decisioni.
 **Planning:** 01/12, dalla [review dello Sprint 21](sprint-21-review.md) (§8, §9).
 
 ## Obiettivo
@@ -40,7 +40,7 @@ Le storie vengono dalla raccolta dello Sprint 20 (R5).
 
 ## Per il PO
 
-- [ ] Se non l'hai già fatto: aggiungerti il ruolo Operatore Call Center da «Accesso e ruoli».
+- [x] Il ruolo Operatore Call Center: lo gestisci tu (02/12), non lo segnalo più.
 - [x] Per US-1314: il motivo dei 10 anni (01/12): «cautelativo: occorre poter risalire all'indietro ai dati per un po'
   di tempo; per ora 10 anni, poi vediamo se ridurlo». Va nella documentazione della privacy con US-1314.
 - [x] Collaudo di ogni storia sul PC prima del merge.
