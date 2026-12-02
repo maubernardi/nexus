@@ -240,6 +240,7 @@ describe('<TicketPage>', () => {
       {
         at: '2026-10-01T09:00:00Z',
         authorName: 'Operatore Call Center',
+        authorRoles: ['CALL_CENTER'],
         action: 'TAKE_CHARGE',
         fromStatus: 'NUOVA',
         toStatus: 'IN_LAVORAZIONE',
@@ -1133,6 +1134,9 @@ describe('<TicketPage>', () => {
     expect(items[0]).toHaveTextContent('Tutor Uno');
     expect(items[1]).toHaveTextContent('Presa in carico – da «Nuova» a «In lavorazione»');
     expect(items[1]).toHaveTextContent('Nota: Chiamato il tutor');
+    // il ruolo con cui l'autore ha agito (US-119); l'evento senza ruoli, il solo nome
+    expect(items[1]).toHaveTextContent(/· Operatore Call Center \(Operatore\)$/);
+    expect(items[0]).toHaveTextContent(/· Tutor Uno$/);
     await expectNoAxeViolations();
   });
 

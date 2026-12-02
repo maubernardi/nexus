@@ -40,7 +40,7 @@ import {
   type AppointmentFailureCause,
   type TicketStatus,
 } from '@/lib/domainValues';
-import { worksQueue } from '@/lib/roles';
+import { authorWithRoles, worksQueue } from '@/lib/roles';
 import { FormField } from '@/molecules/FormField/FormField';
 import { AppointmentNoteCorrection } from '@/organisms/AppointmentNoteCorrection/AppointmentNoteCorrection';
 import { ClosureReportView } from '@/organisms/ClosureReportView/ClosureReportView';
@@ -1158,7 +1158,8 @@ const TicketHistory = ({ ticketId }: { ticketId: string }) => {
               {e.detail && <p>{e.detail}</p>}
               {e.note && <p className="italic">{t('work.note', { note: e.note })}</p>}
               <p className="text-sm text-muted-foreground">
-                <time dateTime={e.at}>{dateTime.format(new Date(e.at))}</time> · {e.authorName}
+                <time dateTime={e.at}>{dateTime.format(new Date(e.at))}</time> ·{' '}
+                {authorWithRoles(t, e.authorName, e.authorRoles)}
               </p>
             </li>
           ))}

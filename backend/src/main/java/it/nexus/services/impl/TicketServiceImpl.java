@@ -640,11 +640,17 @@ public class TicketServiceImpl implements TicketService {
                 earlier.stream().map(TicketStatusHistory::getCreatedBy),
                 events.stream().map(AuditEvent::getCreatedBy)).toList());
         return Stream.concat(
-                earlier.stream().map(r -> new TicketEventDTO(r.getCreatedAt(), names.get(r.getCreatedBy()), "STATUS",
-                        r.getFromStatus(), r.getToStatus(), null, r.getNote())),
-                events.stream().map(e -> new TicketEventDTO(e.getCreatedAt(), names.get(e.getCreatedBy()), e.getAction(),
-                        status(e, "before"), status(e, "after"), describe(e), e.getReason())))
+                earlier.stream().map(r -> new TicketEventDTO(r.getCreatedAt(), names.get(r.getCreatedBy()), null,
+                        "STATUS", r.getFromStatus(), r.getToStatus(), null, r.getNote())),
+                events.stream().map(e -> new TicketEventDTO(e.getCreatedAt(), names.get(e.getCreatedBy()),
+                        roles(e.getActorRoles()), e.getAction(), status(e, "before"), status(e, "after"), describe(e),
+                        e.getReason())))
                 .toList();
+    }
+
+    /** I ruoli con cui l'autore ha agito (US-119); {@code null} negli eventi registrati prima. */
+    private static List<Role> roles(Role[] roles) {
+        return roles == null ? null : List.of(roles);
     }
 
     /** Le correzioni di progetto e mansione (US-309), con prima e dopo: «Progetto: GOL → POLIS; Mansione: …». */

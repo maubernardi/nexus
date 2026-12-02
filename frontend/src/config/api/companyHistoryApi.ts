@@ -1,5 +1,6 @@
 import { axiosInstance } from '@/config/api/axiosInstance';
 import { ENDPOINTS } from '@/config/api/Endpoint';
+import type { Role } from '@/config/auth/types';
 
 export type CompanyHistorySummary = {
   proposals: number;
@@ -17,6 +18,8 @@ export type CompanyHistoryEvent = {
   ticketNumber: number | null;
   detail: string | null;
   authorName: string;
+  /** Ruoli con cui l'autore ha agito (US-119): assenti negli eventi registrati prima. */
+  authorRoles?: Role[];
 };
 
 export type CompanyHistory = { summary: CompanyHistorySummary; events: CompanyHistoryEvent[] };

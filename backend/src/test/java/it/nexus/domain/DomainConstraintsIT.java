@@ -576,6 +576,88 @@ class DomainConstraintsIT {
         }
     }
 
+    /** Ruoli con cui l'autore ha agito (US-119, V63): facoltativi, almeno uno, solo ruoli di NEXUS. */
+    @Nested
+    class RuoliDellAutore {
+
+        private int auditEvent(String roles) {
+            return jdbc.update("""
+                    INSERT INTO audit_event (id, entity_type, entity_id, action, changes, created_at, created_by,
+                      actor_roles)
+                    VALUES (915606978083600021, 'TICKET', 42, 'SUBMIT', '{}', now(), 'test', %s)""".formatted(roles));
+        }
+
+        @Test
+        void eventoConRuoli() {
+            auditEvent("ARRAY['TUTOR', 'CALL_CENTER']");
+            assertThat(jdbc.queryForObject("SELECT array_to_string(actor_roles, ',') FROM audit_event "
+                    + "WHERE id = 915606978083600021", String.class)).isEqualTo("TUTOR,CALL_CENTER");
+        }
+
+        @Test
+        void eventoSenzaRuoli() {
+            auditEvent("NULL");
+            assertThat(jdbc.queryForObject("SELECT actor_roles IS NULL FROM audit_event "
+                    + "WHERE id = 915606978083600021", Boolean.class)).isTrue();
+        }
+
+        @Test
+        void ruoloSconosciuto() {
+            assertViolates("ck_audit_event_actor_roles", () -> auditEvent("ARRAY['TUTOR', 'PIPPO']"));
+        }
+
+        @Test
+        void elencoVuoto() {
+            assertViolates("ck_audit_event_actor_roles", () -> auditEvent("ARRAY[]::varchar[]"));
+        }
+
+        @Test
+        void storicoDellAzienda() {
+            Long company = fixtures.graph().company().getId();
+            assertViolates("ck_company_audit_event_actor_roles", () -> jdbc.update("""
+                    INSERT INTO company_audit_event (id, company_id, event_type, details, created_at, created_by,
+                      actor_roles)
+                    VALUES (915606978083600022, ?, 'PROPOSTA_INVIATA', '{}', now(), 'test', ARRAY['PIPPO'])""",
+                    company));
+        }
+
+        @Test
+        void esclusione() {
+            Graph g = fixtures.graph();
+            Ticket t = fixtures.ticket(g);
+            assertViolates("ck_ticket_company_blacklist_actor_roles", () -> jdbc.update("""
+                    INSERT INTO ticket_company_blacklist (ticket_id, company_id, reason, created_at, created_by,
+                      actor_roles)
+                    VALUES (?, ?, 'esclusa', now(), 'test', ARRAY[]::varchar[])""", t.getId(), g.company().getId()));
+        }
+
+        private int removedExclusion(String excludedByRoles, String actorRoles) {
+            Graph g = fixtures.graph();
+            Ticket t = fixtures.ticket(g);
+            return jdbc.update("""
+                    INSERT INTO removed_company_exclusion (id, ticket_id, company_id, exclusion_reason, excluded_at,
+                      excluded_by, reason, created_at, created_by, excluded_by_roles, actor_roles)
+                    VALUES (915606978083600023, ?, ?, 'esclusa', now(), 'test', 'tolta', now(), 'test', %s, %s)"""
+                    .formatted(excludedByRoles, actorRoles), t.getId(), g.company().getId());
+        }
+
+        @Test
+        void esclusioneTolta_messaPrimaSenzaRuoli() {
+            assertThat(removedExclusion("NULL", "ARRAY['CALL_CENTER']")).isEqualTo(1);
+        }
+
+        @Test
+        void esclusioneTolta_ruoliDiChiLAvevaMessa() {
+            assertViolates("ck_removed_company_exclusion_excluded_by_roles",
+                    () -> removedExclusion("ARRAY['PIPPO']", "NULL"));
+        }
+
+        @Test
+        void esclusioneTolta_ruoliDiChiLaToglie() {
+            assertViolates("ck_removed_company_exclusion_actor_roles", () -> removedExclusion("NULL", "ARRAY['PIPPO']"));
+        }
+    }
+
     /** Tipologie di incontro (US-1402, V62). */
     @Nested
     class TipologieDiIncontro {

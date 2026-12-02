@@ -8,13 +8,16 @@ import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import it.nexus.config.security.ActingRoles;
 import it.nexus.domain.enumeration.AuditEntityType;
+import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.id.TsidId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -55,6 +58,19 @@ public class AuditEvent extends AbstractCreationAuditingEntity {
 
     @Column(name = "reason", updatable = false)
     private String reason;
+
+    /** Ruoli con cui l'autore ha agito (US-119); {@code null} senza utente e negli eventi registrati prima di V63. */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "actor_roles", updatable = false, length = 20)
+    private Role[] actorRoles;
+
+    @PrePersist
+    void stampActorRoles() {
+        if (actorRoles == null) {
+            actorRoles = ActingRoles.current();
+        }
+    }
 
     public AuditEvent(AuditEntityType entityType, Long entityId, String action, Map<String, Object> changes, String reason) {
         this.entityType = entityType;

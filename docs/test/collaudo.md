@@ -2206,3 +2206,36 @@ registrata da 3 anni e ha una segnalazione recente.
   1. Apri [docs/security/conservazione-dati.md](../security/conservazione-dati.md). **Atteso:** la regola dei 10 anni,
      da quando si contano, il motivo cautelativo, cosa si cancella e i backup di 30 giorni: pronta per il registro dei
      trattamenti con il DPO.
+
+## 51. Il ruolo nello storico (Sprint 22)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Con i ruoli sommati il
+solo nome non basta: ogni evento nuovo registra il ruolo con cui la persona ha agito, e cronologia della segnalazione e
+storico dell'azienda lo mostrano accanto al nome, per esempio «Mario Rossi (Operatore)» (PO, 30/11). Gli eventi
+registrati prima, compresi quelli dei dati finti, restano con il solo nome. `tutor.operatore` è Tutor e Operatore.
+
+- [ ] **T-51.1 Presa in carico come Operatore (US-119)**
+  1. Entra come `tutor.operatore` e prendi in carico una segnalazione dalla coda «Da prendere in carico».
+  2. Apri la segnalazione, sezione «Cronologia». **Atteso:** «Presa in carico» con il tuo nome seguito da
+     «(Operatore)», anche se sei pure Tutor; gli eventi dei dati finti con il solo nome.
+
+- [ ] **T-51.2 Esclusione e storico dell'azienda (US-119)**
+
+  Escludere un'azienda vuol dire toglierla dalle mansioni proponibili di quella sola segnalazione (US-606).
+  1. Nella stessa segnalazione, presa in carico, guarda la tabella delle mansioni proponibili. Se dice «Nessuna mansione
+     proponibile», in «Filtri di compatibilità» scegli «Tutte le zone» e «Tutte le tipologie».
+  2. Su una riga premi «Dettagli», poi «Escludi questa azienda»; scrivi il «Motivo dell'esclusione» (per esempio
+     «Prova del ruolo») e premi «Conferma esclusione». **Atteso:** l'azienda compare in «Aziende escluse» e in
+     «Cronologia» l'esclusione ha il tuo nome seguito da «(Operatore)».
+  3. Apri la scheda di quell'azienda, sezione «Storico». **Atteso:** «Azienda esclusa» con il tuo nome e «(Operatore)».
+  4. Torna alla segnalazione: in «Aziende escluse» premi «Togli l'esclusione», scrivi il motivo e premi «Conferma».
+     **Atteso:** nello storico dell'azienda «Esclusione tolta» con «(Operatore)», e l'esclusione resta con
+     «(Operatore)».
+
+- [ ] **T-51.3 Un'azione da Tutor (US-119)**
+  1. Entra come `tutor2`, apri la segnalazione di «Demo Quattro Beneficiaria» e premi «Correggi progetto e mansione»;
+     cambia la mansione e salva. **Atteso:** in «Cronologia» la correzione con il nome di `tutor2` seguito da «(Tutor)».
+
+- [ ] **T-51.4 Smartphone e tema scuro (US-119)**
+  1. Ripeti la lettura della cronologia e dello storico con la finestra stretta come uno smartphone e con il tema scuro
+     (🌙). **Atteso:** nome e ruolo leggibili, la pagina non scorre di lato.

@@ -2,6 +2,7 @@ import { axiosInstance } from '@/config/api/axiosInstance';
 import type { BeneficiarySummary } from '@/config/api/beneficiaryApi';
 import type { BoardPostStatus } from '@/config/api/boardPostApi';
 import { ENDPOINTS } from '@/config/api/Endpoint';
+import type { Role } from '@/config/auth/types';
 import type { ReferenceItem } from '@/config/api/referenceApi';
 import type { AppointmentFailureCause, TicketStatus, TicketType } from '@/lib/domainValues';
 
@@ -243,6 +244,8 @@ export const fetchTicket = async (id: string): Promise<TicketDetail> => {
 export type TicketEvent = {
   at: string;
   authorName: string;
+  /** Ruoli con cui l'autore ha agito (US-119): assenti negli eventi registrati prima. */
+  authorRoles?: Role[];
   action: string;
   fromStatus: TicketStatus | null;
   toStatus: TicketStatus | null;
