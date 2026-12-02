@@ -48,8 +48,10 @@ viaggiare nel corpo della richiesta, mai nell'URL.
 
 ### Requirement: Un solo tutoraggio aperto
 Un beneficiario SHALL avere al massimo un tutoraggio aperto, anche nel database. L'avvio MUST essere bloccato se il
-beneficiario è già in tutoraggio o ha una segnalazione aperta. L'avviso SHALL dire il nome del Tutor se il tutoraggio o
-la segnalazione sono in un progetto del Tutor che prova ad avviare, e solo il nome del progetto negli altri casi.
+beneficiario è già in tutoraggio o ha una segnalazione aperta di un altro Tutor. Il Tutor della segnalazione SHALL
+poterlo avviare: sullo stesso Tutor segnalazione e tutoraggio convivono, e la segnalazione prosegue. L'avviso SHALL dire
+il nome del Tutor se il tutoraggio o la segnalazione sono in un progetto del Tutor che prova ad avviare, e solo il nome
+del progetto negli altri casi.
 
 #### Scenario: In tutoraggio nello stesso progetto
 - **WHEN** un Tutor di GOL prova ad avviare il tutoraggio di un beneficiario in tutoraggio con Mario Rossi in GOL
@@ -60,9 +62,13 @@ la segnalazione sono in un progetto del Tutor che prova ad avviare, e solo il no
 - **THEN** l'avvio è bloccato con l'avviso che indica solo il progetto POLIS, senza il nome del Tutor
 
 #### Scenario: Segnalazione aperta
-- **WHEN** il beneficiario ha una segnalazione aperta
+- **WHEN** il beneficiario ha una segnalazione aperta di un altro Tutor
 - **THEN** l'avvio è bloccato; l'avviso dice il Tutor della segnalazione se è in un progetto del Tutor, altrimenti solo
   il progetto
+
+#### Scenario: Segnalazione aperta propria
+- **WHEN** Mario Rossi avvia il tutoraggio di un beneficiario con una sua segnalazione aperta
+- **THEN** il tutoraggio si avvia e la segnalazione resta aperta
 
 #### Scenario: Due avvii insieme
 - **WHEN** due Tutor avviano nello stesso istante il tutoraggio dello stesso beneficiario

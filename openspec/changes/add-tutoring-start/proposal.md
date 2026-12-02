@@ -12,7 +12,9 @@ NEXUS. Prima di scrivere il diario degli incontri (US-1404) il tutoraggio deve p
   sfogliare l'elenco di tutti, e da lì avvia il tutoraggio.
 - **Un solo tutoraggio aperto** per beneficiario. L'avvio è bloccato con un avviso se il beneficiario:
   - è già in tutoraggio: «In tutoraggio con Mario Rossi» nello stesso progetto, solo il nome del progetto in un altro;
-  - ha una segnalazione aperta (Q15): il Tutor della segnalazione nello stesso progetto, solo il progetto in un altro.
+  - ha una segnalazione aperta di un altro Tutor (Q15): il Tutor della segnalazione nello stesso progetto, solo il
+    progetto in un altro. Con la propria segnalazione aperta il Tutor avvia il tutoraggio e la segnalazione prosegue
+    (PO, 02/12).
 - **Ogni avvio è nuovo**: un tutoraggio chiuso (US-1405) non si riapre.
 - **Chi modifica la scheda (Q14)**: con un tutoraggio aperto, il suo Tutor; senza, il proprietario di oggi. Con il
   tutoraggio aperto il beneficiario è tra quelli del Tutor e lui lo vede.

@@ -2035,7 +2035,6 @@ export const it = {
     openMine: 'Lo segui tu, nel progetto {{project}}, dal {{date}}.',
     openWith: 'In tutoraggio con {{name}}, nel progetto {{project}}, dal {{date}}.',
     openElsewhere: 'In tutoraggio nel progetto {{project}}.',
-    ticketMine: 'Ha una tua segnalazione aperta: il tutoraggio si avvia quando è chiusa.',
     ticketWith:
       'Ha una segnalazione aperta con {{name}}, nel progetto {{project}}: il tutoraggio si avvia quando è chiusa.',
     ticketElsewhere:

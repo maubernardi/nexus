@@ -52,8 +52,8 @@ import it.nexus.support.WorkflowScenarios.Place;
 
 /**
  * Avvio del tutoraggio (US-1403): dalla scheda o con il codice fiscale esatto, un solo tutoraggio aperto, nessun avvio
- * con una segnalazione aperta (Q15), il nome del Tutor solo a chi è dello stesso progetto, la scheda al Tutor del
- * tutoraggio (Q14).
+ * con la segnalazione aperta di un altro Tutor (Q15) ma sì con la propria (PO, 02/12), il nome del Tutor solo a chi è
+ * dello stesso progetto, la scheda al Tutor del tutoraggio (Q14).
  */
 @SpringBootTest
 @Transactional
@@ -279,30 +279,48 @@ class TutoringIT {
     }
 
     @Test
-    void segnalazioneAperta_avvioBloccato() throws Exception {
+    void segnalazioneApertaDiUnAltroTutor_avvioBloccato() throws Exception {
         Beneficiary sameProject = beneficiaryOf(actors.tutor2());
         openTicket(actors.tutor2(), gol, sameProject);
         Beneficiary otherProject = beneficiaryOf(actors.tutor2());
         openTicket(actors.tutor2(), polis, otherProject);
-        Beneficiary own = beneficiaryOf(actors.tutor1());
-        openTicket(actors.tutor1(), gol, own);
 
         start("tutor1", sameProject, gol).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Ha una segnalazione aperta con Lucia Verdi"));
         start("tutor1", otherProject, gol).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Ha una segnalazione aperta nel progetto " + polis.getName()));
-        start("tutor1", own, gol).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message")
-                        .value("Ha una tua segnalazione aperta: il tutoraggio si avvia quando è chiusa"));
-        detail("tutor1", own).andExpect(status().isOk())
-                .andExpect(jsonPath("$.tutoring.openTicket.mine").value(true))
+        lookup("tutor1", sameProject.getFiscalCode()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.openTicket.tutorName").value("Lucia Verdi"))
+                .andExpect(jsonPath("$.tutoring.openTicket.mine").value(false))
                 .andExpect(jsonPath("$.tutoring.startable").value(false));
 
         // chiusa la segnalazione, il tutoraggio si avvia
-        Ticket closed = tickets.findFirstByBeneficiaryIdAndStatusNot(own.getId(), TicketStatus.CLOSED).orElseThrow();
+        Ticket closed = tickets.findFirstByBeneficiaryIdAndStatusNot(sameProject.getId(), TicketStatus.CLOSED)
+                .orElseThrow();
         closed.setStatus(TicketStatus.CLOSED);
         tickets.saveAndFlush(closed);
+        start("tutor1", sameProject, gol).andExpect(status().isCreated());
+    }
+
+    @Test
+    void segnalazioneApertaPropria_ilTutoraggioSiAvviaELaSegnalazioneProsegue() throws Exception {
+        Beneficiary own = beneficiaryOf(actors.tutor1());
+        openTicket(actors.tutor1(), gol, own);
+        Beneficiary ownElsewhere = beneficiaryOf(actors.tutor2());
+        openTicket(actors.tutor2(), polis, ownElsewhere);
+
+        detail("tutor1", own).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.openTicket").doesNotExist())
+                .andExpect(jsonPath("$.tutoring.startable").value(true));
         start("tutor1", own, gol).andExpect(status().isCreated());
+        // anche con la propria segnalazione in un altro progetto
+        start("tutor2", ownElsewhere, gol).andExpect(status().isCreated());
+
+        assertThat(tickets.findFirstByBeneficiaryIdAndStatusNot(own.getId(), TicketStatus.CLOSED)).isPresent();
+        assertThat(tickets.findFirstByBeneficiaryIdAndStatusNot(ownElsewhere.getId(), TicketStatus.CLOSED)).isPresent();
+        // per il collega dello stesso progetto ora blocca il tutoraggio
+        start("tutor2", own, gol).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("In tutoraggio con Mario Rossi"));
     }
 
     @Test

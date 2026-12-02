@@ -8,7 +8,8 @@ public interface TutoringService {
 
     /**
      * Avvia il tutoraggio del beneficiario con quel codice fiscale, in un progetto del Tutor corrente con il tutoraggio
-     * acceso. Bloccato da un tutoraggio aperto o da una segnalazione aperta (Q15); nell'audit del beneficiario.
+     * acceso. Bloccato da un tutoraggio aperto o dalla segnalazione aperta di un altro Tutor (Q15); la propria no (PO,
+     * 02/12). Nell'audit del beneficiario.
      */
     TutoringStartedDTO start(TutoringStartDTO dto);
 }

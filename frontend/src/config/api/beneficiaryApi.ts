@@ -93,8 +93,9 @@ export type BeneficiarySummary = {
 export type TutoringNotice = { projectName: string; tutorName?: string; startedAt?: string; mine: boolean };
 
 /**
- * Tutoraggio nella scheda (US-1403): «open» il tutoraggio aperto, «openTicket» la segnalazione aperta che
- * impedisce l’avvio; «startProjects» i progetti del Tutor con il tutoraggio, «startable» se si avvia ora.
+ * Tutoraggio nella scheda (US-1403): «open» il tutoraggio aperto, «openTicket» la segnalazione aperta di un altro
+ * Tutor, che impedisce l’avvio (la propria no); «startProjects» i progetti del Tutor con il tutoraggio, «startable» se
+ * si avvia ora.
  */
 export type BeneficiaryTutoring = {
   open?: TutoringNotice;

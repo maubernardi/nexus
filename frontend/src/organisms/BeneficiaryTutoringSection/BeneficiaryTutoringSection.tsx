@@ -24,7 +24,10 @@ type BeneficiaryTutoringSectionProps = {
   onStarted?: (started: TutoringStarted) => void;
 };
 
-/** Testo del tutoraggio aperto o della segnalazione aperta: il nome del Tutor solo a chi è dello stesso progetto. */
+/**
+ * Testo del tutoraggio aperto o della segnalazione aperta di un altro Tutor (la propria non blocca, PO 02/12): il nome
+ * del Tutor solo a chi è dello stesso progetto.
+ */
 const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => string) => {
   const { t } = useTranslation();
   return (notice, kind) => {
@@ -36,7 +39,6 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
         ? t('tutoring.openWith', { name: notice.tutorName, project, date })
         : t('tutoring.openElsewhere', { project });
     }
-    if (notice.mine) return t('tutoring.ticketMine');
     return notice.tutorName
       ? t('tutoring.ticketWith', { name: notice.tutorName, project })
       : t('tutoring.ticketElsewhere', { project });
@@ -45,8 +47,8 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
 
 /**
  * Tutoraggio del beneficiario (US-1403): quello in corso, oppure per il Tutor il pulsante «Avvia il tutoraggio» o il
- * motivo per cui non si avvia (un tutoraggio o una segnalazione aperti, Q15; il codice fiscale mancante, US-207). Non
- * compare a chi non ha progetti con il tutoraggio, se il beneficiario non è in tutoraggio.
+ * motivo per cui non si avvia (un tutoraggio aperto o la segnalazione aperta di un altro Tutor, Q15; il codice fiscale
+ * mancante, US-207). Non compare a chi non ha progetti con il tutoraggio, se il beneficiario non è in tutoraggio.
  */
 export const BeneficiaryTutoringSection = ({
   name,

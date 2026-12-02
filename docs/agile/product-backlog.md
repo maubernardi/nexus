@@ -54,7 +54,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | Q12 | Un beneficiario può avere più segnalazioni aperte insieme (es. su progetti o mansioni diverse)? | US-301 | **No**: una sola segnalazione aperta alla volta (PO, 01/10). Aperta = qualunque stato tranne FORM_RESTITUZIONE. |
 | Q13 | Che cos'è un "servizio", a cui legare il calendario (patrono, chiusure)? | US-107, US-703 | Il "servizio" non esiste: era il **progetto** del Tutor. Il calendario (patrono, chiusure) è del progetto (PO, 01/10). **Aggiornata il 24/10 (review dello Sprint 3):** il calendario è **unico per tutti** i progetti: festività nazionali (senza il 4 ottobre), patrono del 24 giugno e chiusure, impostati dall'ADMIN. |
 | Q14 | Con il tutoraggio, chi modifica la scheda del beneficiario? *Proposta: il Tutor del tutoraggio aperto; senza tutoraggio aperto, il proprietario di oggi (chi l'ha registrato o l'ha ricevuto con lo spostamento delle segnalazioni).* | US-1403 | **Confermato** (PO, 30/11): il Tutor del tutoraggio aperto; senza tutoraggio aperto, il proprietario di oggi. |
-| Q15 | Un beneficiario con una segnalazione aperta in un progetto senza tutoraggio può essere avviato al tutoraggio da un altro Tutor, in un altro progetto? *Proposta: sì, sono circuiti distinti; l'avviso dice che c'è una segnalazione aperta.* | US-1403, US-1407 | **No** (PO, 30/11): con una segnalazione aperta il tutoraggio non si avvia. L'avviso dice il progetto se è un altro progetto, il Tutor se è lo stesso progetto. |
+| Q15 | Un beneficiario con una segnalazione aperta in un progetto senza tutoraggio può essere avviato al tutoraggio da un altro Tutor, in un altro progetto? *Proposta: sì, sono circuiti distinti; l'avviso dice che c'è una segnalazione aperta.* | US-1403, US-1407 | **No** (PO, 30/11): con una segnalazione aperta il tutoraggio non si avvia. L'avviso dice il progetto se è un altro progetto, il Tutor se è lo stesso progetto. Il blocco vale per le segnalazioni di altri Tutor: con la propria segnalazione aperta il Tutor avvia il tutoraggio, perché sullo stesso Tutor convivono (PO, 02/12). |
 | Q16 | Si può chiudere un tutoraggio con una segnalazione collegata ancora aperta? *Proposta: sì, la segnalazione prosegue e resta collegata al tutoraggio chiuso.* | US-1405, US-1407 | **Sì** (PO, 30/11): la segnalazione prosegue e resta collegata al tutoraggio chiuso. |
 | Q17 | Un incontro registrato si può correggere o cancellare? *Proposta: il Tutor lo corregge finché il tutoraggio è aperto, con la correzione nell'audit; nessuna cancellazione.* | US-1404 | **Sì alla proposta** (PO, 30/11): il Tutor corregge l'incontro finché il tutoraggio è aperto, con la correzione nell'audit; nessuna cancellazione. |
 | Q18 | Quali grandi pulsanti nella Home di ogni ruolo? *Proposta in US-1315.* | US-1315 | **Confermato** (PO, 01/12): l'elenco di US-1315; «vediamo come torna, al massimo ristrutturiamo». Dopo il collaudo resta così (PO, 02/12). |
@@ -2232,8 +2232,9 @@ Criteri di accettazione:
   con un avviso:
   - nello stesso progetto: «In tutoraggio con Mario Rossi»;
   - in un altro progetto: solo il nome del progetto.
-- Anche con una **segnalazione aperta** il tutoraggio non si avvia (Q15, PO 30/11). L'avviso dice il Tutor se la
-  segnalazione è nello stesso progetto, solo il progetto se è un altro.
+- Anche con la **segnalazione aperta di un altro Tutor** il tutoraggio non si avvia (Q15, PO 30/11). L'avviso dice il
+  Tutor se la segnalazione è nello stesso progetto, solo il progetto se è un altro. Con la **propria** segnalazione
+  aperta il Tutor avvia il tutoraggio e la segnalazione prosegue: sullo stesso Tutor convivono (PO, 02/12).
 - Ogni avvio di tutoraggio è nuovo: un tutoraggio chiuso non si riapre (PO, 30/11).
 - Da aperto, il beneficiario compare tra quelli del Tutor e il Tutor ne può modificare la scheda; senza tutoraggio
   aperto la modifica resta al proprietario di oggi (Q14, PO 30/11).
@@ -2318,6 +2319,8 @@ Criteri di accettazione:
 - Il tutoraggio si chiude anche con la segnalazione collegata aperta, che prosegue (Q16, PO 30/11).
 - Al contrario, un beneficiario in tutoraggio con un Tutor non riceve una segnalazione da un altro Tutor: l'invio è
   bloccato con lo stesso avviso dell'avvio (Q21, PO 01/12).
+- Se il Tutor avvia il tutoraggio con una sua segnalazione già aperta nello stesso progetto, la segnalazione si collega
+  da sola al tutoraggio (PO, 02/12).
 
 Dipendenze: US-1401, US-1403
 

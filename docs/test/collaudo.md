@@ -2291,9 +2291,10 @@ dati finti c'è 1 richiesta di contatto da prendere in carico; il controllo dell
 Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Il Tutor avvia il
 tutoraggio di un beneficiario in un suo progetto con il tutoraggio acceso: dalla scheda, oppure, per un beneficiario
 seguito da altri, solo con il codice fiscale esatto in «I miei beneficiari». Un solo tutoraggio aperto per beneficiario
-e nessuno con una segnalazione aperta (Q15); con il tutoraggio aperto la scheda la modifica il suo Tutor (Q14). Nei dati
-finti `tutor1` è in GOL, `tutor2` in GOL e POLIS; «Demo Dieci» e «Demo Undici» sono di `tutor2` e mai segnalati, con i
-codici fiscali `DMDCBF92C15D612V` e `DMNDBF95E52D612M`.
+e nessuno con la segnalazione aperta di un altro Tutor (Q15); con la propria segnalazione aperta il Tutor lo avvia (PO,
+02/12). Con il tutoraggio aperto la scheda la modifica il suo Tutor (Q14). Nei dati finti `tutor1` è in GOL, `tutor2`
+in GOL e POLIS; «Demo Dieci» e «Demo Undici» sono di `tutor2` e mai segnalati, con i codici fiscali `DMDCBF92C15D612V`
+e `DMNDBF95E52D612M`.
 
 - [ ] **T-53.1 Il tutoraggio acceso in GOL e POLIS (US-1403)**
   1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» premi «Modifica le
@@ -2310,13 +2311,18 @@ codici fiscali `DMDCBF92C15D612V` e `DMNDBF95E52D612M`.
   3. Torna a «I miei beneficiari» e aspetta 2 minuti (il controllo della conservazione del collaudo). **Atteso:** Demo
      Nove non è «Da anonimizzare»: l'avvio conta come attività.
 
-- [ ] **T-53.3 Con una segnalazione aperta non si avvia (US-1403)**
-  1. Sempre come `tutor1`, apri la scheda di «Demo Otto Beneficiaria». **Atteso:** in «Tutoraggio» «Ha una tua
-     segnalazione aperta: il tutoraggio si avvia quando è chiusa.» e nessun pulsante.
-  2. In «I miei beneficiari», nel riquadro «Trova con il codice fiscale», scrivi `DMQBFC85A41D612Q` (Demo Quattro, di
-     `tutor2`, con una segnalazione aperta in POLIS) e premi «Trova». **Atteso:** «Beneficiario trovato: Beneficiaria
-     Demo Quattro, Anno di nascita 1985» e in «Tutoraggio» «Ha una segnalazione aperta nel progetto POLIS …: il
-     tutoraggio si avvia quando è chiusa.», senza il nome del Tutor (`tutor1` non è in POLIS).
+- [ ] **T-53.3 La segnalazione aperta di un altro Tutor blocca, la propria no (US-1403)**
+  1. Sempre come `tutor1`, in «I miei beneficiari», nel riquadro «Trova con il codice fiscale», scrivi
+     `DMQBFC85A41D612Q` (Demo Quattro, di `tutor2`, con una segnalazione aperta in POLIS) e premi «Trova». **Atteso:**
+     «Beneficiario trovato: Beneficiaria Demo Quattro, Anno di nascita 1985» e in «Tutoraggio» «Ha una segnalazione
+     aperta nel progetto POLIS …: il tutoraggio si avvia quando è chiusa.», senza il nome del Tutor (`tutor1` non è in
+     POLIS), e nessun pulsante.
+  2. Apri la scheda di «Demo Otto Beneficiaria», che ha una segnalazione aperta di `tutor1` in GOL. **Atteso:** in
+     «Tutoraggio» «Non è in tutoraggio.» e il pulsante «Avvia il tutoraggio».
+  3. Premi «Avvia il tutoraggio» e poi «Avvia il tutoraggio» nella finestra. **Atteso:** «Tutoraggio avviato: ora segui
+     tu Beneficiaria Demo Otto.» e «Lo segui tu, nel progetto GOL …, dal» la data di oggi. In «I miei beneficiari»,
+     nella colonna «Segnalazione aperta», Demo Otto ha ancora il numero della sua segnalazione: la segnalazione
+     prosegue.
 
 - [ ] **T-53.4 Un beneficiario di altri, solo con il codice fiscale (US-1403)**
   1. Come `tutor1`, in «I miei beneficiari» cerca «Dieci» nella ricerca per nome. **Atteso:** nessun beneficiario:

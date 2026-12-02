@@ -28,8 +28,10 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Regole dell'avvio del tutoraggio in un posto solo (US-1403), per la scheda, la ricerca per codice fiscale e l'avvio.
- * Un solo tutoraggio aperto per beneficiario e nessuno con una segnalazione aperta (Q15). Il nome del Tutor e la data
- * li sa solo chi è dello stesso progetto, il Call Center e l'ADMIN; agli altri si dice solo il progetto (PO, 30/11).
+ * Un solo tutoraggio aperto per beneficiario e nessuno con la segnalazione aperta di un altro Tutor (Q15); il Tutor
+ * della segnalazione invece lo avvia, perché sullo stesso Tutor segnalazione e tutoraggio convivono (PO, 02/12). Il
+ * nome del Tutor e la data li sa solo chi è dello stesso progetto, il Call Center e l'ADMIN; agli altri si dice solo il
+ * progetto (PO, 30/11).
  */
 @Component
 @RequiredArgsConstructor
@@ -47,7 +49,7 @@ public class TutoringRules {
         TutoringNoticeDTO open = openTutoring(beneficiary)
                 .map(t -> notice(viewer, t.getProject(), t.getTutor(), t.getStartedAt()))
                 .orElse(null);
-        TutoringNoticeDTO openTicket = openTicket(beneficiary)
+        TutoringNoticeDTO openTicket = blockingTicket(beneficiary, viewer.me())
                 .map(t -> notice(viewer, t.getProject(), t.getTutor(), null))
                 .orElse(null);
         List<Project> projects = startProjects(viewer.me());
@@ -69,7 +71,10 @@ public class TutoringRules {
                 .toList();
     }
 
-    /** Avvio bloccato da un tutoraggio aperto o da una segnalazione aperta, con l'avviso giusto per chi prova. */
+    /**
+     * Avvio bloccato da un tutoraggio aperto o dalla segnalazione aperta di un altro Tutor, con l'avviso giusto per chi
+     * prova.
+     */
     public void requireNoOpenTutoringOrTicket(Beneficiary beneficiary) {
         Viewer viewer = viewer();
         Optional<Tutoring> open = openTutoring(beneficiary);
@@ -81,14 +86,12 @@ public class TutoringRules {
                             ? "In tutoraggio con " + name(t.getTutor())
                             : "In tutoraggio nel progetto " + t.getProject().getName());
         }
-        Optional<Ticket> ticket = openTicket(beneficiary);
+        Optional<Ticket> ticket = blockingTicket(beneficiary, viewer.me());
         if (ticket.isPresent()) {
             Ticket t = ticket.get();
-            throw new ConflictException(t.getTutor().getId().equals(viewer.me().getId())
-                    ? "Ha una tua segnalazione aperta: il tutoraggio si avvia quando è chiusa"
-                    : viewer.shares(t.getProject())
-                            ? "Ha una segnalazione aperta con " + name(t.getTutor())
-                            : "Ha una segnalazione aperta nel progetto " + t.getProject().getName());
+            throw new ConflictException(viewer.shares(t.getProject())
+                    ? "Ha una segnalazione aperta con " + name(t.getTutor())
+                    : "Ha una segnalazione aperta nel progetto " + t.getProject().getName());
         }
     }
 
@@ -96,8 +99,10 @@ public class TutoringRules {
         return tutoringRepository.findByBeneficiaryIdAndClosedAtIsNull(beneficiary.getId());
     }
 
-    private Optional<Ticket> openTicket(Beneficiary beneficiary) {
-        return ticketRepository.findFirstByBeneficiaryIdAndStatusNot(beneficiary.getId(), TicketStatus.CLOSED);
+    /** La segnalazione aperta che blocca l'avvio: solo quella di un altro Tutor, non la propria (PO, 02/12). */
+    private Optional<Ticket> blockingTicket(Beneficiary beneficiary, AppUser me) {
+        return ticketRepository.findFirstByBeneficiaryIdAndStatusNot(beneficiary.getId(), TicketStatus.CLOSED)
+                .filter(t -> !t.getTutor().getId().equals(me.getId()));
     }
 
     private static TutoringNoticeDTO notice(Viewer viewer, Project project, AppUser tutor, Instant startedAt) {
