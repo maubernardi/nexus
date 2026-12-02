@@ -79,18 +79,12 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       startable: false,
     });
     expect(
-      screen.getByText(
-        'Ha una segnalazione aperta con Lucia Verdi, nel progetto GOL: il tutoraggio si avvia quando è chiusa.',
-      ),
+      screen.getByText('Ha una segnalazione aperta con Lucia Verdi, nel progetto GOL.'),
     ).toBeInTheDocument();
     unmount();
 
     render({ openTicket: { projectName: 'POLIS', mine: false }, startProjects: [GOL], startable: false });
-    expect(
-      screen.getByText(
-        'Ha una segnalazione aperta nel progetto POLIS: il tutoraggio si avvia quando è chiusa.',
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Ha una segnalazione aperta nel progetto POLIS.')).toBeInTheDocument();
   });
 
   it('senza codice fiscale: serve il codice, da inserire con «Modifica»', () => {

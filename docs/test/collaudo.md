@@ -2315,8 +2315,7 @@ e `DMNDBF95E52D612M`.
   1. Sempre come `tutor1`, in «I miei beneficiari», nel riquadro «Trova con il codice fiscale», scrivi
      `DMQBFC85A41D612Q` (Demo Quattro, di `tutor2`, con una segnalazione aperta in POLIS) e premi «Trova». **Atteso:**
      «Beneficiario trovato: Beneficiaria Demo Quattro, Anno di nascita 1985» e in «Tutoraggio» «Ha una segnalazione
-     aperta nel progetto POLIS …: il tutoraggio si avvia quando è chiusa.», senza il nome del Tutor (`tutor1` non è in
-     POLIS), e nessun pulsante.
+     aperta nel progetto POLIS ….», senza il nome del Tutor (`tutor1` non è in POLIS), e nessun pulsante.
   2. Apri la scheda di «Demo Otto Beneficiaria», che ha una segnalazione aperta di `tutor1` in GOL. **Atteso:** in
      «Tutoraggio» «Non è in tutoraggio.» e il pulsante «Avvia il tutoraggio».
   3. Premi «Avvia il tutoraggio» e poi «Avvia il tutoraggio» nella finestra. **Atteso:** «Tutoraggio avviato: ora segui

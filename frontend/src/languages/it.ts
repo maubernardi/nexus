@@ -2035,10 +2035,8 @@ export const it = {
     openMine: 'Lo segui tu, nel progetto {{project}}, dal {{date}}.',
     openWith: 'In tutoraggio con {{name}}, nel progetto {{project}}, dal {{date}}.',
     openElsewhere: 'In tutoraggio nel progetto {{project}}.',
-    ticketWith:
-      'Ha una segnalazione aperta con {{name}}, nel progetto {{project}}: il tutoraggio si avvia quando è chiusa.',
-    ticketElsewhere:
-      'Ha una segnalazione aperta nel progetto {{project}}: il tutoraggio si avvia quando è chiusa.',
+    ticketWith: 'Ha una segnalazione aperta con {{name}}, nel progetto {{project}}.',
+    ticketElsewhere: 'Ha una segnalazione aperta nel progetto {{project}}.',
     fiscalCodeNeeded: 'Per avviare il tutoraggio serve il codice fiscale.',
     fiscalCodeNeededEdit: 'Per avviare il tutoraggio serve il codice fiscale: inseriscilo con «Modifica».',
     notStarted: 'Non è in tutoraggio.',
