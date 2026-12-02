@@ -37,15 +37,17 @@ essere dedotto dalla presenza di almeno un tipo di patente.
 - **THEN** il beneficiario risulta in possesso di patente
 
 ### Requirement: Consultazione dei beneficiari
-Un Tutor SHALL poter elencare solo i beneficiari di cui è proprietario, con ricerca per nome e cognome, zona di
-residenza e numero dell'eventuale segnalazione aperta, e aprirne la scheda. Il dettaglio di un beneficiario, con i dati
-completi, SHALL essere visibile solo al Tutor proprietario, ai Tutor dei progetti in cui il beneficiario ha segnalazioni,
-al Call Center e all'ADMIN; negli altri casi il sistema MUST rispondere 404 senza rivelare l'esistenza del beneficiario.
-Il controllo SHALL essere nelle API.
+Un Tutor SHALL poter elencare solo i beneficiari di cui è proprietario e quelli di cui ha un tutoraggio aperto, con
+ricerca per nome e cognome, zona di residenza e numero dell'eventuale segnalazione aperta, e aprirne la scheda. Il
+dettaglio di un beneficiario, con i dati completi, SHALL essere visibile solo al Tutor proprietario, al Tutor del
+tutoraggio aperto, ai Tutor dei progetti in cui il beneficiario ha segnalazioni o tutoraggi, al Call Center e all'ADMIN;
+negli altri casi il sistema MUST rispondere 404 senza rivelare l'esistenza del beneficiario. Il controllo SHALL essere
+nelle API.
 
 #### Scenario: Elenco del Tutor
 - **WHEN** un Tutor richiede l'elenco dei beneficiari
-- **THEN** riceve solo i beneficiari di cui è proprietario, non quelli dei colleghi, neppure dello stesso progetto
+- **THEN** riceve solo i beneficiari di cui è proprietario e quelli di cui ha un tutoraggio aperto, non quelli dei
+  colleghi, neppure dello stesso progetto
 
 #### Scenario: Ricerca
 - **WHEN** il Tutor cerca "verdi lucia" in "I miei beneficiari"
@@ -59,6 +61,10 @@ Il controllo SHALL essere nelle API.
 - **WHEN** un Tutor assegnato solo ad altri progetti richiede il dettaglio di un beneficiario di un altro Tutor
 - **THEN** il sistema risponde 404
 
+#### Scenario: Tutor del tutoraggio
+- **WHEN** un Tutor avvia il tutoraggio di un beneficiario di un collega di un altro progetto
+- **THEN** il beneficiario compare nel suo elenco e ne vede la scheda completa
+
 ### Requirement: Modulo accessibile di registrazione
 Il modulo di registrazione SHALL associare a ogni campo un'etichetta visibile, indicare in testo i campi obbligatori,
 mostrare gli errori accanto ai campi e in un riepilogo in cima al modulo con collegamenti ai campi, annunciare il
@@ -70,8 +76,9 @@ da tastiera e senza scroll orizzontale a 320 px.
 - **THEN** il focus si sposta sul riepilogo degli errori, che contiene un collegamento al campo Cognome, e il campo è marcato come non valido
 
 ### Requirement: Modifica del beneficiario
-Il sistema SHALL consentire la modifica dei dati di un beneficiario solo al Tutor proprietario, con le stesse regole
-della registrazione; SHALL registrare nell'audit autore, istante e i soli nomi dei campi cambiati, senza valori.
+Il sistema SHALL consentire la modifica dei dati di un beneficiario, CV compreso, solo al Tutor del tutoraggio aperto
+oppure, senza tutoraggio aperto, al Tutor proprietario (Q14), con le stesse regole della registrazione; SHALL registrare
+nell'audit autore, istante e i soli nomi dei campi cambiati, senza valori.
 
 #### Scenario: Modifica del proprietario
 - **WHEN** il proprietario cambia nome e iscrizione L. 68/99
@@ -85,10 +92,15 @@ della registrazione; SHALL registrare nell'audit autore, istante e i soli nomi d
 - **WHEN** un Tutor dello stesso progetto, o il Call Center, prova a modificare il beneficiario
 - **THEN** la risposta è `403`; per un Tutor che non lo vede è `404`
 
+#### Scenario: Tutoraggio aperto di un collega
+- **WHEN** il proprietario prova a modificare un suo beneficiario in tutoraggio con un collega
+- **THEN** la risposta è `403` e la scheda non mostra «Modifica»; la modifica è del Tutor del tutoraggio
+
 ### Requirement: Conservazione e anonimizzazione
 Il sistema SHALL segnare ogni notte «Da anonimizzare» i beneficiari senza attività da più del periodo di conservazione,
 per ora 10 anni. L'attività SHALL contarsi dall'ultima attività delle segnalazioni del beneficiario, schede dei
-tirocini comprese, oppure dalla registrazione per chi non ha segnalazioni; la sola modifica della scheda del beneficiario
+tirocini comprese, e dall'ultimo avvio di un tutoraggio, oppure dalla registrazione per chi non ha né segnalazioni né
+tutoraggi; la sola modifica della scheda del beneficiario
 MUST NOT contare come attività. Una nuova attività SHALL togliere il segno; il controllo SHALL togliere il segno anche a
 chi, dopo un allungamento del periodo, non è più senza attività da tutto il periodo. Il Tutor proprietario e l'ADMIN
 SHALL vedere evidenziati e filtrare i beneficiari da anonimizzare e decidere: anonimizzarli, dopo una conferma, oppure
@@ -102,7 +114,8 @@ anonimizzato MUST NOT essere modificato né segnalato.
 - **THEN** il controllo della notte lo segna «Da anonimizzare», senza che il segno conti come attività
 
 #### Scenario: Nuova attività
-- **WHEN** una segnalazione del beneficiario segnato si muove, o il Tutor gli fa una segnalazione nuova
+- **WHEN** una segnalazione del beneficiario segnato si muove, o il Tutor gli fa una segnalazione nuova o ne avvia il
+  tutoraggio
 - **THEN** il beneficiario non è più da anonimizzare
 
 #### Scenario: Senza segnalazioni

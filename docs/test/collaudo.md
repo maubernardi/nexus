@@ -2296,12 +2296,16 @@ e nessuno con la segnalazione aperta di un altro Tutor (Q15); con la propria seg
 in GOL e POLIS; «Demo Dieci» e «Demo Undici» sono di `tutor2` e mai segnalati, con i codici fiscali `DMDCBF92C15D612V`
 e `DMNDBF95E52D612M`.
 
-- [ ] **T-53.1 Il tutoraggio acceso in GOL e POLIS (US-1403)**
+> Nota (02/12): T-53.1 … T-53.7 riuscite dal PO sul suo PC, con il collaudo della PR #252 (`b7e90bd`), dopo due
+> correzioni chieste durante le prove: la propria segnalazione aperta non blocca l'avvio (solo quella di un altro Tutor,
+> Q15) e gli avvisi dicono solo i fatti. Unita con la #252 (`e06b8f6`, V64); in produzione con il prossimo deploy.
+
+- [x] **T-53.1 Il tutoraggio acceso in GOL e POLIS (US-1403)**
   1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» premi «Modifica le
      funzionalità» di GOL; spunta «Tutoraggio con diario» e salva. Fai lo stesso per POLIS. **Atteso:** in tabella GOL e
      POLIS a «Sì» nella colonna «Tutoraggio con diario».
 
-- [ ] **T-53.2 Avvio dalla scheda (US-1403)**
+- [x] **T-53.2 Avvio dalla scheda (US-1403)**
   1. Entra come `tutor1`, apri «I miei beneficiari» e la scheda di «Demo Nove Beneficiaria». **Atteso:** la sezione
      «Tutoraggio» con «Non è in tutoraggio.» e il pulsante «Avvia il tutoraggio».
   2. Premi «Avvia il tutoraggio». **Atteso:** la finestra «Avvia il tutoraggio di Beneficiaria Demo Nove» con «Nel
@@ -2311,7 +2315,7 @@ e `DMNDBF95E52D612M`.
   3. Torna a «I miei beneficiari» e aspetta 2 minuti (il controllo della conservazione del collaudo). **Atteso:** Demo
      Nove non è «Da anonimizzare»: l'avvio conta come attività.
 
-- [ ] **T-53.3 La segnalazione aperta di un altro Tutor blocca, la propria no (US-1403)**
+- [x] **T-53.3 La segnalazione aperta di un altro Tutor blocca, la propria no (US-1403)**
   1. Sempre come `tutor1`, in «I miei beneficiari», nel riquadro «Trova con il codice fiscale», scrivi
      `DMQBFC85A41D612Q` (Demo Quattro, di `tutor2`, con una segnalazione aperta in POLIS) e premi «Trova». **Atteso:**
      «Beneficiario trovato: Beneficiaria Demo Quattro, Anno di nascita 1985» e in «Tutoraggio» «Ha una segnalazione
@@ -2323,7 +2327,7 @@ e `DMNDBF95E52D612M`.
      nella colonna «Segnalazione aperta», Demo Otto ha ancora il numero della sua segnalazione: la segnalazione
      prosegue.
 
-- [ ] **T-53.4 Un beneficiario di altri, solo con il codice fiscale (US-1403)**
+- [x] **T-53.4 Un beneficiario di altri, solo con il codice fiscale (US-1403)**
   1. Come `tutor1`, in «I miei beneficiari» cerca «Dieci» nella ricerca per nome. **Atteso:** nessun beneficiario:
      Demo Dieci è di `tutor2`.
   2. In «Trova con il codice fiscale» scrivi solo `DMDCBF92` e premi «Trova». **Atteso:** «Codice fiscale non valido:
@@ -2338,7 +2342,7 @@ e `DMNDBF95E52D612M`.
      tutoraggio con Tutor Uno, nel progetto GOL …, dal» la data di oggi, e niente «Modifica»: la scheda la modifica chi
      lo segue (Q14).
 
-- [ ] **T-53.5 Due progetti, e un altro progetto (US-1403)**
+- [x] **T-53.5 Due progetti, e un altro progetto (US-1403)**
   1. Come `tutor2`, apri la scheda di «Demo Undici Beneficiaria» e premi «Avvia il tutoraggio». **Atteso:** nella
      finestra la scelta «Progetto del tutoraggio» tra GOL e POLIS. Premi «Avvia il tutoraggio» senza scegliere.
      **Atteso:** «Scegli il progetto».
@@ -2348,11 +2352,11 @@ e `DMNDBF95E52D612M`.
   4. Entra come `tutor2` e cerca `DMNVBF80A41D612J` (Demo Nove, in tutoraggio con `tutor1` in GOL, anche progetto di
      `tutor2`). **Atteso:** «In tutoraggio con Tutor Uno, nel progetto GOL …» e il collegamento «Apri la scheda».
 
-- [ ] **T-53.6 Chi non è Tutor (US-1403)**
+- [x] **T-53.6 Chi non è Tutor (US-1403)**
   1. Entra come `admin`, apri «Tutti i beneficiari» e la scheda di Demo Dieci. **Atteso:** «In tutoraggio con Tutor
      Uno, nel progetto GOL …» e nessun pulsante «Avvia il tutoraggio».
 
-- [ ] **T-53.7 Smartphone e tema scuro (US-1403)**
+- [x] **T-53.7 Smartphone e tema scuro (US-1403)**
   1. Come `tutor1`, ripeti la ricerca di T-53.5 passo 3 e apri la scheda di Demo Nove, con la finestra stretta come uno
      smartphone e con il tema scuro (🌙). **Atteso:** il riquadro della ricerca e la sezione «Tutoraggio» leggibili,
      la pagina non scorre di lato.
