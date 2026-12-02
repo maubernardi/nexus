@@ -2412,3 +2412,58 @@ miei tutoraggi» i tutoraggi aperti che segue; il Coordinatore anche quelli dei 
 - [x] **T-54.6 Smartphone e tema scuro (US-1408)**
   1. Come `tutor1`, apri «I miei tutoraggi» con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** ricerca ed elenco leggibili; l'elenco scorre di lato dentro il suo riquadro, la pagina no.
+
+## 55. Il diario degli incontri (Sprint 23)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Il Tutor del tutoraggio
+registra e corregge gli incontri nella sezione «Tutoraggio» della scheda; le note le leggono lui e il Coordinatore, gli
+altri Tutor del progetto date e tipologie. Nei dati finti GOL ha le tipologie A3, B3 e B4; `tutor1` è in GOL, `tutor2`
+in GOL e POLIS.
+
+- [ ] **T-55.1 Il tutoraggio da cui partire (US-1404)**
+  1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» premi «Modifica le
+     funzionalità» di GOL; spunta «Tutoraggio con diario» e salva.
+  2. Entra come `tutor1`, apri «I miei beneficiari» e la scheda di «Demo Nove Beneficiaria»; premi «Avvia il
+     tutoraggio» e poi «Avvia il tutoraggio» nella finestra. **Atteso:** sotto «Lo segui tu, nel progetto GOL …» il
+     titolo «Diario degli incontri», «Nessun incontro registrato.» e il pulsante «Registra un incontro».
+
+- [ ] **T-55.2 Registrare un incontro (US-1404)**
+  1. Premi «Registra un incontro». **Atteso:** la finestra «Registra un incontro» con «Data dell’incontro» (oggi),
+     «Tipologia» con A3, B3, B4 e, in fondo, Pregresso, e «Note».
+  2. Premi «Salva l’incontro» senza scegliere la tipologia né scrivere le note. **Atteso:** «Scegli la tipologia» e
+     «Scrivi le note dell’incontro».
+  3. Scegli A3, scrivi una nota, metti la data di domani e premi «Salva l’incontro». **Atteso:** «La data dell’incontro
+     non può essere futura».
+  4. Metti la data di ieri e premi «Salva l’incontro». **Atteso:** «Incontro registrato.» e nel diario la data di ieri,
+     «A3» e la nota.
+
+- [ ] **T-55.3 Gli incontri fatti prima di NEXUS (US-1404)**
+  1. Premi «Registra un incontro», metti la data 01/03/2025, scegli «Pregresso», scrivi «Incontri fatti prima di
+     NEXUS» e salva. **Atteso:** nel diario prima l'incontro di ieri, poi «1 marzo 2025: Pregresso» con la nota.
+
+- [ ] **T-55.4 Correggere un incontro (US-1404)**
+  1. Premi «Correggi» sotto l'incontro di ieri. **Atteso:** la finestra «Correggi l’incontro del» con la data di ieri,
+     A3 e la nota.
+  2. Scegli B3, cambia la nota e premi «Salva l’incontro». **Atteso:** «Incontro corretto.» e nel diario B3 con la nota
+     nuova. Nessun pulsante per cancellare.
+
+- [ ] **T-55.5 L'ultimo incontro nei miei tutoraggi (US-1404)**
+  1. Torna alla Home e premi «I miei tutoraggi». **Atteso:** Demo Nove con «Ultimo incontro» la data di ieri e
+     «Incontri» 2.
+
+- [ ] **T-55.6 Un collega del progetto e il Coordinatore (US-1404)**
+  1. Entra come `tutor2`; in «I miei beneficiari», in «Trova con il codice fiscale», scrivi `DMNVBF80A41D612J` (Demo
+     Nove) e premi «Trova»; premi «Apri la scheda». **Atteso:** il «Diario degli incontri» con le date e le tipologie,
+     senza le note, con «Le note le leggono solo il Tutor del tutoraggio e il Coordinatore del progetto.», e nessun
+     pulsante.
+  2. Come `admin`, in «Utenti» apri i progetti di `tutor2` e nominalo Coordinatore di GOL.
+  3. Come `tutor2`, riapri la scheda di Demo Nove. **Atteso:** ora anche le note, e sempre nessun pulsante.
+
+- [ ] **T-55.7 Chi non vede il diario (US-1404)**
+  1. Come `admin`, apri «Tutti i beneficiari» e la scheda di Demo Nove. **Atteso:** «In tutoraggio con Tutor Uno, nel
+     progetto GOL …» e nessun «Diario degli incontri».
+
+- [ ] **T-55.8 Smartphone e tema scuro (US-1404)**
+  1. Come `tutor1`, apri la scheda di Demo Nove e premi «Registra un incontro», con la finestra stretta come uno
+     smartphone e con il tema scuro (🌙). **Atteso:** diario e finestra leggibili, i campi interi; la pagina non scorre
+     di lato. Chiudi con «Annulla».

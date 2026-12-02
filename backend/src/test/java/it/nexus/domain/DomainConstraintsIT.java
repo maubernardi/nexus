@@ -2072,4 +2072,60 @@ class DomainConstraintsIT {
                     g.project().getId(), -1L, "NULL"));
         }
     }
+
+    /** Diario degli incontri (US-1404): tutoraggio e tipologia esistenti, note scritte e non troppo lunghe. */
+    @Nested
+    class DiarioDegliIncontri {
+
+        private static final long TUTORING = 915606978083600201L;
+        /** «Pregresso», di V62. */
+        private static final long PRIOR = 893700000000000541L;
+        private static final String INSERT = "INSERT INTO tutoring_meeting (id, tutoring_id, meeting_date, "
+                + "meeting_type_id, notes, created_at, created_by, updated_at, updated_by) "
+                + "VALUES (?, ?, current_date, ?, ?, now(), 'test', now(), 'test')";
+
+        private void tutoring() {
+            Graph g = fixtures.graph();
+            jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, created_at, "
+                    + "created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, now(), now(), 'test', now(), 'test')",
+                    TUTORING, g.beneficiary().getId(), g.project().getId(), g.tutor().getId());
+        }
+
+        private int insert(long id, long tutoring, long type, String notes) {
+            return jdbc.update(INSERT, id, tutoring, type, notes);
+        }
+
+        @Test
+        void incontroValido() {
+            tutoring();
+            insert(915606978083600202L, TUTORING, PRIOR, "Primo colloquio");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM tutoring_meeting WHERE tutoring_id = ?", Long.class,
+                    TUTORING)).isEqualTo(1L);
+        }
+
+        @Test
+        void tutoraggioEsistente() {
+            tutoring();
+            assertViolates("fk_tutoring_meeting_tutoring", () -> insert(915606978083600203L, -1L, PRIOR, "Note"));
+        }
+
+        @Test
+        void tipologiaEsistente() {
+            tutoring();
+            assertViolates("fk_tutoring_meeting_type", () -> insert(915606978083600204L, TUTORING, -1L, "Note"));
+        }
+
+        @Test
+        void noteVuote() {
+            tutoring();
+            assertViolates("ck_tutoring_meeting_notes", () -> insert(915606978083600205L, TUTORING, PRIOR, "  "));
+        }
+
+        @Test
+        void noteTroppoLunghe() {
+            tutoring();
+            assertViolates("ck_tutoring_meeting_notes",
+                    () -> insert(915606978083600206L, TUTORING, PRIOR, "x".repeat(4001)));
+        }
+    }
 }

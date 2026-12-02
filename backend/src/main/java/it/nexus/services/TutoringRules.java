@@ -20,6 +20,7 @@ import it.nexus.domain.dto.TutoringNoticeDTO;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.enumeration.TicketStatus;
 import it.nexus.mapper.ReferenceMapper;
+import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
@@ -47,10 +48,10 @@ public class TutoringRules {
     public BeneficiaryTutoringDTO statusFor(Beneficiary beneficiary) {
         Viewer viewer = viewer();
         TutoringNoticeDTO open = openTutoring(beneficiary)
-                .map(t -> notice(viewer, t.getProject(), t.getTutor(), t.getStartedAt()))
+                .map(t -> notice(viewer, t.getProject(), t.getTutor(), t.getStartedAt(), diaryId(viewer, t)))
                 .orElse(null);
         TutoringNoticeDTO openTicket = blockingTicket(beneficiary, viewer.me())
-                .map(t -> notice(viewer, t.getProject(), t.getTutor(), null))
+                .map(t -> notice(viewer, t.getProject(), t.getTutor(), null, null))
                 .orElse(null);
         List<Project> projects = startProjects(viewer.me());
         boolean startable = !projects.isEmpty() && open == null && openTicket == null
@@ -105,10 +106,23 @@ public class TutoringRules {
                 .filter(t -> !t.getTutor().getId().equals(me.getId()));
     }
 
-    private static TutoringNoticeDTO notice(Viewer viewer, Project project, AppUser tutor, Instant startedAt) {
+    private static TutoringNoticeDTO notice(Viewer viewer, Project project, AppUser tutor, Instant startedAt,
+            String id) {
         boolean mine = tutor.getId().equals(viewer.me().getId());
         boolean shared = mine || viewer.shares(project);
-        return new TutoringNoticeDTO(project.getName(), shared ? name(tutor) : null, shared ? startedAt : null, mine);
+        return new TutoringNoticeDTO(project.getName(), shared ? name(tutor) : null, shared ? startedAt : null, mine,
+                id);
+    }
+
+    /**
+     * Il tutoraggio, per il diario degli incontri (US-1404): al suo Tutor e ai Tutor del progetto; non al Call Center
+     * né all'ADMIN, che pure vedono tutto il resto.
+     */
+    private static String diaryId(Viewer viewer, Tutoring tutoring) {
+        boolean tutor = viewer.me().hasRole(Role.TUTOR);
+        boolean sees = tutoring.getTutor().getId().equals(viewer.me().getId())
+                || viewer.projectIds().contains(tutoring.getProject().getId());
+        return tutor && sees ? TsidMapper.toExternal(tutoring.getId()) : null;
     }
 
     private Viewer viewer() {

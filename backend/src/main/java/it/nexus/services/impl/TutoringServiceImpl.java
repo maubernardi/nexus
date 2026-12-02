@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -27,6 +28,7 @@ import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.mapper.ReferenceMapper;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.BeneficiaryRepository;
+import it.nexus.repository.TutoringMeetingRepository;
 import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.services.AuditService;
@@ -48,6 +50,7 @@ public class TutoringServiceImpl implements TutoringService {
 
     private final TutoringRepository tutoringRepository;
     private final BeneficiaryRepository beneficiaryRepository;
+    private final TutoringMeetingRepository meetingRepository;
     private final UserProjectRepository userProjectRepository;
     private final TutoringRules tutoringRules;
     private final CurrentAppUserService currentAppUserService;
@@ -108,20 +111,22 @@ public class TutoringServiceImpl implements TutoringService {
                         .thenComparing(t -> fold(t.getBeneficiary().getFirstName()))
                         .thenComparing(Tutoring::getId))
                 .toList();
-        List<TutoringItemDTO> items = matching.stream()
-                .skip((long) page * size)
-                .limit(size)
-                .map(t -> item(t, me))
-                .toList();
+        List<Tutoring> shown = matching.stream().skip((long) page * size).limit(size).toList();
+        // ultimo incontro e numero di incontri della pagina (US-1404)
+        Map<Long, TutoringMeetingRepository.Summary> meetings = shown.isEmpty() ? Map.of()
+                : meetingRepository.summaries(shown.stream().map(Tutoring::getId).toList()).stream()
+                        .collect(Collectors.toMap(TutoringMeetingRepository.Summary::getTutoringId, m -> m));
+        List<TutoringItemDTO> items = shown.stream().map(t -> item(t, me, meetings.get(t.getId()))).toList();
         return new TutoringPageDTO(items, matching.size(), page, size, projects);
     }
 
-    private static TutoringItemDTO item(Tutoring t, AppUser me) {
+    private static TutoringItemDTO item(Tutoring t, AppUser me, TutoringMeetingRepository.Summary meetings) {
         Beneficiary b = t.getBeneficiary();
         AppUser tutor = t.getTutor();
         return new TutoringItemDTO(TsidMapper.toExternal(t.getId()), TsidMapper.toExternal(b.getId()),
                 b.getFirstName(), b.getLastName(), t.getProject().getName(),
-                tutor.getFirstName() + " " + tutor.getLastName(), t.getStartedAt(), tutor.getId().equals(me.getId()));
+                tutor.getFirstName() + " " + tutor.getLastName(), t.getStartedAt(), tutor.getId().equals(me.getId()),
+                meetings == null ? null : meetings.getLastDate(), meetings == null ? 0 : meetings.getCount());
     }
 
     /** Id interno del progetto del filtro: {@code null} senza filtro; un id non valido non è di nessun progetto. */

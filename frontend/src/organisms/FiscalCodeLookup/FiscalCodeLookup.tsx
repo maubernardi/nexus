@@ -117,6 +117,7 @@ export const FiscalCodeLookup = () => {
             fiscalCode={found.code}
             tutoring={b.tutoring}
             headingLevel={3}
+            diary={false}
             onStarted={(started) =>
               void navigate(`/beneficiari/${started.beneficiaryId}`, {
                 state: { tutoringStarted: true } satisfies BeneficiaryLinkState,

@@ -8,8 +8,14 @@ import {
 } from '@tanstack/react-query';
 
 import {
+  addMeeting,
+  correctMeeting,
+  fetchTutoringDiary,
   fetchTutorings,
   startTutoring,
+  type Meeting,
+  type MeetingForm,
+  type TutoringDiary,
   type TutoringPage,
   type TutoringSearch,
   type TutoringStart,
@@ -37,5 +43,26 @@ export const useStartTutoring = (): UseMutationResult<TutoringStarted, unknown, 
         queryClient.invalidateQueries({ queryKey: BENEFICIARIES_KEY }),
         queryClient.invalidateQueries({ queryKey: TUTORINGS_KEY }),
       ]),
+  });
+};
+
+const diaryKey = (tutoringId: string) => [...TUTORINGS_KEY, tutoringId, 'meetings'] as const;
+
+/** Diario degli incontri di un tutoraggio (US-1404). */
+export const useTutoringDiary = (tutoringId: string): UseQueryResult<TutoringDiary> =>
+  useQuery({ queryKey: diaryKey(tutoringId), queryFn: () => fetchTutoringDiary(tutoringId) });
+
+export type MeetingSave = { meetingId?: string; form: MeetingForm };
+
+/**
+ * Registra un incontro o, con «meetingId», lo corregge (US-1404): cambiano il diario e l'ultimo incontro in «I miei
+ * tutoraggi»; la scheda no.
+ */
+export const useSaveMeeting = (tutoringId: string): UseMutationResult<Meeting, unknown, MeetingSave> => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ meetingId, form }: MeetingSave) =>
+      meetingId ? correctMeeting(tutoringId, meetingId, form) : addMeeting(tutoringId, form),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: TUTORINGS_KEY }),
   });
 };

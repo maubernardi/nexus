@@ -13,9 +13,8 @@ L'ultima attività è la più recente tra:
 - l'ultimo cambiamento di una sua **segnalazione** (stato, presa in carico, proposta, correzione…);
 - l'ultimo cambiamento di una **scheda del tirocinio** nata da una sua segnalazione;
 - l'ultimo **avvio di un tutoraggio** (US-1403);
+- l'ultimo **incontro del diario** registrato o corretto (US-1404);
 - per chi non ha mai avuto né segnalazioni né tutoraggi, la **registrazione** del beneficiario.
-
-Quando ci sarà il diario del tutoraggio (US-1404), conterà anche l'**ultimo incontro registrato**.
 
 La sola modifica della scheda del beneficiario (per esempio un recapito corretto) **non conta**: non fa ripartire i
 10 anni.
@@ -35,9 +34,9 @@ Fino al 30/11/2026 il periodo era di 2 anni dall'ultima attività, scheda compre
 2. Il **Tutor** che ha il beneficiario, oppure l'**ADMIN**, decide:
    - **anonimizzare**, dopo una conferma;
    - oppure **tenere i dati per sempre**, con un motivo obbligatorio.
-3. Una nuova attività sulle segnalazioni, o l'avvio di un tutoraggio, toglie il segno. Lo toglie anche il controllo
-   della notte quando il periodo si allunga: chi era stato segnato con i 2 anni e non è fermo da 10 non è più da
-   anonimizzare.
+3. Una nuova attività sulle segnalazioni, l'avvio di un tutoraggio o un incontro del diario toglie il segno. Lo toglie
+   anche il controllo della notte quando il periodo si allunga: chi era stato segnato con i 2 anni e non è fermo da 10
+   non è più da anonimizzare.
 4. Ogni passaggio (segno, segno tolto, anonimizzazione, dati tenuti con il motivo) è nell'audit, senza valori
    personali.
 
@@ -46,6 +45,7 @@ Fino al 30/11/2026 il periodo era di 2 anni dall'ultima attività, scheda compre
 - **Beneficiario**: di nome e cognome restano le iniziali (Mario Rossi → M R). Si cancellano codice fiscale, email,
   telefono, vincoli, CV, ente di presa in carico e dati del case manager.
 - **Schede dei tirocini**: si cancellano codice fiscale, data e luogo di nascita, residenza e note.
+- **Diario degli incontri** (US-1404): si cancellano le note; restano data e tipologia di ogni incontro.
 - **Restano**, per le statistiche: anno di nascita, genere, cittadinanza, zona, titolo di studio, patente, lingue ed
   esiti delle segnalazioni.
 
