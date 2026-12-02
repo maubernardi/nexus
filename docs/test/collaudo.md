@@ -2217,11 +2217,17 @@ registrati prima, compresi quelli dei dati finti, restano con il solo nome. `tut
      «(Operatore)», anche se sei pure Tutor; gli eventi dei dati finti con il solo nome.
 
 - [ ] **T-51.2 Esclusione e storico dell'azienda (US-119)**
-  1. Nella stessa segnalazione escludi un'azienda con un motivo. **Atteso:** in «Cronologia» l'esclusione con
+
+  Escludere un'azienda vuol dire toglierla dalle mansioni proponibili di quella sola segnalazione (US-606).
+  1. Nella stessa segnalazione, presa in carico, guarda la tabella delle mansioni proponibili. Se dice «Nessuna mansione
+     proponibile», in «Filtri di compatibilità» scegli «Tutte le zone» e «Tutte le tipologie».
+  2. Su una riga premi «Dettagli», poi «Escludi questa azienda»; scrivi il «Motivo dell'esclusione» (per esempio
+     «Prova del ruolo») e premi «Conferma esclusione». **Atteso:** l'azienda compare in «Aziende escluse» e in
+     «Cronologia» l'esclusione ha il tuo nome seguito da «(Operatore)».
+  3. Apri la scheda di quell'azienda, sezione «Storico». **Atteso:** «Azienda esclusa» con il tuo nome e «(Operatore)».
+  4. Torna alla segnalazione: in «Aziende escluse» premi «Togli l'esclusione», scrivi il motivo e premi «Conferma».
+     **Atteso:** nello storico dell'azienda «Esclusione tolta» con «(Operatore)», e l'esclusione resta con
      «(Operatore)».
-  2. Apri la scheda di quell'azienda, sezione «Storico». **Atteso:** «Azienda esclusa» con il tuo nome e «(Operatore)».
-  3. Torna alla segnalazione e togli l'esclusione con un motivo. **Atteso:** nello storico dell'azienda «Esclusione
-     tolta» con «(Operatore)», e l'esclusione resta con «(Operatore)».
 
 - [ ] **T-51.3 Un'azione da Tutor (US-119)**
   1. Entra come `tutor2`, apri la segnalazione di «Demo Quattro Beneficiaria» e premi «Correggi progetto e mansione»;
