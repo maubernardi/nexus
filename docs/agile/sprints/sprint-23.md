@@ -14,8 +14,8 @@
 |---|---|---|---|---|---|
 | US-1403 | Avvio del tutoraggio | 5 | 🎉 Done | `add-tutoring-start` | [#252](https://github.com/maubernardi/nexus/pull/252) |
 | US-1408 | I miei tutoraggi | 3 | 🎉 Done | `add-my-tutorings` | [#255](https://github.com/maubernardi/nexus/pull/255) |
-| US-1404 | Diario degli incontri | 5 | 🔨 In corso | — | — |
-| US-1405 | Chiusura del tutoraggio | 2 | ✅ Ready | — | — |
+| US-1404 | Diario degli incontri | 5 | 🎉 Done | `add-meeting-diary` | [#257](https://github.com/maubernardi/nexus/pull/257) |
+| US-1405 | Chiusura del tutoraggio | 2 | 🔨 In corso | — | — |
 | US-1406 | Storico dei tutoraggi nella scheda del beneficiario | 3 | ✅ Ready | — | — |
 | US-1407 | Segnalazione collegata al tutoraggio | 3 | ✅ Ready | — | — |
 
@@ -50,3 +50,4 @@ definire più avanti.
 | US-1403 Done: collaudo T-53.1 … T-53.7 sul PC (02/12), unita con la #252 (`e06b8f6`, V64); deploy quando lo chiedi | 16 |
 | Senza punti: avvisi Dependabot di `cross-spawn` (critico, solo Windows) e `terser` chiusi con la #253 (`42a4c68`), solo il lockfile | 16 |
 | US-1408 Done: collaudo T-54.1 … T-54.6 sul PC (02/12), unita con la #255 (`a11d611`, nessuna migrazione); deploy quando lo chiedi | 13 |
+| US-1404 Done: collaudo T-55.1 … T-55.8 sul PC (02/12), unita con la #257 (`a5725e6`, V65); deploy quando lo chiedi | 8 |
