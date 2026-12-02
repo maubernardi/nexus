@@ -1,0 +1,146 @@
+import {
+  ArrowLeftRight,
+  Building2,
+  CalendarDays,
+  ClipboardList,
+  FilePlus2,
+  FileText,
+  ListOrdered,
+  ListTree,
+  Mail,
+  Megaphone,
+  PhoneOutgoing,
+  ShieldAlert,
+  ShieldX,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+
+import type { Role } from '@/config/auth/types';
+
+/** Numeri accanto ai pulsanti: segnalazioni e richieste da prendere in carico, beneficiari da anonimizzare. */
+export type ShortcutCount = 'toTake' | 'openContactRequests' | 'toAnonymize';
+
+/** Testi in `home.shortcuts`. */
+export type ShortcutLabel =
+  | 'newTicket'
+  | 'beneficiaries'
+  | 'newBeneficiary'
+  | 'board'
+  | 'companies'
+  | 'myContactRequests'
+  | 'coordination'
+  | 'queue'
+  | 'assignedToMe'
+  | 'contactRequests'
+  | 'newCompany'
+  | 'users'
+  | 'newUser'
+  | 'catalogs'
+  | 'toAnonymize'
+  | 'documentTemplates'
+  | 'messageTexts'
+  | 'calendar'
+  | 'failedLogins';
+
+export type Shortcut = {
+  to: string;
+  label: ShortcutLabel;
+  icon: LucideIcon;
+  /** Azione più piccola nella stessa scheda, es. «Nuovo beneficiario». */
+  secondary?: { to: string; label: ShortcutLabel };
+  count?: ShortcutCount;
+  /** Solo per chi coordina almeno un progetto (US-112). */
+  coordinatorOnly?: boolean;
+};
+
+/** Le funzioni di un ruolo: i pulsanti grandi e i collegamenti più piccoli sotto. */
+export type RoleShortcuts = { role: Role; main: readonly Shortcut[]; more: readonly Shortcut[] };
+
+/**
+ * Funzioni principali di ogni ruolo nella Home (US-1315, elenco confermato dal PO il 01/12, Q18), nell'ordine dei
+ * ruoli. «I miei tutoraggi» del Tutor arriverà con le storie del tutoraggio (US-1403 e seguenti).
+ */
+export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
+  {
+    role: 'TUTOR',
+    main: [
+      { to: '/segnalazioni/nuova', label: 'newTicket', icon: FilePlus2 },
+      {
+        to: '/beneficiari',
+        label: 'beneficiaries',
+        icon: Users,
+        secondary: { to: '/beneficiari/nuovo', label: 'newBeneficiary' },
+      },
+      { to: '/bacheca', label: 'board', icon: Megaphone },
+    ],
+    more: [
+      { to: '/aziende', label: 'companies', icon: Building2 },
+      { to: '/richieste', label: 'myContactRequests', icon: PhoneOutgoing },
+      { to: '/coordinamento', label: 'coordination', icon: ArrowLeftRight, coordinatorOnly: true },
+    ],
+  },
+  {
+    role: 'CALL_CENTER',
+    main: [
+      { to: '/?vista=da-prendere', label: 'queue', icon: ListOrdered, count: 'toTake' },
+      { to: '/?vista=in-carico', label: 'assignedToMe', icon: ClipboardList },
+      {
+        to: '/richieste-contatto',
+        label: 'contactRequests',
+        icon: PhoneOutgoing,
+        count: 'openContactRequests',
+      },
+      {
+        to: '/aziende',
+        label: 'companies',
+        icon: Building2,
+        secondary: { to: '/aziende/nuova', label: 'newCompany' },
+      },
+    ],
+    more: [{ to: '/bacheca', label: 'board', icon: Megaphone }],
+  },
+  {
+    role: 'ADMIN',
+    main: [
+      { to: '/utenti', label: 'users', icon: UserCog, secondary: { to: '/utenti/nuovo', label: 'newUser' } },
+      { to: '/cataloghi', label: 'catalogs', icon: ListTree },
+      {
+        to: '/beneficiari/tutti?anonimizzare=1',
+        label: 'toAnonymize',
+        icon: ShieldAlert,
+        count: 'toAnonymize',
+      },
+      { to: '/modelli', label: 'documentTemplates', icon: FileText },
+    ],
+    more: [
+      { to: '/testi', label: 'messageTexts', icon: Mail },
+      { to: '/calendario', label: 'calendar', icon: CalendarDays },
+      { to: '/utenti/accessi-falliti', label: 'failedLogins', icon: ShieldX },
+    ],
+  },
+];
+
+/**
+ * Le funzioni dei ruoli della persona. Con più ruoli (US-117) ogni indirizzo compare una volta sola: come pulsante
+ * grande se lo è in uno dei ruoli, altrimenti come collegamento nel primo ruolo che lo porta.
+ */
+export const shortcutsFor = (roles: readonly Role[], coordinator: boolean): RoleShortcuts[] => {
+  const visible = (s: Shortcut) => !s.coordinatorOnly || coordinator;
+  const groups = HOME_SHORTCUTS.filter((g) => roles.includes(g.role));
+  const mainTargets = new Set(groups.flatMap((g) => g.main.map((s) => s.to)));
+  const seen = new Set<string>();
+  const once = (s: Shortcut): boolean => {
+    if (seen.has(s.to)) return false;
+    seen.add(s.to);
+    return true;
+  };
+  return groups
+    .map((g) => ({
+      role: g.role,
+      main: g.main.filter(visible).filter(once),
+      more: g.more.filter(visible).filter((s) => !mainTargets.has(s.to)),
+    }))
+    .map((g) => ({ ...g, more: g.more.filter(once) }));
+};

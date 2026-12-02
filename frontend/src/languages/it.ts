@@ -12,7 +12,8 @@ export const it = {
     homeLink: 'NEXUS, vai alla pagina iniziale',
   },
   nav: {
-    home: 'Segnalazioni',
+    /** La Home: funzioni principali e segnalazioni (US-1315). */
+    home: 'Home',
     beneficiaries: 'Beneficiari',
     /** L'ADMIN che è anche Tutor ha due elenchi (US-117). */
     allBeneficiaries: 'Tutti i beneficiari',
@@ -1527,7 +1528,38 @@ export const it = {
     note: 'Nota: {{note}}',
     notFound: 'Segnalazione non trovata',
   },
+  /** Funzioni principali di ogni ruolo in cima alla Home (US-1315, Q18). */
+  home: {
+    heading: 'Funzioni principali',
+    more: 'Altre funzioni',
+    moreOf: 'Altre funzioni: {{role}}',
+    toAnonymizeCount_one: '(1 da anonimizzare)',
+    toAnonymizeCount_other: '({{count}} da anonimizzare)',
+    shortcuts: {
+      newTicket: 'Nuova segnalazione',
+      beneficiaries: 'I miei beneficiari',
+      newBeneficiary: 'Nuovo beneficiario',
+      board: 'Bacheca',
+      companies: 'Aziende',
+      myContactRequests: 'Le mie richieste di contatto',
+      coordination: 'Coordinamento',
+      queue: 'Coda delle segnalazioni',
+      assignedToMe: 'Segnalazioni in carico a me',
+      contactRequests: 'Richieste di contatto',
+      newCompany: 'Nuova azienda',
+      users: 'Utenti',
+      newUser: 'Nuovo utente',
+      catalogs: 'Progetti e cataloghi',
+      toAnonymize: 'Beneficiari da anonimizzare',
+      documentTemplates: 'Modelli dei documenti',
+      messageTexts: 'Testi dei messaggi',
+      calendar: 'Calendario',
+      failedLogins: 'Accessi falliti',
+    },
+  },
   tickets: {
+    /** Sotto le funzioni principali della Home (US-1315). */
+    listHeading: 'Segnalazioni',
     new: 'Nuova segnalazione',
     views: 'Viste delle segnalazioni',
     view: {
@@ -2569,8 +2601,8 @@ export const it = {
       title: 'Dati dell’utente',
     },
     tickets: {
-      title: 'Segnalazioni',
-      heading: 'Segnalazioni',
+      title: 'Home',
+      heading: 'Home',
     },
     notifications: {
       title: 'Notifiche',

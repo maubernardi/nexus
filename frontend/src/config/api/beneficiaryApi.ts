@@ -100,6 +100,12 @@ export type BeneficiaryRetentionItem = {
   keptReason?: string;
 };
 
+/** Quanti beneficiari sono da anonimizzare, per la Home dell'ADMIN (US-1315). */
+export const fetchToAnonymizeCount = async (): Promise<number> => {
+  const { data } = await axiosInstance.get<number>(`${ENDPOINTS.beneficiaries}/to-anonymize-count`);
+  return data;
+};
+
 export const fetchAllBeneficiaries = async (): Promise<BeneficiaryRetentionItem[]> => {
   const { data } = await axiosInstance.get<BeneficiaryRetentionItem[]>(`${ENDPOINTS.beneficiaries}/all`);
   return data;

@@ -53,6 +53,9 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> 
     @Query("update Beneficiary b set b.anonymizationDueSince = :due where b.id in :ids")
     int setAnonymizationDue(@Param("ids") Collection<Long> ids, @Param("due") Instant due);
 
+    /** Da anonimizzare (US-1315): con il segno del controllo notturno. */
+    long countByAnonymizationDueSinceIsNotNull();
+
     /** Codice fiscale già registrato (US-207). */
     boolean existsByFiscalCode(String fiscalCode);
 

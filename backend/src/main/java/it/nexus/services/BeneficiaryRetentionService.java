@@ -20,6 +20,9 @@ public interface BeneficiaryRetentionService {
      */
     int review(Instant now);
 
+    /** Quanti beneficiari sono da anonimizzare (US-1315): senza l'elenco di tutti. */
+    long countToAnonymize();
+
     /** Tutti i beneficiari, per l'ADMIN; solo quelli da anonimizzare se {@code onlyToAnonymize}. */
     List<BeneficiaryRetentionItemDTO> listAll(boolean onlyToAnonymize);
 

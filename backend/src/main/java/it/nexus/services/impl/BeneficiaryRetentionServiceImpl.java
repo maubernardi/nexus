@@ -71,6 +71,13 @@ public class BeneficiaryRetentionServiceImpl implements BeneficiaryRetentionServ
 
     @Override
     @Transactional(readOnly = true)
+    public long countToAnonymize() {
+        // tenere i dati e anonimizzare tolgono il segno: i segnati sono tutti e soli i da anonimizzare
+        return beneficiaryRepository.countByAnonymizationDueSinceIsNotNull();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<BeneficiaryRetentionItemDTO> listAll(boolean onlyToAnonymize) {
         return beneficiaryRepository.findAllByOrderByLastNameAscFirstNameAsc().stream()
                 .filter(b -> !onlyToAnonymize || b.getRetention() == RetentionStatus.TO_ANONYMIZE)

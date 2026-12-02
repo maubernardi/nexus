@@ -16,7 +16,7 @@ describe('<MainNav>', () => {
   it('espone un landmark nav etichettato con la pagina corrente marcata', async () => {
     renderWithProviders(<MainNav roles={['TUTOR']} />);
     expect(screen.getByRole('navigation', { name: 'Navigazione principale' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Segnalazioni' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     // il Tutor vede le aziende, in sola lettura (US-511)
     expect(screen.getByRole('link', { name: 'Aziende' })).toHaveAttribute('href', '/aziende');
     await expectNoAxeViolations();
@@ -64,7 +64,7 @@ describe('<MainNav>', () => {
     const toggle = screen.getByRole('button', { name: 'Amministrazione' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     // solo amministrazione (US-118): le segnalazioni in lettura e i beneficiari da conservare, niente lavoro del Call Center
-    expect(screen.getByRole('link', { name: 'Segnalazioni' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Beneficiari' })).toHaveAttribute('href', '/beneficiari/tutti');
     for (const name of ['Aziende', 'Bacheca', /^Richieste di contatto/]) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();

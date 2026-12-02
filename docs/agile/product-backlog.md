@@ -2152,6 +2152,12 @@ Criteri di accettazione:
     Modelli dei documenti. Più piccoli: Testi dei messaggi, Calendario, Accessi falliti.
 - Sotto i pulsanti restano gli elenchi di oggi (le mie segnalazioni, la coda), più compatti.
 - Accessibile come il resto: pulsanti con nome chiaro, ordine di lettura logico, smartphone e tema scuro.
+- Fatto il 02/12:
+  - la pagina e la prima voce del menu si chiamano «Home»; sotto le funzioni, l'elenco delle segnalazioni di prima con
+    il titolo «Segnalazioni»;
+  - con più ruoli ogni funzione compare una volta sola, grande se lo è in uno dei ruoli;
+  - «I miei tutoraggi» arriverà con le storie del tutoraggio (US-1403 e seguenti), quando la pagina esisterà;
+  - nuovo `GET /beneficiaries/to-anonymize-count` per il numero dell'ADMIN, nessuna migrazione.
 
 Dipendenze: US-117. Collegata a US-1305 (revisione UX/UI).
 

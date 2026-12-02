@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { FilePlus2 } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
@@ -14,6 +13,7 @@ import { useMyProjects, useProjects } from '@/config/hooks/useReferenceData';
 import { useTakeCharge, useTicketList } from '@/config/hooks/useTickets';
 import { TICKET_STATUSES, type TicketStatus } from '@/lib/domainValues';
 import { cn } from '@/lib/utils';
+import { HomeShortcuts } from '@/organisms/HomeShortcuts/HomeShortcuts';
 import { TicketsTable, type TicketsTableColumns } from '@/organisms/TicketsTable/TicketsTable';
 
 // parametri dell'indirizzo (in italiano, leggibili): vista e filtri sopravvivono a Indietro e ai link condivisi
@@ -43,7 +43,10 @@ const COLUMNS: Record<TicketListView, TicketsTableColumns> = {
 
 type Outcome = { kind: 'taken' | 'conflict' | 'error'; number: number; id: string };
 
-/** Home di tutti i ruoli (US-303, nota operativa del PO): l'elenco delle segnalazioni con viste per ruolo e filtri. */
+/**
+ * Home di tutti i ruoli: in cima le funzioni principali dei ruoli (US-1315), sotto l'elenco delle segnalazioni con viste
+ * per ruolo e filtri (US-303, nota operativa del PO).
+ */
 export const TicketsPage = () => {
   const { t } = useTranslation();
   const { data: user } = useCurrentUser();
@@ -71,6 +74,7 @@ export const TicketsPage = () => {
   const projects = seesAll ? allProjects : myProjects;
   const list = useTicketList({ view, status, projectId: projectId || undefined }, userLoaded);
 
+  const listHeadingId = useId();
   const takeCharge = useTakeCharge();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const outcomeRef = useRef<HTMLDivElement>(null);
@@ -108,154 +112,151 @@ export const TicketsPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeading>{t('pages.tickets.heading')}</PageHeading>
-        {isTutor && (
-          <Button asChild size="lg">
-            <Link to="/segnalazioni/nuova">
-              <FilePlus2 aria-hidden="true" />
-              {t('tickets.new')}
-            </Link>
-          </Button>
-        )}
-      </div>
+    <div className="space-y-8">
+      <PageHeading>{t('pages.tickets.heading')}</PageHeading>
+      {/* funzioni principali dei ruoli (US-1315); «Nuova segnalazione» è il primo pulsante del Tutor */}
+      <HomeShortcuts roles={roles} coordinator={user?.coordinator} />
 
-      <nav aria-label={t('tickets.views')}>
-        <ul className="flex flex-wrap gap-2">
-          {views.map((v) => (
-            <li key={v}>
-              <Link
-                to={viewHref(v)}
-                aria-current={v === view ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-11 items-center rounded-full border px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                  v === view
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-card text-foreground hover:bg-accent',
-                )}
+      <section aria-labelledby={listHeadingId} className="space-y-4">
+        <h2 id={listHeadingId} className="text-lg font-semibold text-primary">
+          {t('tickets.listHeading')}
+        </h2>
+        <nav aria-label={t('tickets.views')}>
+          <ul className="flex flex-wrap gap-2">
+            {views.map((v) => (
+              <li key={v}>
+                <Link
+                  to={viewHref(v)}
+                  aria-current={v === view ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex min-h-11 items-center rounded-full border px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    v === view
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-card text-foreground hover:bg-accent',
+                  )}
+                >
+                  {t(`tickets.view.${v}`)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="text-muted-foreground">{t(`tickets.viewHint.${view}`)}</p>
+
+        <fieldset className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <legend className="px-1 font-semibold">{t('tickets.filters')}</legend>
+          <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+            <div className="space-y-1.5">
+              <label htmlFor="tickets-status" className="block text-sm font-medium">
+                {t('tickets.status')}
+              </label>
+              <NativeSelect
+                id="tickets-status"
+                value={status ?? ''}
+                onChange={(e) => setParam(STATUS_PARAM, e.target.value)}
               >
-                {t(`tickets.view.${v}`)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <p className="text-muted-foreground">{t(`tickets.viewHint.${view}`)}</p>
-
-      <fieldset className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <legend className="px-1 font-semibold">{t('tickets.filters')}</legend>
-        <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
-          <div className="space-y-1.5">
-            <label htmlFor="tickets-status" className="block text-sm font-medium">
-              {t('tickets.status')}
-            </label>
-            <NativeSelect
-              id="tickets-status"
-              value={status ?? ''}
-              onChange={(e) => setParam(STATUS_PARAM, e.target.value)}
-            >
-              <option value="">{t('tickets.allStatuses')}</option>
-              {TICKET_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`enums.ticketStatus.${s}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="tickets-project" className="block text-sm font-medium">
-              {t('tickets.project')}
-            </label>
-            <NativeSelect
-              id="tickets-project"
-              value={projectId}
-              disabled={!projects.data}
-              onChange={(e) => setParam(PROJECT_PARAM, e.target.value)}
-            >
-              <option value="">{t('tickets.allProjects')}</option>
-              {projects.data?.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          {filtered && (
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => {
-                const next = new URLSearchParams(searchParams);
-                next.delete(STATUS_PARAM);
-                next.delete(PROJECT_PARAM);
-                setSearchParams(next);
-              }}
-            >
-              {t('tickets.reset')}
-            </Button>
-          )}
-        </div>
-      </fieldset>
-
-      {/* sempre nel DOM, così il cambio del conteggio viene annunciato */}
-      <p id="tickets-count" role="status" className="font-medium">
-        {list.data ? t('tickets.count', { count: list.data.length }) : ''}
-      </p>
-
-      {outcome && (
-        <div
-          ref={outcomeRef}
-          tabIndex={-1}
-          className={
-            outcome.kind === 'taken'
-              ? 'space-y-2 rounded-md border-l-4 border-primary bg-card p-4'
-              : 'rounded-md border-2 border-destructive bg-card p-4 font-medium text-destructive'
-          }
-        >
-          {outcome.kind === 'taken' ? (
-            <>
-              <p className="font-medium">{t('tickets.taken', { number: outcome.number })}</p>
-              <Link
-                to={`/segnalazioni/${outcome.id}`}
-                className="font-medium text-primary underline underline-offset-4"
+                <option value="">{t('tickets.allStatuses')}</option>
+                {TICKET_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`enums.ticketStatus.${s}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="tickets-project" className="block text-sm font-medium">
+                {t('tickets.project')}
+              </label>
+              <NativeSelect
+                id="tickets-project"
+                value={projectId}
+                disabled={!projects.data}
+                onChange={(e) => setParam(PROJECT_PARAM, e.target.value)}
               >
-                {t('tickets.workIt', { number: outcome.number })}
-              </Link>
-            </>
-          ) : (
-            <p>
-              {t(outcome.kind === 'conflict' ? 'tickets.conflict' : 'tickets.takeError', {
-                number: outcome.number,
-              })}
-            </p>
-          )}
-        </div>
-      )}
+                <option value="">{t('tickets.allProjects')}</option>
+                {projects.data?.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            {filtered && (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams);
+                  next.delete(STATUS_PARAM);
+                  next.delete(PROJECT_PARAM);
+                  setSearchParams(next);
+                }}
+              >
+                {t('tickets.reset')}
+              </Button>
+            )}
+          </div>
+        </fieldset>
 
-      {list.isError && !list.data ? (
-        <div role="alert" className="space-y-3 rounded-md border-2 border-destructive bg-card p-4">
-          <p className="font-medium text-destructive">{t('tickets.loadError')}</p>
-          <Button variant="outline" onClick={() => void list.refetch()}>
-            {t('tickets.retry')}
-          </Button>
-        </div>
-      ) : !list.data ? (
-        <p>{t('tickets.loading')}</p>
-      ) : list.data.length === 0 ? (
-        <p className="rounded-xl border border-border bg-card p-6">
-          {filtered ? t('tickets.emptyFiltered') : t(`tickets.empty.${view}`)}
+        {/* sempre nel DOM, così il cambio del conteggio viene annunciato */}
+        <p id="tickets-count" role="status" className="font-medium">
+          {list.data ? t('tickets.count', { count: list.data.length }) : ''}
         </p>
-      ) : (
-        <TicketsTable
-          items={list.data}
-          caption={t(`tickets.caption.${view}`)}
-          columns={COLUMNS[view]}
-          rowLink={(item) => `/segnalazioni/${item.id}`}
-          onTakeCharge={view === 'TO_TAKE' ? onTakeCharge : undefined}
-          pendingId={takeCharge.isPending ? (takeCharge.variables?.id ?? null) : null}
-        />
-      )}
+
+        {outcome && (
+          <div
+            ref={outcomeRef}
+            tabIndex={-1}
+            className={
+              outcome.kind === 'taken'
+                ? 'space-y-2 rounded-md border-l-4 border-primary bg-card p-4'
+                : 'rounded-md border-2 border-destructive bg-card p-4 font-medium text-destructive'
+            }
+          >
+            {outcome.kind === 'taken' ? (
+              <>
+                <p className="font-medium">{t('tickets.taken', { number: outcome.number })}</p>
+                <Link
+                  to={`/segnalazioni/${outcome.id}`}
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  {t('tickets.workIt', { number: outcome.number })}
+                </Link>
+              </>
+            ) : (
+              <p>
+                {t(outcome.kind === 'conflict' ? 'tickets.conflict' : 'tickets.takeError', {
+                  number: outcome.number,
+                })}
+              </p>
+            )}
+          </div>
+        )}
+
+        {list.isError && !list.data ? (
+          <div role="alert" className="space-y-3 rounded-md border-2 border-destructive bg-card p-4">
+            <p className="font-medium text-destructive">{t('tickets.loadError')}</p>
+            <Button variant="outline" onClick={() => void list.refetch()}>
+              {t('tickets.retry')}
+            </Button>
+          </div>
+        ) : !list.data ? (
+          <p>{t('tickets.loading')}</p>
+        ) : list.data.length === 0 ? (
+          <p className="rounded-xl border border-border bg-card p-6">
+            {filtered ? t('tickets.emptyFiltered') : t(`tickets.empty.${view}`)}
+          </p>
+        ) : (
+          <TicketsTable
+            items={list.data}
+            caption={t(`tickets.caption.${view}`)}
+            columns={COLUMNS[view]}
+            rowLink={(item) => `/segnalazioni/${item.id}`}
+            onTakeCharge={view === 'TO_TAKE' ? onTakeCharge : undefined}
+            pendingId={takeCharge.isPending ? (takeCharge.variables?.id ?? null) : null}
+          />
+        )}
+      </section>
     </div>
   );
 };
