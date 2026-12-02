@@ -190,11 +190,11 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🎉 Done (Sprint 23) |
-| [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | ✅ Ready |
+| [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | 🔨 In corso (Sprint 23) |
 | [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | ✅ Ready |
 | [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | ✅ Ready |
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | ✅ Ready |
-| [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🔨 In corso (Sprint 23) |
+| [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | 📋 Backlog |
 
 ## Dettaglio per epica
@@ -2256,7 +2256,7 @@ Criteri di accettazione:
 Dipendenze: US-207, US-1401
 
 #### US-1404
-**Diario degli incontri** · Must · 5 punti · R5 · ✅ Ready
+**Diario degli incontri** · Must · 5 punti · R5 · 🔨 In corso (Sprint 23)
 
 Come **Tutor** voglio registrare gli incontri con il beneficiario nel diario del tutoraggio, per tenere traccia del
 percorso fatto insieme (PO, 30/11).
@@ -2340,7 +2340,7 @@ Criteri di accettazione:
 Dipendenze: US-1401, US-1403
 
 #### US-1408
-**I miei tutoraggi** · Must · 3 punti · R5 · 🔨 In corso (Sprint 23)
+**I miei tutoraggi** · Must · 3 punti · R5 · 🎉 Done (Sprint 23)
 
 Come **Tutor** voglio l'elenco dei miei tutoraggi aperti, con la data dell'ultimo incontro, per sapere chi sto seguendo e
 chi non vedo da tempo.
@@ -2359,6 +2359,7 @@ Criteri di accettazione:
     tutoraggio o con un tutoraggio aperto; nel menu no, perché con sei voci il menu del Tutor non sta più in riga;
   - ultimo incontro e numero di incontri arrivano con il diario (US-1404);
   - nuovo `GET /tutorings` e `tutoring` in `/me`, nessuna migrazione.
+- Collaudo T-54.1 … T-54.6 sul PC del PO il 02/12; unita con la PR #255 (`a11d611`).
 
 Dipendenze: US-1403
 

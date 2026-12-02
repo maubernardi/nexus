@@ -7,13 +7,18 @@ Nella Home ognuno trova subito le funzioni principali dei suoi ruoli, sopra l'el
 La Home SHALL mostrare in cima, sotto il titolo «Home», le funzioni principali dei ruoli della persona: fino a quattro
 pulsanti grandi per ruolo e alcuni collegamenti più piccoli. Con più ruoli le funzioni SHALL essere raggruppate per
 ruolo, nell'ordine Tutor, Operatore, Amministratore, e ogni funzione SHALL comparire una volta sola, come pulsante grande
-se lo è in uno dei ruoli. Il Coordinamento SHALL comparire solo a chi coordina un progetto. Sotto le funzioni SHALL
-restare l'elenco delle segnalazioni con le sue viste e i filtri.
+se lo è in uno dei ruoli. Il Coordinamento SHALL comparire solo a chi coordina un progetto, «I miei tutoraggi» solo al
+Tutor con un progetto con il tutoraggio o con un tutoraggio aperto. Sotto le funzioni SHALL restare l'elenco delle
+segnalazioni con le sue viste e i filtri.
 
 #### Scenario: Tutor
-- **WHEN** un Tutor apre la Home
+- **WHEN** un Tutor senza progetti con il tutoraggio apre la Home
 - **THEN** vede i pulsanti grandi «Nuova segnalazione», «I miei beneficiari» con «Nuovo beneficiario», «Bacheca», e i
   collegamenti «Aziende» e «Le mie richieste di contatto»; senza ruoli raggruppati
+
+#### Scenario: Tutor con il tutoraggio
+- **WHEN** un Tutor di GOL, con il tutoraggio acceso, apre la Home
+- **THEN** tra i pulsanti grandi vede anche «I miei tutoraggi», prima di «Bacheca»
 
 #### Scenario: Operatore
 - **WHEN** un Operatore apre la Home e ci sono 3 segnalazioni e 2 richieste di contatto da prendere in carico
