@@ -1,7 +1,7 @@
 # Conservazione dei dati dei beneficiari
 
-**Storie:** US-1303 (Sprint 10), US-1314 (Sprint 22) · **Aggiornato il:** 01/12/2026 · **Per:** il registro dei
-trattamenti, da rivedere con il DPO della cooperativa.
+**Storie:** US-1303 (Sprint 10), US-1314 (Sprint 22), US-1403 (Sprint 23) · **Aggiornato il:** 02/12/2026 · **Per:** il
+registro dei trattamenti, da rivedere con il DPO della cooperativa.
 
 ## Regola
 
@@ -12,7 +12,8 @@ L'ultima attività è la più recente tra:
 
 - l'ultimo cambiamento di una sua **segnalazione** (stato, presa in carico, proposta, correzione…);
 - l'ultimo cambiamento di una **scheda del tirocinio** nata da una sua segnalazione;
-- per chi non ha mai avuto segnalazioni, la **registrazione** del beneficiario.
+- l'ultimo **avvio di un tutoraggio** (US-1403);
+- per chi non ha mai avuto né segnalazioni né tutoraggi, la **registrazione** del beneficiario.
 
 Quando ci sarà il diario del tutoraggio (US-1404), conterà anche l'**ultimo incontro registrato**.
 
@@ -34,8 +35,9 @@ Fino al 30/11/2026 il periodo era di 2 anni dall'ultima attività, scheda compre
 2. Il **Tutor** che ha il beneficiario, oppure l'**ADMIN**, decide:
    - **anonimizzare**, dopo una conferma;
    - oppure **tenere i dati per sempre**, con un motivo obbligatorio.
-3. Una nuova attività sulle segnalazioni toglie il segno. Lo toglie anche il controllo della notte quando il periodo si
-   allunga: chi era stato segnato con i 2 anni e non è fermo da 10 non è più da anonimizzare.
+3. Una nuova attività sulle segnalazioni, o l'avvio di un tutoraggio, toglie il segno. Lo toglie anche il controllo
+   della notte quando il periodo si allunga: chi era stato segnato con i 2 anni e non è fermo da 10 non è più da
+   anonimizzare.
 4. Ogni passaggio (segno, segno tolto, anonimizzazione, dati tenuti con il motivo) è nell'audit, senza valori
    personali.
 

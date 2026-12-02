@@ -173,6 +173,23 @@ class BeneficiaryRetentionIT {
     }
 
     @Test
+    void lAvvioDelTutoraggio_contaComeAttivita() {
+        // registrato 11 anni fa e mai segnalato, ma con un tutoraggio avviato un anno fa (US-1403)
+        Beneficiary followed = scenarios.beneficiary(actors.tutor1(), place);
+        beneficiaries.flush();
+        age("beneficiary", followed.getId(), OLD);
+        Instant oneYearAgo = Instant.now().minus(366, ChronoUnit.DAYS);
+        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, created_at, created_by,"
+                + " updated_at, updated_by) VALUES (915606978083600201, ?, ?, ?, ?, ?, 'test', ?, 'test')",
+                followed.getId(), gol.getId(), actors.tutor1().getId(), java.sql.Timestamp.from(oneYearAgo),
+                java.sql.Timestamp.from(oneYearAgo), java.sql.Timestamp.from(oneYearAgo));
+
+        assertThat(retention.review(Instant.now())).isZero();
+
+        assertThat(reload(followed).getRetention()).isNull();
+    }
+
+    @Test
     void periodoAllungato_ilSegnoSiToglie() {
         // segnato con i 2 anni di prima, l'ultima segnalazione si è mossa 3 anni fa
         Beneficiary old = inactive();
