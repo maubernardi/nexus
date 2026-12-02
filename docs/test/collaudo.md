@@ -2181,25 +2181,28 @@ della scheda non conta (PO, 30/11). Nel collaudo il controllo «della notte» gi
 «Demo Nove» di `tutor1` è registrata da 11 anni, mai segnalata, con la scheda modificata 2 giorni fa; «Demo Otto» è
 registrata da 3 anni e ha una segnalazione recente.
 
-- [ ] **T-50.1 Il segno dopo 10 anni (US-1314)**
+> Nota (02/12): T-50.1 … T-50.5 riuscite dal PO sul suo PC, con il collaudo della PR #244 (`1af58fc`). Unita con la
+> #244 (`5736f70`); in produzione con il prossimo deploy (nessuna migrazione).
+
+- [x] **T-50.1 Il segno dopo 10 anni (US-1314)**
   1. Aspetta 2 minuti dall'avvio, poi entra come `tutor1` e apri «Beneficiari». **Atteso:** «Demo Nove» evidenziata con
      «Da anonimizzare»; «Solo da anonimizzare (1)» lascia solo lei. «Demo Otto» non è da anonimizzare.
 
-- [ ] **T-50.2 La modifica della scheda non conta (US-1314)**
+- [x] **T-50.2 La modifica della scheda non conta (US-1314)**
   1. Apri «Demo Nove», premi «Modifica», cambia il telefono e salva. **Atteso:** la modifica si salva.
   2. Aspetta 2 minuti e ricarica «Beneficiari». **Atteso:** «Demo Nove» è ancora «Da anonimizzare».
 
-- [ ] **T-50.3 I testi con i 10 anni (US-1314)**
+- [x] **T-50.3 I testi con i 10 anni (US-1314)**
   1. Sempre come `tutor1`, premi «Anonimizza» su «Demo Nove». **Atteso:** la conferma dice «Nessuna attività sulle sue
      segnalazioni da più di 10 anni (senza segnalazioni: registrato da più di 10 anni)». Chiudi con «Annulla».
   2. Come `admin`, apri il menu «Beneficiari». **Atteso:** la spiegazione parla di 10 anni senza attività sulle
      segnalazioni e dice che la sola modifica della scheda non conta; «Demo Nove» evidenziata.
 
-- [ ] **T-50.4 Una segnalazione nuova toglie il segno (US-1314)**
+- [x] **T-50.4 Una segnalazione nuova toglie il segno (US-1314)**
   1. Come `tutor1`, «Nuova segnalazione» per «Demo Nove», progetto GOL, e invia. **Atteso:** la segnalazione è inviata.
   2. Apri «Beneficiari». **Atteso:** «Demo Nove» non è più da anonimizzare; dopo 2 minuti, ricaricando, ancora no.
 
-- [ ] **T-50.5 La regola scritta per la privacy (US-1314)**
+- [x] **T-50.5 La regola scritta per la privacy (US-1314)**
   1. Apri [docs/security/conservazione-dati.md](../security/conservazione-dati.md). **Atteso:** la regola dei 10 anni,
      da quando si contano, il motivo cautelativo, cosa si cancella e i backup di 30 giorni: pronta per il registro dei
      trattamenti con il DPO.
