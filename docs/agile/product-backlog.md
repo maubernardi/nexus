@@ -85,7 +85,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-116](#us-116) | E1 | Correzione dei dati di un utente | Must | 5 | R4 | 🎉 Done (Sprint 17) |
 | [US-117](#us-117) | E1 | Più ruoli per lo stesso utente | Must | 8 | R5 | 🎉 Done (Sprint 21) |
 | [US-118](#us-118) | E1 | L'Admin solo per l'amministrazione | Must | 3 | R5 | 🎉 Done (Sprint 21) |
-| [US-119](#us-119) | E1 | Il ruolo con cui si è agito, nello storico | Should | 3 | R5 | 🔨 In corso (Sprint 22) |
+| [US-119](#us-119) | E1 | Il ruolo con cui si è agito, nello storico | Should | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-107](#us-107) | E1 | Calendario unico (patrono e chiusure) | Must | 3 | R2 | 🎉 Done (Sprint 4) |
 | [EN-3](#en-3) | E1 | Zone iniziali: Firenze e hinterland | Must | 2 | R1 | 🎉 Done (Sprint 2) |
 | [EN-4](#en-4) | E13 | Contatti dei referenti aziendali nell'audit senza valori | Must | 1 | R1 | 🎉 Done (Sprint 3) |
@@ -186,7 +186,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 📋 Backlog |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
-| [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | ✅ Ready |
+| [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🔨 In corso (Sprint 22) |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | ✅ Ready |
@@ -504,7 +504,7 @@ Criteri di accettazione:
 Dipendenze: US-117
 
 #### US-119
-**Il ruolo con cui si è agito, nello storico** · Should · 3 punti · R5 · 🔨 In corso (Sprint 22)
+**Il ruolo con cui si è agito, nello storico** · Should · 3 punti · R5 · 🎉 Done (Sprint 22)
 
 Come **ADMIN** voglio sapere con quale ruolo una persona ha fatto un'azione, perché con i ruoli sommati il solo nome non
 basta a capire se ha agito come Tutor o come Operatore (PO, 30/11).
@@ -520,6 +520,7 @@ Criteri di accettazione:
   - i ruoli sono quelli dell'utente ammessi dal `@PreAuthorize` dell'endpoint, scritti al salvataggio dell'evento;
     senza utente (controlli notturni, importazione) nessun ruolo;
   - nello storico dell'azienda anche le esclusioni messe e tolte hanno il ruolo.
+- Collaudo T-51.1 … T-51.4 sul PC del PO il 02/12; unita con la PR #246 (`adba719`).
 
 Dipendenze: US-117
 
@@ -2131,7 +2132,7 @@ Criteri di accettazione:
 Dipendenze: US-1303
 
 #### US-1315
-**Home con le funzioni principali di ogni ruolo** · Should · 5 punti · R5 · ✅ Ready
+**Home con le funzioni principali di ogni ruolo** · Should · 5 punti · R5 · 🔨 In corso (Sprint 22)
 
 Come **utente** voglio trovare nella Home grandi pulsanti per le funzioni principali dei miei ruoli, per arrivare subito
 a quello che devo fare (PO, 30/11).
