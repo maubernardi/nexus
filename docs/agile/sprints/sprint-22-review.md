@@ -6,8 +6,8 @@ https://portalenexus.it, versione `e6a3144`, ancora pre-produzione · **Collaudo
 [docs/test/collaudo.md](../../test/collaudo.md): tutte le prove dello sprint riuscite (T-47 … T-52, 30 prove).
 
 > Documento unico e asincrono: review (§1–§6), retrospettiva (§7), decisioni da prendere (§8) e proposta per lo
-> Sprint 23 (§9). Le storie sono chiuse e le change archiviate nelle PR di chiusura (#239, #241, #243, #245, #247,
-> #249).
+> Sprint 23 (§9). Le decisioni di §8 le hai prese il 02/12. Le storie sono chiuse e le change archiviate nelle PR di
+> chiusura (#239, #241, #243, #245, #247, #249).
 
 ---
 
@@ -130,6 +130,8 @@ Scelte fatte nelle storie, che hai visto nel collaudo:
 ### 8.1 Chiusura dello Sprint 22
 *Proposta:* Sprint 22 chiuso con velocity **22**: le sei storie sono fatte, collaudate e in produzione.
 
+> ✅ **Deciso (PO, 02/12):** Sprint 22 chiuso con velocity 22.
+
 ### 8.2 Che cosa fare nello Sprint 23
 Le storie pronte sono quelle del tutoraggio (raccolta dello Sprint 20).
 
@@ -142,12 +144,16 @@ Le storie pronte sono quelle del tutoraggio (raccolta dello Sprint 20).
 *Proposta:* **A**, nell'ordine della tabella. Con il diario (US-1404) anche gli incontri contano per i 10 anni della
 conservazione, come scritto in US-1314.
 
+> ✅ **Deciso (PO, 02/12):** A, il tutoraggio completo (21 punti, §9).
+
 ### 8.3 La Home dopo il collaudo (Q18)
 Avevi detto «vediamo come torna, al massimo ristrutturiamo». Va bene così o la cambiamo?
 
 *Proposta:* tenerla così. «I miei tutoraggi» si aggiunge con US-1408; altri ritocchi con la revisione UX/UI (US-1305).
 
-## 9. Sprint 23 (proposta)
+> ✅ **Deciso (PO, 02/12):** resta così.
+
+## 9. Sprint 23
 
 **Date:** 3 – 5 dicembre 2026. **Obiettivo:** *il Tutor avvia un tutoraggio, ne scrive il diario degli incontri, lo
 chiude, e lo ritrova nei suoi tutoraggi e nella scheda del beneficiario.*
@@ -163,14 +169,15 @@ chiude, e lo ritrova nei suoi tutoraggi e nella scheda del beneficiario.*
 | | | **Totale** | **21** |
 
 Prima l'avvio e l'elenco, così il pulsante «I miei tutoraggi» entra subito nella Home; poi diario, chiusura, storico e
-segnalazione collegata. Migrazioni previste da **V64**; i numeri si fissano quando le PR arrivano su `main`.
+segnalazione collegata. Migrazioni previste da **V64**; i numeri si fissano quando le PR arrivano su `main`. Dettagli
+in [sprint-23](sprint-23.md).
 
 ## 10. Azioni a carico del PO
 
 - [x] Unire le PR dello sprint, fino alla #249 (02/12).
 - [x] Chiedere il deploy (02/12): fatto, `e6a3144`.
 - [ ] Unire la #250 (vulnerabilità di `glob` e `minimatch`).
-- [ ] Decidere i punti §8.1 … §8.3.
+- [x] Decidere i punti §8.1 … §8.3 (02/12).
 - [ ] Unire questa PR dopo le decisioni.
 - [ ] I 10 anni della conservazione nel registro dei trattamenti, da rivedere con il DPO della cooperativa.
 - [ ] (dagli sprint precedenti) Gli account degli utenti, dopo l'azzeramento; il blocco dello schermo dei PC del Call

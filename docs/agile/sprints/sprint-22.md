@@ -1,7 +1,7 @@
 # Sprint 22 — 2 – 4 dicembre 2026
 
 **Stato:** 🎉 concluso il 02/12: 22 punti su 22 (tutte e sei le storie), in produzione a `e6a3144` con V60 … V63;
-[review](sprint-22-review.md) in attesa delle tue decisioni.
+chiuso dal PO il 02/12 con velocity 22; [review](sprint-22-review.md).
 **Planning:** 01/12, dalla [review dello Sprint 21](sprint-21-review.md) (§8, §9).
 
 ## Obiettivo
