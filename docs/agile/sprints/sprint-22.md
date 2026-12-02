@@ -1,6 +1,7 @@
 # Sprint 22 — 2 – 4 dicembre 2026
 
-**Stato:** 🔨 in corso dal 01/12 (US-207 iniziata subito dopo il planning).
+**Stato:** 🎉 concluso il 02/12: 22 punti su 22 (tutte e sei le storie), in produzione a `e6a3144` con V60 … V63;
+review da fare.
 **Planning:** 01/12, dalla [review dello Sprint 21](sprint-21-review.md) (§8, §9).
 
 ## Obiettivo
@@ -17,7 +18,7 @@
 | US-1402 | Tipologie di incontro per progetto | 3 | 🎉 Done | `add-meeting-types` | [#242](https://github.com/maubernardi/nexus/pull/242) |
 | US-1314 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | 3 | 🎉 Done | `extend-data-retention` | [#244](https://github.com/maubernardi/nexus/pull/244) |
 | US-119 | Il ruolo con cui si è agito, nello storico | 3 | 🎉 Done | `add-audit-actor-roles` | [#246](https://github.com/maubernardi/nexus/pull/246) |
-| US-1315 | Home con le funzioni principali di ogni ruolo | 5 | 🔨 In corso | `add-home-shortcuts` | — |
+| US-1315 | Home con le funzioni principali di ogni ruolo | 5 | 🎉 Done | `add-home-shortcuts` | [#248](https://github.com/maubernardi/nexus/pull/248) |
 
 Le storie vengono dalla raccolta dello Sprint 20 (R5).
 
@@ -42,7 +43,7 @@ Le storie vengono dalla raccolta dello Sprint 20 (R5).
 - [ ] Se non l'hai già fatto: aggiungerti il ruolo Operatore Call Center da «Accesso e ruoli».
 - [x] Per US-1314: il motivo dei 10 anni (01/12): «cautelativo: occorre poter risalire all'indietro ai dati per un po'
   di tempo; per ora 10 anni, poi vediamo se ridurlo». Va nella documentazione della privacy con US-1314.
-- [ ] Collaudo di ogni storia sul PC prima del merge.
+- [x] Collaudo di ogni storia sul PC prima del merge.
 
 ## Burndown
 
@@ -54,3 +55,5 @@ Le storie vengono dalla raccolta dello Sprint 20 (R5).
 | US-1402 Done: collaudo T-49.1 … T-49.5 sul PC (01/12), unita con la #242 (`e663118`, V62); deploy quando lo chiedi | 11 |
 | US-1314 Done: collaudo T-50.1 … T-50.5 sul PC (02/12), unita con la #244 (`5736f70`, nessuna migrazione); deploy quando lo chiedi | 8 |
 | US-119 Done: collaudo T-51.1 … T-51.4 sul PC (02/12), unita con la #246 (`adba719`, V63); deploy quando lo chiedi | 5 |
+| US-1315 Done: collaudo T-52.1 … T-52.6 sul PC (02/12), unita con la #248 (`e6a3144`, nessuna migrazione) | 0 |
+| Senza punti: deploy `e6a3144` (02/12) con V60 … V63, la conservazione per 10 anni, le tipologie di incontro, il ruolo nello storico e la Home | 0 |

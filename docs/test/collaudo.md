@@ -2251,34 +2251,37 @@ ruolo. Sotto resta l'elenco delle segnalazioni (PO, 01/12, Q18: «vediamo come t
 dati finti c'è 1 richiesta di contatto da prendere in carico; il controllo della conservazione gira ogni 2 minuti e segna
 «Demo Nove» da anonimizzare.
 
-- [ ] **T-52.1 Tutor (US-1315)**
+> Nota (02/12): T-52.1 … T-52.6 riuscite dal PO sul suo PC, con il collaudo della PR #248 (`dc08956`). Unita con la
+> #248 (`e6a3144`); in produzione con il deploy del 02/12, insieme a V60 … V63.
+
+- [x] **T-52.1 Tutor (US-1315)**
   1. Entra come `tutor1`. **Atteso:** la pagina si chiama «Home», anche nel menu. In «Funzioni principali» i pulsanti
      grandi «Nuova segnalazione», «I miei beneficiari» con sotto «Nuovo beneficiario», e «Bacheca»; più piccoli
      «Aziende» e «Le mie richieste di contatto». Sotto, «Segnalazioni» con le viste e i filtri di prima.
   2. Prova i pulsanti. **Atteso:** ognuno apre la sua pagina.
 
-- [ ] **T-52.2 Coordinamento (US-1315)**
+- [x] **T-52.2 Coordinamento (US-1315)**
   1. Come `admin`, in «Utenti» apri i progetti di `tutor1` e nominalo Coordinatore di GOL.
   2. Come `tutor1`, apri la Home. **Atteso:** tra i collegamenti piccoli anche «Coordinamento».
 
-- [ ] **T-52.3 Operatore (US-1315)**
+- [x] **T-52.3 Operatore (US-1315)**
   1. Entra come `operatore.cc`. **Atteso:** i pulsanti grandi «Coda delle segnalazioni» con il numero di quelle da
      prendere in carico, «Segnalazioni in carico a me», «Richieste di contatto» con 1, «Aziende» con sotto «Nuova
      azienda»; più piccolo «Bacheca».
   2. Premi «Segnalazioni in carico a me». **Atteso:** l'elenco sotto passa alla vista «In carico a me».
 
-- [ ] **T-52.4 Amministratore (US-1315)**
+- [x] **T-52.4 Amministratore (US-1315)**
   1. Entra come `admin` (almeno 2 minuti dopo l'avvio del collaudo). **Atteso:** i pulsanti grandi «Utenti» con sotto
      «Nuovo utente», «Progetti e cataloghi», «Beneficiari da anonimizzare» con 1, «Modelli dei documenti»; più
      piccoli «Testi dei messaggi», «Calendario» e «Accessi falliti».
   2. Premi «Beneficiari da anonimizzare». **Atteso:** l'elenco di tutti i beneficiari già filtrato su «Solo da
      anonimizzare», con «Demo Nove».
 
-- [ ] **T-52.5 Tutor e Operatore (US-1315)**
+- [x] **T-52.5 Tutor e Operatore (US-1315)**
   1. Entra come `tutor.operatore`. **Atteso:** i gruppi «Tutor territoriale» e «Operatore Call Center», ciascuno con i
      suoi pulsanti; «Bacheca» compare una volta sola, grande, nel gruppo del Tutor, e «Aziende» una volta sola,
      grande, nel gruppo dell'Operatore.
 
-- [ ] **T-52.6 Smartphone e tema scuro (US-1315)**
+- [x] **T-52.6 Smartphone e tema scuro (US-1315)**
   1. Ripeti T-52.5 con la finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** un pulsante per
      riga, leggibili, con i numeri visibili; la pagina non scorre di lato.

@@ -186,7 +186,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 📋 Backlog |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
-| [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🔨 In corso (Sprint 22) |
+| [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | ✅ Ready |
@@ -2132,7 +2132,7 @@ Criteri di accettazione:
 Dipendenze: US-1303
 
 #### US-1315
-**Home con le funzioni principali di ogni ruolo** · Should · 5 punti · R5 · 🔨 In corso (Sprint 22)
+**Home con le funzioni principali di ogni ruolo** · Should · 5 punti · R5 · 🎉 Done (Sprint 22)
 
 Come **utente** voglio trovare nella Home grandi pulsanti per le funzioni principali dei miei ruoli, per arrivare subito
 a quello che devo fare (PO, 30/11).
