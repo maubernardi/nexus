@@ -49,6 +49,7 @@ const mario: Beneficiary = {
   editable: true,
   careAgencyLocked: false,
   caseManagerRequired: false,
+  tutoring: { startProjects: [], startable: false },
 };
 
 const renderPage = () =>

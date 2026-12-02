@@ -45,6 +45,7 @@ const mario: Beneficiary = {
   editable: true,
   careAgencyLocked: false,
   caseManagerRequired: false,
+  tutoring: { startProjects: [], startable: false },
 };
 
 const renderPage = (initialPath: InitialEntry = '/beneficiari/B1') =>
@@ -65,6 +66,23 @@ const renderPage = (initialPath: InitialEntry = '/beneficiari/B1') =>
 describe('<BeneficiaryPage>', () => {
   beforeEach(() => {
     vi.mocked(fetchBeneficiary).mockClear();
+  });
+
+  it('tutoraggio in corso, con l’esito dell’avvio dalla ricerca per codice fiscale (US-1403)', async () => {
+    vi.mocked(fetchBeneficiary).mockResolvedValue({
+      ...mario,
+      tutoring: {
+        open: { projectName: 'GOL', tutorName: 'Tutor Uno', startedAt: '2026-12-02T10:00:00Z', mine: true },
+        startProjects: [{ id: 'P1', code: 'GOL', name: 'GOL' }],
+        startable: false,
+      },
+    });
+    renderPage({ pathname: '/beneficiari/B1', state: { tutoringStarted: true } });
+
+    expect(await screen.findByText('Tutoraggio avviato: ora segui tu Mario Rossi.')).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 2, name: 'Tutoraggio' })).toBeInTheDocument();
+    expect(screen.getByText('Lo segui tu, nel progetto GOL, dal 2 dicembre 2026.')).toBeInTheDocument();
+    await expectNoAxeViolations();
   });
 
   it('mostra i dati in testo e, al proprietario, il link di modifica', async () => {

@@ -2013,4 +2013,63 @@ class DomainConstraintsIT {
                     -1L, "ALTRA", "x", null));
         }
     }
+
+    /** Tutoraggio (US-1403, V64): uno solo aperto per beneficiario, chiusura non prima dell'avvio. */
+    @Nested
+    class Tutoraggio {
+
+        private static final String INSERT = "INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, "
+                + "started_at, closed_at, created_at, created_by, updated_at, updated_by) "
+                + "VALUES (?, ?, ?, ?, now(), %s, now(), 'test', now(), 'test')";
+
+        private int insert(long id, Long beneficiary, Long project, Long tutor, String closedAt) {
+            return jdbc.update(INSERT.formatted(closedAt), id, beneficiary, project, tutor);
+        }
+
+        @Test
+        void dueTutoraggiAperti() {
+            Graph g = fixtures.graph();
+            insert(915606978083600101L, g.beneficiary().getId(), g.project().getId(), g.tutor().getId(), "NULL");
+            assertViolates("uq_tutoring_open_beneficiary", () -> insert(915606978083600102L, g.beneficiary().getId(),
+                    g.project().getId(), g.tutor().getId(), "NULL"));
+        }
+
+        @Test
+        void unoChiusoEUnoAperto() {
+            Graph g = fixtures.graph();
+            insert(915606978083600103L, g.beneficiary().getId(), g.project().getId(), g.tutor().getId(),
+                    "now() + interval '1 minute'");
+            insert(915606978083600104L, g.beneficiary().getId(), g.project().getId(), g.tutor().getId(), "NULL");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM tutoring WHERE beneficiary_id = ?", Long.class,
+                    g.beneficiary().getId())).isEqualTo(2L);
+        }
+
+        @Test
+        void chiusoPrimaDellAvvio() {
+            Graph g = fixtures.graph();
+            assertViolates("ck_tutoring_dates", () -> insert(915606978083600105L, g.beneficiary().getId(),
+                    g.project().getId(), g.tutor().getId(), "now() - interval '1 day'"));
+        }
+
+        @Test
+        void beneficiarioEsistente() {
+            Graph g = fixtures.graph();
+            assertViolates("fk_tutoring_beneficiary", () -> insert(915606978083600106L, -1L, g.project().getId(),
+                    g.tutor().getId(), "NULL"));
+        }
+
+        @Test
+        void progettoEsistente() {
+            Graph g = fixtures.graph();
+            assertViolates("fk_tutoring_project", () -> insert(915606978083600107L, g.beneficiary().getId(), -1L,
+                    g.tutor().getId(), "NULL"));
+        }
+
+        @Test
+        void tutorEsistente() {
+            Graph g = fixtures.graph();
+            assertViolates("fk_tutoring_tutor", () -> insert(915606978083600108L, g.beneficiary().getId(),
+                    g.project().getId(), -1L, "NULL"));
+        }
+    }
 }

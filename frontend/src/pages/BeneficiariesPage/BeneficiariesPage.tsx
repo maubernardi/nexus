@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useMyBeneficiaries } from '@/config/hooks/useBeneficiaries';
 import { cn } from '@/lib/utils';
+import { FiscalCodeLookup } from '@/organisms/FiscalCodeLookup/FiscalCodeLookup';
 import { RetentionDecision } from '@/organisms/RetentionDecision/RetentionDecision';
 
 // parametri dell'indirizzo: Indietro e link condivisi mantengono ricerca e filtro
@@ -23,8 +24,9 @@ const normalize = (value: string): string =>
     .toLocaleLowerCase('it');
 
 /**
- * I miei beneficiari (US-202): elenco del Tutor proprietario con ricerca per nome. Quelli da anonimizzare sono
- * evidenziati, si filtrano e il Tutor decide se anonimizzarli o tenerne i dati (US-1303).
+ * I miei beneficiari (US-202): elenco del Tutor proprietario, con quelli che segue in tutoraggio (US-1403), e ricerca
+ * per nome. Quelli da anonimizzare sono evidenziati, si filtrano e il Tutor decide se anonimizzarli o tenerne i dati
+ * (US-1303). Un beneficiario di altri si trova solo con il codice fiscale esatto (US-1403).
  */
 export const BeneficiariesPage = () => {
   const { t } = useTranslation();
@@ -84,6 +86,8 @@ export const BeneficiariesPage = () => {
           </Link>
         </Button>
       </div>
+
+      <FiscalCodeLookup />
 
       <form
         role="search"

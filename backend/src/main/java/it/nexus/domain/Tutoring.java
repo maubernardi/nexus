@@ -1,0 +1,59 @@
+package it.nexus.domain;
+
+import java.io.Serial;
+import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+/**
+ * Tutoraggio di un beneficiario (US-1403): il Tutor lo segue nel tempo, in un progetto con il tutoraggio acceso. Uno
+ * solo aperto per beneficiario ({@code uq_tutoring_open_beneficiary}); chiuso non si riapre: ogni avvio è nuovo.
+ */
+@Getter
+@Entity
+@Table(name = "tutoring")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Tutoring extends AbstractTsidEntity {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "beneficiary_id", nullable = false, updatable = false)
+    private Beneficiary beneficiary;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "project_id", nullable = false, updatable = false)
+    private Project project;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "tutor_id", nullable = false)
+    private AppUser tutor;
+
+    @Column(name = "started_at", nullable = false, updatable = false)
+    private Instant startedAt;
+
+    /** Chiusura con l'esito (US-1405); {@code null} finché è aperto. */
+    @Column(name = "closed_at")
+    private Instant closedAt;
+
+    /** Nuovo tutoraggio, aperto da adesso. */
+    public Tutoring(Beneficiary beneficiary, Project project, AppUser tutor, Instant startedAt) {
+        this.beneficiary = beneficiary;
+        this.project = project;
+        this.tutor = tutor;
+        this.startedAt = startedAt;
+    }
+
+    public boolean isOpen() {
+        return closedAt == null;
+    }
+}

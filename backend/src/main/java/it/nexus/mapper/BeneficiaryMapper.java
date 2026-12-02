@@ -11,6 +11,7 @@ import it.nexus.domain.BeneficiaryLanguage;
 import it.nexus.domain.dto.BeneficiaryDTO;
 import it.nexus.domain.dto.BeneficiaryLanguageDTO;
 import it.nexus.domain.dto.BeneficiarySummaryDTO;
+import it.nexus.domain.dto.BeneficiaryTutoringDTO;
 import it.nexus.domain.enumeration.LicenseType;
 
 @Mapper(uses = ReferenceMapper.class, imports = TsidMapper.class)
@@ -27,7 +28,7 @@ public interface BeneficiaryMapper {
     @Mapping(target = "cvSizeBytes",
             expression = "java(beneficiary.getCvFile() == null ? null : beneficiary.getCvFile().getSizeBytes())")
     BeneficiaryDTO toDto(Beneficiary beneficiary, boolean editable, boolean careAgencyLocked,
-            boolean caseManagerRequired);
+            boolean caseManagerRequired, BeneficiaryTutoringDTO tutoring);
 
     @Mapping(target = "id", expression = "java(TsidMapper.toExternal(beneficiary.getId()))")
     @Mapping(target = "residenceZoneName", source = "residenceZone.name")

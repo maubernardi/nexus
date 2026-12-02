@@ -9,13 +9,17 @@ import { apiError } from '@/config/api/errors';
 import { useBeneficiary } from '@/config/hooks/useBeneficiaries';
 import { isoName } from '@/lib/isoNames';
 import { BeneficiaryCvSection } from '@/organisms/BeneficiaryCvSection/BeneficiaryCvSection';
+import { BeneficiaryTutoringSection } from '@/organisms/BeneficiaryTutoringSection/BeneficiaryTutoringSection';
 import { BackLink } from '@/molecules/BackLink/BackLink';
 import { PageHeader } from '@/molecules/PageHeader/PageHeader';
 
 type Row = { label: string; value: ReactNode };
 
-/** Stato della navigazione verso la scheda: arrivando da una segnalazione, il link di ritorno riporta lì. */
-export type BeneficiaryLinkState = { fromTicket?: { id: string; number: number } };
+/**
+ * Stato della navigazione verso la scheda: arrivando da una segnalazione, il link di ritorno riporta lì; dopo l'avvio
+ * del tutoraggio dalla ricerca per codice fiscale si annuncia l'esito (US-1403).
+ */
+export type BeneficiaryLinkState = { fromTicket?: { id: string; number: number }; tutoringStarted?: boolean };
 
 const Section = ({ id, title, rows }: { id: string; title: string; rows: Row[] }) => (
   <section aria-labelledby={id} className="space-y-3 rounded-xl border border-border bg-card p-4">
@@ -34,8 +38,9 @@ const Section = ({ id, title, rows }: { id: string; title: string; rows: Row[] }
 );
 
 /**
- * Scheda del beneficiario (US-202): la vedono il Tutor proprietario, i Tutor dei progetti in cui è segnalato, il Call
- * Center e l'ADMIN (US-204); solo il proprietario può modificarla (US-203).
+ * Scheda del beneficiario (US-202): la vedono il Tutor proprietario, il Tutor del tutoraggio, i Tutor dei progetti in
+ * cui è segnalato o in tutoraggio, il Call Center e l'ADMIN (US-204, US-1403); la modifica il Tutor del tutoraggio
+ * aperto o, senza, il proprietario (US-203, Q14).
  */
 export const BeneficiaryPage = () => {
   const { t } = useTranslation();
@@ -44,13 +49,14 @@ export const BeneficiaryPage = () => {
   const beneficiary = useBeneficiary(id);
   const state = location.state as ({ saved?: boolean } & BeneficiaryLinkState) | null;
   const saved = state?.saved === true;
+  const tutoringStarted = state?.tutoringStarted === true;
   const fromTicket = state?.fromTicket;
   const outcomeRef = useRef<HTMLParagraphElement>(null);
 
   // esito del salvataggio annunciato portandovi il focus
   useEffect(() => {
-    if (saved && beneficiary.data) outcomeRef.current?.focus();
-  }, [saved, beneficiary.data]);
+    if ((saved || tutoringStarted) && beneficiary.data) outcomeRef.current?.focus();
+  }, [saved, tutoringStarted, beneficiary.data]);
 
   if (beneficiary.isError) {
     const notFound = apiError(beneficiary.error)?.status === 404;
@@ -97,15 +103,22 @@ export const BeneficiaryPage = () => {
         )}
       </div>
 
-      {saved && (
+      {(saved || tutoringStarted) && (
         <p
           ref={outcomeRef}
           tabIndex={-1}
           className="rounded-md border-l-4 border-primary bg-card p-4 font-medium"
         >
-          {t('beneficiary.saved')}
+          {saved ? t('beneficiary.saved') : t('tutoring.started', { name: `${b.firstName} ${b.lastName}` })}
         </p>
       )}
+
+      <BeneficiaryTutoringSection
+        name={`${b.firstName} ${b.lastName}`}
+        fiscalCode={b.fiscalCode}
+        editable={b.editable}
+        tutoring={b.tutoring}
+      />
 
       <Section
         id="beneficiary-personal"

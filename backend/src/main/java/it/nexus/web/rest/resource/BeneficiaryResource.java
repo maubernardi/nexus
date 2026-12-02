@@ -26,8 +26,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import it.nexus.domain.dto.BeneficiaryDTO;
 import it.nexus.domain.dto.BeneficiaryFormDTO;
 import it.nexus.domain.dto.BeneficiaryKeepDTO;
+import it.nexus.domain.dto.BeneficiaryLookupDTO;
 import it.nexus.domain.dto.BeneficiaryRetentionItemDTO;
 import it.nexus.domain.dto.BeneficiarySummaryDTO;
+import it.nexus.domain.dto.FiscalCodeLookupDTO;
 import it.nexus.services.BeneficiaryRetentionService;
 import it.nexus.services.BeneficiaryService;
 import it.nexus.services.DownloadedFile;
@@ -54,7 +56,7 @@ public class BeneficiaryResource {
 
     @GetMapping
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Beneficiari di cui il Tutor corrente è proprietario")
+    @Operation(summary = "Beneficiari di cui il Tutor corrente è proprietario o ha un tutoraggio aperto")
     public ResponseEntity<List<BeneficiarySummaryDTO>> listMine() {
         return ResponseEntity.ok(beneficiaryService.listMine());
     }
@@ -66,9 +68,16 @@ public class BeneficiaryResource {
         return ResponseEntity.ok(beneficiaryService.getById(id));
     }
 
+    @PostMapping("/lookup")
+    @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
+    @Operation(summary = "Trova un beneficiario con il codice fiscale esatto, nel corpo e mai nell'URL (US-1403)")
+    public ResponseEntity<BeneficiaryLookupDTO> lookup(@RequestBody @Valid FiscalCodeLookupDTO dto) {
+        return ResponseEntity.ok(beneficiaryService.lookup(dto));
+    }
+
     @PutMapping("/{id}")
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Modifica un beneficiario del Tutor corrente")
+    @Operation(summary = "Modifica un beneficiario (Tutor del tutoraggio aperto o, senza, proprietario)")
     public ResponseEntity<BeneficiaryDTO> update(@PathVariable String id, @RequestBody @Valid BeneficiaryFormDTO dto) {
         return ResponseEntity.ok(beneficiaryService.update(id, dto));
     }

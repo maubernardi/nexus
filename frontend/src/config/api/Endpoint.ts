@@ -21,6 +21,7 @@ export const ENDPOINTS = {
   board: '/board',
   catalogs: '/catalogs',
   beneficiaries: '/beneficiaries',
+  tutorings: '/tutorings',
   zones: '/reference/zones',
   jobCategories: '/reference/job-categories',
   hiringFormulas: '/reference/hiring-formulas',
