@@ -3,6 +3,7 @@ import {
   Building2,
   CalendarDays,
   ClipboardList,
+  HeartHandshake,
   FilePlus2,
   FileText,
   ListOrdered,
@@ -27,6 +28,7 @@ export type ShortcutLabel =
   | 'newTicket'
   | 'beneficiaries'
   | 'newBeneficiary'
+  | 'tutorings'
   | 'board'
   | 'companies'
   | 'myContactRequests'
@@ -53,6 +55,8 @@ export type Shortcut = {
   count?: ShortcutCount;
   /** Solo per chi coordina almeno un progetto (US-112). */
   coordinatorOnly?: boolean;
+  /** Solo per il Tutor con un progetto con il tutoraggio o con tutoraggi aperti (US-1408). */
+  tutoringOnly?: boolean;
 };
 
 /** Le funzioni di un ruolo: i pulsanti grandi e i collegamenti più piccoli sotto. */
@@ -60,7 +64,7 @@ export type RoleShortcuts = { role: Role; main: readonly Shortcut[]; more: reado
 
 /**
  * Funzioni principali di ogni ruolo nella Home (US-1315, elenco confermato dal PO il 01/12, Q18), nell'ordine dei
- * ruoli. «I miei tutoraggi» del Tutor arriverà con le storie del tutoraggio (US-1403 e seguenti).
+ * ruoli; «I miei tutoraggi» del Tutor con US-1408, solo nei progetti con il tutoraggio.
  */
 export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
   {
@@ -73,6 +77,7 @@ export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
         icon: Users,
         secondary: { to: '/beneficiari/nuovo', label: 'newBeneficiary' },
       },
+      { to: '/tutoraggi', label: 'tutorings', icon: HeartHandshake, tutoringOnly: true },
       { to: '/bacheca', label: 'board', icon: Megaphone },
     ],
     more: [
@@ -126,8 +131,12 @@ export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
  * Le funzioni dei ruoli della persona. Con più ruoli (US-117) ogni indirizzo compare una volta sola: come pulsante
  * grande se lo è in uno dei ruoli, altrimenti come collegamento nel primo ruolo che lo porta.
  */
-export const shortcutsFor = (roles: readonly Role[], coordinator: boolean): RoleShortcuts[] => {
-  const visible = (s: Shortcut) => !s.coordinatorOnly || coordinator;
+export const shortcutsFor = (
+  roles: readonly Role[],
+  coordinator: boolean,
+  tutoring = false,
+): RoleShortcuts[] => {
+  const visible = (s: Shortcut) => (!s.coordinatorOnly || coordinator) && (!s.tutoringOnly || tutoring);
   const groups = HOME_SHORTCUTS.filter((g) => roles.includes(g.role));
   const mainTargets = new Set(groups.flatMap((g) => g.main.map((s) => s.to)));
   const seen = new Set<string>();

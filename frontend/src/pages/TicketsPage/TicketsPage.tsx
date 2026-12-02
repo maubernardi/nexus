@@ -115,7 +115,7 @@ export const TicketsPage = () => {
     <div className="space-y-8">
       <PageHeading>{t('pages.tickets.heading')}</PageHeading>
       {/* funzioni principali dei ruoli (US-1315); «Nuova segnalazione» è il primo pulsante del Tutor */}
-      <HomeShortcuts roles={roles} coordinator={user?.coordinator} />
+      <HomeShortcuts roles={roles} coordinator={user?.coordinator} tutoring={user?.tutoring} />
 
       <section aria-labelledby={listHeadingId} className="space-y-4">
         <h2 id={listHeadingId} className="text-lg font-semibold text-primary">

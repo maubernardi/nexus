@@ -19,6 +19,7 @@ import { InternshipPage } from '@/pages/InternshipPage/InternshipPage';
 import { BeneficiariesAdminPage } from '@/pages/BeneficiariesAdminPage/BeneficiariesAdminPage';
 import { CoordinationPage } from '@/pages/CoordinationPage/CoordinationPage';
 import { FailedLoginsPage } from '@/pages/FailedLoginsPage/FailedLoginsPage';
+import { MyTutoringsPage } from '@/pages/MyTutoringsPage/MyTutoringsPage';
 import { UserAccessLogPage } from '@/pages/UserAccessLogPage/UserAccessLogPage';
 import { CalendarPage } from '@/pages/CalendarPage/CalendarPage';
 import { CompaniesRoute, CompanyRoute } from '@/config/routing/CompaniesRoute';
@@ -63,6 +64,16 @@ export const routes: RouteObject[] = [
           </RoleRoute>
         ),
         handle: { titleKey: 'pages.beneficiaries.title' } satisfies RouteHandle,
+      },
+      {
+        // US-1408: i tutoraggi aperti del Tutor e, per il Coordinatore, dei suoi progetti
+        path: 'tutoraggi',
+        element: (
+          <RoleRoute roles={['TUTOR']}>
+            <MyTutoringsPage />
+          </RoleRoute>
+        ),
+        handle: { titleKey: 'pages.myTutorings.title' } satisfies RouteHandle,
       },
       {
         path: 'beneficiari/nuovo',

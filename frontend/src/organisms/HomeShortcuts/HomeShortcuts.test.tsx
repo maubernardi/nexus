@@ -13,11 +13,11 @@ vi.mock('@/config/api/ticketApi', () => ({ fetchTickets: vi.fn() }));
 vi.mock('@/config/api/contactRequestApi', () => ({ fetchOpenContactRequestCount: vi.fn() }));
 vi.mock('@/config/api/beneficiaryApi', () => ({ fetchToAnonymizeCount: vi.fn() }));
 
-const render = (roles: Role[], coordinator = false) =>
+const render = (roles: Role[], coordinator = false, tutoring = false) =>
   renderWithProviders(
     <main>
       <h1>Home</h1>
-      <HomeShortcuts roles={roles} coordinator={coordinator} />
+      <HomeShortcuts roles={roles} coordinator={coordinator} tutoring={tutoring} />
     </main>,
   );
 
@@ -40,6 +40,8 @@ describe('<HomeShortcuts> (US-1315)', () => {
     expect(link('I miei beneficiari')).toHaveAttribute('href', '/beneficiari');
     expect(link('Nuovo beneficiario')).toHaveAttribute('href', '/beneficiari/nuovo');
     expect(link('Bacheca')).toHaveAttribute('href', '/bacheca');
+    // senza progetti con il tutoraggio, niente «I miei tutoraggi» (US-1408)
+    expect(screen.queryByRole('link', { name: 'I miei tutoraggi' })).not.toBeInTheDocument();
     const more = screen.getByRole('list', { name: 'Altre funzioni' });
     expect(
       within(more)
@@ -56,6 +58,23 @@ describe('<HomeShortcuts> (US-1315)', () => {
   it('Tutor che coordina: anche il Coordinamento', () => {
     render(['TUTOR'], true);
     expect(link('Coordinamento')).toHaveAttribute('href', '/coordinamento');
+  });
+
+  it('Tutor con il tutoraggio: «I miei tutoraggi» tra i pulsanti grandi, prima della Bacheca (US-1408)', () => {
+    render(['TUTOR'], false, true);
+    const main = screen.getAllByRole('list')[0];
+    expect(
+      within(main)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual([
+      'Nuova segnalazione',
+      'I miei beneficiari',
+      'Nuovo beneficiario',
+      'I miei tutoraggi',
+      'Bacheca',
+    ]);
+    expect(link('I miei tutoraggi')).toHaveAttribute('href', '/tutoraggi');
   });
 
   it('Operatore: i numeri da prendere in carico nel nome dei pulsanti', async () => {

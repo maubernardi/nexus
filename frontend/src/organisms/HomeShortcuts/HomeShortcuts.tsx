@@ -13,6 +13,8 @@ type HomeShortcutsProps = {
   roles: readonly Role[];
   /** Coordina almeno un progetto: vede il Coordinamento (US-112). */
   coordinator?: boolean;
+  /** Ha un progetto con il tutoraggio o tutoraggi aperti: vede «I miei tutoraggi» (US-1408). */
+  tutoring?: boolean;
 };
 
 const COUNT_TEXT = {
@@ -64,7 +66,7 @@ const ShortcutCard = ({ shortcut, count = 0 }: { shortcut: Shortcut; count?: num
  * Funzioni principali di ogni ruolo in cima alla Home (US-1315): pulsanti grandi e collegamenti più piccoli,
  * raggruppati per ruolo quando la persona ne ha più d'uno (US-117).
  */
-export const HomeShortcuts = ({ roles, coordinator = false }: HomeShortcutsProps) => {
+export const HomeShortcuts = ({ roles, coordinator = false, tutoring = false }: HomeShortcutsProps) => {
   const { t } = useTranslation();
   const headingId = useId();
   const isOperator = roles.includes('CALL_CENTER');
@@ -76,7 +78,7 @@ export const HomeShortcuts = ({ roles, coordinator = false }: HomeShortcutsProps
     openContactRequests: openRequests.data,
     toAnonymize: toAnonymize.data,
   };
-  const groups = shortcutsFor(roles, coordinator);
+  const groups = shortcutsFor(roles, coordinator, tutoring);
   if (groups.length === 0) return null;
   const grouped = groups.length > 1;
 

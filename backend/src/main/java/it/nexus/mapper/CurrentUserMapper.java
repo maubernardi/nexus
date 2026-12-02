@@ -10,5 +10,6 @@ import it.nexus.domain.dto.CurrentUserDTO;
 public interface CurrentUserMapper {
 
     @Mapping(target = "coordinator", ignore = true)
+    @Mapping(target = "tutoring", ignore = true)
     CurrentUserDTO toDto(AuthenticatedUser user);
 }

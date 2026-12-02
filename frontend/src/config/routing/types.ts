@@ -37,5 +37,6 @@ export type RouteHandle = {
     | 'pages.userAccessLog.title'
     | 'pages.failedLogins.title'
     | 'pages.beneficiariesAdmin.title'
+    | 'pages.myTutorings.title'
     | 'pages.forbidden.title';
 };
