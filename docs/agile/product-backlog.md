@@ -190,8 +190,8 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🎉 Done (Sprint 23) |
-| [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | 🔨 In corso (Sprint 23) |
-| [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | ✅ Ready |
+| [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | 🎉 Done (Sprint 23) |
+| [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | 🔨 In corso (Sprint 23) |
 | [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | ✅ Ready |
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | ✅ Ready |
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
@@ -2256,7 +2256,7 @@ Criteri di accettazione:
 Dipendenze: US-207, US-1401
 
 #### US-1404
-**Diario degli incontri** · Must · 5 punti · R5 · 🔨 In corso (Sprint 23)
+**Diario degli incontri** · Must · 5 punti · R5 · 🎉 Done (Sprint 23)
 
 Come **Tutor** voglio registrare gli incontri con il beneficiario nel diario del tutoraggio, per tenere traccia del
 percorso fatto insieme (PO, 30/11).
@@ -2284,11 +2284,12 @@ Criteri di accettazione:
   - un incontro registrato o corretto conta per i 10 anni della conservazione e toglie il segno «Da anonimizzare»;
     l'anonimizzazione cancella le note degli incontri, data e tipologia restano;
   - in «I miei tutoraggi» le colonne «Ultimo incontro» e «Incontri».
+- Collaudo T-55.1 … T-55.8 sul PC del PO il 02/12; unita con la PR #257 (`a5725e6`).
 
 Dipendenze: US-1402, US-1403
 
 #### US-1405
-**Chiusura del tutoraggio** · Must · 2 punti · R5 · ✅ Ready
+**Chiusura del tutoraggio** · Must · 2 punti · R5 · 🔨 In corso (Sprint 23)
 
 Come **Tutor** voglio chiudere il tutoraggio con un esito, perché il beneficiario possa essere seguito in seguito da un
 altro Tutor o in un altro progetto (PO, 30/11).
