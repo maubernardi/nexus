@@ -1,6 +1,6 @@
 # Sprint 23 — 3 – 5 dicembre 2026
 
-**Stato:** 📋 pianificato il 02/12; si parte con US-1403 appena unita la review dello Sprint 22.
+**Stato:** 🔨 in corso dal 02/12 (US-1403 iniziata subito dopo il merge della review).
 **Planning:** 02/12, dalla [review dello Sprint 22](sprint-22-review.md) (§8, §9).
 
 ## Obiettivo
@@ -12,7 +12,7 @@
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-1403 | Avvio del tutoraggio | 5 | ✅ Ready | — | — |
+| US-1403 | Avvio del tutoraggio | 5 | 🔨 In corso | `add-tutoring-start` | — |
 | US-1408 | I miei tutoraggi | 3 | ✅ Ready | — | — |
 | US-1404 | Diario degli incontri | 5 | ✅ Ready | — | — |
 | US-1405 | Chiusura del tutoraggio | 2 | ✅ Ready | — | — |

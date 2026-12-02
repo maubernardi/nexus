@@ -1,0 +1,127 @@
+package it.nexus.services;
+
+import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Component;
+
+import it.nexus.domain.AppUser;
+import it.nexus.domain.Beneficiary;
+import it.nexus.domain.Project;
+import it.nexus.domain.Ticket;
+import it.nexus.domain.Tutoring;
+import it.nexus.domain.UserProject;
+import it.nexus.domain.dto.BeneficiaryTutoringDTO;
+import it.nexus.domain.dto.TutoringNoticeDTO;
+import it.nexus.domain.enumeration.Role;
+import it.nexus.domain.enumeration.TicketStatus;
+import it.nexus.mapper.ReferenceMapper;
+import it.nexus.repository.TicketRepository;
+import it.nexus.repository.TutoringRepository;
+import it.nexus.repository.UserProjectRepository;
+import it.nexus.web.errors.ConflictException;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * Regole dell'avvio del tutoraggio in un posto solo (US-1403), per la scheda, la ricerca per codice fiscale e l'avvio.
+ * Un solo tutoraggio aperto per beneficiario e nessuno con una segnalazione aperta (Q15). Il nome del Tutor e la data
+ * li sa solo chi è dello stesso progetto, il Call Center e l'ADMIN; agli altri si dice solo il progetto (PO, 30/11).
+ */
+@Component
+@RequiredArgsConstructor
+public class TutoringRules {
+
+    private final TutoringRepository tutoringRepository;
+    private final TicketRepository ticketRepository;
+    private final UserProjectRepository userProjectRepository;
+    private final CurrentAppUserService currentAppUserService;
+    private final ReferenceMapper referenceMapper;
+
+    /** Tutoraggio nella scheda del beneficiario, come lo vede l'utente corrente. */
+    public BeneficiaryTutoringDTO statusFor(Beneficiary beneficiary) {
+        Viewer viewer = viewer();
+        TutoringNoticeDTO open = openTutoring(beneficiary)
+                .map(t -> notice(viewer, t.getProject(), t.getTutor(), t.getStartedAt()))
+                .orElse(null);
+        TutoringNoticeDTO openTicket = openTicket(beneficiary)
+                .map(t -> notice(viewer, t.getProject(), t.getTutor(), null))
+                .orElse(null);
+        List<Project> projects = startProjects(viewer.me());
+        boolean startable = !projects.isEmpty() && open == null && openTicket == null
+                && beneficiary.getFiscalCode() != null && beneficiary.getAnonymizedAt() == null;
+        return new BeneficiaryTutoringDTO(open, openTicket, projects.stream().map(referenceMapper::toDto).toList(),
+                startable);
+    }
+
+    /** Progetti attivi del Tutor con il tutoraggio acceso, per nome; vuoto per chi non è Tutor. */
+    public List<Project> startProjects(AppUser me) {
+        if (!me.hasRole(Role.TUTOR)) {
+            return List.of();
+        }
+        return userProjectRepository.findByUserIdWithProject(me.getId()).stream()
+                .map(UserProject::getProject)
+                .filter(p -> p.isActive() && p.isTutoringEnabled())
+                .sorted(Comparator.comparing(Project::getName))
+                .toList();
+    }
+
+    /** Avvio bloccato da un tutoraggio aperto o da una segnalazione aperta, con l'avviso giusto per chi prova. */
+    public void requireNoOpenTutoringOrTicket(Beneficiary beneficiary) {
+        Viewer viewer = viewer();
+        Optional<Tutoring> open = openTutoring(beneficiary);
+        if (open.isPresent()) {
+            Tutoring t = open.get();
+            throw new ConflictException(t.getTutor().getId().equals(viewer.me().getId())
+                    ? "Lo segui già tu in tutoraggio"
+                    : viewer.shares(t.getProject())
+                            ? "In tutoraggio con " + name(t.getTutor())
+                            : "In tutoraggio nel progetto " + t.getProject().getName());
+        }
+        Optional<Ticket> ticket = openTicket(beneficiary);
+        if (ticket.isPresent()) {
+            Ticket t = ticket.get();
+            throw new ConflictException(t.getTutor().getId().equals(viewer.me().getId())
+                    ? "Ha una tua segnalazione aperta: il tutoraggio si avvia quando è chiusa"
+                    : viewer.shares(t.getProject())
+                            ? "Ha una segnalazione aperta con " + name(t.getTutor())
+                            : "Ha una segnalazione aperta nel progetto " + t.getProject().getName());
+        }
+    }
+
+    private Optional<Tutoring> openTutoring(Beneficiary beneficiary) {
+        return tutoringRepository.findByBeneficiaryIdAndClosedAtIsNull(beneficiary.getId());
+    }
+
+    private Optional<Ticket> openTicket(Beneficiary beneficiary) {
+        return ticketRepository.findFirstByBeneficiaryIdAndStatusNot(beneficiary.getId(), TicketStatus.CLOSED);
+    }
+
+    private static TutoringNoticeDTO notice(Viewer viewer, Project project, AppUser tutor, Instant startedAt) {
+        boolean mine = tutor.getId().equals(viewer.me().getId());
+        boolean shared = mine || viewer.shares(project);
+        return new TutoringNoticeDTO(project.getName(), shared ? name(tutor) : null, shared ? startedAt : null, mine);
+    }
+
+    private Viewer viewer() {
+        AppUser me = currentAppUserService.getCurrentAppUser();
+        Set<Long> projectIds = userProjectRepository.findByIdUserId(me.getId()).stream()
+                .map(up -> up.getId().getProjectId())
+                .collect(Collectors.toSet());
+        return new Viewer(me, currentAppUserService.hasGlobalVisibility(), projectIds);
+    }
+
+    private static String name(AppUser user) {
+        return user.getFirstName() + " " + user.getLastName();
+    }
+
+    /** Chi guarda: i suoi progetti e se vede tutto (Call Center, ADMIN). */
+    private record Viewer(AppUser me, boolean global, Set<Long> projectIds) {
+        boolean shares(Project project) {
+            return global || projectIds.contains(project.getId());
+        }
+    }
+}

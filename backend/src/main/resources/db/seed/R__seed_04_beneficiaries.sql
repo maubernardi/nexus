@@ -41,7 +41,15 @@ INSERT INTO beneficiary (id, owner_tutor_id, first_name, last_name, birth_year, 
     -- controllo notturno la segna «da anonimizzare» perché la modifica della scheda non conta
     (892398395576324403, (SELECT id FROM app_user WHERE username = 'tutor1'), 'Beneficiaria', 'Demo Nove', 1980, 'F', 'IT', 'IT', (SELECT id FROM zone WHERE code = 'ISOLOTTO'),
      false, '{}', false, 'MEZZI_PUBBLICI', false, 'LICENZA_MEDIA', NULL,
-     now() - interval '11 years', 'seed', now() - interval '2 days', 'seed')
+     now() - interval '11 years', 'seed', now() - interval '2 days', 'seed'),
+    -- k10 e k11: di tutor2 e mai segnalati, per provare il tutoraggio (US-1403): tutor1 li trova solo con il codice
+    -- fiscale esatto e ne avvia il tutoraggio
+    (892398395576324404, (SELECT id FROM app_user WHERE username = 'tutor2'), 'Beneficiario', 'Demo Dieci', 1992, 'M', 'IT', 'IT', (SELECT id FROM zone WHERE code = 'NOVOLI'),
+     false, '{}', false, 'BICICLETTA', false, 'DIPLOMA', NULL,
+     now() - interval '1 month', 'seed', now() - interval '1 month', 'seed'),
+    (892398395576324405, (SELECT id FROM app_user WHERE username = 'tutor2'), 'Beneficiaria', 'Demo Undici', 1995, 'F', 'IT', 'IT', (SELECT id FROM zone WHERE code = 'CAMPO_DI_MARTE'),
+     true, '{B}', false, 'MEZZI_PUBBLICI', false, 'LAUREA_TRIENNALE', NULL,
+     now() - interval '2 months', 'seed', now() - interval '2 months', 'seed')
 ON CONFLICT DO NOTHING;
 
 -- Codici fiscali FITTIZI ma validi (US-207: struttura e carattere di controllo; comune D612 = Firenze). Demo Cinque e
@@ -53,7 +61,9 @@ FROM (VALUES (892398395572130071, 'DMNBFC98A01D612F'),
              (892398395572130074, 'DMQBFC85A41D612Q'),
              (892398395576324401, 'DMSBFC88A01D612V'),
              (892398395576324402, 'DMTBFC85A42D612D'),
-             (892398395576324403, 'DMNVBF80A41D612J')) AS v(id, code)
+             (892398395576324403, 'DMNVBF80A41D612J'),
+             (892398395576324404, 'DMDCBF92C15D612V'),
+             (892398395576324405, 'DMNDBF95E52D612M')) AS v(id, code)
 WHERE beneficiary.id = v.id AND beneficiary.fiscal_code IS NULL;
 
 INSERT INTO beneficiary_language (id, beneficiary_id, language, level, created_at, created_by, updated_at, updated_by) VALUES

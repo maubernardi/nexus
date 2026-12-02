@@ -179,8 +179,8 @@ class BeneficiaryResourceIT {
         register("tutor2", body(code, "").replace("Mario", "Luigi"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"))
-                .andExpect(jsonPath("$.fieldErrors[0].message")
-                        .value("Questo codice fiscale è già registrato per un altro beneficiario"));
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Questo codice fiscale è già registrato per un"
+                        + " altro beneficiario: lo trovi con «Trova con il codice fiscale» in «I miei beneficiari»"));
         // in modifica lo stesso beneficiario tiene il suo codice
         update("tutor1", id, body(code, "").replace("Mario", "Marco")).andExpect(status().isOk());
     }

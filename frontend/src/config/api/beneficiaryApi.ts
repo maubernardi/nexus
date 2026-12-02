@@ -63,8 +63,10 @@ export type Beneficiary = Omit<
   hasDrivingLicense: boolean;
   createdAt: string;
   ownerTutorName: string;
-  /** L'utente corrente può modificarlo: solo il Tutor proprietario (US-203). */
+  /** L'utente corrente può modificarlo: il Tutor del tutoraggio aperto o, senza, il proprietario (US-203, Q14). */
   editable: boolean;
+  /** Tutoraggio in corso, blocchi e progetti per l'avvio, per l'utente corrente (US-1403). */
+  tutoring: BeneficiaryTutoring;
   /** CV caricato (US-205); assenti se non c'è. */
   cvFileName?: string;
   cvSizeBytes?: number;
@@ -82,6 +84,41 @@ export type BeneficiarySummary = {
   retention?: RetentionStatus;
   /** Senza codice fiscale: «da completare» (US-207). */
   fiscalCodeMissing?: boolean;
+};
+
+/**
+ * Tutoraggio aperto o segnalazione aperta di un beneficiario, come li vede l'utente (US-1403, Q15): nome del Tutor e
+ * data solo a chi è dello stesso progetto; agli altri solo il progetto. «mine»: il Tutor è l’utente.
+ */
+export type TutoringNotice = { projectName: string; tutorName?: string; startedAt?: string; mine: boolean };
+
+/**
+ * Tutoraggio nella scheda (US-1403): «open» il tutoraggio aperto, «openTicket» la segnalazione aperta che
+ * impedisce l’avvio; «startProjects» i progetti del Tutor con il tutoraggio, «startable» se si avvia ora.
+ */
+export type BeneficiaryTutoring = {
+  open?: TutoringNotice;
+  openTicket?: TutoringNotice;
+  startProjects: ReferenceItem[];
+  startable: boolean;
+};
+
+/** Beneficiario trovato con il codice fiscale esatto (US-1403); «visible»: se ne apre già la scheda. */
+export type BeneficiaryLookup = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  birthYear: number;
+  visible: boolean;
+  tutoring: BeneficiaryTutoring;
+};
+
+/** Ricerca per codice fiscale esatto (US-1403): il codice va nel corpo, mai nell'indirizzo. */
+export const lookupBeneficiary = async (fiscalCode: string): Promise<BeneficiaryLookup> => {
+  const { data } = await axiosInstance.post<BeneficiaryLookup>(`${ENDPOINTS.beneficiaries}/lookup`, {
+    fiscalCode,
+  });
+  return data;
 };
 
 /** Conservazione dei dati di un beneficiario (US-1303). */

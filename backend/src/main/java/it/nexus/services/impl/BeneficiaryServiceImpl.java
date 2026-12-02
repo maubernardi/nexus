@@ -3,7 +3,9 @@ package it.nexus.services.impl;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
@@ -28,12 +30,15 @@ import it.nexus.domain.Internship;
 import it.nexus.domain.StoredFile;
 import it.nexus.domain.StoredFileContent;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.Zone;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.BeneficiaryDTO;
 import it.nexus.domain.dto.BeneficiaryFormDTO;
 import it.nexus.domain.dto.BeneficiaryLanguageDTO;
+import it.nexus.domain.dto.BeneficiaryLookupDTO;
 import it.nexus.domain.dto.BeneficiarySummaryDTO;
+import it.nexus.domain.dto.FiscalCodeLookupDTO;
 import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.domain.enumeration.LanguageLevel;
 import it.nexus.domain.enumeration.LicenseType;
@@ -46,12 +51,14 @@ import it.nexus.repository.InternshipRepository;
 import it.nexus.repository.StoredFileContentRepository;
 import it.nexus.repository.StoredFileRepository;
 import it.nexus.repository.TicketRepository;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 import it.nexus.services.AuditService;
 import it.nexus.services.BeneficiaryService;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.DownloadedFile;
+import it.nexus.services.TutoringRules;
 import it.nexus.web.errors.BadRequestException;
 import it.nexus.web.errors.FieldValidationException;
 import it.nexus.web.errors.NotFoundException;
@@ -66,6 +73,11 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     static final int CV_MAX_BYTES = 5 * 1024 * 1024;
     private static final String PDF = "application/pdf";
     private static final byte[] PDF_MAGIC = "%PDF-".getBytes(StandardCharsets.US_ASCII);
+    /** Per cognome e nome, come l'elenco del database; un anonimizzato può non averli (US-1303). */
+    private static final Comparator<Beneficiary> BY_NAME = Comparator
+            .comparing((Beneficiary b) -> Objects.toString(b.getLastName(), "").toLowerCase(Locale.ITALIAN))
+            .thenComparing(b -> Objects.toString(b.getFirstName(), "").toLowerCase(Locale.ITALIAN))
+            .thenComparing(Beneficiary::getId);
 
     private final BeneficiaryRepository beneficiaryRepository;
     private final TicketRepository ticketRepository;
@@ -78,6 +90,8 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     private final StoredFileContentRepository storedFileContentRepository;
     private final InternshipRepository internshipRepository;
     private final CareAgencyRepository careAgencyRepository;
+    private final TutoringRepository tutoringRepository;
+    private final TutoringRules tutoringRules;
 
     @Override
     public BeneficiaryDTO register(BeneficiaryFormDTO dto) {
@@ -97,8 +111,9 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     @Override
     public BeneficiaryDTO update(String id, BeneficiaryFormDTO dto) {
         Beneficiary beneficiary = findVisible(id);
-        if (!isOwner(beneficiary)) {
-            throw new AccessDeniedException("Solo il Tutor proprietario può modificare il beneficiario");
+        if (!canEdit(beneficiary)) {
+            throw new AccessDeniedException(
+                    "Solo il Tutor del tutoraggio o, senza tutoraggio, il proprietario può modificare il beneficiario");
         }
         if (beneficiary.getAnonymizedAt() != null) {
             throw new BadRequestException("Il beneficiario è anonimizzato: i suoi dati non si modificano più");
@@ -131,7 +146,8 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     @Transactional(readOnly = true)
     public List<BeneficiarySummaryDTO> listMine() {
         AppUser me = currentAppUserService.getCurrentAppUser();
-        List<Beneficiary> mine = beneficiaryRepository.findByOwnerTutorIdOrderByLastNameAscFirstNameAsc(me.getId());
+        List<Beneficiary> mine = withMyTutorings(me,
+                beneficiaryRepository.findByOwnerTutorIdOrderByLastNameAscFirstNameAsc(me.getId()));
         Map<Long, Long> openTickets = ticketRepository
                 .findByBeneficiaryIdInAndStatusNot(mine.stream().map(Beneficiary::getId).toList(), TicketStatus.CLOSED)
                 .stream()
@@ -146,7 +162,36 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     public BeneficiaryDTO getById(String id) {
         Beneficiary beneficiary = findVisible(id);
         // un beneficiario anonimizzato non si modifica più (US-1303)
-        return toDto(beneficiary, isOwner(beneficiary) && beneficiary.getAnonymizedAt() == null);
+        return toDto(beneficiary, canEdit(beneficiary) && beneficiary.getAnonymizedAt() == null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BeneficiaryLookupDTO lookup(FiscalCodeLookupDTO dto) {
+        // solo il codice esatto: nessun elenco dei beneficiari di altri (US-1403); un anonimizzato non ha più il codice
+        String code = dto.fiscalCode().strip().toUpperCase(Locale.ROOT);
+        Beneficiary beneficiary = beneficiaryRepository.findByFiscalCode(code)
+                .filter(b -> b.getAnonymizedAt() == null)
+                .orElseThrow(() -> new NotFoundException("Nessun beneficiario ha questo codice fiscale"));
+        return new BeneficiaryLookupDTO(TsidMapper.toExternal(beneficiary.getId()), beneficiary.getFirstName(),
+                beneficiary.getLastName(), beneficiary.getBirthYear(), canSee(beneficiary),
+                tutoringRules.statusFor(beneficiary));
+    }
+
+    /** I beneficiari del Tutor più quelli di cui ha un tutoraggio aperto (Q14), per cognome e nome. */
+    private List<Beneficiary> withMyTutorings(AppUser me, List<Beneficiary> owned) {
+        Set<Long> ownedIds = owned.stream().map(Beneficiary::getId).collect(Collectors.toSet());
+        List<Long> others = tutoringRepository.findByTutorIdAndClosedAtIsNull(me.getId()).stream()
+                .map(t -> t.getBeneficiary().getId())
+                .filter(id -> !ownedIds.contains(id))
+                .toList();
+        if (others.isEmpty()) {
+            return owned;
+        }
+        List<Beneficiary> all = new ArrayList<>(owned);
+        all.addAll(beneficiaryRepository.findByIdIn(others));
+        all.sort(BY_NAME);
+        return all;
     }
 
     /** Stessa risposta per inesistente e non autorizzato: non si rivela l'esistenza del beneficiario. */
@@ -199,11 +244,11 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         return toDto(saved, true);
     }
 
-    /** Beneficiario del Tutor corrente, non anonimizzato: solo lui gestisce il CV (come la scheda, US-203). */
+    /** Beneficiario modificabile dal Tutor corrente, non anonimizzato: gestisce il CV come la scheda (US-203, Q14). */
     private Beneficiary ownForCv(String id) {
         Beneficiary beneficiary = findVisible(id);
-        if (!isOwner(beneficiary)) {
-            throw new AccessDeniedException("Solo il Tutor proprietario gestisce il CV del beneficiario");
+        if (!canEdit(beneficiary)) {
+            throw new AccessDeniedException("Solo chi può modificare il beneficiario ne gestisce il CV");
         }
         if (beneficiary.getAnonymizedAt() != null) {
             throw new BadRequestException("Il beneficiario è anonimizzato: non ha più un CV");
@@ -253,7 +298,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     private BeneficiaryDTO toDto(Beneficiary beneficiary, boolean editable) {
         Optional<Internship> open = openInternship(beneficiary);
         return mapper.toDto(beneficiary, editable, open.isPresent(), open.map(BeneficiaryServiceImpl::isInclusion)
-                .orElse(false));
+                .orElse(false), beneficiary.getId() == null ? null : tutoringRules.statusFor(beneficiary));
     }
 
     /** Tirocinio aperto: la scheda del tirocinio di una segnalazione non ancora chiusa (PO, 09/11). */
@@ -316,19 +361,38 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     }
 
     private boolean canSee(Beneficiary beneficiary) {
-        if (currentAppUserService.hasGlobalVisibility() || isOwner(beneficiary)) {
+        if (currentAppUserService.hasGlobalVisibility() || isOwner(beneficiary) || isTutoringTutor(beneficiary)) {
             return true;
         }
-        // Tutor dei progetti in cui il beneficiario ha segnalazioni: dentro il progetto i dati sono condivisi (Q11)
+        // Tutor dei progetti in cui il beneficiario ha segnalazioni o tutoraggi: dentro il progetto i dati sono
+        // condivisi (Q11, US-1403)
         List<Long> myProjects = userProjectRepository.findByIdUserId(currentAppUserService.getCurrentAppUser().getId())
                 .stream()
                 .map(up -> up.getId().getProjectId())
                 .toList();
-        return !myProjects.isEmpty() && ticketRepository.existsByBeneficiaryIdAndProjectIdIn(beneficiary.getId(), myProjects);
+        return !myProjects.isEmpty()
+                && (ticketRepository.existsByBeneficiaryIdAndProjectIdIn(beneficiary.getId(), myProjects)
+                        || tutoringRepository.existsByBeneficiaryIdAndProjectIdIn(beneficiary.getId(), myProjects));
     }
 
     private boolean isOwner(Beneficiary beneficiary) {
         return beneficiary.getOwnerTutor().getId().equals(currentAppUserService.getCurrentAppUser().getId());
+    }
+
+    private boolean isTutoringTutor(Beneficiary beneficiary) {
+        return openTutoring(beneficiary)
+                .map(t -> t.getTutor().getId().equals(currentAppUserService.getCurrentAppUser().getId()))
+                .orElse(false);
+    }
+
+    /** Chi modifica la scheda (Q14): il Tutor del tutoraggio aperto; senza tutoraggio aperto, il proprietario. */
+    private boolean canEdit(Beneficiary beneficiary) {
+        return openTutoring(beneficiary).isPresent() ? isTutoringTutor(beneficiary) : isOwner(beneficiary);
+    }
+
+    private Optional<Tutoring> openTutoring(Beneficiary beneficiary) {
+        return beneficiary.getId() == null ? Optional.empty()
+                : tutoringRepository.findByBeneficiaryIdAndClosedAtIsNull(beneficiary.getId());
     }
 
     /** Codice fiscale come si salva: senza spazi e in maiuscolo, come nella scheda del tirocinio (US-207). */
@@ -337,16 +401,17 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     }
 
     /**
-     * Un codice fiscale, un beneficiario (US-207). L'avviso non dice chi segue l'altro: lo si ritrova con il tutoraggio
-     * (US-1403). Il vincolo del database copre due registrazioni nello stesso istante.
+     * Un codice fiscale, un beneficiario (US-207). L'avviso non dice chi segue l'altro: lo si ritrova con la ricerca
+     * per codice fiscale di «I miei beneficiari» (US-1403). Il vincolo del database copre due registrazioni nello
+     * stesso istante.
      */
     private void requireUniqueFiscalCode(BeneficiaryFormDTO dto, Long currentId) {
         String code = fiscalCode(dto);
         boolean taken = currentId == null ? beneficiaryRepository.existsByFiscalCode(code)
                 : beneficiaryRepository.existsByFiscalCodeAndIdNot(code, currentId);
         if (taken) {
-            throw new FieldValidationException("fiscalCode",
-                    "Questo codice fiscale è già registrato per un altro beneficiario");
+            throw new FieldValidationException("fiscalCode", "Questo codice fiscale è già registrato per un altro"
+                    + " beneficiario: lo trovi con «Trova con il codice fiscale» in «I miei beneficiari»");
         }
     }
 

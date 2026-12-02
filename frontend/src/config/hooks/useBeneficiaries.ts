@@ -16,10 +16,12 @@ import {
   fetchBeneficiary,
   fetchMyBeneficiaries,
   keepBeneficiary,
+  lookupBeneficiary,
   updateBeneficiary,
   uploadBeneficiaryCv,
   type Beneficiary,
   type BeneficiaryCreate,
+  type BeneficiaryLookup,
   type BeneficiaryRetentionItem,
   type BeneficiarySummary,
 } from '@/config/api/beneficiaryApi';
@@ -65,6 +67,10 @@ export const useKeepBeneficiary = (): UseMutationResult<void, unknown, { id: str
     onSettled: () => queryClient.invalidateQueries({ queryKey: BENEFICIARIES_KEY }),
   });
 };
+
+/** Ricerca per codice fiscale esatto (US-1403): una richiesta POST, perché il codice non finisca nell'indirizzo. */
+export const useLookupBeneficiary = (): UseMutationResult<BeneficiaryLookup, unknown, string> =>
+  useMutation({ mutationFn: (fiscalCode: string) => lookupBeneficiary(fiscalCode) });
 
 export const useCreateBeneficiary = (): UseMutationResult<Beneficiary, unknown, BeneficiaryCreate> => {
   const queryClient = useQueryClient();

@@ -3,6 +3,7 @@ package it.nexus.repository;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,15 +18,17 @@ import it.nexus.domain.Beneficiary;
 public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> {
 
     /**
-     * Ultima attività di un beneficiario (US-1314): le sue segnalazioni e le schede dei tirocini; senza segnalazioni,
-     * la registrazione. La modifica della scheda del beneficiario non conta. Gli incontri del diario si aggiungeranno
-     * con US-1404. {@code GREATEST} ignora i {@code NULL} delle sottoquery senza righe.
+     * Ultima attività di un beneficiario (US-1314): le sue segnalazioni, le schede dei tirocini e l'avvio dei tutoraggi
+     * (US-1403); senza né segnalazioni né tutoraggi, la registrazione. La modifica della scheda del beneficiario non
+     * conta. Gli incontri del diario si aggiungeranno con US-1404. {@code GREATEST} ignora i {@code NULL} delle
+     * sottoquery senza righe.
      */
     String LAST_ACTIVITY = """
             GREATEST(b.created_at,
                 (SELECT max(t.updated_at) FROM ticket t WHERE t.beneficiary_id = b.id),
                 (SELECT max(i.updated_at) FROM internship i JOIN ticket t ON t.id = i.ticket_id
-                 WHERE t.beneficiary_id = b.id))
+                 WHERE t.beneficiary_id = b.id),
+                (SELECT max(tu.started_at) FROM tutoring tu WHERE tu.beneficiary_id = b.id))
             """;
 
     @EntityGraph(attributePaths = "residenceZone")
@@ -60,4 +63,11 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> 
     boolean existsByFiscalCode(String fiscalCode);
 
     boolean existsByFiscalCodeAndIdNot(String fiscalCode, Long id);
+
+    /** Ricerca per codice fiscale esatto, già in maiuscolo (US-1403). */
+    Optional<Beneficiary> findByFiscalCode(String fiscalCode);
+
+    /** Beneficiari indicati, con la zona, per l'elenco del Tutor (US-1403). */
+    @EntityGraph(attributePaths = "residenceZone")
+    List<Beneficiary> findByIdIn(Collection<Long> ids);
 }

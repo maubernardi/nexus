@@ -189,7 +189,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
-| [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | ✅ Ready |
+| [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🔨 In corso (Sprint 23) |
 | [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | ✅ Ready |
 | [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | ✅ Ready |
 | [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | ✅ Ready |
@@ -2219,7 +2219,7 @@ Criteri di accettazione:
 Dipendenze: US-1401
 
 #### US-1403
-**Avvio del tutoraggio** · Must · 5 punti · R5 · ✅ Ready
+**Avvio del tutoraggio** · Must · 5 punti · R5 · 🔨 In corso (Sprint 23)
 
 Come **Tutor** voglio avviare il tutoraggio di un beneficiario in un mio progetto, per seguirlo e registrarne gli
 incontri (PO, 30/11).
@@ -2238,6 +2238,17 @@ Criteri di accettazione:
 - Da aperto, il beneficiario compare tra quelli del Tutor e il Tutor ne può modificare la scheda; senza tutoraggio
   aperto la modifica resta al proprietario di oggi (Q14, PO 30/11).
 - Avvio nell'audit e nella cronologia del beneficiario.
+- Fatto il 02/12:
+  - migrazione V64, tabella `tutoring` con `uq_tutoring_open_beneficiary` (un solo tutoraggio aperto, anche con due
+    avvii insieme) e `ck_tutoring_dates`; la chiusura con l'esito arriva con US-1405;
+  - la ricerca è il riquadro «Trova con il codice fiscale» in «I miei beneficiari»; il codice viaggia nel corpo della
+    richiesta, mai nell'indirizzo; mostra nome, cognome e anno di nascita per riconoscere la persona;
+  - la scheda ha una sezione «Tutoraggio»: quello in corso, oppure il pulsante o il motivo per cui non si avvia. Il
+    nome del Tutor e la data li vede chi è dello stesso progetto (e Call Center e ADMIN); gli altri solo il progetto;
+  - nell'audit del beneficiario l'evento `TUTORING_STARTED` con progetto e tutoraggio;
+  - l'avvio conta come attività per i 10 anni della conservazione, come una segnalazione nuova, e toglie il segno «Da
+    anonimizzare»;
+  - nei dati finti «Demo Dieci» e «Demo Undici» di `tutor2`, mai segnalati, per le prove.
 
 Dipendenze: US-207, US-1401
 

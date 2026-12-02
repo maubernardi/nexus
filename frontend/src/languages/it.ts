@@ -117,7 +117,7 @@ export const it = {
     fiscalCodeMissing: 'Codice fiscale da inserire',
     fiscalCodeMissingEdit: 'Da inserire: usa «Modifica»',
     confidentialNote:
-      'Dati riservati: li vedono solo tu, i tutor dei progetti in cui lo segnali, il Call Center e l’amministrazione. Inserisci solo quanto necessario al tirocinio.',
+      'Dati riservati: li vedono solo tu, i tutor dei progetti in cui lo segnali o lo segui in tutoraggio, il Call Center e l’amministrazione. Inserisci solo quanto necessario al tirocinio.',
     fields: {
       firstName: 'Nome',
       lastName: 'Cognome',
@@ -1666,7 +1666,7 @@ export const it = {
     downloading: 'Download in corso…',
     uploadLabel: 'Carica il CV',
     replaceLabel: 'Sostituisci il CV',
-    hint: 'Solo PDF, al massimo 5 MB. Lo vedono il Call Center, l’ADMIN e i Tutor dei progetti delle sue segnalazioni.',
+    hint: 'Solo PDF, al massimo 5 MB. Lo vedono il Call Center, l’ADMIN e i Tutor dei progetti delle sue segnalazioni e dei suoi tutoraggi.',
     upload: 'Carica',
     replace: 'Sostituisci',
     uploading: 'Caricamento in corso…',
@@ -2022,12 +2022,54 @@ export const it = {
     error: 'Operazione non riuscita. Controlla la connessione e riprova.',
     adminHeading: 'Beneficiari',
     adminIntro:
-      'Tutti i beneficiari. Ogni notte quelli senza attività sulle segnalazioni da 10 anni (o registrati da 10 anni, se non ne hanno) diventano «Da anonimizzare»: decidi tu o il loro Tutor se anonimizzarli o tenerne i dati. La sola modifica della scheda non conta come attività.',
+      'Tutti i beneficiari. Ogni notte quelli senza attività sulle segnalazioni o avvii di tutoraggio da 10 anni (o registrati da 10 anni, se non ne hanno) diventano «Da anonimizzare»: decidi tu o il loro Tutor se anonimizzarli o tenerne i dati. La sola modifica della scheda non conta come attività.',
     adminCaption_one: 'Beneficiari: {{count}}',
     adminCaption_other: 'Beneficiari: {{count}}',
     tutor: 'Tutor',
     dueSince: 'Dal {{date}}',
     keptReason: 'Motivo: {{reason}}',
+  },
+  /** Tutoraggio nella scheda del beneficiario (US-1403). */
+  tutoring: {
+    heading: 'Tutoraggio',
+    openMine: 'Lo segui tu, nel progetto {{project}}, dal {{date}}.',
+    openWith: 'In tutoraggio con {{name}}, nel progetto {{project}}, dal {{date}}.',
+    openElsewhere: 'In tutoraggio nel progetto {{project}}.',
+    ticketMine: 'Ha una tua segnalazione aperta: il tutoraggio si avvia quando è chiusa.',
+    ticketWith:
+      'Ha una segnalazione aperta con {{name}}, nel progetto {{project}}: il tutoraggio si avvia quando è chiusa.',
+    ticketElsewhere:
+      'Ha una segnalazione aperta nel progetto {{project}}: il tutoraggio si avvia quando è chiusa.',
+    fiscalCodeNeeded: 'Per avviare il tutoraggio serve il codice fiscale.',
+    fiscalCodeNeededEdit: 'Per avviare il tutoraggio serve il codice fiscale: inseriscilo con «Modifica».',
+    notStarted: 'Non è in tutoraggio.',
+    start: 'Avvia il tutoraggio',
+    startFor: 'Avvia il tutoraggio di {{name}}',
+    startTitle: 'Avvia il tutoraggio di {{name}}',
+    startDescription:
+      'Da adesso lo segui tu: compare tra i tuoi beneficiari e, finché il tutoraggio è aperto, solo tu ne modifichi la scheda.',
+    project: 'Progetto del tutoraggio',
+    projectOnly: 'Nel progetto {{project}}.',
+    projectRequired: 'Scegli il progetto',
+    confirm: 'Avvia il tutoraggio',
+    started: 'Tutoraggio avviato: ora segui tu {{name}}.',
+    error: 'Il tutoraggio non è partito: riprova.',
+  },
+  /** Ricerca per codice fiscale esatto in «I miei beneficiari» (US-1403). */
+  fiscalCodeLookup: {
+    heading: 'Trova con il codice fiscale',
+    intro:
+      'Un beneficiario seguito da altri si trova solo con il codice fiscale esatto: da qui ne avvii il tutoraggio.',
+    label: 'Codice fiscale',
+    submit: 'Trova',
+    required: 'Scrivi il codice fiscale',
+    invalid: 'Codice fiscale non valido: controlla i 16 caratteri',
+    notFound: 'Nessun beneficiario ha questo codice fiscale.',
+    error: 'La ricerca non è riuscita: riprova.',
+    resultCaption: 'Beneficiario trovato',
+    birthYear: 'Anno di nascita {{year}}',
+    open: 'Apri la scheda',
+    openFor: 'Apri la scheda di {{name}}',
   },
   accessLog: {
     intro:
@@ -2635,7 +2677,8 @@ export const it = {
     beneficiaries: {
       title: 'I miei beneficiari',
       heading: 'I miei beneficiari',
-      intro: 'I beneficiari che hai registrato. Apri una scheda per vederne i dati o modificarli.',
+      intro:
+        'I beneficiari che hai registrato e quelli che segui in tutoraggio. Apri una scheda per vederne i dati o modificarli.',
     },
     beneficiary: {
       title: 'Beneficiario',

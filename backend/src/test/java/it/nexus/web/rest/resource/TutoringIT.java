@@ -1,0 +1,354 @@
+package it.nexus.web.rest.resource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.jayway.jsonpath.JsonPath;
+
+import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.security.MockHeaderAuthenticationFilter;
+import it.nexus.domain.AppUser;
+import it.nexus.domain.AuditEvent;
+import it.nexus.domain.Beneficiary;
+import it.nexus.domain.Project;
+import it.nexus.domain.TestEntities;
+import it.nexus.domain.Ticket;
+import it.nexus.domain.enumeration.AuditEntityType;
+import it.nexus.domain.enumeration.TicketStatus;
+import it.nexus.mapper.TsidMapper;
+import it.nexus.repository.AppUserRepository;
+import it.nexus.repository.AuditEventRepository;
+import it.nexus.repository.BeneficiaryRepository;
+import it.nexus.repository.ProjectRepository;
+import it.nexus.repository.TicketRepository;
+import it.nexus.repository.TutoringRepository;
+import it.nexus.support.TestFiscalCodes;
+import it.nexus.support.WorkflowScenarios;
+import it.nexus.support.WorkflowScenarios.Actors;
+import it.nexus.support.WorkflowScenarios.Place;
+
+/**
+ * Avvio del tutoraggio (US-1403): dalla scheda o con il codice fiscale esatto, un solo tutoraggio aperto, nessun avvio
+ * con una segnalazione aperta (Q15), il nome del Tutor solo a chi è dello stesso progetto, la scheda al Tutor del
+ * tutoraggio (Q14).
+ */
+@SpringBootTest
+@Transactional
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import({TestcontainersConfiguration.class, WorkflowScenarios.class})
+class TutoringIT {
+
+    private static final String USER = MockHeaderAuthenticationFilter.HEADER;
+
+    @Autowired MockMvc mockMvc;
+    @Autowired WorkflowScenarios scenarios;
+    @Autowired AppUserRepository users;
+    @Autowired ProjectRepository projects;
+    @Autowired BeneficiaryRepository beneficiaries;
+    @Autowired TicketRepository tickets;
+    @Autowired TutoringRepository tutorings;
+    @Autowired AuditEventRepository audit;
+    @Autowired JdbcTemplate jdbc;
+
+    private Actors actors;
+    private Place place;
+    /** GOL con il tutoraggio: tutor1 e tutor2. */
+    private Project gol;
+    /** POLIS con il tutoraggio: solo tutor2. */
+    private Project polis;
+
+    @BeforeEach
+    void setUp() {
+        actors = scenarios.actors();
+        rename(actors.tutor1(), "Mario", "Rossi");
+        rename(actors.tutor2(), "Lucia", "Verdi");
+        place = scenarios.place();
+        gol = withTutoring(scenarios.project("GOL", actors.tutor1(), actors.tutor2()));
+        polis = withTutoring(scenarios.project("POLIS", actors.tutor2()));
+    }
+
+    private void rename(AppUser user, String firstName, String lastName) {
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        users.saveAndFlush(user);
+    }
+
+    private Project withTutoring(Project project) {
+        project.setTutoringEnabled(true);
+        return projects.saveAndFlush(project);
+    }
+
+    /** Beneficiario del Tutor con il codice fiscale, senza segnalazioni. */
+    private Beneficiary beneficiaryOf(AppUser tutor) {
+        Beneficiary beneficiary = scenarios.beneficiary(tutor, place);
+        beneficiary.setFiscalCode(TestFiscalCodes.next());
+        return beneficiaries.saveAndFlush(beneficiary);
+    }
+
+    private Ticket openTicket(AppUser tutor, Project project, Beneficiary beneficiary) {
+        return tickets.saveAndFlush(TestEntities.ticket(tutor, project, beneficiary, place.category()));
+    }
+
+    private ResultActions start(String user, Beneficiary beneficiary, Project project) throws Exception {
+        return start(user, beneficiary.getFiscalCode(), TsidMapper.toExternal(project.getId()));
+    }
+
+    private ResultActions start(String user, String fiscalCode, String projectId) throws Exception {
+        return mockMvc.perform(post("/api/v1/tutorings").header(USER, user).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\"}".formatted(fiscalCode, projectId)));
+    }
+
+    private ResultActions lookup(String user, String fiscalCode) throws Exception {
+        return mockMvc.perform(post("/api/v1/beneficiaries/lookup").header(USER, user)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"fiscalCode\": \"%s\"}".formatted(fiscalCode)));
+    }
+
+    private ResultActions detail(String user, Beneficiary beneficiary) throws Exception {
+        return mockMvc.perform(get("/api/v1/beneficiaries/" + id(beneficiary)).header(USER, user));
+    }
+
+    private static String id(Beneficiary beneficiary) {
+        return TsidMapper.toExternal(beneficiary.getId());
+    }
+
+    private List<AuditEvent> events(Beneficiary beneficiary) {
+        return audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
+                beneficiary.getId());
+    }
+
+    @Test
+    void avvioDallaScheda_tutoraggioApertoEAudit() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+        detail("tutor1", mine).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.startable").value(true))
+                .andExpect(jsonPath("$.tutoring.startProjects[0].code").value(gol.getCode()))
+                .andExpect(jsonPath("$.tutoring.open").doesNotExist());
+
+        String body = start("tutor1", mine, gol).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.beneficiaryId").value(id(mine)))
+                .andReturn().getResponse().getContentAsString();
+
+        String tutoringId = JsonPath.read(body, "$.id");
+        assertThat(tutorings.findByBeneficiaryIdAndClosedAtIsNull(mine.getId())).hasValueSatisfying(t -> {
+            assertThat(TsidMapper.toExternal(t.getId())).isEqualTo(tutoringId);
+            assertThat(t.getProject().getId()).isEqualTo(gol.getId());
+            assertThat(t.getTutor().getId()).isEqualTo(actors.tutor1().getId());
+        });
+        assertThat(events(mine)).last().satisfies(e -> {
+            assertThat(e.getAction()).isEqualTo("TUTORING_STARTED");
+            assertThat(e.getChanges()).containsKeys("project", "tutoring");
+        });
+        detail("tutor1", mine).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.open.mine").value(true))
+                .andExpect(jsonPath("$.tutoring.open.tutorName").value("Mario Rossi"))
+                .andExpect(jsonPath("$.tutoring.open.projectName").value(gol.getName()))
+                .andExpect(jsonPath("$.tutoring.open.startedAt").exists())
+                .andExpect(jsonPath("$.tutoring.startable").value(false))
+                .andExpect(jsonPath("$.editable").value(true));
+    }
+
+    @Test
+    void progettoSenzaTutoraggioONonSuo_rifiutato() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+        Project off = scenarios.project("OFF", actors.tutor1());
+
+        start("tutor1", mine, off).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
+        start("tutor1", mine, polis).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
+        assertThat(tutorings.findByBeneficiaryIdAndClosedAtIsNull(mine.getId())).isEmpty();
+    }
+
+    @Test
+    void senzaCodiceFiscale_nonSiAvvia() throws Exception {
+        Beneficiary missing = scenarios.beneficiary(actors.tutor1(), place);
+
+        detail("tutor1", missing).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.startable").value(false))
+                .andExpect(jsonPath("$.tutoring.startProjects[0].code").value(gol.getCode()));
+    }
+
+    @Test
+    void anonimizzato_nonSiTrovaENonSiAvvia() throws Exception {
+        Beneficiary anonymized = beneficiaryOf(actors.tutor1());
+        String code = anonymized.getFiscalCode();
+        anonymized.anonymize(Instant.now());
+        beneficiaries.saveAndFlush(anonymized);
+
+        lookup("tutor1", code).andExpect(status().isNotFound());
+        start("tutor1", code, TsidMapper.toExternal(gol.getId())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void soloIlTutor() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+        for (String user : List.of("operatore.cc", "admin")) {
+            start(user, mine, gol).andExpect(status().isForbidden());
+            lookup(user, mine.getFiscalCode()).andExpect(status().isForbidden());
+        }
+        detail("operatore.cc", mine).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.startProjects").isEmpty())
+                .andExpect(jsonPath("$.tutoring.startable").value(false));
+    }
+
+    @Test
+    void ricercaConIlCodiceEsatto_eAvvioDiUnBeneficiarioDiAltri() throws Exception {
+        // di tutor2, mai segnalato: tutor1 non lo vede e non lo trova nell'elenco
+        Beneficiary others = beneficiaryOf(actors.tutor2());
+        detail("tutor1", others).andExpect(status().isNotFound());
+
+        // minuscole e spazi non contano
+        lookup("tutor1", " " + others.getFiscalCode().toLowerCase(Locale.ROOT) + " ").andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id(others)))
+                .andExpect(jsonPath("$.firstName").value("Mario"))
+                .andExpect(jsonPath("$.birthYear").value(1995))
+                .andExpect(jsonPath("$.visible").value(false))
+                .andExpect(jsonPath("$.tutoring.startable").value(true));
+
+        start("tutor1", others, gol).andExpect(status().isCreated());
+
+        // Q14: ora lo vede, è nel suo elenco e ne modifica la scheda; il proprietario no
+        mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == '%s')]".formatted(id(others))).exists());
+        detail("tutor1", others).andExpect(status().isOk()).andExpect(jsonPath("$.editable").value(true));
+        detail("tutor2", others).andExpect(status().isOk()).andExpect(jsonPath("$.editable").value(false))
+                .andExpect(jsonPath("$.tutoring.open.tutorName").value("Mario Rossi"));
+        update("tutor2", others).andExpect(status().isForbidden());
+        update("tutor1", others).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor2")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == '%s')]".formatted(id(others))).exists());
+    }
+
+    @Test
+    void codiceNonRegistratoOParziale() throws Exception {
+        lookup("tutor1", TestFiscalCodes.next()).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Nessun beneficiario ha questo codice fiscale"));
+        lookup("tutor1", "RSSMRA").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"));
+    }
+
+    @Test
+    void inTutoraggioNelloStessoProgetto_avvisoConIlTutor() throws Exception {
+        Beneficiary b = beneficiaryOf(actors.tutor2());
+        start("tutor2", b, gol).andExpect(status().isCreated());
+
+        start("tutor1", b, gol).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("In tutoraggio con Lucia Verdi"));
+        start("tutor2", b, gol).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Lo segui già tu in tutoraggio"));
+        assertThat(tutorings.findAll()).hasSize(1);
+    }
+
+    @Test
+    void inTutoraggioInUnAltroProgetto_soloIlProgetto() throws Exception {
+        Beneficiary b = beneficiaryOf(actors.tutor2());
+        start("tutor2", b, polis).andExpect(status().isCreated());
+
+        start("tutor1", b, gol).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("In tutoraggio nel progetto " + polis.getName()))
+                .andExpect(jsonPath("$.message", not(containsString("Verdi"))));
+        lookup("tutor1", b.getFiscalCode()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.open.projectName").value(polis.getName()))
+                .andExpect(jsonPath("$.tutoring.open.tutorName").doesNotExist())
+                .andExpect(jsonPath("$.tutoring.open.startedAt").doesNotExist())
+                .andExpect(jsonPath("$.tutoring.startable").value(false));
+    }
+
+    @Test
+    void segnalazioneAperta_avvioBloccato() throws Exception {
+        Beneficiary sameProject = beneficiaryOf(actors.tutor2());
+        openTicket(actors.tutor2(), gol, sameProject);
+        Beneficiary otherProject = beneficiaryOf(actors.tutor2());
+        openTicket(actors.tutor2(), polis, otherProject);
+        Beneficiary own = beneficiaryOf(actors.tutor1());
+        openTicket(actors.tutor1(), gol, own);
+
+        start("tutor1", sameProject, gol).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Ha una segnalazione aperta con Lucia Verdi"));
+        start("tutor1", otherProject, gol).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Ha una segnalazione aperta nel progetto " + polis.getName()));
+        start("tutor1", own, gol).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message")
+                        .value("Ha una tua segnalazione aperta: il tutoraggio si avvia quando è chiusa"));
+        detail("tutor1", own).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.openTicket.mine").value(true))
+                .andExpect(jsonPath("$.tutoring.startable").value(false));
+
+        // chiusa la segnalazione, il tutoraggio si avvia
+        Ticket closed = tickets.findFirstByBeneficiaryIdAndStatusNot(own.getId(), TicketStatus.CLOSED).orElseThrow();
+        closed.setStatus(TicketStatus.CLOSED);
+        tickets.saveAndFlush(closed);
+        start("tutor1", own, gol).andExpect(status().isCreated());
+    }
+
+    @Test
+    void unTutoraggioChiusoNonSiRiapre_ogniAvvioENuovo() throws Exception {
+        Beneficiary b = beneficiaryOf(actors.tutor1());
+        String first = JsonPath.read(start("tutor1", b, gol).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(), "$.id");
+        jdbc.update("UPDATE tutoring SET closed_at = started_at WHERE beneficiary_id = ?", b.getId());
+
+        String second = JsonPath.read(start("tutor1", b, gol).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(), "$.id");
+
+        assertThat(second).isNotEqualTo(first);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tutoring WHERE beneficiary_id = ?", Long.class, b.getId()))
+                .isEqualTo(2L);
+    }
+
+    @Test
+    void lAvvioContaComeAttivita_eTogliIlSegno() throws Exception {
+        Beneficiary b = beneficiaryOf(actors.tutor1());
+        jdbc.update("UPDATE beneficiary SET anonymization_due_since = now() WHERE id = ?", b.getId());
+
+        start("tutor1", b, gol).andExpect(status().isCreated());
+
+        assertThat(beneficiaries.findById(b.getId()).orElseThrow().getRetention()).isNull();
+    }
+
+    @Test
+    void registrazioneConUnCodiceGiaPresente_diceDoveCercarlo() throws Exception {
+        Beneficiary others = beneficiaryOf(actors.tutor2());
+        mockMvc.perform(post("/api/v1/beneficiaries").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
+                .content(form(others.getFiscalCode()))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].message").value(containsString("Trova con il codice fiscale")));
+    }
+
+    private ResultActions update(String user, Beneficiary beneficiary) throws Exception {
+        return mockMvc.perform(put("/api/v1/beneficiaries/" + id(beneficiary)).header(USER, user)
+                .contentType(MediaType.APPLICATION_JSON).content(form(beneficiary.getFiscalCode())));
+    }
+
+    /** Scheda valida del beneficiario. */
+    private String form(String fiscalCode) {
+        return """
+                {"firstName": "Mario", "lastName": "Rossi", "fiscalCode": "%s", "birthYear": 1995, "gender": "M",
+                 "nationality": "IT", "citizenship": "IT", "residenceZoneId": "%s",
+                 "licenseTypes": [], "hasVehicle": false, "hasLaw68": false, "languages": []}
+                """.formatted(fiscalCode, TsidMapper.toExternal(place.zone().getId()));
+    }
+}
