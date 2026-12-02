@@ -189,12 +189,12 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
-| [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🔨 In corso (Sprint 23) |
+| [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🎉 Done (Sprint 23) |
 | [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | ✅ Ready |
 | [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | ✅ Ready |
 | [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | ✅ Ready |
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | ✅ Ready |
-| [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | ✅ Ready |
+| [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🔨 In corso (Sprint 23) |
 | [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | 📋 Backlog |
 
 ## Dettaglio per epica
@@ -2219,7 +2219,7 @@ Criteri di accettazione:
 Dipendenze: US-1401
 
 #### US-1403
-**Avvio del tutoraggio** · Must · 5 punti · R5 · 🔨 In corso (Sprint 23)
+**Avvio del tutoraggio** · Must · 5 punti · R5 · 🎉 Done (Sprint 23)
 
 Come **Tutor** voglio avviare il tutoraggio di un beneficiario in un mio progetto, per seguirlo e registrarne gli
 incontri (PO, 30/11).
@@ -2250,6 +2250,8 @@ Criteri di accettazione:
   - l'avvio conta come attività per i 10 anni della conservazione, come una segnalazione nuova, e toglie il segno «Da
     anonimizzare»;
   - nei dati finti «Demo Dieci» e «Demo Undici» di `tutor2`, mai segnalati, per le prove.
+- Collaudo T-53.1 … T-53.7 sul PC del PO il 02/12, con due correzioni chieste durante le prove (la propria segnalazione
+  aperta non blocca; avvisi solo con i fatti); unita con la PR #252 (`e06b8f6`).
 
 Dipendenze: US-207, US-1401
 
@@ -2325,7 +2327,7 @@ Criteri di accettazione:
 Dipendenze: US-1401, US-1403
 
 #### US-1408
-**I miei tutoraggi** · Must · 3 punti · R5 · ✅ Ready
+**I miei tutoraggi** · Must · 3 punti · R5 · 🔨 In corso (Sprint 23)
 
 Come **Tutor** voglio l'elenco dei miei tutoraggi aperti, con la data dell'ultimo incontro, per sapere chi sto seguendo e
 chi non vedo da tempo.
