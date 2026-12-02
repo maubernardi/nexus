@@ -12,6 +12,7 @@ import {
   deleteBeneficiaryCv,
   downloadBeneficiaryCv,
   fetchAllBeneficiaries,
+  fetchToAnonymizeCount,
   fetchBeneficiary,
   fetchMyBeneficiaries,
   keepBeneficiary,
@@ -35,6 +36,14 @@ export const useReportableBeneficiaries = (): UseQueryResult<BeneficiarySummary[
     queryKey: MY_BENEFICIARIES_KEY,
     queryFn: fetchMyBeneficiaries,
     select: (list) => list.filter((b) => b.retention !== 'ANONYMIZED'),
+  });
+
+/** Quanti beneficiari sono da anonimizzare (US-1315): si aggiorna con le decisioni, sotto la stessa chiave. */
+export const useToAnonymizeCount = (enabled = true): UseQueryResult<number> =>
+  useQuery({
+    queryKey: [...BENEFICIARIES_KEY, 'to-anonymize-count'],
+    queryFn: fetchToAnonymizeCount,
+    enabled,
   });
 
 /** Tutti i beneficiari, per l'ADMIN (US-1303). */

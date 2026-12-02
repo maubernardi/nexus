@@ -292,6 +292,22 @@ class BeneficiaryRetentionIT {
     }
 
     @Test
+    void numeroDaAnonimizzare_perLaHomeDellAdmin() throws Exception {
+        String count = "/api/v1/beneficiaries/to-anonymize-count";
+        Beneficiary first = inactive();
+        inactive();
+        mockMvc.perform(get(count).header(USER, "admin")).andExpect(status().isOk()).andExpect(jsonPath("$").value(0));
+        retention.review(Instant.now());
+        mockMvc.perform(get(count).header(USER, "admin")).andExpect(jsonPath("$").value(2));
+
+        // tenuto per sempre: non conta più (US-1315)
+        keep("admin", first, "Contenzioso in corso").andExpect(status().isNoContent());
+        mockMvc.perform(get(count).header(USER, "admin")).andExpect(jsonPath("$").value(1));
+        mockMvc.perform(get(count).header(USER, "tutor1")).andExpect(status().isForbidden());
+        mockMvc.perform(get(count).header(USER, "operatore.cc")).andExpect(status().isForbidden());
+    }
+
+    @Test
     void decideSoloLAdminOIlSuoTutor_eSoloSeEDaAnonimizzare() throws Exception {
         Beneficiary old = inactive();
         Beneficiary recent = scenarios.beneficiary(actors.tutor1(), place);

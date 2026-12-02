@@ -73,6 +73,13 @@ public class BeneficiaryResource {
         return ResponseEntity.ok(beneficiaryService.update(id, dto));
     }
 
+    @GetMapping("/to-anonymize-count")
+    @PreAuthorize("hasRole(@requestsAuthorizer.ADMIN)")
+    @Operation(summary = "Quanti beneficiari sono da anonimizzare, per la Home dell'ADMIN (US-1315)")
+    public ResponseEntity<Long> countToAnonymize() {
+        return ResponseEntity.ok(beneficiaryRetentionService.countToAnonymize());
+    }
+
     @GetMapping("/all")
     @PreAuthorize("hasRole(@requestsAuthorizer.ADMIN)")
     @Operation(summary = "Tutti i beneficiari con la conservazione dei dati; solo i da anonimizzare con toAnonymize (US-1303)")
