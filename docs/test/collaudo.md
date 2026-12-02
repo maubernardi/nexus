@@ -2367,14 +2367,17 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
 miei tutoraggi» i tutoraggi aperti che segue; il Coordinatore anche quelli dei Tutor del suo progetto. Nei dati finti
 `tutor1` è in GOL, `tutor2` in GOL e POLIS; il tutoraggio è spento finché non lo accendi (T-54.1).
 
-- [ ] **T-54.1 Il pulsante nella Home (US-1408)**
+> Nota (02/12): T-54.1 … T-54.6 riuscite dal PO sul suo PC, con il collaudo della PR #255 (`523452f`). Unita con la
+> #255 (`a11d611`, nessuna migrazione); in produzione con il prossimo deploy.
+
+- [x] **T-54.1 Il pulsante nella Home (US-1408)**
   1. Entra come `tutor1`. **Atteso:** nella Home nessun pulsante «I miei tutoraggi»: il tutoraggio è spento in GOL.
   2. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» premi «Modifica le
      funzionalità» di GOL; spunta «Tutoraggio con diario» e salva. Fai lo stesso per POLIS.
   3. Entra come `tutor1`. **Atteso:** tra i pulsanti grandi della Home «I miei tutoraggi», prima di «Bacheca». Premilo.
      **Atteso:** la pagina «I miei tutoraggi» con «Nessun tutoraggio aperto.».
 
-- [ ] **T-54.2 I tutoraggi del Tutor (US-1408)**
+- [x] **T-54.2 I tutoraggi del Tutor (US-1408)**
   1. Sempre come `tutor1`, apri «I miei beneficiari» e la scheda di «Demo Nove Beneficiaria»; premi «Avvia il
      tutoraggio» e poi «Avvia il tutoraggio» nella finestra.
   2. In «I miei beneficiari», in «Trova con il codice fiscale», scrivi `DMDCBF92C15D612V` (Demo Dieci, di `tutor2`) e
@@ -2384,13 +2387,13 @@ miei tutoraggi» i tutoraggi aperti che segue; il Coordinatore anche quelli dei 
      Garanzia Occupabilità dei Lavoratori», avviati oggi.
   4. Premi «Demo Nove Beneficiaria». **Atteso:** si apre la sua scheda.
 
-- [ ] **T-54.3 La ricerca (US-1408)**
+- [x] **T-54.3 La ricerca (US-1408)**
   1. In «I miei tutoraggi», in «Cerca per nome e cognome», scrivi `nove demo` e premi «Cerca». **Atteso:** «1
      tutoraggio aperto», solo Demo Nove, e il pulsante «Azzera i filtri».
   2. Scrivi `zeta` e premi «Cerca». **Atteso:** «Nessun tutoraggio corrisponde alla ricerca.».
   3. Premi «Azzera i filtri». **Atteso:** di nuovo i 2 tutoraggi.
 
-- [ ] **T-54.4 Due progetti e il filtro (US-1408)**
+- [x] **T-54.4 Due progetti e il filtro (US-1408)**
   1. Entra come `tutor2`, apri la scheda di «Demo Quattro Beneficiaria», che ha una segnalazione aperta di `tutor2` in
      POLIS; premi «Avvia il tutoraggio», scegli GOL e premi «Avvia il tutoraggio».
   2. Apri la scheda di «Demo Undici Beneficiaria», premi «Avvia il tutoraggio», scegli POLIS e premi «Avvia il
@@ -2399,13 +2402,13 @@ miei tutoraggi» i tutoraggi aperti che segue; il Coordinatore anche quelli dei 
      nessuna colonna «Tutor»; sopra l'elenco il menu «Progetto».
   4. In «Progetto» scegli «POLIS - Progetto di inclusione sociale». **Atteso:** solo Demo Undici.
 
-- [ ] **T-54.5 Il Coordinatore (US-1408)**
+- [x] **T-54.5 Il Coordinatore (US-1408)**
   1. Come `admin`, in «Utenti» apri i progetti di `tutor1` e nominalo Coordinatore di GOL.
   2. Entra come `tutor1` e apri «I miei tutoraggi». **Atteso:** il testo «I tutoraggi aperti che segui e quelli dei
      Tutor dei progetti che coordini.», la colonna «Tutor» e 3 tutoraggi: Demo Dieci e Demo Nove con «Tutor Uno», Demo
      Quattro con «Tutor Due». Demo Undici no: è in POLIS.
   3. Premi «Demo Quattro Beneficiaria». **Atteso:** si apre la sua scheda, con «In tutoraggio con Tutor Due».
 
-- [ ] **T-54.6 Smartphone e tema scuro (US-1408)**
+- [x] **T-54.6 Smartphone e tema scuro (US-1408)**
   1. Come `tutor1`, apri «I miei tutoraggi» con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** ricerca ed elenco leggibili; l'elenco scorre di lato dentro il suo riquadro, la pagina no.
