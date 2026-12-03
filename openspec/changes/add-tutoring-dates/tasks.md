@@ -13,6 +13,6 @@
 
 ## 3. Prove e verifiche
 
-- [ ] 3.1 Prova in Chrome in locale (A26)
-- [ ] 3.2 Collaudo T-58 in `docs/test/collaudo.md`, con i nomi dello schermo (A57)
-- [ ] 3.3 `./mvnw verify`; `pnpm lint`, `format:check`, `test --run`, `build`
+- [x] 3.1 Prova in Chrome in locale (A26)
+- [x] 3.2 Collaudo T-58 in `docs/test/collaudo.md`, con i nomi dello schermo (A57)
+- [x] 3.3 `./mvnw verify`; `pnpm lint`, `format:check`, `test --run`, `build`

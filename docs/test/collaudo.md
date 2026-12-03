@@ -2554,3 +2554,38 @@ POLIS; GOL ha le tipologie A3, B3 e B4.
 - [ ] **T-57.5 Smartphone e tema scuro (US-1406)**
   1. Come `tutor1`, ripeti T-57.2 passo 3 con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** storico e diario leggibili; la pagina non scorre di lato.
+
+## 58. Le date di avvio e di chiusura del tutoraggio (Sprint 23)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Richiesta del PO del
+03/12: la data di avvio e quella di chiusura le sceglie chi avvia o chiude il tutoraggio, proposte a oggi. Nei dati
+finti `tutor1` è in GOL; GOL ha le tipologie A3, B3 e B4.
+
+- [ ] **T-58.1 La data di avvio (US-1403)**
+  1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» accendi «Tutoraggio con diario»
+     per GOL.
+  2. Entra come `tutor1`, apri «I miei beneficiari» e la scheda di «Demo Nove Beneficiaria»; premi «Avvia il
+     tutoraggio». **Atteso:** nella finestra «Data di avvio» con la data di oggi.
+  3. Metti la data di domani e premi «Avvia il tutoraggio». **Atteso:** «La data di avvio non può essere futura».
+  4. Metti 01/11/2026 e premi «Avvia il tutoraggio». **Atteso:** «Lo segui tu, nel progetto GOL …, dal 1 novembre
+     2026.». In «I miei tutoraggi», nella colonna «Avviato il», «1 novembre 2026».
+
+- [ ] **T-58.2 La data di chiusura (US-1405)**
+  1. Nella scheda di Demo Nove premi «Registra un incontro», metti 20/11/2026, scegli A3, scrivi una nota e salva.
+  2. Premi «Chiudi il tutoraggio». **Atteso:** «Data di chiusura» con la data di oggi.
+  3. Scegli «Concluso», metti 31/10/2026 e premi «Chiudi il tutoraggio». **Atteso:** «La data di chiusura non può essere
+     prima dell’avvio (01/11/2026)».
+  4. Metti 15/11/2026 e premi «Chiudi il tutoraggio». **Atteso:** «La data di chiusura non può essere prima
+     dell'ultimo incontro (20/11/2026)».
+  5. Metti 25/11/2026 e premi «Chiudi il tutoraggio». **Atteso:** «Tutoraggio chiuso con l’esito «Concluso».» e in
+     «Tutoraggi precedenti» «Con Tutor Uno, dal 1 novembre 2026 al 25 novembre 2026. Esito: Concluso.».
+
+- [ ] **T-58.3 Un nuovo avvio dopo la chiusura (US-1403)**
+  1. Premi «Avvia il tutoraggio», metti 20/11/2026 e conferma. **Atteso:** «La data di avvio non può essere prima della
+     chiusura del tutoraggio precedente (25/11/2026)».
+  2. Metti 25/11/2026 e conferma. **Atteso:** «Lo segui tu, nel progetto GOL …, dal 25 novembre 2026.».
+
+- [ ] **T-58.4 Smartphone e tema scuro**
+  1. Come `tutor1`, nella scheda di Demo Nove premi «Chiudi il tutoraggio» con la finestra stretta come uno smartphone e
+     con il tema scuro (🌙). **Atteso:** esito e data leggibili, il campo data intero; la pagina non scorre di lato.
+     Chiudi con «Annulla».
