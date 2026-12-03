@@ -119,7 +119,7 @@ class MyTutoringsIT {
         tutoring(actors.tutor1(), gol, "Carlo", "Abate");
         tutoring(actors.tutor2(), gol, "Elena", "Conti");
         Tutoring closed = tutoring(actors.tutor1(), gol, "Paolo", "Chiuso");
-        jdbc.update("UPDATE tutoring SET closed_at = started_at WHERE id = ?", closed.getId());
+        jdbc.update("UPDATE tutoring SET closed_at = started_at, outcome = 'CONCLUDED' WHERE id = ?", closed.getId());
 
         mine("tutor1").andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(2))

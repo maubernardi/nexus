@@ -2301,6 +2301,13 @@ Criteri di accettazione:
 - Dopo la chiusura il diario è in sola lettura e il beneficiario si può avviare a un nuovo tutoraggio.
 - Si chiude anche con una segnalazione collegata aperta: la segnalazione prosegue e resta collegata (Q16, PO 30/11).
 - Chiusura nell'audit e nella cronologia del beneficiario.
+- Fatto il 02/12:
+  - migrazione V66, colonna `outcome` di `tutoring`: chiuso se e solo se ha l'esito (`ck_tutoring_closed_outcome`);
+  - «Chiudi il tutoraggio» nella sezione «Tutoraggio» della scheda, per il Tutor e il Coordinatore, con l'esito da
+    scegliere nella finestra; un tutoraggio chiuso non si richiude;
+  - dopo la chiusura la scheda torna al proprietario (Q14) e il beneficiario esce da «I miei tutoraggi»; il diario
+    chiuso si rivede con lo storico (US-1406);
+  - nell'audit del beneficiario `TUTORING_CLOSED` con l'esito.
 
 Dipendenze: US-1403
 

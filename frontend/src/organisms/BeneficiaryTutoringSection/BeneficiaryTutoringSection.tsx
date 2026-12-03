@@ -3,10 +3,15 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import type { BeneficiaryTutoring, TutoringNotice } from '@/config/api/beneficiaryApi';
+import {
+  TUTORING_OUTCOMES,
+  type BeneficiaryTutoring,
+  type TutoringNotice,
+  type TutoringOutcome,
+} from '@/config/api/beneficiaryApi';
 import { apiError } from '@/config/api/errors';
 import type { TutoringStarted } from '@/config/api/tutoringApi';
-import { useStartTutoring } from '@/config/hooks/useTutoring';
+import { useCloseTutoring, useStartTutoring } from '@/config/hooks/useTutoring';
 import { TutoringDiary } from '@/organisms/TutoringDiary/TutoringDiary';
 
 const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' });
@@ -49,7 +54,8 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
 };
 
 /**
- * Tutoraggio del beneficiario (US-1403): quello in corso, oppure per il Tutor il pulsante «Avvia il tutoraggio» o il
+ * Tutoraggio del beneficiario (US-1403): quello in corso, con «Chiudi il tutoraggio» per il suo Tutor e il Coordinatore
+ * (US-1405), oppure per il Tutor il pulsante «Avvia il tutoraggio» o il
  * motivo per cui non si avvia (un tutoraggio aperto o la segnalazione aperta di un altro Tutor, Q15; il codice fiscale
  * mancante, US-207). Non compare a chi non ha progetti con il tutoraggio, se il beneficiario non è in tutoraggio.
  */
@@ -68,10 +74,17 @@ export const BeneficiaryTutoringSection = ({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [started, setStarted] = useState(false);
   const startedRef = useRef<HTMLParagraphElement>(null);
+  const [closeOpen, setCloseOpen] = useState(false);
+  const [closed, setClosed] = useState<TutoringOutcome | null>(null);
+  const closedRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (started) startedRef.current?.focus();
   }, [started]);
+
+  useEffect(() => {
+    if (closed) closedRef.current?.focus();
+  }, [closed]);
 
   const canStartHere = tutoring.startProjects.length > 0;
   if (!tutoring.open && !canStartHere) return null;
@@ -97,7 +110,40 @@ export const BeneficiaryTutoringSection = ({
           {t('tutoring.started', { name })}
         </p>
       )}
+      {closed && (
+        <p
+          ref={closedRef}
+          tabIndex={-1}
+          className="rounded-md border-l-4 border-primary bg-muted p-3 font-medium"
+        >
+          {t('tutoring.closed', { outcome: t(`tutoring.outcomes.${closed}`) })}
+        </p>
+      )}
       <p>{status}</p>
+      {tutoring.closable && tutoring.open?.id && (
+        <>
+          <Button
+            type="button"
+            size="lg"
+            variant="outline"
+            aria-label={t('tutoring.closeFor', { name })}
+            onClick={() => setCloseOpen(true)}
+          >
+            {t('tutoring.close')}
+          </Button>
+          <CloseDialog
+            open={closeOpen}
+            name={name}
+            tutoringId={tutoring.open.id}
+            onClose={() => setCloseOpen(false)}
+            onClosed={(outcome) => {
+              setCloseOpen(false);
+              setStarted(false);
+              setClosed(outcome);
+            }}
+          />
+        </>
+      )}
       {diary && tutoring.open?.id && (
         <TutoringDiary tutoringId={tutoring.open.id} headingLevel={headingLevel === 2 ? 3 : 4} />
       )}
@@ -217,6 +263,88 @@ const StartDialog = ({ open, name, fiscalCode, projects, onClose, onStarted }: S
             </DialogClose>
             <Button type="submit" disabled={start.isPending}>
               {t('tutoring.confirm')}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+type CloseDialogProps = {
+  open: boolean;
+  name: string;
+  tutoringId: string;
+  onClose: () => void;
+  onClosed: (outcome: TutoringOutcome) => void;
+};
+
+/** Chiusura del tutoraggio con l'esito obbligatorio (US-1405). */
+const CloseDialog = ({ open, name, tutoringId, onClose, onClosed }: CloseDialogProps) => {
+  const { t } = useTranslation();
+  const close = useCloseTutoring();
+  const errorId = useId();
+  const [outcome, setOutcome] = useState<TutoringOutcome | ''>('');
+  const [error, setError] = useState<string | null>(null);
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (!outcome) {
+      setError(t('tutoring.outcomeRequired'));
+      return;
+    }
+    setError(null);
+    try {
+      await close.mutateAsync({ tutoringId, outcome });
+      onClosed(outcome);
+    } catch (e) {
+      setError(failure(e, t('tutoring.closeError')));
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) {
+          setError(null);
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-xl">
+        <DialogTitle>{t('tutoring.closeTitle', { name })}</DialogTitle>
+        <DialogDescription>{t('tutoring.closeDescription')}</DialogDescription>
+        <form noValidate onSubmit={(e) => void onSubmit(e)} className="space-y-4">
+          <fieldset aria-describedby={error ? errorId : undefined} className="space-y-2">
+            <legend className="text-sm font-medium">{t('tutoring.outcome')}</legend>
+            {TUTORING_OUTCOMES.map((o) => (
+              <label key={o} className="flex min-h-11 items-center gap-3">
+                <input
+                  type="radio"
+                  name="tutoring-outcome"
+                  value={o}
+                  checked={outcome === o}
+                  onChange={() => setOutcome(o)}
+                  className="size-5 accent-primary"
+                />
+                <span>{t(`tutoring.outcomes.${o}`)}</span>
+              </label>
+            ))}
+          </fieldset>
+          {error && (
+            <p id={errorId} role="alert" className="font-medium text-destructive">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-3">
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                {t('common.cancel')}
+              </Button>
+            </DialogClose>
+            <Button type="submit" disabled={close.isPending}>
+              {t('tutoring.closeConfirm')}
             </Button>
           </div>
         </form>

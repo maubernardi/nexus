@@ -3,8 +3,11 @@ package it.nexus.domain;
 import java.io.Serial;
 import java.time.Instant;
 
+import it.nexus.domain.enumeration.TutoringOutcome;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -45,6 +48,11 @@ public class Tutoring extends AbstractTsidEntity {
     @Column(name = "closed_at")
     private Instant closedAt;
 
+    /** Esito della chiusura (US-1405), insieme a {@link #closedAt} ({@code ck_tutoring_closed_outcome}). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "outcome", length = 30)
+    private TutoringOutcome outcome;
+
     /** Nuovo tutoraggio, aperto da adesso. */
     public Tutoring(Beneficiary beneficiary, Project project, AppUser tutor, Instant startedAt) {
         this.beneficiary = beneficiary;
@@ -55,5 +63,11 @@ public class Tutoring extends AbstractTsidEntity {
 
     public boolean isOpen() {
         return closedAt == null;
+    }
+
+    /** Chiusura con l'esito (US-1405): il diario diventa di sola lettura e il beneficiario si può riavviare. */
+    public void close(Instant at, TutoringOutcome result) {
+        this.closedAt = at;
+        this.outcome = result;
     }
 }

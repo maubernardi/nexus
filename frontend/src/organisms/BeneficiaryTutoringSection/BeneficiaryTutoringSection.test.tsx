@@ -4,12 +4,16 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BeneficiaryTutoring } from '@/config/api/beneficiaryApi';
-import { startTutoring } from '@/config/api/tutoringApi';
+import { closeTutoring, fetchTutoringDiary, startTutoring } from '@/config/api/tutoringApi';
 import { BeneficiaryTutoringSection } from '@/organisms/BeneficiaryTutoringSection/BeneficiaryTutoringSection';
 import { expectNoAxeViolations } from '@/tests/axe';
 import { renderWithProviders } from '@/tests/renderWithProviders';
 
-vi.mock('@/config/api/tutoringApi', () => ({ startTutoring: vi.fn() }));
+vi.mock('@/config/api/tutoringApi', () => ({
+  startTutoring: vi.fn(),
+  closeTutoring: vi.fn(),
+  fetchTutoringDiary: vi.fn(),
+}));
 
 const GOL = { id: 'P1', code: 'GOL', name: 'GOL' };
 const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS' };
@@ -42,6 +46,15 @@ const conflict = (message: string): AxiosError =>
 describe('<BeneficiaryTutoringSection> (US-1403)', () => {
   beforeEach(() => {
     vi.mocked(startTutoring).mockReset();
+    vi.mocked(closeTutoring).mockReset();
+    vi.mocked(fetchTutoringDiary).mockResolvedValue({
+      tutoringId: 'TU1',
+      tutorName: 'Mario Bianchi',
+      notesVisible: true,
+      editable: true,
+      meetings: [],
+      types: [],
+    });
   });
 
   it('tutoraggio mio in corso: progetto e data, nessun pulsante', async () => {
@@ -49,6 +62,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       open: { projectName: 'GOL', tutorName: 'Mario Bianchi', startedAt: '2026-12-02T10:00:00Z', mine: true },
       startProjects: [GOL],
       startable: false,
+      closable: false,
     });
 
     expect(screen.getByRole('heading', { level: 2, name: 'Tutoraggio' })).toBeInTheDocument();
@@ -62,13 +76,19 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       open: { projectName: 'GOL', tutorName: 'Lucia Verdi', startedAt: '2026-12-01T10:00:00Z', mine: false },
       startProjects: [],
       startable: false,
+      closable: false,
     });
     expect(
       screen.getByText('In tutoraggio con Lucia Verdi, nel progetto GOL, dal 1 dicembre 2026.'),
     ).toBeInTheDocument();
     unmount();
 
-    render({ open: { projectName: 'POLIS', mine: false }, startProjects: [GOL], startable: false });
+    render({
+      open: { projectName: 'POLIS', mine: false },
+      startProjects: [GOL],
+      startable: false,
+      closable: false,
+    });
     expect(screen.getByText('In tutoraggio nel progetto POLIS.')).toBeInTheDocument();
   });
 
@@ -77,18 +97,27 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       openTicket: { projectName: 'GOL', tutorName: 'Lucia Verdi', mine: false },
       startProjects: [GOL],
       startable: false,
+      closable: false,
     });
     expect(
       screen.getByText('Ha una segnalazione aperta con Lucia Verdi, nel progetto GOL.'),
     ).toBeInTheDocument();
     unmount();
 
-    render({ openTicket: { projectName: 'POLIS', mine: false }, startProjects: [GOL], startable: false });
+    render({
+      openTicket: { projectName: 'POLIS', mine: false },
+      startProjects: [GOL],
+      startable: false,
+      closable: false,
+    });
     expect(screen.getByText('Ha una segnalazione aperta nel progetto POLIS.')).toBeInTheDocument();
   });
 
   it('senza codice fiscale: serve il codice, da inserire con «Modifica»', () => {
-    render({ startProjects: [GOL], startable: false }, { fiscalCode: undefined, editable: true });
+    render(
+      { startProjects: [GOL], startable: false, closable: false },
+      { fiscalCode: undefined, editable: true },
+    );
     expect(
       screen.getByText('Per avviare il tutoraggio serve il codice fiscale: inseriscilo con «Modifica».'),
     ).toBeInTheDocument();
@@ -96,14 +125,14 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
   });
 
   it('senza progetti con il tutoraggio e senza tutoraggio: nessuna sezione', () => {
-    render({ startProjects: [], startable: false });
+    render({ startProjects: [], startable: false, closable: false });
     expect(screen.queryByRole('heading', { name: 'Tutoraggio' })).not.toBeInTheDocument();
   });
 
   it('un solo progetto: conferma e avvio con il codice fiscale', async () => {
     vi.mocked(startTutoring).mockResolvedValue({ id: 'TU1', beneficiaryId: 'B1' });
     const user = userEvent.setup();
-    render({ startProjects: [GOL], startable: true });
+    render({ startProjects: [GOL], startable: true, closable: false });
 
     expect(screen.getByText('Non è in tutoraggio.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio di Mario Rossi' }));
@@ -119,7 +148,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
   it('più progetti: si sceglie il progetto, e l’avviso del server resta nel dialogo', async () => {
     vi.mocked(startTutoring).mockRejectedValue(conflict('In tutoraggio con Lucia Verdi'));
     const user = userEvent.setup();
-    render({ startProjects: [GOL, POLIS], startable: true });
+    render({ startProjects: [GOL, POLIS], startable: true, closable: false });
 
     await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio di Mario Rossi' }));
     await screen.findByRole('dialog');
@@ -133,5 +162,50 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('In tutoraggio con Lucia Verdi');
     expect(screen.getByRole('group', { name: 'Progetto del tutoraggio' })).toBeInTheDocument();
     await expectNoAxeViolations();
+  });
+
+  it('chiusura del tutoraggio: esito obbligatorio, poi l’esito con il focus (US-1405)', async () => {
+    vi.mocked(closeTutoring).mockResolvedValue();
+    const user = userEvent.setup();
+    render({
+      open: {
+        projectName: 'GOL',
+        tutorName: 'Mario Bianchi',
+        startedAt: '2026-12-02T10:00:00Z',
+        mine: true,
+        id: 'TU1',
+      },
+      startProjects: [GOL],
+      startable: false,
+      closable: true,
+    });
+
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'Diario degli incontri' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio di Mario Rossi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Chiudi il tutoraggio di Mario Rossi' });
+    expect(screen.getByRole('group', { name: 'Esito' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Scegli l’esito');
+    expect(closeTutoring).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+
+    await user.click(screen.getByRole('radio', { name: 'Inserito al lavoro' }));
+    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio' }));
+
+    expect(closeTutoring).toHaveBeenCalledWith('TU1', 'EMPLOYED');
+    expect(await screen.findByText('Tutoraggio chiuso con l’esito «Inserito al lavoro».')).toHaveFocus();
+    expect(dialog).not.toBeInTheDocument();
+  });
+
+  it('senza il diritto di chiudere, nessun pulsante', () => {
+    render({
+      open: { projectName: 'GOL', tutorName: 'Lucia Verdi', startedAt: '2026-12-01T10:00:00Z', mine: false },
+      startProjects: [GOL],
+      startable: false,
+      closable: false,
+    });
+    expect(screen.queryByRole('button', { name: /Chiudi il tutoraggio/ })).not.toBeInTheDocument();
   });
 });

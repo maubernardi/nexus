@@ -56,8 +56,21 @@ public class TutoringRules {
         List<Project> projects = startProjects(viewer.me());
         boolean startable = !projects.isEmpty() && open == null && openTicket == null
                 && beneficiary.getFiscalCode() != null && beneficiary.getAnonymizedAt() == null;
+        boolean closable = openTutoring(beneficiary).map(this::canClose).orElse(false);
         return new BeneficiaryTutoringDTO(open, openTicket, projects.stream().map(referenceMapper::toDto).toList(),
-                startable);
+                startable, closable);
+    }
+
+    /** Chiude il tutoraggio (US-1405) il suo Tutor o il Coordinatore del progetto, con il ruolo Tutor. */
+    public boolean canClose(Tutoring tutoring) {
+        AppUser me = currentAppUserService.getCurrentAppUser();
+        if (!me.hasRole(Role.TUTOR)) {
+            return false;
+        }
+        return tutoring.getTutor().getId().equals(me.getId())
+                || userProjectRepository.findById(new UserProject.Id(me.getId(), tutoring.getProject().getId()))
+                        .map(UserProject::isCoordinator)
+                        .orElse(false);
     }
 
     /** Progetti attivi del Tutor con il tutoraggio acceso, per nome; vuoto per chi non è Tutor. */

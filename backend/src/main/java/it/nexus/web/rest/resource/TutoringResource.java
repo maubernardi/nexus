@@ -5,6 +5,7 @@ import java.net.URI;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import it.nexus.domain.dto.TutoringCloseDTO;
 import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
 import it.nexus.domain.dto.TutoringStartedDTO;
@@ -37,6 +39,14 @@ public class TutoringResource {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "" + TutoringService.DEFAULT_PAGE_SIZE) int size) {
         return ResponseEntity.ok(tutoringService.mine(search, projectId, page, size));
+    }
+
+    @PostMapping("/{id}/close")
+    @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
+    @Operation(summary = "Chiude il tutoraggio con l'esito: il suo Tutor o il Coordinatore del progetto (US-1405)")
+    public ResponseEntity<Void> close(@PathVariable String id, @RequestBody @Valid TutoringCloseDTO dto) {
+        tutoringService.close(id, dto);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping

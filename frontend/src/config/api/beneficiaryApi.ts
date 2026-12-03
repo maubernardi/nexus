@@ -109,6 +109,8 @@ export type BeneficiaryTutoring = {
   openTicket?: TutoringNotice;
   startProjects: ReferenceItem[];
   startable: boolean;
+  /** Può chiudere il tutoraggio aperto: il suo Tutor o il Coordinatore del progetto (US-1405). */
+  closable: boolean;
 };
 
 /** Beneficiario trovato con il codice fiscale esatto (US-1403); «visible»: se ne apre già la scheda. */
@@ -223,3 +225,8 @@ export const downloadBeneficiaryCv = async (id: string): Promise<Blob> => {
   });
   return data;
 };
+
+/** Esito della chiusura del tutoraggio (US-1405), uguale per tutti i progetti. */
+export type TutoringOutcome = 'CONCLUDED' | 'DROPPED_OUT' | 'EMPLOYED';
+
+export const TUTORING_OUTCOMES: readonly TutoringOutcome[] = ['CONCLUDED', 'DROPPED_OUT', 'EMPLOYED'];
