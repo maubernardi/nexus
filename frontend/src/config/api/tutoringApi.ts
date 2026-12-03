@@ -4,7 +4,12 @@ import type { TutoringOutcome } from '@/config/api/beneficiaryApi';
 import type { ReferenceItem } from '@/config/api/referenceApi';
 
 /** Avvio del tutoraggio (US-1403): il beneficiario si indica con il codice fiscale, nel corpo della richiesta. */
-export type TutoringStart = { fiscalCode: string; projectId: string };
+export type TutoringStart = {
+  fiscalCode: string;
+  projectId: string;
+  /** Giorno di avvio (ISO), scelto da chi avvia (PO, 03/12). */
+  startDate: string;
+};
 
 export type TutoringStarted = { id: string; beneficiaryId: string };
 
@@ -86,7 +91,10 @@ export const correctMeeting = async (
   return data;
 };
 
-/** Chiusura del tutoraggio con l'esito (US-1405): il suo Tutor o il Coordinatore del progetto. */
-export const closeTutoring = async (tutoringId: string, outcome: TutoringOutcome): Promise<void> => {
-  await axiosInstance.post(`${ENDPOINTS.tutorings}/${tutoringId}/close`, { outcome });
+/** Chiusura con l'esito e il giorno (ISO) scelto da chi chiude (US-1405; PO, 03/12). */
+export type TutoringCloseForm = { outcome: TutoringOutcome; closeDate: string };
+
+/** Chiusura del tutoraggio (US-1405): il suo Tutor o il Coordinatore del progetto. */
+export const closeTutoring = async (tutoringId: string, form: TutoringCloseForm): Promise<void> => {
+  await axiosInstance.post(`${ENDPOINTS.tutorings}/${tutoringId}/close`, form);
 };

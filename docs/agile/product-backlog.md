@@ -2252,6 +2252,8 @@ Criteri di accettazione:
   - nei dati finti «Demo Dieci» e «Demo Undici» di `tutor2`, mai segnalati, per le prove.
 - Collaudo T-53.1 … T-53.7 sul PC del PO il 02/12, con due correzioni chieste durante le prove (la propria segnalazione
   aperta non blocca; avvisi solo con i fatti); unita con la PR #252 (`e06b8f6`).
+- Modifica del PO (03/12): la **data di avvio** la sceglie chi avvia, proposta a oggi; non futura e non prima della
+  chiusura del tutoraggio precedente (migrazione V67). Per la conservazione conta il giorno in cui l'avvio è registrato.
 
 Dipendenze: US-207, US-1401
 
@@ -2309,6 +2311,8 @@ Criteri di accettazione:
     chiuso si rivede con lo storico (US-1406);
   - nell'audit del beneficiario `TUTORING_CLOSED` con l'esito.
 - Collaudo T-56.1 … T-56.5 sul PC del PO il 03/12; unita con la PR #259 (`d549103`).
+- Modifica del PO (03/12): la **data di chiusura** la sceglie chi chiude, proposta a oggi; non futura, non prima
+  dell'avvio né dell'ultimo incontro (migrazione V67).
 
 Dipendenze: US-1403
 

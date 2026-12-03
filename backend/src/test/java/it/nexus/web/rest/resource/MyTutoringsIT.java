@@ -6,8 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +22,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.Beneficiary;
@@ -52,7 +52,7 @@ import it.nexus.support.WorkflowScenarios.Place;
 class MyTutoringsIT {
 
     private static final String USER = MockHeaderAuthenticationFilter.HEADER;
-    private static final Instant NOW = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    private static final LocalDate TODAY = LocalDate.now(TimeConfig.ZONE);
 
     @Autowired MockMvc mockMvc;
     @Autowired WorkflowScenarios scenarios;
@@ -97,7 +97,7 @@ class MyTutoringsIT {
         beneficiary.setFirstName(firstName);
         beneficiary.setLastName(lastName);
         beneficiaries.saveAndFlush(beneficiary);
-        return tutorings.saveAndFlush(new Tutoring(beneficiary, project, tutor, NOW));
+        return tutorings.saveAndFlush(new Tutoring(beneficiary, project, tutor, TODAY));
     }
 
     /** «I miei tutoraggi» con i parametri a coppie: nome, valore. */
@@ -132,7 +132,7 @@ class MyTutoringsIT {
                 .andExpect(jsonPath("$.tutorings[1].firstName").value("Anna"))
                 .andExpect(jsonPath("$.tutorings[1].projectName").value(gol.getName()))
                 .andExpect(jsonPath("$.tutorings[1].tutorName").value("Mario Rossi"))
-                .andExpect(jsonPath("$.tutorings[1].startedAt").value(NOW.toString()))
+                .andExpect(jsonPath("$.tutorings[1].startedAt").value(TODAY.toString()))
                 .andExpect(jsonPath("$.tutorings[1].mine").value(true))
                 .andExpect(jsonPath("$.projects[*].name", contains(gol.getName())));
     }

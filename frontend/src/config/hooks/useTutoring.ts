@@ -69,13 +69,14 @@ export const useSaveMeeting = (tutoringId: string): UseMutationResult<Meeting, u
   });
 };
 
-export type TutoringClose = { tutoringId: string; outcome: TutoringOutcome };
+export type TutoringClose = { tutoringId: string; outcome: TutoringOutcome; closeDate: string };
 
 /** Chiusura del tutoraggio (US-1405): cambiano la scheda, i beneficiari del Tutor e i suoi tutoraggi. */
 export const useCloseTutoring = (): UseMutationResult<void, unknown, TutoringClose> => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ tutoringId, outcome }: TutoringClose) => closeTutoring(tutoringId, outcome),
+    mutationFn: ({ tutoringId, outcome, closeDate }: TutoringClose) =>
+      closeTutoring(tutoringId, { outcome, closeDate }),
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: BENEFICIARIES_KEY }),

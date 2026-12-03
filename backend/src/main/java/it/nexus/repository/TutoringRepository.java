@@ -42,6 +42,9 @@ public interface TutoringRepository extends JpaRepository<Tutoring, Long> {
     @EntityGraph(attributePaths = {"project", "tutor"})
     List<Tutoring> findByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDescIdDesc(Long beneficiaryId);
 
+    /** L'ultimo tutoraggio chiuso del beneficiario: il nuovo non si avvia prima della sua chiusura (PO, 03/12). */
+    Optional<Tutoring> findFirstByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDesc(Long beneficiaryId);
+
     /** Il Tutor (per identificativo di Keycloak) ha almeno un tutoraggio aperto: vede «I miei tutoraggi» (US-1408). */
     boolean existsByTutorExternalIdAndClosedAtIsNull(String externalId);
 }

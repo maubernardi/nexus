@@ -72,7 +72,7 @@ describe('<BeneficiaryPage>', () => {
     vi.mocked(fetchBeneficiary).mockResolvedValue({
       ...mario,
       tutoring: {
-        open: { projectName: 'GOL', tutorName: 'Tutor Uno', startedAt: '2026-12-02T10:00:00Z', mine: true },
+        open: { projectName: 'GOL', tutorName: 'Tutor Uno', startedAt: '2026-12-02', mine: true },
         startProjects: [{ id: 'P1', code: 'GOL', name: 'GOL' }],
         startable: false,
         closable: false,

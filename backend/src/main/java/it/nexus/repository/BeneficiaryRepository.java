@@ -19,7 +19,8 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> 
 
     /**
      * Ultima attività di un beneficiario (US-1314): le sue segnalazioni, le schede dei tirocini, l'avvio dei tutoraggi
-     * (US-1403) e gli incontri del diario, registrati o corretti (US-1404); senza né segnalazioni né tutoraggi, la
+     * quando è registrato (US-1403; la data di avvio la sceglie il Tutor e può essere passata) e gli incontri del
+     * diario, registrati o corretti (US-1404); senza né segnalazioni né tutoraggi, la
      * registrazione. La modifica della scheda del beneficiario non conta. {@code GREATEST} ignora i {@code NULL} delle
      * sottoquery senza righe.
      */
@@ -28,7 +29,7 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> 
                 (SELECT max(t.updated_at) FROM ticket t WHERE t.beneficiary_id = b.id),
                 (SELECT max(i.updated_at) FROM internship i JOIN ticket t ON t.id = i.ticket_id
                  WHERE t.beneficiary_id = b.id),
-                (SELECT max(tu.started_at) FROM tutoring tu WHERE tu.beneficiary_id = b.id),
+                (SELECT max(tu.created_at) FROM tutoring tu WHERE tu.beneficiary_id = b.id),
                 (SELECT max(m.updated_at) FROM tutoring_meeting m JOIN tutoring tu ON tu.id = m.tutoring_id
                  WHERE tu.beneficiary_id = b.id))
             """;

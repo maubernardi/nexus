@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
@@ -29,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jayway.jsonpath.JsonPath;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.AuditEvent;
@@ -121,7 +123,8 @@ class TutoringIT {
 
     private ResultActions start(String user, String fiscalCode, String projectId) throws Exception {
         return mockMvc.perform(post("/api/v1/tutorings").header(USER, user).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\"}".formatted(fiscalCode, projectId)));
+                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(fiscalCode,
+                        projectId, LocalDate.now(TimeConfig.ZONE))));
     }
 
     private ResultActions lookup(String user, String fiscalCode) throws Exception {
@@ -361,6 +364,41 @@ class TutoringIT {
         mockMvc.perform(post("/api/v1/beneficiaries").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
                 .content(form(others.getFiscalCode()))).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value(containsString("Trova con il codice fiscale")));
+    }
+
+    @Test
+    void laDataDiAvvio_laSceglieChiAvvia_nonFutura_nonPrimaDellaChiusuraPrecedente() throws Exception {
+        Beneficiary b = beneficiaryOf(actors.tutor1());
+        LocalDate today = LocalDate.now(TimeConfig.ZONE);
+        String gol = TsidMapper.toExternal(this.gol.getId());
+
+        startOn("tutor1", b, gol, "").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("startDate"));
+        startOn("tutor1", b, gol, today.plusDays(1).toString()).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("La data di avvio non può essere futura"));
+        // un tutoraggio passato, anche di mesi fa
+        startOn("tutor1", b, gol, today.minusMonths(2).toString()).andExpect(status().isCreated());
+        detail("tutor1", b).andExpect(jsonPath("$.tutoring.open.startedAt").value(today.minusMonths(2).toString()));
+        assertThat(events(b).getLast().getChanges()).containsKey("startDate");
+
+        // chiuso dieci giorni fa: il nuovo non parte prima
+        jdbc.update("UPDATE tutoring SET closed_at = ?, outcome = 'CONCLUDED' WHERE beneficiary_id = ?",
+                java.sql.Date.valueOf(today.minusDays(10)), b.getId());
+        entityManager.clear();
+        startOn("tutor1", b, gol, today.minusDays(11).toString()).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].message").value(
+                        "La data di avvio non può essere prima della chiusura del tutoraggio precedente (%s)".formatted(
+                                today.minusDays(10)
+                                        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")))));
+        startOn("tutor1", b, gol, today.minusDays(10).toString()).andExpect(status().isCreated());
+    }
+
+    private ResultActions startOn(String user, Beneficiary beneficiary, String projectId, String date)
+            throws Exception {
+        String startDate = date.isEmpty() ? "" : ", \"startDate\": \"%s\"".formatted(date);
+        return mockMvc.perform(post("/api/v1/tutorings").header(USER, user).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\"%s}".formatted(beneficiary.getFiscalCode(),
+                        projectId, startDate)));
     }
 
     private ResultActions update(String user, Beneficiary beneficiary) throws Exception {

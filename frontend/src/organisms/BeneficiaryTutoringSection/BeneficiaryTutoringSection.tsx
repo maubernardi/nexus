@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
   TUTORING_OUTCOMES,
@@ -13,9 +14,8 @@ import {
 import { apiError } from '@/config/api/errors';
 import type { TutoringStarted } from '@/config/api/tutoringApi';
 import { useCloseTutoring, useStartTutoring } from '@/config/hooks/useTutoring';
+import { formatIsoDate, formatIsoDateLong, todayIso } from '@/lib/isoDate';
 import { TutoringDiary } from '@/organisms/TutoringDiary/TutoringDiary';
-
-const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' });
 
 type BeneficiaryTutoringSectionProps = {
   /** Nome per i testi e per il nome accessibile del pulsante. */
@@ -42,7 +42,7 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
   return (notice, kind) => {
     const project = notice.projectName;
     if (kind === 'open') {
-      const date = notice.startedAt ? dateFormat.format(new Date(notice.startedAt)) : '';
+      const date = notice.startedAt ? formatIsoDateLong(notice.startedAt) : '';
       if (notice.mine) return t('tutoring.openMine', { project, date });
       return notice.tutorName
         ? t('tutoring.openWith', { name: notice.tutorName, project, date })
@@ -139,6 +139,7 @@ export const BeneficiaryTutoringSection = ({
             open={closeOpen}
             name={name}
             tutoringId={tutoring.open.id}
+            startedAt={tutoring.open.startedAt}
             onClose={() => setCloseOpen(false)}
             onClosed={(outcome) => {
               setCloseOpen(false);
@@ -210,8 +211,8 @@ const TutoringHistory = ({ items, headingLevel }: TutoringHistoryProps) => {
       </Heading>
       <ul className="divide-y divide-border">
         {items.map((item, index) => {
-          const from = dateFormat.format(new Date(item.startedAt));
-          const to = dateFormat.format(new Date(item.closedAt));
+          const from = formatIsoDateLong(item.startedAt);
+          const to = formatIsoDateLong(item.closedAt);
           const key = item.id ?? `chiuso-${index}`;
           const open = item.id !== undefined && shown.has(item.id);
           const diaryId = `diario-${key}`;
@@ -284,19 +285,31 @@ const StartDialog = ({ open, name, fiscalCode, projects, onClose, onStarted }: S
   const errorId = useId();
   const single = projects.length === 1 ? projects[0] : undefined;
   const [projectId, setProjectId] = useState<string>(single?.id ?? '');
+  const [startDate, setStartDate] = useState(todayIso);
   const [error, setError] = useState<string | null>(null);
+  const [dateError, setDateError] = useState(false);
+  const dateId = useId();
+  const today = todayIso();
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     const chosen = single?.id ?? projectId;
+    setDateError(false);
     if (!chosen) {
       setError(t('tutoring.projectRequired'));
       return;
     }
+    // la data di avvio la sceglie chi avvia (PO, 03/12): non futura
+    if (!startDate || startDate > today) {
+      setDateError(true);
+      setError(t(startDate ? 'tutoring.startDateFuture' : 'tutoring.startDateRequired'));
+      return;
+    }
     setError(null);
     try {
-      onStarted(await start.mutateAsync({ fiscalCode, projectId: chosen }));
+      onStarted(await start.mutateAsync({ fiscalCode, projectId: chosen, startDate }));
     } catch (e) {
+      setDateError(apiError(e)?.fieldErrors?.[0]?.field === 'startDate');
       setError(failure(e, t('tutoring.error')));
     }
   };
@@ -335,6 +348,14 @@ const StartDialog = ({ open, name, fiscalCode, projects, onClose, onStarted }: S
               ))}
             </fieldset>
           )}
+          <DateField
+            id={dateId}
+            label={t('tutoring.startDate')}
+            value={startDate}
+            max={today}
+            onChange={setStartDate}
+            errorId={dateError ? errorId : undefined}
+          />
           {error && (
             <p id={errorId} role="alert" className="font-medium text-destructive">
               {error}
@@ -360,29 +381,53 @@ type CloseDialogProps = {
   open: boolean;
   name: string;
   tutoringId: string;
+  /** Giorno di avvio, la chiusura non va prima. */
+  startedAt?: string;
   onClose: () => void;
   onClosed: (outcome: TutoringOutcome) => void;
 };
 
 /** Chiusura del tutoraggio con l'esito obbligatorio (US-1405). */
-const CloseDialog = ({ open, name, tutoringId, onClose, onClosed }: CloseDialogProps) => {
+const CloseDialog = ({ open, name, tutoringId, startedAt, onClose, onClosed }: CloseDialogProps) => {
   const { t } = useTranslation();
   const close = useCloseTutoring();
   const errorId = useId();
+  const dateId = useId();
   const [outcome, setOutcome] = useState<TutoringOutcome | ''>('');
+  const [closeDate, setCloseDate] = useState(todayIso);
   const [error, setError] = useState<string | null>(null);
+  const [dateError, setDateError] = useState(false);
+  const today = todayIso();
+
+  /** Il primo problema della data: vuota, futura, prima dell'avvio (PO, 03/12). */
+  const dateProblem = (): string | null => {
+    if (!closeDate) return t('tutoring.closeDateRequired');
+    if (closeDate > today) return t('tutoring.closeDateFuture');
+    if (startedAt && closeDate < startedAt) {
+      return t('tutoring.closeDateBeforeStart', { date: formatIsoDate(startedAt) });
+    }
+    return null;
+  };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+    setDateError(false);
     if (!outcome) {
       setError(t('tutoring.outcomeRequired'));
       return;
     }
+    const problem = dateProblem();
+    if (problem) {
+      setDateError(true);
+      setError(problem);
+      return;
+    }
     setError(null);
     try {
-      await close.mutateAsync({ tutoringId, outcome });
+      await close.mutateAsync({ tutoringId, outcome, closeDate });
       onClosed(outcome);
     } catch (e) {
+      setDateError(apiError(e)?.fieldErrors?.[0]?.field === 'closeDate');
       setError(failure(e, t('tutoring.closeError')));
     }
   };
@@ -401,7 +446,7 @@ const CloseDialog = ({ open, name, tutoringId, onClose, onClosed }: CloseDialogP
         <DialogTitle>{t('tutoring.closeTitle', { name })}</DialogTitle>
         <DialogDescription>{t('tutoring.closeDescription')}</DialogDescription>
         <form noValidate onSubmit={(e) => void onSubmit(e)} className="space-y-4">
-          <fieldset aria-describedby={error ? errorId : undefined} className="space-y-2">
+          <fieldset aria-describedby={error && !dateError ? errorId : undefined} className="space-y-2">
             <legend className="text-sm font-medium">{t('tutoring.outcome')}</legend>
             {TUTORING_OUTCOMES.map((o) => (
               <label key={o} className="flex min-h-11 items-center gap-3">
@@ -417,6 +462,15 @@ const CloseDialog = ({ open, name, tutoringId, onClose, onClosed }: CloseDialogP
               </label>
             ))}
           </fieldset>
+          <DateField
+            id={dateId}
+            label={t('tutoring.closeDate')}
+            value={closeDate}
+            min={startedAt}
+            max={today}
+            onChange={setCloseDate}
+            errorId={dateError ? errorId : undefined}
+          />
           {error && (
             <p id={errorId} role="alert" className="font-medium text-destructive">
               {error}
@@ -437,3 +491,34 @@ const CloseDialog = ({ open, name, tutoringId, onClose, onClosed }: CloseDialogP
     </Dialog>
   );
 };
+
+type DateFieldProps = {
+  id: string;
+  label: string;
+  value: string;
+  min?: string;
+  max: string;
+  onChange: (value: string) => void;
+  /** L'errore che riguarda la data, se c'è. */
+  errorId?: string;
+};
+
+/** Data di avvio o di chiusura del tutoraggio, scelta da chi la registra (PO, 03/12). */
+const DateField = ({ id, label, value, min, max, onChange, errorId }: DateFieldProps) => (
+  <div className="space-y-1">
+    <label htmlFor={id} className="block text-sm font-medium">
+      {label}
+    </label>
+    <Input
+      id={id}
+      type="date"
+      value={value}
+      min={min}
+      max={max}
+      aria-invalid={errorId ? true : undefined}
+      aria-describedby={errorId}
+      onChange={(e) => onChange(e.target.value)}
+      className="max-w-3xs"
+    />
+  </div>
+);

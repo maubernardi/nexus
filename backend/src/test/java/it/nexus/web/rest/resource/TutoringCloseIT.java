@@ -6,7 +6,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -22,13 +23,16 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.AuditEvent;
 import it.nexus.domain.Beneficiary;
+import it.nexus.domain.MeetingType;
 import it.nexus.domain.Project;
 import it.nexus.domain.TestEntities;
 import it.nexus.domain.Tutoring;
+import it.nexus.domain.TutoringMeeting;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.domain.enumeration.TicketStatus;
@@ -37,8 +41,10 @@ import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.AppUserRepository;
 import it.nexus.repository.AuditEventRepository;
 import it.nexus.repository.BeneficiaryRepository;
+import it.nexus.repository.MeetingTypeRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.TicketRepository;
+import it.nexus.repository.TutoringMeetingRepository;
 import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.support.TestFiscalCodes;
@@ -59,6 +65,8 @@ import it.nexus.support.WorkflowScenarios.Place;
 class TutoringCloseIT {
 
     private static final String USER = MockHeaderAuthenticationFilter.HEADER;
+    private static final LocalDate TODAY = LocalDate.now(TimeConfig.ZONE);
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Autowired MockMvc mockMvc;
     @Autowired WorkflowScenarios scenarios;
@@ -69,6 +77,8 @@ class TutoringCloseIT {
     @Autowired TicketRepository tickets;
     @Autowired TutoringRepository tutorings;
     @Autowired AuditEventRepository audit;
+    @Autowired TutoringMeetingRepository meetings;
+    @Autowired MeetingTypeRepository meetingTypes;
 
     private Actors actors;
     private Place place;
@@ -97,7 +107,7 @@ class TutoringCloseIT {
         Beneficiary beneficiary = scenarios.beneficiary(owner, place);
         beneficiary.setFiscalCode(TestFiscalCodes.next());
         beneficiaries.saveAndFlush(beneficiary);
-        return tutorings.saveAndFlush(new Tutoring(beneficiary, gol, tutor, Instant.now()));
+        return tutorings.saveAndFlush(new Tutoring(beneficiary, gol, tutor, TODAY.minusDays(30)));
     }
 
     private ResultActions close(String user, Tutoring tutoring, String body) throws Exception {
@@ -106,7 +116,12 @@ class TutoringCloseIT {
     }
 
     private ResultActions close(String user, Tutoring tutoring, TutoringOutcome outcome) throws Exception {
-        return close(user, tutoring, "{\"outcome\": \"%s\"}".formatted(outcome));
+        return close(user, tutoring, outcome, TODAY);
+    }
+
+    private ResultActions close(String user, Tutoring tutoring, TutoringOutcome outcome, LocalDate date)
+            throws Exception {
+        return close(user, tutoring, "{\"outcome\": \"%s\", \"closeDate\": \"%s\"}".formatted(outcome, date));
     }
 
     private ResultActions detail(String user, Tutoring tutoring) throws Exception {
@@ -142,8 +157,8 @@ class TutoringCloseIT {
                 .andExpect(jsonPath("$.tutoring.startable").value(true))
                 .andExpect(jsonPath("$.editable").value(true));
         mockMvc.perform(post("/api/v1/tutorings").header(USER, "tutor2").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\"}".formatted(
-                        tutoring.getBeneficiary().getFiscalCode(), TsidMapper.toExternal(gol.getId()))))
+                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(
+                        tutoring.getBeneficiary().getFiscalCode(), TsidMapper.toExternal(gol.getId()), TODAY)))
                 .andExpect(status().isCreated());
     }
 
@@ -176,9 +191,11 @@ class TutoringCloseIT {
     void esitoObbligatorio_eUnTutoraggioChiusoNonSiRichiude() throws Exception {
         Tutoring tutoring = tutoring(actors.tutor1(), actors.tutor1());
 
-        close("tutor1", tutoring, "{}").andExpect(status().isBadRequest())
+        close("tutor1", tutoring, "{\"closeDate\": \"%s\"}".formatted(TODAY)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("outcome"))
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Scegli l'esito"));
+        close("tutor1", tutoring, "{\"outcome\": \"CONCLUDED\"}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Scrivi la data di chiusura"));
         close("tutor1", tutoring, "{\"outcome\": \"RINUNCIA\"}").andExpect(status().isBadRequest());
         close("tutor1", tutoring, TutoringOutcome.CONCLUDED).andExpect(status().isNoContent());
         close("tutor1", tutoring, TutoringOutcome.EMPLOYED).andExpect(status().isConflict())
@@ -194,5 +211,28 @@ class TutoringCloseIT {
 
         assertThat(tickets.findFirstByBeneficiaryIdAndStatusNot(tutoring.getBeneficiary().getId(),
                 TicketStatus.CLOSED)).isPresent();
+    }
+
+    @Test
+    void laDataDiChiusura_laSceglieChiChiude_nonFutura_nonPrimaDellAvvioNeDellUltimoIncontro() throws Exception {
+        Tutoring tutoring = tutoring(actors.tutor1(), actors.tutor1());
+        meetings.saveAndFlush(new TutoringMeeting(tutoring, TODAY.minusDays(3),
+                meetingTypes.findByCode(MeetingType.PRIOR).orElseThrow(), "Colloquio"));
+
+        close("tutor1", tutoring, TutoringOutcome.CONCLUDED, TODAY.plusDays(1)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("closeDate"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("La data di chiusura non può essere futura"));
+        close("tutor1", tutoring, TutoringOutcome.CONCLUDED, TODAY.minusDays(31)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].message").value(
+                        "La data di chiusura non può essere prima dell'avvio (%s)"
+                                .formatted(DATE.format(TODAY.minusDays(30)))));
+        close("tutor1", tutoring, TutoringOutcome.CONCLUDED, TODAY.minusDays(4)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].message").value(
+                        "La data di chiusura non può essere prima dell'ultimo incontro (%s)"
+                                .formatted(DATE.format(TODAY.minusDays(3)))));
+
+        close("tutor1", tutoring, TutoringOutcome.CONCLUDED, TODAY.minusDays(3)).andExpect(status().isNoContent());
+        assertThat(tutorings.findById(tutoring.getId()).orElseThrow().getClosedAt()).isEqualTo(TODAY.minusDays(3));
+        assertThat(events(tutoring).getLast().getChanges()).containsKey("closeDate");
     }
 }

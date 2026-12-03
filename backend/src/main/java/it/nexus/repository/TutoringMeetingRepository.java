@@ -22,6 +22,10 @@ public interface TutoringMeetingRepository extends JpaRepository<TutoringMeeting
 
     Optional<TutoringMeeting> findByIdAndTutoringId(Long id, Long tutoringId);
 
+    /** Data dell'ultimo incontro del tutoraggio, {@code null} senza incontri: la chiusura non va prima (PO, 03/12). */
+    @Query("select max(m.date) from TutoringMeeting m where m.tutoring.id = :tutoringId")
+    LocalDate lastDate(@Param("tutoringId") Long tutoringId);
+
     /** Tutti gli incontri di un beneficiario, di tutti i suoi tutoraggi: per l'anonimizzazione. */
     List<TutoringMeeting> findByTutoringBeneficiaryId(Long beneficiaryId);
 

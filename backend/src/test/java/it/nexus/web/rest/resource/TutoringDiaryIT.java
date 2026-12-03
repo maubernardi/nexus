@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -118,7 +117,7 @@ class TutoringDiaryIT {
 
     private Tutoring tutoring(AppUser tutor, Project project) {
         Beneficiary beneficiary = scenarios.beneficiary(tutor, place);
-        return tutorings.saveAndFlush(new Tutoring(beneficiary, project, tutor, Instant.now()));
+        return tutorings.saveAndFlush(new Tutoring(beneficiary, project, tutor, LocalDate.now(TimeConfig.ZONE)));
     }
 
     private static String id(Tutoring tutoring) {
