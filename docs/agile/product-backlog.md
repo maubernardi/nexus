@@ -192,8 +192,8 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🎉 Done (Sprint 23) |
 | [US-1404](#us-1404) | E14 | Diario degli incontri | Must | 5 | R5 | 🎉 Done (Sprint 23) |
 | [US-1405](#us-1405) | E14 | Chiusura del tutoraggio | Must | 2 | R5 | 🎉 Done (Sprint 23) |
-| [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | 🔨 In corso (Sprint 23) |
-| [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | ✅ Ready |
+| [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | 🎉 Done (Sprint 23) |
+| [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 🔨 In corso (Sprint 23) |
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | 📋 Backlog |
 
@@ -2313,7 +2313,7 @@ Criteri di accettazione:
 Dipendenze: US-1403
 
 #### US-1406
-**Storico dei tutoraggi nella scheda del beneficiario** · Must · 3 punti · R5 · 🔨 In corso (Sprint 23)
+**Storico dei tutoraggi nella scheda del beneficiario** · Must · 3 punti · R5 · 🎉 Done (Sprint 23)
 
 Come **Tutor** voglio vedere nella scheda del beneficiario i tutoraggi precedenti, per sapere cosa è già stato fatto con
 lui, anche in altri progetti (PO, 30/11).
@@ -2331,11 +2331,12 @@ Criteri di accettazione:
     altri progetti; il diario di un tutoraggio aperto in un altro progetto resta nascosto (US-1404);
   - Call Center e ADMIN vedono l'elenco senza gli incontri; la ricerca per codice fiscale non ha lo storico;
   - nessuna migrazione.
+- Collaudo T-57.1 … T-57.5 sul PC del PO il 03/12; unita con la PR #261 (`faee131`).
 
 Dipendenze: US-1404, US-1405
 
 #### US-1407
-**Segnalazione collegata al tutoraggio** · Must · 3 punti · R5 · ✅ Ready
+**Segnalazione collegata al tutoraggio** · Must · 3 punti · R5 · 🔨 In corso (Sprint 23)
 
 Come **Tutor** voglio che, nei progetti con tutoraggio e segnalazioni, la segnalazione nasca dal tutoraggio aperto, per
 avere tutto il percorso del beneficiario in un posto (PO, 30/11).

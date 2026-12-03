@@ -3,7 +3,7 @@
 ## Purpose
 Il tutoraggio (E14): nei progetti che lo prevedono il Tutor segue nel tempo un beneficiario, anche registrato da altri,
 con un solo tutoraggio aperto alla volta per beneficiario (US-1403); ne scrive il diario degli incontri (US-1404), li
-ritrova in «I miei tutoraggi» (US-1408) e li chiude con un esito (US-1405).
+ritrova in «I miei tutoraggi» (US-1408), li chiude con un esito (US-1405) e nella scheda ne vede lo storico (US-1406).
 ## Requirements
 ### Requirement: Avvio del tutoraggio
 Un Tutor SHALL poter avviare il tutoraggio di un beneficiario in uno dei suoi progetti con il tutoraggio acceso, dalla
@@ -126,9 +126,10 @@ Il Tutor del tutoraggio SHALL registrare gli incontri con il beneficiario finch�
 e note, tutte obbligatorie. La data MUST NOT essere futura, in ora italiana; la tipologia MUST essere tra quelle attive
 del progetto del tutoraggio o «Pregresso». Un incontro SHALL potersi correggere finché il tutoraggio è aperto e MUST NOT
 potersi cancellare. Le note SHALL vederle solo il Tutor del tutoraggio e il Coordinatore del progetto; gli altri Tutor
-del progetto SHALL vedere date e tipologie; gli altri utenti MUST NOT vedere il diario. L'aggiunta e la correzione
-SHALL essere nell'audit del beneficiario senza il testo delle note. In «I miei tutoraggi» SHALL comparire la data
-dell'ultimo incontro e il numero di incontri.
+del progetto SHALL vedere date e tipologie; gli altri utenti MUST NOT vedere il diario, tranne quello di un tutoraggio
+chiuso: date e tipologie SHALL vederle anche i Tutor che vedono la scheda del beneficiario, di qualsiasi progetto.
+L'aggiunta e la correzione SHALL essere nell'audit del beneficiario senza il testo delle note. In «I miei tutoraggi»
+SHALL comparire la data dell'ultimo incontro e il numero di incontri.
 
 #### Scenario: Registrazione
 - **WHEN** Mario Rossi registra nel suo tutoraggio in GOL un incontro di ieri, tipologia A3, con le note
@@ -153,8 +154,14 @@ dell'ultimo incontro e il numero di incontri.
 - **THEN** vede date e tipologie senza le note; se coordina GOL vede anche le note, senza poter scrivere
 
 #### Scenario: Chi non è del progetto
-- **WHEN** un Tutor di un altro progetto, un operatore del Call Center o l'ADMIN chiede il diario
+- **WHEN** un Tutor di un altro progetto, un operatore del Call Center o l'ADMIN chiede il diario di un tutoraggio
+  aperto
 - **THEN** la risposta è `404` per il Tutor e `403` per gli altri, e nella scheda non c'è il diario
+
+#### Scenario: Tutoraggio chiuso di un altro progetto
+- **WHEN** Mario Rossi, che segue ora in GOL un beneficiario seguito prima da Lucia Verdi in POLIS, apre il diario di
+  quel tutoraggio chiuso
+- **THEN** vede date e tipologie degli incontri e il nome di Lucia Verdi, senza le note e senza poter scrivere
 
 #### Scenario: Ultimo incontro nei miei tutoraggi
 - **WHEN** il Tutor ha registrato due incontri, l'ultimo ieri
@@ -188,4 +195,23 @@ Il database MUST avere l'esito se e solo se il tutoraggio è chiuso.
 #### Scenario: Con una segnalazione aperta
 - **WHEN** il Tutor chiude il tutoraggio di un beneficiario con una sua segnalazione aperta
 - **THEN** il tutoraggio è chiuso e la segnalazione resta aperta
+
+### Requirement: Storico dei tutoraggi
+La scheda del beneficiario SHALL elencare i suoi tutoraggi chiusi, dal più recente, con progetto, Tutor, date di avvio e
+di chiusura ed esito, anche di altri progetti, a chi vede la scheda. Dal tutoraggio SHALL aprirsi il suo diario in sola
+lettura per i Tutor; il Call Center e l'ADMIN SHALL vedere l'elenco senza gli incontri. La ricerca per codice fiscale
+MUST NOT mostrare lo storico.
+
+#### Scenario: Il nuovo Tutor
+- **WHEN** Mario Rossi apre la scheda di un beneficiario seguito prima da Lucia Verdi in POLIS e poi in GOL
+- **THEN** vede prima il tutoraggio di GOL e poi quello di POLIS, con Lucia Verdi, le date e l'esito, e ne apre il
+  diario in sola lettura
+
+#### Scenario: Call Center e ADMIN
+- **WHEN** un operatore del Call Center o l'ADMIN apre la scheda
+- **THEN** vede i tutoraggi precedenti con progetto, Tutor, date ed esito, senza gli incontri
+
+#### Scenario: Ricerca per codice fiscale
+- **WHEN** un Tutor cerca il beneficiario con il codice fiscale
+- **THEN** il risultato non ha lo storico dei tutoraggi
 
