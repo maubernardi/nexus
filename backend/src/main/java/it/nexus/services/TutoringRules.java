@@ -1,6 +1,6 @@
 package it.nexus.services;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -138,7 +138,7 @@ public class TutoringRules {
                 .filter(t -> !t.getTutor().getId().equals(me.getId()));
     }
 
-    private static TutoringNoticeDTO notice(Viewer viewer, Project project, AppUser tutor, Instant startedAt,
+    private static TutoringNoticeDTO notice(Viewer viewer, Project project, AppUser tutor, LocalDate startedAt,
             String id) {
         boolean mine = tutor.getId().equals(viewer.me().getId());
         boolean shared = mine || viewer.shares(project);

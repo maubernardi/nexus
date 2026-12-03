@@ -20,7 +20,6 @@ const PAGE_PARAM = 'pagina';
 const PAGE_SIZE_PARAM = 'perPagina';
 
 const number = new Intl.NumberFormat('it-IT');
-const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' });
 
 type Filters = { q: string; project: string };
 
@@ -233,7 +232,7 @@ export const MyTutoringsPage = () => {
                       </th>
                       <td className={td}>{tu.projectName}</td>
                       {coordinator && <td className={td}>{tu.tutorName}</td>}
-                      <td className={td}>{dateFormat.format(new Date(tu.startedAt))}</td>
+                      <td className={td}>{formatIsoDateLong(tu.startedAt)}</td>
                       <td className={td}>
                         {tu.lastMeetingDate
                           ? formatIsoDateLong(tu.lastMeetingDate)

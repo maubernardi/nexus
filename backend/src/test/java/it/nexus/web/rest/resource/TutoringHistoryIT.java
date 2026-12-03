@@ -6,9 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,7 +55,7 @@ import it.nexus.support.WorkflowScenarios.Place;
 class TutoringHistoryIT {
 
     private static final String USER = MockHeaderAuthenticationFilter.HEADER;
-    private static final Instant NOW = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    private static final LocalDate TODAY = LocalDate.now(TimeConfig.ZONE);
 
     @Autowired MockMvc mockMvc;
     @Autowired WorkflowScenarios scenarios;
@@ -107,8 +105,8 @@ class TutoringHistoryIT {
     /** Tutoraggio chiuso {@code daysAgo} giorni fa, durato dieci giorni, con un incontro. */
     private Tutoring closed(Beneficiary beneficiary, Project project, AppUser tutor, int daysAgo,
             TutoringOutcome outcome) {
-        Tutoring tutoring = new Tutoring(beneficiary, project, tutor, NOW.minus(daysAgo + 10L, ChronoUnit.DAYS));
-        tutoring.close(NOW.minus(daysAgo, ChronoUnit.DAYS), outcome);
+        Tutoring tutoring = new Tutoring(beneficiary, project, tutor, TODAY.minusDays(daysAgo + 10L));
+        tutoring.close(TODAY.minusDays(daysAgo), outcome);
         tutorings.saveAndFlush(tutoring);
         meetings.saveAndFlush(new TutoringMeeting(tutoring, LocalDate.now(TimeConfig.ZONE).minusDays(daysAgo + 5L),
                 prior, "Note riservate del colloquio"));
@@ -132,8 +130,8 @@ class TutoringHistoryIT {
         Tutoring older = closed(b, polis, actors.tutor2(), 40, TutoringOutcome.DROPPED_OUT);
         Tutoring newer = closed(b, gol, actors.tutor2(), 5, TutoringOutcome.CONCLUDED);
         mockMvc.perform(post("/api/v1/tutorings").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\"}".formatted(b.getFiscalCode(),
-                        TsidMapper.toExternal(gol.getId()))))
+                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(
+                        b.getFiscalCode(), TsidMapper.toExternal(gol.getId()), TODAY)))
                 .andExpect(status().isCreated());
 
         detail("tutor1", b).andExpect(status().isOk())
@@ -190,7 +188,7 @@ class TutoringHistoryIT {
     void unTutoraggioApertoDiUnAltroProgetto_restaSenzaDiario() throws Exception {
         // beneficiario di tutor1 in tutoraggio aperto con tutor2 in POLIS: tutor1 lo vede da proprietario
         Beneficiary b = beneficiaryOf(actors.tutor1());
-        Tutoring open = tutorings.saveAndFlush(new Tutoring(b, polis, actors.tutor2(), NOW));
+        Tutoring open = tutorings.saveAndFlush(new Tutoring(b, polis, actors.tutor2(), TODAY));
 
         detail("tutor1", b).andExpect(jsonPath("$.tutoring.open.projectName").value(polis.getName()))
                 .andExpect(jsonPath("$.tutoring.open.id").doesNotExist())

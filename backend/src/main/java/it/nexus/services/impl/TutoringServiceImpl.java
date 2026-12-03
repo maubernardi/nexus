@@ -2,6 +2,8 @@ package it.nexus.services.impl;
 
 import java.text.Normalizer;
 import java.time.Clock;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -15,6 +17,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.nexus.config.TimeConfig;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Project;
@@ -51,6 +54,9 @@ public class TutoringServiceImpl implements TutoringService {
     /** Id che non è di nessun progetto: un filtro non valido, o nessun progetto coordinato. */
     private static final long NO_MATCH = -1L;
 
+    /** Date nei messaggi: 03/12/2026. */
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     private final TutoringRepository tutoringRepository;
     private final BeneficiaryRepository beneficiaryRepository;
     private final TutoringMeetingRepository meetingRepository;
@@ -71,14 +77,24 @@ public class TutoringServiceImpl implements TutoringService {
                 .filter(b -> b.getAnonymizedAt() == null)
                 .orElseThrow(() -> new NotFoundException("Nessun beneficiario ha questo codice fiscale"));
         tutoringRules.requireNoOpenTutoringOrTicket(beneficiary);
+        LocalDate startDate = notFuture("startDate", dto.startDate(), "La data di avvio non può essere futura");
+        Optional<LocalDate> previous = tutoringRepository
+                .findFirstByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDesc(beneficiary.getId())
+                .map(Tutoring::getClosedAt);
+        if (previous.isPresent() && startDate.isBefore(previous.get())) {
+            throw new FieldValidationException("startDate", "La data di avvio non può essere prima della chiusura del "
+                    + "tutoraggio precedente (" + DATE.format(previous.get()) + ")");
+        }
 
         // il vincolo uq_tutoring_open_beneficiary copre due avvii nello stesso istante
-        Tutoring tutoring = tutoringRepository.saveAndFlush(new Tutoring(beneficiary, project, me, clock.instant()));
+        Tutoring tutoring = tutoringRepository.saveAndFlush(new Tutoring(beneficiary, project, me, startDate));
         // nuova attività: non è più da anonimizzare (US-1303, US-1403)
         beneficiary.clearAnonymizationDue();
         String tutoringId = TsidMapper.toExternal(tutoring.getId());
         auditService.record(AuditEntityType.BENEFICIARY, beneficiary.getId(), "TUTORING_STARTED",
-                AuditChanges.of().value("project", null, project.getCode()).value("tutoring", null, tutoringId), null);
+                AuditChanges.of().value("project", null, project.getCode()).value("tutoring", null, tutoringId)
+                        .value("startDate", null, startDate.toString()),
+                null);
         return new TutoringStartedDTO(tutoringId, TsidMapper.toExternal(beneficiary.getId()));
     }
 
@@ -93,12 +109,23 @@ public class TutoringServiceImpl implements TutoringService {
         if (!tutoring.isOpen()) {
             throw new ConflictException("Il tutoraggio è già chiuso");
         }
-        tutoring.close(clock.instant(), dto.outcome());
+        LocalDate closeDate = notFuture("closeDate", dto.closeDate(), "La data di chiusura non può essere futura");
+        if (closeDate.isBefore(tutoring.getStartedAt())) {
+            throw new FieldValidationException("closeDate",
+                    "La data di chiusura non può essere prima dell'avvio (" + DATE.format(tutoring.getStartedAt()) + ")");
+        }
+        LocalDate lastMeeting = meetingRepository.lastDate(tutoring.getId());
+        if (lastMeeting != null && closeDate.isBefore(lastMeeting)) {
+            throw new FieldValidationException("closeDate",
+                    "La data di chiusura non può essere prima dell'ultimo incontro (" + DATE.format(lastMeeting) + ")");
+        }
+        tutoring.close(closeDate, dto.outcome());
         tutoringRepository.saveAndFlush(tutoring);
         auditService.record(AuditEntityType.BENEFICIARY, tutoring.getBeneficiary().getId(), "TUTORING_CLOSED",
                 AuditChanges.of()
                         .value("tutoring", null, TsidMapper.toExternal(tutoring.getId()))
-                        .value("outcome", null, dto.outcome().name()),
+                        .value("outcome", null, dto.outcome().name())
+                        .value("closeDate", null, closeDate.toString()),
                 null);
     }
 
@@ -173,6 +200,14 @@ public class TutoringServiceImpl implements TutoringService {
     /** Minuscole e senza accenti, per la ricerca e l'ordine. */
     private static String fold(String value) {
         return Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** Le date del tutoraggio sono di giorni già arrivati, in ora italiana (PO, 03/12). */
+    private LocalDate notFuture(String field, LocalDate date, String message) {
+        if (date.isAfter(LocalDate.now(clock.withZone(TimeConfig.ZONE)))) {
+            throw new FieldValidationException(field, message);
+        }
+        return date;
     }
 
     /** Progetto del Tutor con il tutoraggio acceso; altrimenti errore sul campo. */

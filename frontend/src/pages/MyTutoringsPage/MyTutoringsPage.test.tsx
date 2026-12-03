@@ -32,7 +32,7 @@ const item = (overrides: Partial<TutoringItem> = {}): TutoringItem => ({
   lastName: 'Bianchi',
   projectName: 'GOL',
   tutorName: 'Mario Rossi',
-  startedAt: '2026-12-02T10:00:00Z',
+  startedAt: '2026-12-02',
   mine: true,
   meetingCount: 0,
   ...overrides,

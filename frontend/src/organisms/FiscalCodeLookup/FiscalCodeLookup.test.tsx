@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { lookupBeneficiary, type BeneficiaryLookup } from '@/config/api/beneficiaryApi';
 import { startTutoring } from '@/config/api/tutoringApi';
 import { FiscalCodeLookup } from '@/organisms/FiscalCodeLookup/FiscalCodeLookup';
+import { todayIso } from '@/lib/isoDate';
 import { expectNoAxeViolations } from '@/tests/axe';
 import { renderRoutes } from '@/tests/renderWithProviders';
 
@@ -115,7 +116,7 @@ describe('<FiscalCodeLookup> (US-1403)', () => {
     await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio di Beneficiario Demo Dieci' }));
     await user.click(await screen.findByRole('button', { name: 'Avvia il tutoraggio' }));
 
-    expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P1' });
+    expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P1', startDate: todayIso() });
     expect(await screen.findByText('Scheda aperta')).toBeInTheDocument();
   });
 

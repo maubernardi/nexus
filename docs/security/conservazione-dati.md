@@ -12,7 +12,8 @@ L'ultima attività è la più recente tra:
 
 - l'ultimo cambiamento di una sua **segnalazione** (stato, presa in carico, proposta, correzione…);
 - l'ultimo cambiamento di una **scheda del tirocinio** nata da una sua segnalazione;
-- l'ultimo **avvio di un tutoraggio** (US-1403);
+- l'ultimo **avvio di un tutoraggio**, quando è registrato (US-1403): la data di avvio la sceglie il Tutor e può
+  essere passata;
 - l'ultimo **incontro del diario** registrato o corretto (US-1404);
 - per chi non ha mai avuto né segnalazioni né tutoraggi, la **registrazione** del beneficiario.
 

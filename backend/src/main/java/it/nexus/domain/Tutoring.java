@@ -1,7 +1,7 @@
 package it.nexus.domain;
 
 import java.io.Serial;
-import java.time.Instant;
+import java.time.LocalDate;
 
 import it.nexus.domain.enumeration.TutoringOutcome;
 import jakarta.persistence.Column;
@@ -41,12 +41,13 @@ public class Tutoring extends AbstractTsidEntity {
     @JoinColumn(name = "tutor_id", nullable = false)
     private AppUser tutor;
 
+    /** Giorno di avvio, scelto da chi lo avvia (PO, 03/12). */
     @Column(name = "started_at", nullable = false, updatable = false)
-    private Instant startedAt;
+    private LocalDate startedAt;
 
     /** Chiusura con l'esito (US-1405); {@code null} finché è aperto. */
     @Column(name = "closed_at")
-    private Instant closedAt;
+    private LocalDate closedAt;
 
     /** Esito della chiusura (US-1405), insieme a {@link #closedAt} ({@code ck_tutoring_closed_outcome}). */
     @Enumerated(EnumType.STRING)
@@ -54,7 +55,7 @@ public class Tutoring extends AbstractTsidEntity {
     private TutoringOutcome outcome;
 
     /** Nuovo tutoraggio, aperto da adesso. */
-    public Tutoring(Beneficiary beneficiary, Project project, AppUser tutor, Instant startedAt) {
+    public Tutoring(Beneficiary beneficiary, Project project, AppUser tutor, LocalDate startedAt) {
         this.beneficiary = beneficiary;
         this.project = project;
         this.tutor = tutor;
@@ -66,8 +67,8 @@ public class Tutoring extends AbstractTsidEntity {
     }
 
     /** Chiusura con l'esito (US-1405): il diario diventa di sola lettura e il beneficiario si può riavviare. */
-    public void close(Instant at, TutoringOutcome result) {
-        this.closedAt = at;
+    public void close(LocalDate on, TutoringOutcome result) {
+        this.closedAt = on;
         this.outcome = result;
     }
 }

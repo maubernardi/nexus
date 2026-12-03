@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BeneficiaryTutoring } from '@/config/api/beneficiaryApi';
 import { closeTutoring, fetchTutoringDiary, startTutoring } from '@/config/api/tutoringApi';
 import { BeneficiaryTutoringSection } from '@/organisms/BeneficiaryTutoringSection/BeneficiaryTutoringSection';
+import { todayIso } from '@/lib/isoDate';
 import { expectNoAxeViolations } from '@/tests/axe';
 import { renderWithProviders } from '@/tests/renderWithProviders';
 
@@ -59,7 +60,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
 
   it('tutoraggio mio in corso: progetto e data, nessun pulsante', async () => {
     render({
-      open: { projectName: 'GOL', tutorName: 'Mario Bianchi', startedAt: '2026-12-02T10:00:00Z', mine: true },
+      open: { projectName: 'GOL', tutorName: 'Mario Bianchi', startedAt: '2026-12-02', mine: true },
       startProjects: [GOL],
       startable: false,
       closable: false,
@@ -74,7 +75,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
 
   it('in tutoraggio con un collega dello stesso progetto, o solo il progetto se è un altro', () => {
     const { unmount } = render({
-      open: { projectName: 'GOL', tutorName: 'Lucia Verdi', startedAt: '2026-12-01T10:00:00Z', mine: false },
+      open: { projectName: 'GOL', tutorName: 'Lucia Verdi', startedAt: '2026-12-01', mine: false },
       startProjects: [],
       startable: false,
       closable: false,
@@ -146,7 +147,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     await expectNoAxeViolations();
     await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio' }));
 
-    expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P1' });
+    expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P1', startDate: todayIso() });
     expect(await screen.findByText('Tutoraggio avviato: ora segui tu Mario Rossi.')).toHaveFocus();
   });
 
@@ -163,7 +164,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
 
     await user.click(screen.getByRole('radio', { name: 'POLIS' }));
     await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio' }));
-    expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P2' });
+    expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P2', startDate: todayIso() });
     expect(await screen.findByRole('alert')).toHaveTextContent('In tutoraggio con Lucia Verdi');
     expect(screen.getByRole('group', { name: 'Progetto del tutoraggio' })).toBeInTheDocument();
     await expectNoAxeViolations();
@@ -176,7 +177,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       open: {
         projectName: 'GOL',
         tutorName: 'Mario Bianchi',
-        startedAt: '2026-12-02T10:00:00Z',
+        startedAt: '2026-12-02',
         mine: true,
         id: 'TU1',
       },
@@ -200,14 +201,14 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     await user.click(screen.getByRole('radio', { name: 'Inserito al lavoro' }));
     await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio' }));
 
-    expect(closeTutoring).toHaveBeenCalledWith('TU1', 'EMPLOYED');
+    expect(closeTutoring).toHaveBeenCalledWith('TU1', { outcome: 'EMPLOYED', closeDate: todayIso() });
     expect(await screen.findByText('Tutoraggio chiuso con l’esito «Inserito al lavoro».')).toHaveFocus();
     expect(dialog).not.toBeInTheDocument();
   });
 
   it('senza il diritto di chiudere, nessun pulsante', () => {
     render({
-      open: { projectName: 'GOL', tutorName: 'Lucia Verdi', startedAt: '2026-12-01T10:00:00Z', mine: false },
+      open: { projectName: 'GOL', tutorName: 'Lucia Verdi', startedAt: '2026-12-01', mine: false },
       startProjects: [GOL],
       startable: false,
       closable: false,
@@ -234,7 +235,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       open: {
         projectName: 'GOL',
         tutorName: 'Mario Rossi',
-        startedAt: '2026-12-02T10:00:00Z',
+        startedAt: '2026-12-02',
         mine: true,
         id: 'TU1',
       },
@@ -246,8 +247,8 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
           id: 'TU0',
           projectName: 'POLIS',
           tutorName: 'Lucia Verdi',
-          startedAt: '2026-09-20T10:00:00Z',
-          closedAt: '2026-11-15T10:00:00Z',
+          startedAt: '2026-09-20',
+          closedAt: '2026-11-15',
           outcome: 'DROPPED_OUT',
         },
       ],
@@ -294,8 +295,8 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
         {
           projectName: 'GOL',
           tutorName: 'Mario Bianchi',
-          startedAt: '2026-09-20T10:00:00Z',
-          closedAt: '2026-11-15T10:00:00Z',
+          startedAt: '2026-09-20',
+          closedAt: '2026-11-15',
           outcome: 'EMPLOYED',
         },
       ],
@@ -308,5 +309,50 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('la data di avvio: proposta a oggi, mai futura (PO, 03/12)', async () => {
+    const user = userEvent.setup();
+    render({ startProjects: [GOL], startable: true, closable: false, history: [] });
+
+    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio di Mario Rossi' }));
+    const date = await screen.findByLabelText('Data di avvio');
+    expect(date).toHaveValue(todayIso());
+    fireEvent.change(date, { target: { value: '2999-01-01' } });
+    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('La data di avvio non può essere futura');
+    expect(date).toHaveAttribute('aria-invalid', 'true');
+    expect(startTutoring).not.toHaveBeenCalled();
+  });
+
+  it('la data di chiusura: non prima dell’avvio (PO, 03/12)', async () => {
+    const user = userEvent.setup();
+    render({
+      open: {
+        projectName: 'GOL',
+        tutorName: 'Mario Bianchi',
+        startedAt: '2026-12-02',
+        mine: true,
+        id: 'TU1',
+      },
+      startProjects: [GOL],
+      startable: false,
+      closable: true,
+      history: [],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio di Mario Rossi' }));
+    await user.click(await screen.findByRole('radio', { name: 'Concluso' }));
+    const date = screen.getByLabelText('Data di chiusura');
+    fireEvent.change(date, { target: { value: '2026-11-30' } });
+    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'La data di chiusura non può essere prima dell’avvio (02/12/2026)',
+    );
+    expect(date).toHaveAttribute('aria-invalid', 'true');
+    expect(closeTutoring).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
   });
 });

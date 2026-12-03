@@ -1,6 +1,5 @@
 package it.nexus.domain.dto;
 
-import java.time.Instant;
 import java.time.LocalDate;
 
 /**
@@ -9,5 +8,5 @@ import java.time.LocalDate;
  * Coordinatore del progetto.
  */
 public record TutoringItemDTO(String id, String beneficiaryId, String firstName, String lastName, String projectName,
-        String tutorName, Instant startedAt, boolean mine, LocalDate lastMeetingDate, long meetingCount) {
+        String tutorName, LocalDate startedAt, boolean mine, LocalDate lastMeetingDate, long meetingCount) {
 }
