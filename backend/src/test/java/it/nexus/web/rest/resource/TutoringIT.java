@@ -388,7 +388,8 @@ class TutoringIT {
         startOn("tutor1", b, gol, today.minusDays(11).toString()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value(
                         "La data di avvio non può essere prima della chiusura del tutoraggio precedente (%s)".formatted(
-                                today.minusDays(10).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")))));
+                                today.minusDays(10)
+                                        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")))));
         startOn("tutor1", b, gol, today.minusDays(10).toString()).andExpect(status().isCreated());
     }
 

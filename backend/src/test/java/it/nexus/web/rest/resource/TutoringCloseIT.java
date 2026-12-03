@@ -224,7 +224,8 @@ class TutoringCloseIT {
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("La data di chiusura non può essere futura"));
         close("tutor1", tutoring, TutoringOutcome.CONCLUDED, TODAY.minusDays(31)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value(
-                        "La data di chiusura non può essere prima dell'avvio (%s)".formatted(DATE.format(TODAY.minusDays(30)))));
+                        "La data di chiusura non può essere prima dell'avvio (%s)"
+                                .formatted(DATE.format(TODAY.minusDays(30)))));
         close("tutor1", tutoring, TutoringOutcome.CONCLUDED, TODAY.minusDays(4)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value(
                         "La data di chiusura non può essere prima dell'ultimo incontro (%s)"

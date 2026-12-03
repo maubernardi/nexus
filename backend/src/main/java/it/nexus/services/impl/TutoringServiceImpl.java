@@ -112,7 +112,8 @@ public class TutoringServiceImpl implements TutoringService {
         LocalDate closeDate = notFuture("closeDate", dto.closeDate(), "La data di chiusura non può essere futura");
         if (closeDate.isBefore(tutoring.getStartedAt())) {
             throw new FieldValidationException("closeDate",
-                    "La data di chiusura non può essere prima dell'avvio (" + DATE.format(tutoring.getStartedAt()) + ")");
+                    "La data di chiusura non può essere prima dell'avvio (" + DATE.format(tutoring.getStartedAt())
+                            + ")");
         }
         LocalDate lastMeeting = meetingRepository.lastDate(tutoring.getId());
         if (lastMeeting != null && closeDate.isBefore(lastMeeting)) {
