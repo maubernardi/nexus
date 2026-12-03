@@ -6,6 +6,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import {
   TUTORING_OUTCOMES,
   type BeneficiaryTutoring,
+  type TutoringHistoryItem,
   type TutoringNotice,
   type TutoringOutcome,
 } from '@/config/api/beneficiaryApi';
@@ -87,13 +88,16 @@ export const BeneficiaryTutoringSection = ({
   }, [closed]);
 
   const canStartHere = tutoring.startProjects.length > 0;
-  if (!tutoring.open && !canStartHere) return null;
+  // lo storico solo nella scheda (US-1406), anche a chi non avvia tutoraggi (Call Center, ADMIN)
+  const history = diary ? tutoring.history : [];
+  if (!tutoring.open && !canStartHere && history.length === 0) return null;
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
   let status: string;
   if (tutoring.open) status = noticeText(tutoring.open, 'open');
   else if (tutoring.openTicket) status = noticeText(tutoring.openTicket, 'ticket');
-  else if (!fiscalCode) status = t(editable ? 'tutoring.fiscalCodeNeededEdit' : 'tutoring.fiscalCodeNeeded');
+  else if (!fiscalCode && canStartHere)
+    status = t(editable ? 'tutoring.fiscalCodeNeededEdit' : 'tutoring.fiscalCodeNeeded');
   else status = t('tutoring.notStarted');
 
   return (
@@ -171,6 +175,87 @@ export const BeneficiaryTutoringSection = ({
           />
         </>
       )}
+      {history.length > 0 && <TutoringHistory items={history} headingLevel={headingLevel === 2 ? 3 : 4} />}
+    </section>
+  );
+};
+
+type TutoringHistoryProps = {
+  items: TutoringHistoryItem[];
+  headingLevel: 3 | 4;
+};
+
+/**
+ * Tutoraggi precedenti (US-1406), dal più recente: progetto, Tutor, date ed esito; il diario in sola lettura si apre a
+ * richiesta, solo per i Tutor (con l'id).
+ */
+const TutoringHistory = ({ items, headingLevel }: TutoringHistoryProps) => {
+  const { t } = useTranslation();
+  const headingId = useId();
+  const Heading = headingLevel === 3 ? 'h3' : 'h4';
+  const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
+
+  const toggle = (id: string): void =>
+    setShown((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  return (
+    <section aria-labelledby={headingId} className="space-y-3 border-t border-border pt-3">
+      <Heading id={headingId} className="font-semibold">
+        {t('tutoring.historyHeading')}
+      </Heading>
+      <ul className="divide-y divide-border">
+        {items.map((item, index) => {
+          const from = dateFormat.format(new Date(item.startedAt));
+          const to = dateFormat.format(new Date(item.closedAt));
+          const key = item.id ?? `chiuso-${index}`;
+          const open = item.id !== undefined && shown.has(item.id);
+          const diaryId = `diario-${key}`;
+          return (
+            <li key={key} className="space-y-2 py-3">
+              <p className="font-medium">{item.projectName}</p>
+              <p>
+                {t('tutoring.historyLine', {
+                  tutor: item.tutorName,
+                  from,
+                  to,
+                  outcome: t(`tutoring.outcomes.${item.outcome}`),
+                })}
+              </p>
+              {item.id && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-expanded={open}
+                    aria-controls={open ? diaryId : undefined}
+                    aria-label={t(open ? 'tutoring.hideMeetingsFor' : 'tutoring.showMeetingsFor', {
+                      project: item.projectName,
+                      from,
+                    })}
+                    onClick={() => item.id && toggle(item.id)}
+                  >
+                    {t(open ? 'tutoring.hideMeetings' : 'tutoring.showMeetings')}
+                  </Button>
+                  {open && (
+                    <div id={diaryId}>
+                      <TutoringDiary
+                        tutoringId={item.id}
+                        headingLevel={4}
+                        label={t('tutoring.historyDiary', { project: item.projectName, from })}
+                      />
+                    </div>
+                  )}
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 };

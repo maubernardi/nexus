@@ -2323,6 +2323,13 @@ Criteri di accettazione:
   (PO, 30/11; Q20).
 - Tutor e Coordinatore del tutoraggio vedono anche le note (US-1404).
 - Il Call Center non vede gli incontri (PO, 30/11).
+- Fatto il 03/12:
+  - «Tutoraggi precedenti» nella sezione «Tutoraggio» della scheda, dal più recente, a chi vede la scheda; «Mostra gli
+    incontri» apre il diario in sola lettura;
+  - il «nuovo Tutor» è ogni Tutor che vede la scheda: date e tipologie degli incontri dei tutoraggi chiusi, anche di
+    altri progetti; il diario di un tutoraggio aperto in un altro progetto resta nascosto (US-1404);
+  - Call Center e ADMIN vedono l'elenco senza gli incontri; la ricerca per codice fiscale non ha lo storico;
+  - nessuna migrazione.
 
 Dipendenze: US-1404, US-1405
 

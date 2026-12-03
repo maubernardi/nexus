@@ -7,8 +7,9 @@ import java.util.List;
  * aperta di un altro Tutor, che impedisce l'avvio (Q15; la propria non lo impedisce, PO 02/12); assenti se non ci sono.
  * {@code startProjects}: progetti del Tutor corrente con il tutoraggio acceso, vuoto per chi non è Tutor;
  * {@code startable}: il Tutor corrente può avviarlo adesso; {@code closable}: può chiudere quello aperto, come suo
- * Tutor o Coordinatore del progetto (US-1405).
+ * Tutor o Coordinatore del progetto (US-1405); {@code history}: i tutoraggi chiusi, dal più recente, solo nella scheda
+ * (US-1406), vuoto nella ricerca per codice fiscale.
  */
 public record BeneficiaryTutoringDTO(TutoringNoticeDTO open, TutoringNoticeDTO openTicket,
-        List<ReferenceItemDTO> startProjects, boolean startable, boolean closable) {
+        List<ReferenceItemDTO> startProjects, boolean startable, boolean closable, List<TutoringHistoryDTO> history) {
 }

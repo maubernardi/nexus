@@ -2512,3 +2512,42 @@ può avviare a un nuovo tutoraggio. Nei dati finti `tutor1` è in GOL, `tutor2` 
   1. Come `tutor2`, apri la scheda di Demo Dieci, avvia il tutoraggio in GOL e premi «Chiudi il tutoraggio», con la
      finestra stretta come uno smartphone e con il tema scuro (🌙). **Atteso:** la finestra leggibile, le tre scelte
      intere; la pagina non scorre di lato. Chiudi con «Annulla».
+
+## 57. Lo storico dei tutoraggi nella scheda (Sprint 23)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). La scheda del beneficiario
+elenca i tutoraggi chiusi con progetto, Tutor, date ed esito; i Tutor ne aprono gli incontri in sola lettura, con le
+note solo per chi seguiva quel tutoraggio e per il Coordinatore. Nei dati finti `tutor1` è in GOL, `tutor2` in GOL e
+POLIS; GOL ha le tipologie A3, B3 e B4.
+
+- [ ] **T-57.1 Un tutoraggio chiuso in POLIS (US-1406)**
+  1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» accendi «Tutoraggio con diario»
+     per GOL e per POLIS.
+  2. Entra come `tutor2` e apri la scheda di «Demo Undici Beneficiaria»; premi «Avvia il tutoraggio», scegli POLIS e
+     conferma.
+  3. Premi «Registra un incontro», scegli «Pregresso», scrivi una nota e salva.
+  4. Premi «Chiudi il tutoraggio», scegli «Concluso» e conferma. **Atteso:** sotto «Non è in tutoraggio.» il titolo
+     «Tutoraggi precedenti» con «POLIS - Progetto di inclusione sociale», «Con Tutor Due, dal … al …» con la data di
+     oggi due volte, ed «Esito: Concluso.».
+
+- [ ] **T-57.2 Il nuovo Tutor in un altro progetto (US-1406)**
+  1. Entra come `tutor1`; in «I miei beneficiari», in «Trova con il codice fiscale», scrivi `DMNDBF95E52D612M` (Demo
+     Undici) e premi «Trova». **Atteso:** nel risultato nessun «Tutoraggi precedenti».
+  2. Premi «Avvia il tutoraggio» e poi «Avvia il tutoraggio» nella finestra. **Atteso:** la scheda di Demo Undici con il
+     tuo tutoraggio in GOL e, sotto, «Tutoraggi precedenti» con quello di POLIS di Tutor Due.
+  3. Premi «Mostra gli incontri». **Atteso:** il «Diario degli incontri» di POLIS con la data di oggi e «Pregresso»,
+     senza la nota, con «Le note le leggono solo il Tutor del tutoraggio e il Coordinatore del progetto.» e nessun
+     pulsante. Il pulsante ora si chiama «Nascondi gli incontri».
+
+- [ ] **T-57.3 Chi seguiva quel tutoraggio (US-1406)**
+  1. Entra come `tutor2` e apri la scheda di Demo Undici da «I miei beneficiari». **Atteso:** «In tutoraggio con Tutor
+     Uno …» e, in «Tutoraggi precedenti», «Mostra gli incontri»: il diario di POLIS con la nota, senza pulsanti per
+     scrivere.
+
+- [ ] **T-57.4 Call Center e amministratore (US-1406)**
+  1. Come `admin`, apri «Tutti i beneficiari» e la scheda di Demo Undici. **Atteso:** «Tutoraggi precedenti» con POLIS,
+     Tutor Due, le date e «Esito: Concluso.», senza «Mostra gli incontri».
+
+- [ ] **T-57.5 Smartphone e tema scuro (US-1406)**
+  1. Come `tutor1`, ripeti T-57.2 passo 3 con la finestra stretta come uno smartphone e con il tema scuro (🌙).
+     **Atteso:** storico e diario leggibili; la pagina non scorre di lato.

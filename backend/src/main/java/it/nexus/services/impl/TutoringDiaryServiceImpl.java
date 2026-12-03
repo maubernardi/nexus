@@ -31,6 +31,7 @@ import it.nexus.repository.TutoringMeetingRepository;
 import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.services.AuditService;
+import it.nexus.services.BeneficiaryVisibility;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.TutoringDiaryService;
 import it.nexus.web.errors.FieldValidationException;
@@ -40,7 +41,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * Diario degli incontri (US-1404). Lo scrive e lo corregge il Tutor del tutoraggio finché è aperto (Q17); le note le
  * leggono lui e il Coordinatore del progetto, gli altri Tutor del progetto vedono date e tipologie (Q20); chi non è del
- * progetto non lo vede, e nemmeno il Call Center (PO, 30/11). Le note non vanno mai nell'audit né nei log.
+ * progetto non lo vede, e nemmeno il Call Center (PO, 30/11), tranne i tutoraggi chiusi: date e tipologie a ogni Tutor
+ * che vede la scheda (US-1406). Le note non vanno mai nell'audit né nei log.
  */
 @Service
 @Transactional
@@ -52,6 +54,7 @@ public class TutoringDiaryServiceImpl implements TutoringDiaryService {
     private final MeetingTypeRepository meetingTypeRepository;
     private final UserProjectRepository userProjectRepository;
     private final CurrentAppUserService currentAppUserService;
+    private final BeneficiaryVisibility beneficiaryVisibility;
     private final ReferenceMapper referenceMapper;
     private final AuditService auditService;
     private final Clock clock;
@@ -130,10 +133,16 @@ public class TutoringDiaryServiceImpl implements TutoringDiaryService {
         if (tutoring.getTutor().getId().equals(me.getId())) {
             return new Access(true, tutoring.isOpen());
         }
-        UserProject assignment = userProjectRepository
-                .findById(new UserProject.Id(me.getId(), tutoring.getProject().getId()))
-                .orElseThrow(() -> new NotFoundException("Tutoraggio non trovato"));
-        return new Access(assignment.isCoordinator(), false);
+        Optional<UserProject> assignment = userProjectRepository
+                .findById(new UserProject.Id(me.getId(), tutoring.getProject().getId()));
+        if (assignment.isPresent()) {
+            return new Access(assignment.get().isCoordinator(), false);
+        }
+        // un tutoraggio chiuso, anche di un altro progetto: date e tipologie a chi vede la scheda (US-1406)
+        if (!tutoring.isOpen() && beneficiaryVisibility.canSee(tutoring.getBeneficiary())) {
+            return new Access(false, false);
+        }
+        throw new NotFoundException("Tutoraggio non trovato");
     }
 
     private Tutoring findTutoring(String tutoringId) {

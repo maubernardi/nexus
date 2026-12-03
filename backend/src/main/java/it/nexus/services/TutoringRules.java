@@ -16,6 +16,7 @@ import it.nexus.domain.Ticket;
 import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.dto.BeneficiaryTutoringDTO;
+import it.nexus.domain.dto.TutoringHistoryDTO;
 import it.nexus.domain.dto.TutoringNoticeDTO;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.enumeration.TicketStatus;
@@ -44,8 +45,11 @@ public class TutoringRules {
     private final CurrentAppUserService currentAppUserService;
     private final ReferenceMapper referenceMapper;
 
-    /** Tutoraggio nella scheda del beneficiario, come lo vede l'utente corrente. */
-    public BeneficiaryTutoringDTO statusFor(Beneficiary beneficiary) {
+    /**
+     * Tutoraggio nella scheda del beneficiario, come lo vede l'utente corrente; con {@code withHistory} anche i
+     * tutoraggi chiusi (US-1406), solo per chi vede la scheda.
+     */
+    public BeneficiaryTutoringDTO statusFor(Beneficiary beneficiary, boolean withHistory) {
         Viewer viewer = viewer();
         TutoringNoticeDTO open = openTutoring(beneficiary)
                 .map(t -> notice(viewer, t.getProject(), t.getTutor(), t.getStartedAt(), diaryId(viewer, t)))
@@ -57,8 +61,23 @@ public class TutoringRules {
         boolean startable = !projects.isEmpty() && open == null && openTicket == null
                 && beneficiary.getFiscalCode() != null && beneficiary.getAnonymizedAt() == null;
         boolean closable = openTutoring(beneficiary).map(this::canClose).orElse(false);
+        List<TutoringHistoryDTO> history = withHistory ? history(beneficiary, viewer) : List.of();
         return new BeneficiaryTutoringDTO(open, openTicket, projects.stream().map(referenceMapper::toDto).toList(),
-                startable, closable);
+                startable, closable, history);
+    }
+
+    /**
+     * Tutoraggi chiusi, dal più recente (US-1406): progetto, Tutor, date ed esito anche di altri progetti; il diario
+     * (l'id) ai Tutor, non al Call Center né all'ADMIN.
+     */
+    private List<TutoringHistoryDTO> history(Beneficiary beneficiary, Viewer viewer) {
+        boolean tutor = viewer.me().hasRole(Role.TUTOR);
+        return tutoringRepository.findByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDescIdDesc(beneficiary.getId())
+                .stream()
+                .map(t -> new TutoringHistoryDTO(tutor ? TsidMapper.toExternal(t.getId()) : null,
+                        t.getProject().getName(), name(t.getTutor()), t.getStartedAt(), t.getClosedAt(),
+                        t.getOutcome()))
+                .toList();
     }
 
     /** Chiude il tutoraggio (US-1405) il suo Tutor o il Coordinatore del progetto, con il ruolo Tutor. */

@@ -2064,6 +2064,14 @@ export const it = {
     closeConfirm: 'Chiudi il tutoraggio',
     closed: 'Tutoraggio chiuso con l’esito «{{outcome}}».',
     closeError: 'Il tutoraggio non è stato chiuso: riprova.',
+    /** Storico dei tutoraggi chiusi (US-1406). */
+    historyHeading: 'Tutoraggi precedenti',
+    historyLine: 'Con {{tutor}}, dal {{from}} al {{to}}. Esito: {{outcome}}.',
+    showMeetings: 'Mostra gli incontri',
+    hideMeetings: 'Nascondi gli incontri',
+    showMeetingsFor: 'Mostra gli incontri del tutoraggio in {{project}} dal {{from}}',
+    hideMeetingsFor: 'Nascondi gli incontri del tutoraggio in {{project}} dal {{from}}',
+    historyDiary: 'Diario degli incontri del tutoraggio in {{project}} dal {{from}}',
   },
   /** Ricerca per codice fiscale esatto in «I miei beneficiari» (US-1403). */
   /** «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor e, per il Coordinatore, dei suoi progetti. */
