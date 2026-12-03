@@ -33,6 +33,7 @@ public interface BeneficiaryMapper {
     @Mapping(target = "id", expression = "java(TsidMapper.toExternal(beneficiary.getId()))")
     @Mapping(target = "residenceZoneName", source = "residenceZone.name")
     @Mapping(target = "openTicketNumber", ignore = true)
+    @Mapping(target = "blockingTutoring", ignore = true)
     @Mapping(target = "fiscalCodeMissing",
             expression = "java(beneficiary.getFiscalCode() == null && beneficiary.getAnonymizedAt() == null)")
     BeneficiarySummaryDTO toSummary(Beneficiary beneficiary);

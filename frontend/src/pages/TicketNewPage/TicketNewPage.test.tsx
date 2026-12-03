@@ -76,6 +76,29 @@ describe('<TicketNewPage>', () => {
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('');
   });
 
+  it('dal tutoraggio aperto: beneficiario e progetto dall’indirizzo (US-1407)', async () => {
+    vi.mocked(fetchMyProjects).mockResolvedValue([
+      { id: 'P1', code: 'GOL', name: 'GOL', referrals: true, tutoring: true },
+      { id: 'P2', code: 'POLIS', name: 'POLIS', referrals: true, tutoring: false },
+    ]);
+    renderRoutes({
+      routes: [
+        {
+          path: '/segnalazioni/nuova',
+          element: (
+            <main>
+              <TicketNewPage />
+            </main>
+          ),
+        },
+      ],
+      initialPath: '/segnalazioni/nuova?beneficiario=C2&progetto=P1',
+    });
+
+    expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('C2');
+    expect(screen.getByLabelText(/^Progetto/)).toHaveValue('P1');
+  });
+
   it('con tirocini finiti da chiudere non mostra il modulo ma l’elenco, con i collegamenti', async () => {
     vi.mocked(fetchInternshipsToClose).mockResolvedValue([
       { ticketId: 'T12', ticketNumber: 12, endDate: '2026-11-20' },

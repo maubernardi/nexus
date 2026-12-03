@@ -957,6 +957,37 @@ describe('<TicketPage>', () => {
     expect(screen.queryByRole('link', { name: 'Annuncio #4' })).not.toBeInTheDocument();
   });
 
+  it('tutoraggio collegato: Tutor e date, si apre nella scheda del beneficiario (US-1407)', async () => {
+    vi.mocked(fetchTicket).mockResolvedValue(
+      detail({ tutoring: { tutorName: 'Lucia Verdi', startedAt: '2026-11-01' } }),
+    );
+    const { unmount } = renderPage();
+
+    const link = await screen.findByRole('link', {
+      name: 'Con Lucia Verdi, dal 1 novembre 2026, apri il tutoraggio nella scheda del beneficiario',
+    });
+    expect(link).toHaveTextContent('Con Lucia Verdi, dal 1 novembre 2026');
+    expect(link).toHaveAttribute('href', `/beneficiari/${detail().beneficiary.id}`);
+    expect(screen.getByText('Tutoraggio collegato')).toBeInTheDocument();
+    await expectNoAxeViolations();
+    unmount();
+
+    // chiuso: resta collegato (Q16)
+    vi.mocked(fetchTicket).mockResolvedValue(
+      detail({ tutoring: { tutorName: 'Lucia Verdi', startedAt: '2026-11-01', closedAt: '2026-11-25' } }),
+    );
+    renderPage();
+    expect(
+      await screen.findByText('Con Lucia Verdi, dal 1 novembre 2026 al 25 novembre 2026 (chiuso)'),
+    ).toBeInTheDocument();
+  });
+
+  it('senza tutoraggio collegato non se ne parla', async () => {
+    renderPage();
+    expect(await screen.findByText('Beneficiario')).toBeInTheDocument();
+    expect(screen.queryByText('Tutoraggio collegato')).not.toBeInTheDocument();
+  });
+
   it('Call Center: una segnalazione riaperta si abbina di nuovo', async () => {
     vi.mocked(fetchTicket).mockResolvedValue(detail({ status: 'RIAPERTO' }));
     renderPage();

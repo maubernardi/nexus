@@ -58,5 +58,7 @@ public record TicketDetailDTO(
         /** Nota dell'appuntamento in vigore (US-804), solo in «Appuntamento»: l'ultima corretta o quella iniziale. */
         String appointmentNote,
         /** Il Tutor della segnalazione corregge la nota dell'appuntamento: solo in «Appuntamento». */
-        boolean canCorrectAppointmentNote) {
+        boolean canCorrectAppointmentNote,
+        /** Il tutoraggio a cui è collegata (US-1407), se c'è. */
+        TicketTutoringDTO tutoring) {
 }

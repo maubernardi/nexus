@@ -222,6 +222,49 @@ describe('<TicketForm>', () => {
     expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
   });
 
+  it('in tutoraggio con un altro Tutor: visibile ma non selezionabile (US-1407, Q21)', async () => {
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      { ...MARIO, blockingTutoring: { projectName: 'GOL', tutorName: 'Lucia Bianchi', mine: false } },
+      { ...GIULIA, blockingTutoring: { projectName: 'POLIS', mine: false } },
+      { ...GIULIA, id: 'C3', firstName: 'Anna' },
+    ]);
+    renderForm({ initialBeneficiaryId: 'C1' });
+
+    expect(
+      await screen.findByRole('option', { name: 'Rossi Mario (1998) – in tutoraggio con Lucia Bianchi' }),
+    ).toBeDisabled();
+    // di un altro progetto si dice solo il progetto
+    expect(
+      screen.getByRole('option', { name: 'Verdi Giulia (2001) – in tutoraggio nel progetto POLIS' }),
+    ).toBeDisabled();
+    expect(screen.getByLabelText(/^Beneficiario/)).toHaveValue('C3');
+    await expectNoAxeViolations();
+  });
+
+  it('se nessuno si può segnalare, tra segnalazioni aperte e tutoraggi di altri, lo spiega', async () => {
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      { ...MARIO, openTicketNumber: 12 },
+      { ...GIULIA, blockingTutoring: { projectName: 'POLIS', mine: false } },
+    ]);
+    renderForm();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Nessuno dei tuoi beneficiari si può segnalare ora' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+  });
+
+  it('dal tutoraggio aperto: beneficiario e progetto già scelti (US-1407)', async () => {
+    const { unmount } = renderForm({ initialBeneficiaryId: 'C2', initialProjectId: 'P2' });
+    expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('C2');
+    expect(screen.getByLabelText(/^Progetto/)).toHaveValue('P2');
+    unmount();
+
+    // un progetto che non è tra quelli con le segnalazioni non si preseleziona
+    renderForm({ initialBeneficiaryId: 'C2', initialProjectId: 'P9' });
+    expect(await screen.findByLabelText(/^Progetto/)).toHaveValue('');
+  });
+
   it('senza progetti assegnati lo spiega', async () => {
     vi.mocked(fetchMyProjects).mockResolvedValue([]);
     renderForm();

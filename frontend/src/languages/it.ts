@@ -227,6 +227,9 @@ export const it = {
     chooseProjectFirst: 'Scegli prima il progetto',
     beneficiaryOption: '{{lastName}} {{firstName}} ({{birthYear}})',
     beneficiaryOptionOpen: '{{lastName}} {{firstName}} ({{birthYear}}) – segnalazione n. {{number}} aperta',
+    beneficiaryOptionTutoring: '{{lastName}} {{firstName}} ({{birthYear}}) – in tutoraggio con {{name}}',
+    beneficiaryOptionTutoringElsewhere:
+      '{{lastName}} {{firstName}} ({{birthYear}}) – in tutoraggio nel progetto {{project}}',
     submit: 'Invia segnalazione',
     submitting: 'Invio in corso…',
     loading: 'Caricamento dei dati del modulo…',
@@ -239,6 +242,9 @@ export const it = {
       allOpenHeading: 'Tutti i tuoi beneficiari hanno già una segnalazione aperta',
       allOpenText:
         'Un beneficiario può avere una sola segnalazione aperta alla volta. Puoi registrare un nuovo beneficiario oppure attendere la conclusione dei percorsi in corso.',
+      noneReportableHeading: 'Nessuno dei tuoi beneficiari si può segnalare ora',
+      noneReportableText:
+        'Hanno già una segnalazione aperta o sono in tutoraggio con un altro Tutor. Puoi registrare un nuovo beneficiario.',
       projectsHeading: 'Nessun progetto assegnato',
       projectsText:
         'Non sei assegnato a nessun progetto attivo. Chiedi all’amministratore di assegnartene uno.',
@@ -1352,7 +1358,12 @@ export const it = {
       jobCategory: 'Tipologia',
       boardPost: 'Candidatura dalla bacheca',
       competenceSite: 'Sede di competenza',
+      tutoring: 'Tutoraggio collegato',
     },
+    /** Il tutoraggio collegato (US-1407): si apre nella scheda del beneficiario. */
+    tutoringOpen: 'Con {{name}}, dal {{from}}',
+    tutoringClosed: 'Con {{name}}, dal {{from}} al {{to}} (chiuso)',
+    openTutoring: '{{line}}, apri il tutoraggio nella scheda del beneficiario',
     normal: 'Normale',
     boardPostTutor: 'Annuncio #{{number}}',
     beneficiaryLine: '{{lastName}} {{firstName}} ({{birthYear}})',
@@ -2080,6 +2091,13 @@ export const it = {
     showMeetingsFor: 'Mostra gli incontri del tutoraggio in {{project}} dal {{from}}',
     hideMeetingsFor: 'Nascondi gli incontri del tutoraggio in {{project}} dal {{from}}',
     historyDiary: 'Diario degli incontri del tutoraggio in {{project}} dal {{from}}',
+    /** Segnalazioni collegate al tutoraggio (US-1407). */
+    linkedTickets_one: 'Segnalazione collegata',
+    linkedTickets_other: 'Segnalazioni collegate',
+    ticketLink: 'Segnalazione n. {{number}}',
+    ticketStatus: '({{status}})',
+    sendTicket: 'Invia una segnalazione',
+    sendTicketFor: 'Invia una segnalazione per {{name}}',
   },
   /** Ricerca per codice fiscale esatto in «I miei beneficiari» (US-1403). */
   /** «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor e, per il Coordinatore, dei suoi progetti. */

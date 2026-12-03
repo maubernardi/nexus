@@ -53,7 +53,8 @@ public class TicketStateMachineImpl implements TicketStateMachine {
                 .value("requestedJobCategoryId", null, external(saved.getRequestedJobCategory()))
                 .value("requestedJobFreeText", null, saved.getRequestedJobFreeText())
                 .value("fastTrack", false, saved.isFastTrack())
-                .value("boardPostId", null, external(saved.getBoardPost())), note);
+                .value("boardPostId", null, external(saved.getBoardPost()))
+                .value("tutoringId", null, external(saved.getTutoring())), note);
         return saved;
     }
 

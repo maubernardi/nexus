@@ -20,13 +20,14 @@ const GOL = { id: 'P1', code: 'GOL', name: 'GOL' };
 const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS' };
 const CODE = 'RSSMRA95A01D612X';
 
-type Options = { fiscalCode?: string; editable?: boolean };
+type Options = { fiscalCode?: string; editable?: boolean; beneficiaryId?: string };
 
 const render = (tutoring: BeneficiaryTutoring, options: Options = { fiscalCode: CODE }) =>
   renderWithProviders(
     <main>
       <h1>Mario Rossi</h1>
       <BeneficiaryTutoringSection
+        beneficiaryId={options.beneficiaryId}
         name="Mario Rossi"
         fiscalCode={options.fiscalCode}
         editable={options.editable}
@@ -354,5 +355,123 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     expect(date).toHaveAttribute('aria-invalid', 'true');
     expect(closeTutoring).not.toHaveBeenCalled();
     await expectNoAxeViolations();
+  });
+});
+
+describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => {
+  beforeEach(() => {
+    vi.mocked(fetchTutoringDiary).mockResolvedValue({
+      tutoringId: 'TU1',
+      tutorName: 'Mario Bianchi',
+      notesVisible: true,
+      editable: true,
+      meetings: [],
+      types: [],
+    });
+  });
+
+  it('dal tutoraggio aperto «Invia una segnalazione» nel suo progetto, con il beneficiario', async () => {
+    render(
+      {
+        open: {
+          projectName: 'GOL',
+          tutorName: 'Mario Bianchi',
+          startedAt: '2026-12-02',
+          mine: true,
+          id: 'TU1',
+          tickets: [],
+        },
+        startProjects: [GOL],
+        startable: false,
+        closable: true,
+        history: [],
+        ticketProjectId: 'P1',
+      },
+      { fiscalCode: CODE, beneficiaryId: 'B1' },
+    );
+
+    expect(screen.getByRole('link', { name: 'Invia una segnalazione per Mario Rossi' })).toHaveAttribute(
+      'href',
+      '/segnalazioni/nuova?beneficiario=B1&progetto=P1',
+    );
+    expect(screen.queryByText('Segnalazione collegata')).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Diario degli incontri' })).toBeInTheDocument();
+    await expectNoAxeViolations();
+  });
+
+  it('le segnalazioni collegate si aprono dal numero, anche nei tutoraggi precedenti (Q16)', async () => {
+    render(
+      {
+        open: {
+          projectName: 'GOL',
+          tutorName: 'Mario Bianchi',
+          startedAt: '2026-12-02',
+          mine: false,
+          tickets: [{ id: 'T12', number: 12, status: 'NUOVA' }],
+        },
+        startProjects: [],
+        startable: false,
+        closable: false,
+        history: [
+          {
+            projectName: 'POLIS',
+            tutorName: 'Lucia Verdi',
+            startedAt: '2026-09-01',
+            closedAt: '2026-10-31',
+            outcome: 'CONCLUDED',
+            tickets: [
+              { id: 'T7', number: 7, status: 'FORM_RESTITUZIONE' },
+              { id: 'T9', number: 9, status: 'IN_TIROCINIO' },
+            ],
+          },
+        ],
+      },
+      { fiscalCode: CODE, beneficiaryId: 'B1' },
+    );
+
+    expect(screen.getByText('Segnalazione collegata')).toBeInTheDocument();
+    expect(screen.getByText('Segnalazioni collegate')).toBeInTheDocument();
+    const open = screen.getByRole('link', { name: 'Segnalazione n. 12' });
+    expect(open).toHaveAttribute('href', '/segnalazioni/T12');
+    expect(open.closest('li')).toHaveTextContent('Segnalazione n. 12 (Nuova)');
+    expect(screen.getByRole('link', { name: 'Segnalazione n. 7' }).closest('li')).toHaveTextContent(
+      'Segnalazione n. 7 (Report di restituzione)',
+    );
+    expect(screen.getByRole('link', { name: 'Segnalazione n. 9' })).toHaveAttribute(
+      'href',
+      '/segnalazioni/T9',
+    );
+    // non è il Tutor del tutoraggio: niente invio
+    expect(screen.queryByRole('link', { name: /Invia una segnalazione/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations();
+  });
+
+  it('nella ricerca per codice fiscale né segnalazioni né invio', () => {
+    renderWithProviders(
+      <main>
+        <h1>Ricerca</h1>
+        <BeneficiaryTutoringSection
+          beneficiaryId="B1"
+          name="Mario Rossi"
+          fiscalCode={CODE}
+          diary={false}
+          tutoring={{
+            open: {
+              projectName: 'GOL',
+              startedAt: '2026-12-02',
+              mine: true,
+              tickets: [{ id: 'T12', number: 12, status: 'NUOVA' }],
+            },
+            startProjects: [GOL],
+            startable: false,
+            closable: false,
+            history: [],
+            ticketProjectId: 'P1',
+          }}
+        />
+      </main>,
+    );
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });

@@ -21,6 +21,7 @@ import it.nexus.config.TimeConfig;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Project;
+import it.nexus.domain.Ticket;
 import it.nexus.domain.Tutoring;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.ReferenceItemDTO;
@@ -30,9 +31,11 @@ import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
 import it.nexus.domain.dto.TutoringStartedDTO;
 import it.nexus.domain.enumeration.AuditEntityType;
+import it.nexus.domain.enumeration.TicketStatus;
 import it.nexus.mapper.ReferenceMapper;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.BeneficiaryRepository;
+import it.nexus.repository.TicketRepository;
 import it.nexus.repository.TutoringMeetingRepository;
 import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
@@ -58,6 +61,7 @@ public class TutoringServiceImpl implements TutoringService {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final TutoringRepository tutoringRepository;
+    private final TicketRepository ticketRepository;
     private final BeneficiaryRepository beneficiaryRepository;
     private final TutoringMeetingRepository meetingRepository;
     private final UserProjectRepository userProjectRepository;
@@ -90,10 +94,16 @@ public class TutoringServiceImpl implements TutoringService {
         Tutoring tutoring = tutoringRepository.saveAndFlush(new Tutoring(beneficiary, project, me, startDate));
         // nuova attività: non è più da anonimizzare (US-1303, US-1403)
         beneficiary.clearAnonymizationDue();
+        // la sua segnalazione aperta nello stesso progetto si collega da sola (US-1407, PO 02/12)
+        Optional<Ticket> linked = ticketRepository
+                .findFirstByBeneficiaryIdAndStatusNot(beneficiary.getId(), TicketStatus.CLOSED)
+                .filter(t -> t.getTutor().getId().equals(me.getId()) && t.getProject().getId().equals(project.getId()));
+        linked.ifPresent(t -> t.setTutoring(tutoring));
         String tutoringId = TsidMapper.toExternal(tutoring.getId());
         auditService.record(AuditEntityType.BENEFICIARY, beneficiary.getId(), "TUTORING_STARTED",
                 AuditChanges.of().value("project", null, project.getCode()).value("tutoring", null, tutoringId)
-                        .value("startDate", null, startDate.toString()),
+                        .value("startDate", null, startDate.toString())
+                        .value("ticketNumber", null, linked.map(Ticket::getNumber).orElse(null)),
                 null);
         return new TutoringStartedDTO(tutoringId, TsidMapper.toExternal(beneficiary.getId()));
     }

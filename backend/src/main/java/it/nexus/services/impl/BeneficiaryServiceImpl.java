@@ -39,6 +39,7 @@ import it.nexus.domain.dto.BeneficiaryLanguageDTO;
 import it.nexus.domain.dto.BeneficiaryLookupDTO;
 import it.nexus.domain.dto.BeneficiarySummaryDTO;
 import it.nexus.domain.dto.FiscalCodeLookupDTO;
+import it.nexus.domain.dto.TutoringNoticeDTO;
 import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.domain.enumeration.LanguageLevel;
 import it.nexus.domain.enumeration.LicenseType;
@@ -154,8 +155,12 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
                 .findByBeneficiaryIdInAndStatusNot(mine.stream().map(Beneficiary::getId).toList(), TicketStatus.CLOSED)
                 .stream()
                 .collect(Collectors.toMap(t -> t.getBeneficiary().getId(), Ticket::getNumber, (a, b) -> a));
+        // in tutoraggio con un altro Tutor: non si segnala (US-1407, Q21)
+        Map<Long, TutoringNoticeDTO> blocking = tutoringRules
+                .blockingTutorings(mine.stream().map(Beneficiary::getId).toList());
         return mine.stream()
-                .map(b -> mapper.toSummary(b).withOpenTicketNumber(openTickets.get(b.getId())))
+                .map(b -> mapper.toSummary(b).withOpenTicketNumber(openTickets.get(b.getId()))
+                        .withBlockingTutoring(blocking.get(b.getId())))
                 .toList();
     }
 

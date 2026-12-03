@@ -1,8 +1,10 @@
 package it.nexus.services;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -18,6 +20,7 @@ import it.nexus.domain.UserProject;
 import it.nexus.domain.dto.BeneficiaryTutoringDTO;
 import it.nexus.domain.dto.TutoringHistoryDTO;
 import it.nexus.domain.dto.TutoringNoticeDTO;
+import it.nexus.domain.dto.TutoringTicketDTO;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.enumeration.TicketStatus;
 import it.nexus.mapper.ReferenceMapper;
@@ -26,6 +29,7 @@ import it.nexus.repository.TicketRepository;
 import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.web.errors.ConflictException;
+import it.nexus.web.errors.FieldValidationException;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -46,37 +50,110 @@ public class TutoringRules {
     private final ReferenceMapper referenceMapper;
 
     /**
-     * Tutoraggio nella scheda del beneficiario, come lo vede l'utente corrente; con {@code withHistory} anche i
-     * tutoraggi chiusi (US-1406), solo per chi vede la scheda.
+     * Tutoraggio nella scheda del beneficiario, come lo vede l'utente corrente; con {@code withHistory}, solo per chi
+     * vede la scheda, anche i tutoraggi chiusi (US-1406), le segnalazioni collegate e l'invio di una segnalazione dal
+     * tutoraggio aperto (US-1407).
      */
     public BeneficiaryTutoringDTO statusFor(Beneficiary beneficiary, boolean withHistory) {
         Viewer viewer = viewer();
-        TutoringNoticeDTO open = openTutoring(beneficiary)
-                .map(t -> notice(viewer, t.getProject(), t.getTutor(), t.getStartedAt(), diaryId(viewer, t)))
+        Optional<Tutoring> openTutoring = openTutoring(beneficiary);
+        Map<Long, List<TutoringTicketDTO>> tickets = withHistory ? linkedTickets(beneficiary, viewer) : Map.of();
+        TutoringNoticeDTO open = openTutoring
+                .map(t -> notice(viewer, t.getProject(), t.getTutor(), t.getStartedAt(), diaryId(viewer, t),
+                        withHistory ? tickets.getOrDefault(t.getId(), List.of()) : null))
                 .orElse(null);
         TutoringNoticeDTO openTicket = blockingTicket(beneficiary, viewer.me())
-                .map(t -> notice(viewer, t.getProject(), t.getTutor(), null, null))
+                .map(t -> notice(viewer, t.getProject(), t.getTutor(), null, null, null))
                 .orElse(null);
         List<Project> projects = startProjects(viewer.me());
         boolean startable = !projects.isEmpty() && open == null && openTicket == null
                 && beneficiary.getFiscalCode() != null && beneficiary.getAnonymizedAt() == null;
-        boolean closable = openTutoring(beneficiary).map(this::canClose).orElse(false);
-        List<TutoringHistoryDTO> history = withHistory ? history(beneficiary, viewer) : List.of();
+        boolean closable = openTutoring.map(this::canClose).orElse(false);
+        List<TutoringHistoryDTO> history = withHistory ? history(beneficiary, viewer, tickets) : List.of();
+        String ticketProjectId = openTutoring.filter(t -> withHistory && canSendTicket(t, viewer))
+                .map(t -> TsidMapper.toExternal(t.getProject().getId()))
+                .orElse(null);
         return new BeneficiaryTutoringDTO(open, openTicket, projects.stream().map(referenceMapper::toDto).toList(),
-                startable, closable, history);
+                startable, closable, history, ticketProjectId);
+    }
+
+    /**
+     * Segnalazioni collegate ai tutoraggi del beneficiario (US-1407), per tutoraggio e per numero: solo quelle che
+     * l'utente vede, come nel dettaglio della segnalazione (Call Center, ADMIN, il suo Tutor, i Tutor del progetto).
+     */
+    private Map<Long, List<TutoringTicketDTO>> linkedTickets(Beneficiary beneficiary, Viewer viewer) {
+        return ticketRepository.findByBeneficiaryIdAndTutoringIsNotNullOrderByNumberAsc(beneficiary.getId()).stream()
+                .filter(t -> viewer.shares(t.getProject()) || t.getTutor().getId().equals(viewer.me().getId()))
+                .collect(Collectors.groupingBy(t -> t.getTutoring().getId(), Collectors.mapping(
+                        t -> new TutoringTicketDTO(TsidMapper.toExternal(t.getId()), t.getNumber(), t.getStatus()),
+                        Collectors.toList())));
+    }
+
+    /**
+     * Dal tutoraggio aperto il suo Tutor invia una segnalazione nello stesso progetto (US-1407): progetto attivo, suo e
+     * con le segnalazioni accese; beneficiario non anonimizzato e senza un'altra segnalazione aperta.
+     */
+    private boolean canSendTicket(Tutoring tutoring, Viewer viewer) {
+        Project project = tutoring.getProject();
+        Beneficiary beneficiary = tutoring.getBeneficiary();
+        return viewer.me().hasRole(Role.TUTOR) && tutoring.getTutor().getId().equals(viewer.me().getId())
+                && project.isActive() && project.isReferralsEnabled() && viewer.projectIds().contains(project.getId())
+                && beneficiary.getAnonymizedAt() == null
+                && ticketRepository.findFirstByBeneficiaryIdAndStatusNot(beneficiary.getId(), TicketStatus.CLOSED)
+                        .isEmpty();
+    }
+
+    /**
+     * All'invio di una segnalazione (US-1407): il beneficiario in tutoraggio con un altro Tutor non si segnala (Q21),
+     * con l'avviso dell'avvio: il Tutor a chi è dello stesso progetto, agli altri il progetto.
+     */
+    public void requireNoOtherTutoring(Beneficiary beneficiary) {
+        Viewer viewer = viewer();
+        openTutoring(beneficiary).filter(t -> !t.getTutor().getId().equals(viewer.me().getId())).ifPresent(t -> {
+            throw new FieldValidationException("beneficiaryId", viewer.shares(t.getProject())
+                    ? "In tutoraggio con " + name(t.getTutor())
+                    : "In tutoraggio nel progetto " + t.getProject().getName());
+        });
+    }
+
+    /** Il Tutor segue il beneficiario nel tutoraggio aperto: gli invia le segnalazioni come ai suoi (Q14, US-1407). */
+    public boolean tutors(Beneficiary beneficiary, AppUser tutor) {
+        return openTutoring(beneficiary).filter(t -> t.getTutor().getId().equals(tutor.getId())).isPresent();
+    }
+
+    /** Il tutoraggio aperto del Tutor nel progetto della segnalazione: la segnalazione vi si collega (US-1407). */
+    public Optional<Tutoring> linkable(Beneficiary beneficiary, Project project, AppUser tutor) {
+        return openTutoring(beneficiary).filter(t -> t.getTutor().getId().equals(tutor.getId())
+                && t.getProject().getId().equals(project.getId()));
+    }
+
+    /**
+     * Per l'elenco dei beneficiari del Tutor (US-1407, Q21): i tutoraggi aperti di altri Tutor, che impedivano la
+     * segnalazione, con l'avviso dell'avvio; per beneficiario.
+     */
+    public Map<Long, TutoringNoticeDTO> blockingTutorings(Collection<Long> beneficiaryIds) {
+        if (beneficiaryIds.isEmpty()) {
+            return Map.of();
+        }
+        Viewer viewer = viewer();
+        return tutoringRepository.findByBeneficiaryIdInAndClosedAtIsNull(beneficiaryIds).stream()
+                .filter(t -> !t.getTutor().getId().equals(viewer.me().getId()))
+                .collect(Collectors.toMap(t -> t.getBeneficiary().getId(),
+                        t -> notice(viewer, t.getProject(), t.getTutor(), null, null, null)));
     }
 
     /**
      * Tutoraggi chiusi, dal più recente (US-1406): progetto, Tutor, date ed esito anche di altri progetti; il diario
      * (l'id) ai Tutor, non al Call Center né all'ADMIN.
      */
-    private List<TutoringHistoryDTO> history(Beneficiary beneficiary, Viewer viewer) {
+    private List<TutoringHistoryDTO> history(Beneficiary beneficiary, Viewer viewer,
+            Map<Long, List<TutoringTicketDTO>> tickets) {
         boolean tutor = viewer.me().hasRole(Role.TUTOR);
         return tutoringRepository.findByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDescIdDesc(beneficiary.getId())
                 .stream()
                 .map(t -> new TutoringHistoryDTO(tutor ? TsidMapper.toExternal(t.getId()) : null,
                         t.getProject().getName(), name(t.getTutor()), t.getStartedAt(), t.getClosedAt(),
-                        t.getOutcome()))
+                        t.getOutcome(), tickets.getOrDefault(t.getId(), List.of())))
                 .toList();
     }
 
@@ -139,11 +216,11 @@ public class TutoringRules {
     }
 
     private static TutoringNoticeDTO notice(Viewer viewer, Project project, AppUser tutor, LocalDate startedAt,
-            String id) {
+            String id, List<TutoringTicketDTO> tickets) {
         boolean mine = tutor.getId().equals(viewer.me().getId());
         boolean shared = mine || viewer.shares(project);
         return new TutoringNoticeDTO(project.getName(), shared ? name(tutor) : null, shared ? startedAt : null, mine,
-                id);
+                id, tickets);
     }
 
     /**

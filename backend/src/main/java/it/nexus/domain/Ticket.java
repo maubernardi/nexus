@@ -111,6 +111,15 @@ public class Ticket extends AbstractTsidEntity {
     @Column(name = "timer_deadline_at")
     private Instant timerDeadlineAt;
 
+    /**
+     * Tutoraggio a cui è collegata (US-1407): quello aperto da cui è stata inviata, o quello avviato dallo stesso Tutor
+     * con la segnalazione già aperta. Stesso beneficiario e stesso progetto ({@code fk_ticket_tutoring}); il
+     * collegamento resta dopo la chiusura del tutoraggio (Q16).
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tutoring_id")
+    private Tutoring tutoring;
+
     @Version
     @Column(name = "version", nullable = false)
     @Setter(AccessLevel.NONE)

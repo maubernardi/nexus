@@ -39,6 +39,7 @@ import it.nexus.domain.Ticket;
 import it.nexus.domain.RemovedCompanyExclusion;
 import it.nexus.domain.TicketCompanyBlacklist;
 import it.nexus.domain.TicketStatusHistory;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.AppointmentFailedDTO;
@@ -62,6 +63,7 @@ import it.nexus.domain.dto.InternshipToCloseDTO;
 import it.nexus.domain.dto.TicketCreateDTO;
 import it.nexus.domain.dto.TicketDTO;
 import it.nexus.domain.dto.TicketDetailDTO;
+import it.nexus.domain.dto.TicketTutoringDTO;
 import it.nexus.domain.dto.TicketRequestCorrectionDTO;
 import it.nexus.domain.dto.TicketEventDTO;
 import it.nexus.domain.dto.TicketListItemDTO;
@@ -112,6 +114,7 @@ import it.nexus.services.NotificationService;
 import it.nexus.services.TicketInternshipTypeService;
 import it.nexus.services.TicketService;
 import it.nexus.services.TicketStateMachine;
+import it.nexus.services.TutoringRules;
 import it.nexus.services.UserDisplayNameService;
 import it.nexus.services.WorkingDayService;
 import it.nexus.web.errors.BadRequestException;
@@ -169,6 +172,7 @@ public class TicketServiceImpl implements TicketService {
     private final InternshipRepository internshipRepository;
     private final InternshipEndReminderService internshipEndReminderService;
     private final EntityManager entityManager;
+    private final TutoringRules tutoringRules;
 
     @Override
     @Transactional(readOnly = true)
@@ -193,13 +197,15 @@ public class TicketServiceImpl implements TicketService {
     public TicketDTO submit(TicketCreateDTO dto) {
         AppUser me = currentAppUserService.getCurrentAppUser();
         requireInternshipsClosed(me);
-        Beneficiary beneficiary = ownBeneficiary(dto.beneficiaryId(), me);
+        Beneficiary beneficiary = reportableBeneficiary(dto.beneficiaryId(), me);
         ticketRepository.findFirstByBeneficiaryIdAndStatusNot(beneficiary.getId(), TicketStatus.CLOSED).ifPresent(open -> {
             throw new FieldValidationException("beneficiaryId",
                     "Il beneficiario ha già una segnalazione aperta (n. %d)".formatted(open.getNumber()));
         });
         Project project = referralProject(assignedProject(dto.projectId(), me));
         Ticket ticket = new Ticket(me, project, beneficiary, TicketType.NORMAL);
+        // dal tutoraggio aperto del Tutor nello stesso progetto nasce collegata (US-1407)
+        ticket.setTutoring(tutoringRules.linkable(beneficiary, project, me).orElse(null));
         ticket.setCompetenceSite(competenceSite(project, dto.competenceSiteId()));
         ticket.setInternshipType(internshipType(dto.internshipTypeId(), project, beneficiary));
         // esattamente una delle due è garantito da @JobChoice sul DTO
@@ -225,7 +231,7 @@ public class TicketServiceImpl implements TicketService {
         if (post.getStatus() == BoardPostStatus.ARCHIVED) {
             throw new ConflictException("L'annuncio #%d non è più in bacheca", post.getNumber());
         }
-        Beneficiary beneficiary = ownBeneficiary(dto.beneficiaryId(), me);
+        Beneficiary beneficiary = reportableBeneficiary(dto.beneficiaryId(), me);
         ticketRepository.findFirstByBeneficiaryIdAndStatusNot(beneficiary.getId(), TicketStatus.CLOSED).ifPresent(open -> {
             throw new FieldValidationException("beneficiaryId",
                     "Il beneficiario ha già una segnalazione aperta (n. %d)".formatted(open.getNumber()));
@@ -242,6 +248,7 @@ public class TicketServiceImpl implements TicketService {
         Project project = post.getProject() != null ? post.getProject()
                 : referralProject(assignedProject(dto.projectId(), me));
         Ticket ticket = new Ticket(me, project, beneficiary, TicketType.SPECIAL);
+        ticket.setTutoring(tutoringRules.linkable(beneficiary, project, me).orElse(null));
         ticket.setCompetenceSite(competenceSite(project, dto.competenceSiteId()));
         ticket.setInternshipType(internshipType(dto.internshipTypeId(), project, beneficiary));
         ticket.setFastTrack(true);
@@ -310,6 +317,10 @@ public class TicketServiceImpl implements TicketService {
                 ticket.setCompetenceSite(site);
                 ticket.setInternshipType(type);
                 changes.value("project", projectBefore.getName(), project.getName());
+                // il collegamento vale nello stesso progetto (fk_ticket_tutoring): si ricalcola (US-1407)
+                Tutoring tutoringBefore = ticket.getTutoring();
+                ticket.setTutoring(tutoringRules.linkable(ticket.getBeneficiary(), project, me).orElse(null));
+                changes.value("tutoringId", external(tutoringBefore), external(ticket.getTutoring()));
                 if (!Objects.equals(siteBefore, site)) {
                     changes.value("competenceSite", siteBefore == null ? null : siteBefore.getName(),
                             site == null ? null : site.getName());
@@ -1189,7 +1200,18 @@ public class TicketServiceImpl implements TicketService {
                 canCorrectRequest(t, me),
                 canCorrectRequest(t, me) && canCorrectProject(t),
                 t.getStatus() == TicketStatus.APPUNTAMENTO ? appointmentNote(t) : null,
-                t.getStatus() == TicketStatus.APPUNTAMENTO && t.getTutor().getId().equals(me.getId()));
+                t.getStatus() == TicketStatus.APPUNTAMENTO && t.getTutor().getId().equals(me.getId()),
+                tutoring(t.getTutoring()));
+    }
+
+    /** Il tutoraggio collegato (US-1407): Tutor e date; il diario resta nella scheda del beneficiario. */
+    private static TicketTutoringDTO tutoring(Tutoring tutoring) {
+        return tutoring == null ? null
+                : new TicketTutoringDTO(fullName(tutoring.getTutor()), tutoring.getStartedAt(), tutoring.getClosedAt());
+    }
+
+    private static String external(Tutoring tutoring) {
+        return tutoring == null ? null : TsidMapper.toExternal(tutoring.getId());
     }
 
     /** Stati prima della proposta all'azienda (US-309): progetto e mansione si correggono ancora. */
@@ -1231,15 +1253,20 @@ public class TicketServiceImpl implements TicketService {
         return id;
     }
 
-    // inesistente e altrui danno lo stesso errore: non si rivela l'esistenza dei beneficiari degli altri tutor
-    private Beneficiary ownBeneficiary(String beneficiaryId, AppUser me) {
+    /**
+     * Il beneficiario a cui il Tutor invia la segnalazione: suo, o di cui segue il tutoraggio aperto (Q14, US-1407); in
+     * tutoraggio con un altro Tutor non si segnala (Q21). Inesistente e altrui danno lo stesso errore: non si rivela
+     * l'esistenza dei beneficiari degli altri tutor.
+     */
+    private Beneficiary reportableBeneficiary(String beneficiaryId, AppUser me) {
         Beneficiary beneficiary = Optional.ofNullable(TsidMapper.toInternal(beneficiaryId))
                 .flatMap(beneficiaryRepository::findById)
-                .filter(c -> c.getOwnerTutor().getId().equals(me.getId()))
+                .filter(c -> c.getOwnerTutor().getId().equals(me.getId()) || tutoringRules.tutors(c, me))
                 .orElseThrow(() -> new FieldValidationException("beneficiaryId", "Beneficiario non valido"));
         if (beneficiary.getAnonymizedAt() != null) {
             throw new FieldValidationException("beneficiaryId", "Il beneficiario è anonimizzato: non si segnala più");
         }
+        tutoringRules.requireNoOtherTutoring(beneficiary);
         // nuova attività: non è più da anonimizzare (US-1303)
         beneficiary.clearAnonymizationDue();
         return beneficiary;

@@ -176,6 +176,15 @@ export type TicketDetail = {
   appointmentNote?: string;
   /** Il Tutor della segnalazione corregge la nota dell'appuntamento: solo in «Appuntamento». */
   canCorrectAppointmentNote: boolean;
+  /** Il tutoraggio a cui è collegata (US-1407); il diario resta nella scheda del beneficiario. */
+  tutoring?: TicketTutoring;
+};
+
+/** Tutoraggio collegato alla segnalazione (US-1407): Tutor, avvio e, se è chiuso, chiusura. */
+export type TicketTutoring = {
+  tutorName: string;
+  startedAt: string;
+  closedAt?: string;
 };
 
 /**

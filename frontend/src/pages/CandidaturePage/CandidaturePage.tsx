@@ -19,6 +19,7 @@ import {
 } from '@/config/hooks/useReferenceData';
 import { useInternshipsToClose, useSubmitSpecialTicket } from '@/config/hooks/useTickets';
 import { useErrorSummaryFocus } from '@/hooks/useErrorSummaryFocus';
+import { beneficiaryOption, isReportable, noneReportableNotice } from '@/lib/reportableBeneficiaries';
 import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorSummary';
 import { FormField } from '@/molecules/FormField/FormField';
 import { InternshipsToCloseNotice } from '@/molecules/InternshipsToCloseNotice/InternshipsToCloseNotice';
@@ -178,10 +179,12 @@ const CandidatureForm = ({
       </Notice>
     );
   }
-  if (beneficiaries.data.every((b) => b.openTicketNumber)) {
+  // tutti con la segnalazione aperta, oppure anche in tutoraggio con un altro Tutor (US-1407, Q21)
+  const noneReportable = noneReportableNotice(beneficiaries.data);
+  if (noneReportable) {
     return (
-      <Notice id="candidature-all-open" heading={t('ticket.empty.allOpenHeading')}>
-        <p>{t('ticket.empty.allOpenText')}</p>
+      <Notice id="candidature-all-open" heading={t(noneReportable.heading)}>
+        <p>{t(noneReportable.text)}</p>
         <Button asChild size="lg">
           <Link to="/beneficiari/nuovo">{t('ticket.empty.beneficiariesAction')}</Link>
         </Button>
@@ -226,7 +229,7 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
   const submit = useSubmitSpecialTicket();
   const [refused, setRefused] = useState<string | null>(null);
   const refusedRef = useRef<HTMLParagraphElement>(null);
-  const available = beneficiaries.filter((b) => !b.openTicketNumber);
+  const available = beneficiaries.filter(isReportable);
   const onlyOption = (items: { id: string }[]): string => (items.length === 1 ? items[0].id : '');
   const {
     register,
@@ -337,13 +340,8 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
               <NativeSelect {...f} {...register('beneficiaryId', { required })}>
                 <option value="">{t('form.select')}</option>
                 {beneficiaries.map((b) => (
-                  <option key={b.id} value={b.id} disabled={Boolean(b.openTicketNumber)}>
-                    {t(b.openTicketNumber ? 'ticket.beneficiaryOptionOpen' : 'ticket.beneficiaryOption', {
-                      lastName: b.lastName,
-                      firstName: b.firstName,
-                      birthYear: b.birthYear,
-                      number: b.openTicketNumber,
-                    })}
+                  <option key={b.id} value={b.id} disabled={!isReportable(b)}>
+                    {t(...beneficiaryOption(b))}
                   </option>
                 ))}
               </NativeSelect>

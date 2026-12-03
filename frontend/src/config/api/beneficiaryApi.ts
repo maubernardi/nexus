@@ -1,7 +1,14 @@
 import { axiosInstance } from '@/config/api/axiosInstance';
 import { ENDPOINTS } from '@/config/api/Endpoint';
 import type { ReferenceItem } from '@/config/api/referenceApi';
-import type { EducationLevel, Gender, LanguageLevel, LicenseType, TransportMode } from '@/lib/domainValues';
+import type {
+  EducationLevel,
+  Gender,
+  LanguageLevel,
+  LicenseType,
+  TicketStatus,
+  TransportMode,
+} from '@/lib/domainValues';
 
 export type BeneficiaryLanguage = { language: string; level: LanguageLevel };
 
@@ -84,6 +91,8 @@ export type BeneficiarySummary = {
   retention?: RetentionStatus;
   /** Senza codice fiscale: «da completare» (US-207). */
   fiscalCodeMissing?: boolean;
+  /** Solo nell'elenco del Tutor: in tutoraggio con un altro Tutor, non si segnala (US-1407, Q21). */
+  blockingTutoring?: TutoringNotice;
 };
 
 /**
@@ -97,6 +106,15 @@ export type TutoringNotice = {
   mine: boolean;
   /** Il tutoraggio aperto, solo a chi ne vede il diario degli incontri (US-1404). */
   id?: string;
+  /** Le segnalazioni collegate al tutoraggio aperto che l’utente vede, solo nella scheda (US-1407). */
+  tickets?: TutoringTicket[];
+};
+
+/** Segnalazione collegata a un tutoraggio (US-1407): dal numero si apre la segnalazione. */
+export type TutoringTicket = {
+  id: string;
+  number: number;
+  status: TicketStatus;
 };
 
 /**
@@ -113,6 +131,8 @@ export type BeneficiaryTutoring = {
   closable: boolean;
   /** Tutoraggi chiusi, dal più recente (US-1406); vuoto nella ricerca per codice fiscale. */
   history: TutoringHistoryItem[];
+  /** Progetto in cui il Tutor del tutoraggio aperto invia da lì una segnalazione collegata (US-1407), se ora può. */
+  ticketProjectId?: string;
 };
 
 /**
@@ -126,6 +146,8 @@ export type TutoringHistoryItem = {
   startedAt: string;
   closedAt: string;
   outcome: TutoringOutcome;
+  /** Segnalazioni collegate, che restano dopo la chiusura (US-1407, Q16). */
+  tickets?: TutoringTicket[];
 };
 
 /** Beneficiario trovato con il codice fiscale esatto (US-1403); «visible»: se ne apre già la scheda. */

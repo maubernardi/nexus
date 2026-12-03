@@ -17,7 +17,7 @@
 | US-1404 | Diario degli incontri | 5 | 🎉 Done | `add-meeting-diary` | [#257](https://github.com/maubernardi/nexus/pull/257) |
 | US-1405 | Chiusura del tutoraggio | 2 | 🎉 Done | `add-tutoring-close` | [#259](https://github.com/maubernardi/nexus/pull/259) |
 | US-1406 | Storico dei tutoraggi nella scheda del beneficiario | 3 | 🎉 Done | `add-tutoring-history` | [#261](https://github.com/maubernardi/nexus/pull/261) |
-| US-1407 | Segnalazione collegata al tutoraggio | 3 | 🔨 In corso | — | — |
+| US-1407 | Segnalazione collegata al tutoraggio | 3 | 🔨 In corso | `add-tutoring-ticket` | — |
 
 Le storie vengono dalla raccolta dello Sprint 20 (R5). Resta fuori US-1409 (spostamento del tutoraggio tra Tutor), da
 definire più avanti.
