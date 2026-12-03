@@ -18,6 +18,8 @@ type TutoringDiaryProps = {
   tutoringId: string;
   /** Livello del titolo: uno sotto quello della sezione «Tutoraggio». */
   headingLevel?: 3 | 4;
+  /** Nome della sezione quando nella pagina ci sono più diari (US-1406): dice di quale tutoraggio è. */
+  label?: string;
 };
 
 type Saved = 'added' | 'corrected';
@@ -26,7 +28,7 @@ type Saved = 'added' | 'corrected';
  * Diario degli incontri del tutoraggio (US-1404), dal più recente. Il Tutor del tutoraggio aperto registra e corregge
  * gli incontri; le note le vedono lui e il Coordinatore, gli altri Tutor del progetto date e tipologie (Q20).
  */
-export const TutoringDiary = ({ tutoringId, headingLevel = 3 }: TutoringDiaryProps) => {
+export const TutoringDiary = ({ tutoringId, headingLevel = 3, label }: TutoringDiaryProps) => {
   const { t } = useTranslation();
   const diary = useTutoringDiary(tutoringId);
   const headingId = useId();
@@ -42,7 +44,11 @@ export const TutoringDiary = ({ tutoringId, headingLevel = 3 }: TutoringDiaryPro
 
   const data = diary.data;
   return (
-    <section aria-labelledby={headingId} className="space-y-3 border-t border-border pt-3">
+    <section
+      aria-labelledby={label ? undefined : headingId}
+      aria-label={label}
+      className="space-y-3 border-t border-border pt-3"
+    >
       <Heading id={headingId} className="font-semibold">
         {t('tutoringDiary.heading')}
       </Heading>

@@ -111,6 +111,21 @@ export type BeneficiaryTutoring = {
   startable: boolean;
   /** Può chiudere il tutoraggio aperto: il suo Tutor o il Coordinatore del progetto (US-1405). */
   closable: boolean;
+  /** Tutoraggi chiusi, dal più recente (US-1406); vuoto nella ricerca per codice fiscale. */
+  history: TutoringHistoryItem[];
+};
+
+/**
+ * Un tutoraggio chiuso nello storico (US-1406), anche di altri progetti; «id» per il diario in sola lettura, solo ai
+ * Tutor che vedono la scheda.
+ */
+export type TutoringHistoryItem = {
+  id?: string;
+  projectName: string;
+  tutorName: string;
+  startedAt: string;
+  closedAt: string;
+  outcome: TutoringOutcome;
 };
 
 /** Beneficiario trovato con il codice fiscale esatto (US-1403); «visible»: se ne apre già la scheda. */

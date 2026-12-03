@@ -21,7 +21,12 @@ const found = (overrides: Partial<BeneficiaryLookup> = {}): BeneficiaryLookup =>
   lastName: 'Demo Dieci',
   birthYear: 1992,
   visible: false,
-  tutoring: { startProjects: [{ id: 'P1', code: 'GOL', name: 'GOL' }], startable: true, closable: false },
+  tutoring: {
+    startProjects: [{ id: 'P1', code: 'GOL', name: 'GOL' }],
+    startable: true,
+    closable: false,
+    history: [],
+  },
   ...overrides,
 });
 

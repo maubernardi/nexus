@@ -56,6 +56,7 @@ import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 import it.nexus.services.AuditService;
 import it.nexus.services.BeneficiaryService;
+import it.nexus.services.BeneficiaryVisibility;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.DownloadedFile;
 import it.nexus.services.TutoringRules;
@@ -92,6 +93,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     private final CareAgencyRepository careAgencyRepository;
     private final TutoringRepository tutoringRepository;
     private final TutoringRules tutoringRules;
+    private final BeneficiaryVisibility beneficiaryVisibility;
 
     @Override
     public BeneficiaryDTO register(BeneficiaryFormDTO dto) {
@@ -175,7 +177,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
                 .orElseThrow(() -> new NotFoundException("Nessun beneficiario ha questo codice fiscale"));
         return new BeneficiaryLookupDTO(TsidMapper.toExternal(beneficiary.getId()), beneficiary.getFirstName(),
                 beneficiary.getLastName(), beneficiary.getBirthYear(), canSee(beneficiary),
-                tutoringRules.statusFor(beneficiary));
+                tutoringRules.statusFor(beneficiary, false));
     }
 
     /** I beneficiari del Tutor più quelli di cui ha un tutoraggio aperto (Q14), per cognome e nome. */
@@ -298,7 +300,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     private BeneficiaryDTO toDto(Beneficiary beneficiary, boolean editable) {
         Optional<Internship> open = openInternship(beneficiary);
         return mapper.toDto(beneficiary, editable, open.isPresent(), open.map(BeneficiaryServiceImpl::isInclusion)
-                .orElse(false), beneficiary.getId() == null ? null : tutoringRules.statusFor(beneficiary));
+                .orElse(false), beneficiary.getId() == null ? null : tutoringRules.statusFor(beneficiary, true));
     }
 
     /** Tirocinio aperto: la scheda del tirocinio di una segnalazione non ancora chiusa (PO, 09/11). */
@@ -361,18 +363,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     }
 
     private boolean canSee(Beneficiary beneficiary) {
-        if (currentAppUserService.hasGlobalVisibility() || isOwner(beneficiary) || isTutoringTutor(beneficiary)) {
-            return true;
-        }
-        // Tutor dei progetti in cui il beneficiario ha segnalazioni o tutoraggi: dentro il progetto i dati sono
-        // condivisi (Q11, US-1403)
-        List<Long> myProjects = userProjectRepository.findByIdUserId(currentAppUserService.getCurrentAppUser().getId())
-                .stream()
-                .map(up -> up.getId().getProjectId())
-                .toList();
-        return !myProjects.isEmpty()
-                && (ticketRepository.existsByBeneficiaryIdAndProjectIdIn(beneficiary.getId(), myProjects)
-                        || tutoringRepository.existsByBeneficiaryIdAndProjectIdIn(beneficiary.getId(), myProjects));
+        return beneficiaryVisibility.canSee(beneficiary);
     }
 
     private boolean isOwner(Beneficiary beneficiary) {
