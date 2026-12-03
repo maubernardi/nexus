@@ -16,8 +16,8 @@
 | US-1408 | I miei tutoraggi | 3 | 🎉 Done | `add-my-tutorings` | [#255](https://github.com/maubernardi/nexus/pull/255) |
 | US-1404 | Diario degli incontri | 5 | 🎉 Done | `add-meeting-diary` | [#257](https://github.com/maubernardi/nexus/pull/257) |
 | US-1405 | Chiusura del tutoraggio | 2 | 🎉 Done | `add-tutoring-close` | [#259](https://github.com/maubernardi/nexus/pull/259) |
-| US-1406 | Storico dei tutoraggi nella scheda del beneficiario | 3 | 🔨 In corso | — | — |
-| US-1407 | Segnalazione collegata al tutoraggio | 3 | ✅ Ready | — | — |
+| US-1406 | Storico dei tutoraggi nella scheda del beneficiario | 3 | 🎉 Done | `add-tutoring-history` | [#261](https://github.com/maubernardi/nexus/pull/261) |
+| US-1407 | Segnalazione collegata al tutoraggio | 3 | 🔨 In corso | — | — |
 
 Le storie vengono dalla raccolta dello Sprint 20 (R5). Resta fuori US-1409 (spostamento del tutoraggio tra Tutor), da
 definire più avanti.
@@ -52,3 +52,4 @@ definire più avanti.
 | US-1408 Done: collaudo T-54.1 … T-54.6 sul PC (02/12), unita con la #255 (`a11d611`, nessuna migrazione); deploy quando lo chiedi | 13 |
 | US-1404 Done: collaudo T-55.1 … T-55.8 sul PC (02/12), unita con la #257 (`a5725e6`, V65); deploy quando lo chiedi | 8 |
 | US-1405 Done: collaudo T-56.1 … T-56.5 sul PC (03/12), unita con la #259 (`d549103`, V66); deploy quando lo chiedi | 6 |
+| US-1406 Done: collaudo T-57.1 … T-57.5 sul PC (03/12), unita con la #261 (`faee131`, nessuna migrazione); deploy quando lo chiedi | 3 |
