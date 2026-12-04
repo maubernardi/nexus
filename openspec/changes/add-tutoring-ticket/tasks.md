@@ -11,7 +11,7 @@
 
 ## 2. Frontend
 
-- [x] 2.1 «Invia una segnalazione» e «Segnalazione collegata» nella sezione «Tutoraggio» (verifica: test con axe)
+- [x] 2.1 «Inserisci una segnalazione» e «Segnalazione collegata» nella sezione «Tutoraggio» (verifica: test con axe)
 - [x] 2.2 Il parametro `progetto` della nuova segnalazione; i beneficiari in tutoraggio con un altro Tutor non si
       scelgono, anche nella candidatura (verifica: test)
 - [x] 2.3 «Tutoraggio collegato» nel dettaglio della segnalazione (verifica: test con axe)

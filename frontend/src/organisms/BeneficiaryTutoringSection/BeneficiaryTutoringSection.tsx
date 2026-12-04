@@ -61,10 +61,10 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
 
 /**
  * Tutoraggio del beneficiario (US-1403): quello in corso, con «Chiudi il tutoraggio» per il suo Tutor e il Coordinatore
- * (US-1405), le segnalazioni collegate e, per il suo Tutor, «Invia una segnalazione» (US-1407), oppure per il Tutor il
- * pulsante «Avvia il tutoraggio» o il
- * motivo per cui non si avvia (un tutoraggio aperto o la segnalazione aperta di un altro Tutor, Q15; il codice fiscale
- * mancante, US-207). Non compare a chi non ha progetti con il tutoraggio, se il beneficiario non è in tutoraggio.
+ * (US-1405), le segnalazioni collegate e, per il suo Tutor, «Inserisci una segnalazione» (US-1407), oppure per il Tutor
+ * il pulsante «Avvia il tutoraggio» o il motivo per cui non si avvia (un tutoraggio aperto o la segnalazione aperta di
+ * un altro Tutor, Q15; il codice fiscale mancante, US-207). Non compare a chi non ha progetti con il tutoraggio, se il
+ * beneficiario non è in tutoraggio.
  */
 export const BeneficiaryTutoringSection = ({
   beneficiaryId,

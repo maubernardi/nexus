@@ -76,13 +76,13 @@ describe('<TicketForm>', () => {
     expect(screen.queryByLabelText(/^Mansione richiesta/)).not.toBeInTheDocument();
     await expectNoAxeViolations();
 
-    await user.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
     expect(
       await screen.findByRole('link', { name: 'Nuova tipologia di mansione: Campo obbligatorio' }),
     ).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/^Nuova tipologia di mansione/), ' Tecnico del suono ');
-    await user.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
     await waitFor(() =>
       expect(vi.mocked(submitTicket).mock.calls[0][0]).toEqual({
         beneficiaryId: 'C1',
@@ -99,7 +99,7 @@ describe('<TicketForm>', () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.click(await screen.findByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(await screen.findByRole('button', { name: 'Inserisci segnalazione' }));
 
     const summary = await screen.findByRole('alert');
     await waitFor(() => expect(summary).toHaveFocus());
@@ -126,12 +126,12 @@ describe('<TicketForm>', () => {
     expect(screen.getByLabelText(/^Progetto/)).toHaveValue('P1');
     await user.selectOptions(screen.getByLabelText(/^Mansione richiesta/), 'J1');
     // GOL ha due sedi di competenza (US-308): la sede è obbligatoria
-    await user.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
     expect(
       await screen.findByRole('link', { name: 'Sede di competenza: Campo obbligatorio' }),
     ).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/^Sede di competenza/), 'S2');
-    await user.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(ticket));
     expect(vi.mocked(submitTicket).mock.calls[0][0]).toEqual({
@@ -167,7 +167,7 @@ describe('<TicketForm>', () => {
     renderForm({ initialBeneficiaryId: 'C2' });
     await user.selectOptions(await screen.findByLabelText(/^Progetto/), 'P2');
     await user.selectOptions(screen.getByLabelText(/^Mansione richiesta/), 'J1');
-    await user.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
 
     expect(
       await screen.findByRole('link', { name: 'Progetto: Progetto non valido o non assegnato' }),
@@ -188,7 +188,7 @@ describe('<TicketForm>', () => {
       'href',
       '/beneficiari/nuovo',
     );
-    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });
 
@@ -219,7 +219,7 @@ describe('<TicketForm>', () => {
       'href',
       '/beneficiari/nuovo',
     );
-    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
   });
 
   it('in tutoraggio con un altro Tutor: visibile ma non selezionabile (US-1407, Q21)', async () => {
@@ -251,7 +251,7 @@ describe('<TicketForm>', () => {
     expect(
       await screen.findByRole('heading', { name: 'Nessuno dei tuoi beneficiari si può segnalare ora' }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
   });
 
   it('dal tutoraggio aperto: beneficiario e progetto già scelti (US-1407)', async () => {
@@ -270,7 +270,7 @@ describe('<TicketForm>', () => {
     renderForm();
 
     expect(await screen.findByRole('heading', { name: 'Nessun progetto assegnato' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
   });
 
   it('solo i progetti con le segnalazioni accese (US-1401)', async () => {
@@ -291,7 +291,7 @@ describe('<TicketForm>', () => {
       await screen.findByRole('heading', { name: 'Nessun progetto con le segnalazioni' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/chiedi all’amministratore di attivarle/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });
 
@@ -317,7 +317,7 @@ describe('<TicketForm>', () => {
       'Extracurriculare',
       'Di inclusione',
     ]);
-    await user.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
     expect(
       await screen.findByRole('link', { name: 'Tipo di tirocinio: Campo obbligatorio' }),
     ).toBeInTheDocument();

@@ -370,7 +370,7 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
     });
   });
 
-  it('dal tutoraggio aperto «Invia una segnalazione» nel suo progetto, con il beneficiario', async () => {
+  it('dal tutoraggio aperto «Inserisci una segnalazione» nel suo progetto, con il beneficiario', async () => {
     render(
       {
         open: {
@@ -390,7 +390,7 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
       { fiscalCode: CODE, beneficiaryId: 'B1' },
     );
 
-    expect(screen.getByRole('link', { name: 'Invia una segnalazione per Mario Rossi' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Inserisci una segnalazione per Mario Rossi' })).toHaveAttribute(
       'href',
       '/segnalazioni/nuova?beneficiario=B1&progetto=P1',
     );
@@ -442,7 +442,7 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
       '/segnalazioni/T9',
     );
     // non è il Tutor del tutoraggio: niente invio
-    expect(screen.queryByRole('link', { name: /Invia una segnalazione/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Inserisci una segnalazione/ })).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });
 

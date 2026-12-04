@@ -64,7 +64,7 @@ describe('<TicketNewPage>', () => {
 
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('C1');
     await user.selectOptions(screen.getByLabelText(/^Mansione richiesta/), 'J1');
-    await user.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
 
     const heading = await screen.findByRole('heading', { name: 'Segnalazione n. 42 inviata' });
     await waitFor(() => expect(heading).toHaveFocus());
@@ -72,7 +72,7 @@ describe('<TicketNewPage>', () => {
     await expectNoAxeViolations();
 
     // una nuova segnalazione riparte da zero, senza riprendere il beneficiario dall'indirizzo
-    await user.click(screen.getByRole('button', { name: 'Invia un’altra segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci un’altra segnalazione' }));
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('');
   });
 
@@ -125,7 +125,7 @@ describe('<TicketNewPage>', () => {
     expect(
       screen.getByRole('link', { name: 'Segnalazione n. 15, fine prevista il 21/11/2026' }),
     ).toHaveAttribute('href', '/segnalazioni/T15');
-    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });
 });

@@ -3,11 +3,11 @@
 ### Requirement: Segnalazione collegata al tutoraggio
 Tutoraggio e segnalazioni SHALL restare due circuiti distinti, collegabili quando il progetto ha entrambe le
 funzionalità. La segnalazione inviata dal Tutor del tutoraggio aperto nello stesso progetto SHALL nascere collegata al
-tutoraggio; dalla sezione «Tutoraggio» della scheda il suo Tutor SHALL poterla inviare con «Invia una segnalazione»,
-con il beneficiario e il progetto già scelti, finché il progetto è attivo, suo e con le segnalazioni accese e il
-beneficiario non ha un'altra segnalazione aperta. Se il Tutor avvia il tutoraggio con una sua segnalazione aperta nello
-stesso progetto, la segnalazione SHALL collegarsi da sola; quella di un altro progetto MUST NOT collegarsi. Il
-collegamento MUST valere solo per lo stesso beneficiario e lo stesso progetto: se il Tutor corregge il progetto della
+tutoraggio; dalla sezione «Tutoraggio» della scheda il suo Tutor SHALL poterla inserire con «Inserisci una
+segnalazione», con il beneficiario e il progetto già scelti, finché il progetto è attivo, suo e con le segnalazioni
+accese e il beneficiario non ha un'altra segnalazione aperta. Se il Tutor avvia il tutoraggio con una sua segnalazione
+aperta nello stesso progetto, la segnalazione SHALL collegarsi da sola; quella di un altro progetto MUST NOT collegarsi.
+Il collegamento MUST valere solo per lo stesso beneficiario e lo stesso progetto: se il Tutor corregge il progetto della
 segnalazione, il collegamento SHALL seguire il progetto.
 
 Il collegamento SHALL vedersi dai due lati: nella scheda le segnalazioni collegate del tutoraggio aperto e di quelli
@@ -17,10 +17,10 @@ diario degli incontri. Il tutoraggio SHALL chiudersi anche con la segnalazione c
 collegata (Q16). L'invio e l'avvio SHALL registrare il collegamento nell'audit.
 
 #### Scenario: Invio dal tutoraggio
-- **WHEN** Mario Rossi, Tutor del tutoraggio aperto in GOL di un beneficiario registrato da un collega, preme «Invia
+- **WHEN** Mario Rossi, Tutor del tutoraggio aperto in GOL di un beneficiario registrato da un collega, preme «Inserisci
   una segnalazione» e la invia
 - **THEN** la segnalazione è di Mario Rossi in GOL, collegata al tutoraggio, e nella scheda compare con il suo numero;
-  «Invia una segnalazione» non compare più finché resta aperta
+  «Inserisci una segnalazione» non compare più finché resta aperta
 
 #### Scenario: Segnalazione aperta all'avvio
 - **WHEN** il Tutor avvia il tutoraggio in GOL con una sua segnalazione aperta in GOL

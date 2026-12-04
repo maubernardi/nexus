@@ -83,7 +83,7 @@ export const TicketNewPage = () => {
           <p className="text-muted-foreground">{t('pages.ticketNew.intro')}</p>
           <TicketForm
             key={formKey}
-            // dopo "Invia un'altra segnalazione" il beneficiario non va ripreso dall'indirizzo
+            // dopo "Inserisci un'altra segnalazione" il beneficiario non va ripreso dall'indirizzo
             initialBeneficiaryId={formKey === 0 ? searchParams.get(BENEFICIARY_PARAM) : null}
             initialProjectId={formKey === 0 ? searchParams.get(PROJECT_PARAM) : null}
             onSuccess={setCreated}

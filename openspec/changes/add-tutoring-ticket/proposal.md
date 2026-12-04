@@ -40,6 +40,6 @@ posto: la segnalazione nasce dal tutoraggio aperto e resta collegata.
 - **Backend**: collegamento all'invio, all'avvio e alla correzione del progetto; `tickets` e `ticketProjectId` nel
   tutoraggio della scheda; `tutoring` nel dettaglio della segnalazione; `blockingTutoring` nell'elenco dei beneficiari
   del Tutor; audit dell'invio e dell'avvio con il collegamento.
-- **Frontend**: «Invia una segnalazione» e le segnalazioni collegate nella sezione «Tutoraggio»; il parametro
+- **Frontend**: «Inserisci una segnalazione» e le segnalazioni collegate nella sezione «Tutoraggio»; il parametro
   `progetto` della nuova segnalazione; «Tutoraggio collegato» nel dettaglio.
 - **Collaudo**: prove T-59 sul PC del PO prima del merge (EN-11).

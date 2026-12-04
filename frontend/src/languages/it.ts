@@ -230,8 +230,8 @@ export const it = {
     beneficiaryOptionTutoring: '{{lastName}} {{firstName}} ({{birthYear}}) – in tutoraggio con {{name}}',
     beneficiaryOptionTutoringElsewhere:
       '{{lastName}} {{firstName}} ({{birthYear}}) – in tutoraggio nel progetto {{project}}',
-    submit: 'Invia segnalazione',
-    submitting: 'Invio in corso…',
+    submit: 'Inserisci segnalazione',
+    submitting: 'Inserimento in corso…',
     loading: 'Caricamento dei dati del modulo…',
     loadError: 'Impossibile caricare i dati del modulo. Controlla la connessione e riprova.',
     retry: 'Riprova',
@@ -257,7 +257,7 @@ export const it = {
       text: 'La segnalazione per {{name}} è in stato «{{status}}» ed è entrata nella coda del Call Center.',
       textAwaiting:
         'La segnalazione per {{name}} è in stato «{{status}}»: entrerà nella coda quando il Call Center avrà deciso sulla nuova tipologia.',
-      another: 'Invia un’altra segnalazione',
+      another: 'Inserisci un’altra segnalazione',
       home: 'Torna alla Home',
     },
   },
@@ -2096,8 +2096,8 @@ export const it = {
     linkedTickets_other: 'Segnalazioni collegate',
     ticketLink: 'Segnalazione n. {{number}}',
     ticketStatus: '({{status}})',
-    sendTicket: 'Invia una segnalazione',
-    sendTicketFor: 'Invia una segnalazione per {{name}}',
+    sendTicket: 'Inserisci una segnalazione',
+    sendTicketFor: 'Inserisci una segnalazione per {{name}}',
   },
   /** Ricerca per codice fiscale esatto in «I miei beneficiari» (US-1403). */
   /** «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor e, per il Coordinatore, dei suoi progetti. */

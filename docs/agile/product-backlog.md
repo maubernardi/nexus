@@ -2358,7 +2358,7 @@ Criteri di accettazione:
 - Se il Tutor avvia il tutoraggio con una sua segnalazione già aperta nello stesso progetto, la segnalazione si collega
   da sola al tutoraggio (PO, 02/12).
 - Fatto il 03/12:
-  - nella sezione «Tutoraggio» il Tutor del tutoraggio aperto preme «Invia una segnalazione»: il modulo arriva con
+  - nella sezione «Tutoraggio» il Tutor del tutoraggio aperto preme «Inserisci una segnalazione»: il modulo arriva con
     beneficiario e progetto già scelti, anche per un beneficiario registrato da un collega (Q14); la segnalazione del
     Tutor del tutoraggio nello stesso progetto nasce collegata;
   - senza tutoraggio aperto la segnalazione si invia come prima: si collega se poi lo stesso Tutor avvia il tutoraggio

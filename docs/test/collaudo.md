@@ -109,7 +109,7 @@ Il documento si aggiorna a ogni storia consegnata: le prove nuove sono segnate c
 
 - [ ] **T-3.1 Nuova segnalazione**
   1. Come `tutor1`: Home → **Nuova segnalazione** (pulsante in cima all'elenco).
-  2. Scegli il beneficiario di T-2.3, il progetto GOL, la mansione **Magazziniere** → **Invia segnalazione**.
+  2. Scegli il beneficiario di T-2.3, il progetto GOL, la mansione **Magazziniere** → **Inserisci segnalazione**.
   3. **Atteso:** "Segnalazione n. … inviata", stato «Nuova». Annota il numero: è **la tua segnalazione**.
 
 - [ ] **T-3.2 Una sola segnalazione aperta per beneficiario**
@@ -118,7 +118,8 @@ Il documento si aggiorna a ogni storia consegnata: le prove nuove sono segnate c
 
 - [ ] **T-3.3 Nuova tipologia di mansione**
   1. Registra un secondo beneficiario (come in T-2.3) e da **Inserisci segnalazione** apri il modulo.
-  2. Spunta **"La mansione non è nell'elenco: la descrivo io"** e scrivi "Fonico per eventi" → **Invia segnalazione**.
+  2. Spunta **"La mansione non è nell'elenco: la descrivo io"** e scrivi "Fonico per eventi" →
+     **Inserisci segnalazione**.
   3. **Atteso:** l'esito dice «In attesa di approvazione» e che entrerà in coda dopo la decisione del Call Center.
      Annota il numero (**segnalazione con tipologia nuova**).
 
@@ -2605,14 +2606,14 @@ segnalazione «Nuova» in GOL, Demo Nove (di `tutor1`) e Demo Undici (di `tutor2
   1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» accendi «Tutoraggio con diario»
      per GOL.
   2. Entra come `tutor1`, apri «I miei beneficiari» e la scheda di «Demo Nove Beneficiaria»; premi «Avvia il
-     tutoraggio» e poi «Avvia il tutoraggio» nella finestra. **Atteso:** nella sezione «Tutoraggio» il pulsante «Invia
-     una segnalazione».
-  3. Premi «Invia una segnalazione». **Atteso:** «Nuova segnalazione» con Beneficiario «Demo Nove Beneficiaria (1980)»
-     e Progetto «GOL - Garanzia Occupabilità dei Lavoratori» già scelti.
+     tutoraggio» e poi «Avvia il tutoraggio» nella finestra. **Atteso:** nella sezione «Tutoraggio» il pulsante
+     «Inserisci una segnalazione».
+  3. Premi «Inserisci una segnalazione». **Atteso:** «Nuova segnalazione» con Beneficiario «Demo Nove Beneficiaria
+     (1980)» e Progetto «GOL - Garanzia Occupabilità dei Lavoratori» già scelti.
   4. Scegli la Sede di competenza «Firenze», il Tipo di tirocinio «Extracurriculare» e la Mansione richiesta
-     «Magazziniere»; premi «Invia segnalazione». **Atteso:** «Segnalazione n. … inviata».
+     «Magazziniere»; premi «Inserisci segnalazione». **Atteso:** «Segnalazione n. … inviata».
   5. Torna alla scheda di Demo Nove. **Atteso:** sotto «Lo segui tu, nel progetto GOL …» la scritta «Segnalazione
-     collegata» con «Segnalazione n. … (Nuova)»; «Invia una segnalazione» non c'è più.
+     collegata» con «Segnalazione n. … (Nuova)»; «Inserisci una segnalazione» non c'è più.
 
 - [ ] **T-59.2 Dalla segnalazione al tutoraggio, e il Call Center (US-1407)**
   1. Nella scheda di Demo Nove premi «Segnalazione n. …». **Atteso:** nel dettaglio, in «Dati della segnalazione»,
@@ -2624,7 +2625,7 @@ segnalazione «Nuova» in GOL, Demo Nove (di `tutor1`) e Demo Undici (di `tutor2
 - [ ] **T-59.3 La segnalazione aperta si collega all'avvio (US-1407)**
   1. Entra come `tutor1` e apri la scheda di «Demo Uno Beneficiario»; premi «Avvia il tutoraggio» e poi «Avvia il
      tutoraggio» nella finestra. **Atteso:** «Segnalazione collegata» con la sua segnalazione «(Nuova)», e nessun
-     «Invia una segnalazione».
+     «Inserisci una segnalazione».
 
 - [ ] **T-59.4 In tutoraggio con un altro Tutor (Q21)**
   1. Come `tutor1`, in «I miei beneficiari», in «Trova con il codice fiscale», scrivi `DMNDBF95E52D612M` (Demo Undici),
