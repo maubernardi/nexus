@@ -40,6 +40,7 @@ import {
   type AppointmentFailureCause,
   type TicketStatus,
 } from '@/lib/domainValues';
+import { formatIsoDateLong } from '@/lib/isoDate';
 import { authorWithRoles, worksQueue } from '@/lib/roles';
 import { FormField } from '@/molecules/FormField/FormField';
 import { AppointmentNoteCorrection } from '@/organisms/AppointmentNoteCorrection/AppointmentNoteCorrection';
@@ -1177,6 +1178,14 @@ const TicketData = ({ ticket: d, manage }: { ticket: TicketDetail; manage: boole
     firstName: d.beneficiary.firstName,
     birthYear: d.beneficiary.birthYear,
   });
+  // il tutoraggio collegato (US-1407)
+  const tutoringLine = d.tutoring
+    ? t(d.tutoring.closedAt ? 'work.tutoringClosed' : 'work.tutoringOpen', {
+        name: d.tutoring.tutorName,
+        from: formatIsoDateLong(d.tutoring.startedAt),
+        to: d.tutoring.closedAt ? formatIsoDateLong(d.tutoring.closedAt) : '',
+      })
+    : '';
   return (
     <section aria-labelledby="work-data" className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h2 id="work-data" className="text-lg font-semibold text-primary">
@@ -1236,6 +1245,22 @@ const TicketData = ({ ticket: d, manage }: { ticket: TicketDetail; manage: boole
               ) : (
                 t('work.boardPostTutor', { number: d.boardPostNumber })
               )}
+            </dd>
+          </>
+        )}
+        {d.tutoring && (
+          <>
+            <dt className="font-medium">{t('work.fields.tutoring')}</dt>
+            <dd>
+              {/* il tutoraggio è nella scheda del beneficiario; il diario lo vedono solo i Tutor (US-1407) */}
+              <Link
+                to={`/beneficiari/${d.beneficiary.id}`}
+                state={{ fromTicket: { id: d.id, number: d.number } } satisfies BeneficiaryLinkState}
+                aria-label={t('work.openTutoring', { line: tutoringLine })}
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                {tutoringLine}
+              </Link>
             </dd>
           </>
         )}

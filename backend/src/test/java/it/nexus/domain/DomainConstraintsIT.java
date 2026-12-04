@@ -2154,4 +2154,51 @@ class DomainConstraintsIT {
                     () -> insert(915606978083600206L, TUTORING, PRIOR, "x".repeat(4001)));
         }
     }
+
+    /** Segnalazione collegata al tutoraggio (US-1407): solo dello stesso beneficiario e dello stesso progetto. */
+    @Nested
+    class SegnalazioneCollegata {
+
+        private static final long TUTORING = 915606978083600301L;
+
+        private void tutoring(Beneficiary beneficiary, Project project, AppUser tutor) {
+            jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, created_at, "
+                    + "created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, current_date, now(), 'test', now(), "
+                    + "'test')", TUTORING, beneficiary.getId(), project.getId(), tutor.getId());
+        }
+
+        private int link(Ticket ticket, long tutoring) {
+            return jdbc.update("UPDATE ticket SET tutoring_id = ? WHERE id = ?", tutoring, ticket.getId());
+        }
+
+        @Test
+        void collegataAlTutoraggioDelBeneficiario() {
+            Graph g = fixtures.graph();
+            Ticket ticket = fixtures.ticket(g);
+            tutoring(ticket.getBeneficiary(), g.project(), g.tutor());
+            assertThat(link(ticket, TUTORING)).isEqualTo(1);
+        }
+
+        @Test
+        void tutoraggioEsistente() {
+            Ticket ticket = fixtures.ticket(fixtures.graph());
+            assertViolates("fk_ticket_tutoring", () -> link(ticket, -1L));
+        }
+
+        @Test
+        void tutoraggioDiUnAltroBeneficiario() {
+            Graph g = fixtures.graph();
+            Ticket ticket = fixtures.ticket(g);
+            tutoring(g.beneficiary(), g.project(), g.tutor());
+            assertViolates("fk_ticket_tutoring", () -> link(ticket, TUTORING));
+        }
+
+        @Test
+        void tutoraggioDiUnAltroProgetto() {
+            Graph g = fixtures.graph();
+            Ticket ticket = fixtures.ticket(g);
+            tutoring(ticket.getBeneficiary(), fixtures.graph().project(), g.tutor());
+            assertViolates("fk_ticket_tutoring", () -> link(ticket, TUTORING));
+        }
+    }
 }

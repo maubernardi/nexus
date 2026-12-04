@@ -141,6 +141,23 @@ describe('<CandidaturePage>', () => {
     );
   });
 
+  it('in tutoraggio con un altro Tutor: visibile ma non scelto (US-1407, Q21)', async () => {
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      {
+        ...beneficiary('B1', 'Rossi'),
+        blockingTutoring: { projectName: 'GOL', tutorName: 'Lucia Bianchi', mine: false },
+      },
+      beneficiary('B2', 'Verdi'),
+    ]);
+    vi.mocked(fetchTutorBoardPost).mockResolvedValue(post({ project: GOL }));
+    renderPage();
+
+    expect(
+      await screen.findByRole('option', { name: /Rossi Mario \(1998\) – in tutoraggio con Lucia Bianchi/ }),
+    ).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: /Beneficiario/ })).toHaveValue('B2');
+  });
+
   it('annuncio aperto a tutti: il progetto si sceglie ed è obbligatorio', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchTutorBoardPost).mockResolvedValue(post());

@@ -64,7 +64,7 @@ describe('<TicketNewPage>', () => {
 
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('C1');
     await user.selectOptions(screen.getByLabelText(/^Mansione richiesta/), 'J1');
-    await user.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
 
     const heading = await screen.findByRole('heading', { name: 'Segnalazione n. 42 inviata' });
     await waitFor(() => expect(heading).toHaveFocus());
@@ -72,8 +72,31 @@ describe('<TicketNewPage>', () => {
     await expectNoAxeViolations();
 
     // una nuova segnalazione riparte da zero, senza riprendere il beneficiario dall'indirizzo
-    await user.click(screen.getByRole('button', { name: 'Invia un’altra segnalazione' }));
+    await user.click(screen.getByRole('button', { name: 'Inserisci un’altra segnalazione' }));
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('');
+  });
+
+  it('dal tutoraggio aperto: beneficiario e progetto dall’indirizzo (US-1407)', async () => {
+    vi.mocked(fetchMyProjects).mockResolvedValue([
+      { id: 'P1', code: 'GOL', name: 'GOL', referrals: true, tutoring: true },
+      { id: 'P2', code: 'POLIS', name: 'POLIS', referrals: true, tutoring: false },
+    ]);
+    renderRoutes({
+      routes: [
+        {
+          path: '/segnalazioni/nuova',
+          element: (
+            <main>
+              <TicketNewPage />
+            </main>
+          ),
+        },
+      ],
+      initialPath: '/segnalazioni/nuova?beneficiario=C2&progetto=P1',
+    });
+
+    expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('C2');
+    expect(screen.getByLabelText(/^Progetto/)).toHaveValue('P1');
   });
 
   it('con tirocini finiti da chiudere non mostra il modulo ma l’elenco, con i collegamenti', async () => {
@@ -102,7 +125,7 @@ describe('<TicketNewPage>', () => {
     expect(
       screen.getByRole('link', { name: 'Segnalazione n. 15, fine prevista il 21/11/2026' }),
     ).toHaveAttribute('href', '/segnalazioni/T15');
-    expect(screen.queryByRole('button', { name: 'Invia segnalazione' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });
 });

@@ -114,6 +114,7 @@ export const BeneficiaryPage = () => {
       )}
 
       <BeneficiaryTutoringSection
+        beneficiaryId={b.id}
         name={`${b.firstName} ${b.lastName}`}
         fiscalCode={b.fiscalCode}
         editable={b.editable}

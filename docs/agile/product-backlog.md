@@ -2357,6 +2357,18 @@ Criteri di accettazione:
   bloccato con lo stesso avviso dell'avvio (Q21, PO 01/12).
 - Se il Tutor avvia il tutoraggio con una sua segnalazione già aperta nello stesso progetto, la segnalazione si collega
   da sola al tutoraggio (PO, 02/12).
+- Fatto il 03/12:
+  - nella sezione «Tutoraggio» il Tutor del tutoraggio aperto preme «Inserisci una segnalazione»: il modulo arriva con
+    beneficiario e progetto già scelti, anche per un beneficiario registrato da un collega (Q14); la segnalazione del
+    Tutor del tutoraggio nello stesso progetto nasce collegata;
+  - senza tutoraggio aperto la segnalazione si invia come prima: si collega se poi lo stesso Tutor avvia il tutoraggio
+    nello stesso progetto; quella di un altro progetto resta separata;
+  - nella scheda «Segnalazione collegata» con numero e stato, anche nei tutoraggi precedenti; nel dettaglio della
+    segnalazione «Tutoraggio collegato» con Tutor e date, che apre la scheda; il Call Center li vede, il diario no;
+  - nel modulo, e nella candidatura dalla bacheca, il beneficiario in tutoraggio con un altro Tutor resta nell'elenco
+    con il motivo, senza potersi scegliere;
+  - correggendo il progetto della segnalazione il collegamento segue il progetto;
+  - migrazione V68 (`ticket.tutoring_id`, stesso beneficiario e stesso progetto anche nel database).
 
 Dipendenze: US-1401, US-1403
 

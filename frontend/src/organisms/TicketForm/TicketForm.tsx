@@ -20,6 +20,7 @@ import {
 } from '@/config/hooks/useReferenceData';
 import { useSubmitTicket } from '@/config/hooks/useTickets';
 import { useErrorSummaryFocus } from '@/hooks/useErrorSummaryFocus';
+import { beneficiaryOption, isReportable, noneReportableNotice } from '@/lib/reportableBeneficiaries';
 import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorSummary';
 import { FormField } from '@/molecules/FormField/FormField';
 
@@ -51,6 +52,8 @@ type TicketFormProps = {
   onSuccess: (ticket: Ticket) => void;
   /** Beneficiario da preselezionare (es. appena registrato); ignorato se non è tra quelli del Tutor. */
   initialBeneficiaryId?: string | null;
+  /** Progetto da preselezionare (dal tutoraggio aperto, US-1407); ignorato se non è tra quelli con le segnalazioni. */
+  initialProjectId?: string | null;
 };
 
 /** Riquadro informativo al posto del modulo quando mancano i presupposti per compilarlo. */
@@ -64,7 +67,11 @@ const Notice = ({ id, heading, children }: { id: string; heading: string; childr
 );
 
 /** Segnalazione normale di un beneficiario del Tutor (US-301). Carica i dati di scelta prima di mostrare il modulo. */
-export const TicketForm = ({ onSuccess, initialBeneficiaryId = null }: TicketFormProps) => {
+export const TicketForm = ({
+  onSuccess,
+  initialBeneficiaryId = null,
+  initialProjectId = null,
+}: TicketFormProps) => {
   const { t } = useTranslation();
   const beneficiaries = useReportableBeneficiaries();
   const projects = useMyProjects();
@@ -100,10 +107,12 @@ export const TicketForm = ({ onSuccess, initialBeneficiaryId = null }: TicketFor
       </Notice>
     );
   }
-  if (beneficiaries.data.every((b) => b.openTicketNumber)) {
+  // tutti con la segnalazione aperta, oppure anche in tutoraggio con un altro Tutor (Q21)
+  const noneReportable = noneReportableNotice(beneficiaries.data);
+  if (noneReportable) {
     return (
-      <Notice id="ticket-all-open" heading={t('ticket.empty.allOpenHeading')}>
-        <p>{t('ticket.empty.allOpenText')}</p>
+      <Notice id="ticket-all-open" heading={t(noneReportable.heading)}>
+        <p>{t(noneReportable.text)}</p>
         <Button asChild size="lg">
           <Link to="/beneficiari/nuovo">{t('ticket.empty.beneficiariesAction')}</Link>
         </Button>
@@ -133,6 +142,7 @@ export const TicketForm = ({ onSuccess, initialBeneficiaryId = null }: TicketFor
       projects={referralProjects}
       categories={categories.data}
       initialBeneficiaryId={initialBeneficiaryId}
+      initialProjectId={initialProjectId}
       onSuccess={onSuccess}
     />
   );
@@ -143,6 +153,7 @@ type TicketFormFieldsProps = {
   projects: ReferenceItem[];
   categories: ReferenceItem[];
   initialBeneficiaryId: string | null;
+  initialProjectId: string | null;
   onSuccess: (ticket: Ticket) => void;
 };
 
@@ -151,14 +162,14 @@ const TicketFormFields = ({
   projects,
   categories,
   initialBeneficiaryId,
+  initialProjectId,
   onSuccess,
 }: TicketFormFieldsProps) => {
   const { t } = useTranslation();
   const submitTicket = useSubmitTicket();
   const [genericError, setGenericError] = useState(false);
 
-  // chi ha già una segnalazione aperta resta nell'elenco (si capisce perché manca) ma non è selezionabile
-  const available = beneficiaries.filter((b) => !b.openTicketNumber);
+  const available = beneficiaries.filter(isReportable);
   // scelta obbligata già fatta: un solo progetto, oppure il beneficiario appena registrato
   const onlyOption = (items: { id: string }[]): string => (items.length === 1 ? items[0].id : '');
   const {
@@ -173,7 +184,9 @@ const TicketFormFields = ({
       beneficiaryId: available.some((b) => b.id === initialBeneficiaryId)
         ? (initialBeneficiaryId ?? '')
         : onlyOption(available),
-      projectId: onlyOption(projects),
+      projectId: projects.some((p) => p.id === initialProjectId)
+        ? (initialProjectId ?? '')
+        : onlyOption(projects),
       jobCategoryId: '',
       newCategory: false,
       jobFreeText: '',
@@ -270,13 +283,8 @@ const TicketFormFields = ({
             <NativeSelect {...p} {...register('beneficiaryId', { required })}>
               <option value="">{t('form.select')}</option>
               {beneficiaries.map((b) => (
-                <option key={b.id} value={b.id} disabled={Boolean(b.openTicketNumber)}>
-                  {t(b.openTicketNumber ? 'ticket.beneficiaryOptionOpen' : 'ticket.beneficiaryOption', {
-                    lastName: b.lastName,
-                    firstName: b.firstName,
-                    birthYear: b.birthYear,
-                    number: b.openTicketNumber,
-                  })}
+                <option key={b.id} value={b.id} disabled={!isReportable(b)}>
+                  {t(...beneficiaryOption(b))}
                 </option>
               ))}
             </NativeSelect>

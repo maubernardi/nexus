@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,14 +11,18 @@ import {
   type TutoringHistoryItem,
   type TutoringNotice,
   type TutoringOutcome,
+  type TutoringTicket,
 } from '@/config/api/beneficiaryApi';
 import { apiError } from '@/config/api/errors';
 import type { TutoringStarted } from '@/config/api/tutoringApi';
 import { useCloseTutoring, useStartTutoring } from '@/config/hooks/useTutoring';
 import { formatIsoDate, formatIsoDateLong, todayIso } from '@/lib/isoDate';
 import { TutoringDiary } from '@/organisms/TutoringDiary/TutoringDiary';
+import { BENEFICIARY_PARAM, PROJECT_PARAM } from '@/pages/TicketNewPage/TicketNewPage';
 
 type BeneficiaryTutoringSectionProps = {
+  /** Il beneficiario, per inviare la segnalazione dal tutoraggio aperto (US-1407); solo nella scheda. */
+  beneficiaryId?: string;
   /** Nome per i testi e per il nome accessibile del pulsante. */
   name: string;
   /** Codice fiscale del beneficiario: serve all'avvio (US-207). */
@@ -56,11 +61,13 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
 
 /**
  * Tutoraggio del beneficiario (US-1403): quello in corso, con «Chiudi il tutoraggio» per il suo Tutor e il Coordinatore
- * (US-1405), oppure per il Tutor il pulsante «Avvia il tutoraggio» o il
- * motivo per cui non si avvia (un tutoraggio aperto o la segnalazione aperta di un altro Tutor, Q15; il codice fiscale
- * mancante, US-207). Non compare a chi non ha progetti con il tutoraggio, se il beneficiario non è in tutoraggio.
+ * (US-1405), le segnalazioni collegate e, per il suo Tutor, «Inserisci una segnalazione» (US-1407), oppure per il Tutor
+ * il pulsante «Avvia il tutoraggio» o il motivo per cui non si avvia (un tutoraggio aperto o la segnalazione aperta di
+ * un altro Tutor, Q15; il codice fiscale mancante, US-207). Non compare a chi non ha progetti con il tutoraggio, se il
+ * beneficiario non è in tutoraggio.
  */
 export const BeneficiaryTutoringSection = ({
+  beneficiaryId,
   name,
   fiscalCode,
   editable = false,
@@ -124,6 +131,20 @@ export const BeneficiaryTutoringSection = ({
         </p>
       )}
       <p>{status}</p>
+      {diary && tutoring.open?.tickets && <LinkedTickets tickets={tutoring.open.tickets} />}
+      {diary && beneficiaryId && tutoring.ticketProjectId && (
+        <Button asChild size="lg" variant="outline" className="mr-3">
+          <Link
+            to={`/segnalazioni/nuova?${new URLSearchParams({
+              [BENEFICIARY_PARAM]: beneficiaryId,
+              [PROJECT_PARAM]: tutoring.ticketProjectId,
+            }).toString()}`}
+            aria-label={t('tutoring.sendTicketFor', { name })}
+          >
+            {t('tutoring.sendTicket')}
+          </Link>
+        </Button>
+      )}
       {tutoring.closable && tutoring.open?.id && (
         <>
           <Button
@@ -181,6 +202,30 @@ export const BeneficiaryTutoringSection = ({
   );
 };
 
+/**
+ * Segnalazioni collegate al tutoraggio (US-1407): dal numero si apre la segnalazione; restano collegate anche dopo la
+ * chiusura (Q16). Niente se non ce ne sono.
+ */
+const LinkedTickets = ({ tickets }: { tickets: TutoringTicket[] }) => {
+  const { t } = useTranslation();
+  if (tickets.length === 0) return null;
+  return (
+    <div>
+      <p className="font-medium">{t('tutoring.linkedTickets', { count: tickets.length })}</p>
+      <ul className="list-disc pl-6">
+        {tickets.map((ticket) => (
+          <li key={ticket.id}>
+            <Link to={`/segnalazioni/${ticket.id}`} className="text-primary underline underline-offset-4">
+              {t('tutoring.ticketLink', { number: ticket.number })}
+            </Link>{' '}
+            {t('tutoring.ticketStatus', { status: t(`enums.ticketStatus.${ticket.status}`) })}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 type TutoringHistoryProps = {
   items: TutoringHistoryItem[];
   headingLevel: 3 | 4;
@@ -227,6 +272,7 @@ const TutoringHistory = ({ items, headingLevel }: TutoringHistoryProps) => {
                   outcome: t(`tutoring.outcomes.${item.outcome}`),
                 })}
               </p>
+              {item.tickets && <LinkedTickets tickets={item.tickets} />}
               {item.id && (
                 <>
                   <Button
