@@ -53,3 +53,4 @@ definire più avanti.
 | US-1404 Done: collaudo T-55.1 … T-55.8 sul PC (02/12), unita con la #257 (`a5725e6`, V65); deploy quando lo chiedi | 8 |
 | US-1405 Done: collaudo T-56.1 … T-56.5 sul PC (03/12), unita con la #259 (`d549103`, V66); deploy quando lo chiedi | 6 |
 | US-1406 Done: collaudo T-57.1 … T-57.5 sul PC (03/12), unita con la #261 (`faee131`, nessuna migrazione); deploy quando lo chiedi | 3 |
+| Senza punti: date di avvio e di chiusura scelte da chi le registra (PO, 03/12), collaudo T-58.1 … T-58.4 sul PC, unita con la #263 (`72239f5`, V67); deploy quando lo chiedi | 3 |
