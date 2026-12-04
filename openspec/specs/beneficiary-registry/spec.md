@@ -98,16 +98,16 @@ nell'audit autore, istante e i soli nomi dei campi cambiati, senza valori.
 
 ### Requirement: Conservazione e anonimizzazione
 Il sistema SHALL segnare ogni notte «Da anonimizzare» i beneficiari senza attività da più del periodo di conservazione,
-per ora 10 anni. L'attività SHALL contarsi dall'ultima attività delle segnalazioni del beneficiario, schede dei
-tirocini comprese, dall'ultimo avvio di un tutoraggio e dall'ultimo incontro del diario registrato o corretto, oppure
-dalla registrazione per chi non ha né segnalazioni né tutoraggi; la sola modifica della scheda del beneficiario
-MUST NOT contare come attività. Una nuova attività SHALL togliere il segno; il controllo SHALL togliere il segno anche a
-chi, dopo un allungamento del periodo, non è più senza attività da tutto il periodo. Il Tutor proprietario e l'ADMIN
-SHALL vedere evidenziati e filtrare i beneficiari da anonimizzare e decidere: anonimizzarli, dopo una conferma, oppure
-tenerne i dati per sempre con un motivo obbligatorio. L'anonimizzazione MUST lasciare di nome e cognome solo le iniziali
-e cancellare CV, vincoli, le note degli incontri del diario e, dalle schede dei tirocini, codice fiscale, data e luogo di
-nascita, residenza e note; i dati statistici MUST restare. Ogni passaggio SHALL essere registrato nell'audit senza valori personali. Un beneficiario
-anonimizzato MUST NOT essere modificato né segnalato.
+per ora 10 anni. L'attività SHALL contarsi dall'ultima attività delle segnalazioni del beneficiario, schede dei tirocini
+comprese, dall'ultimo avvio di un tutoraggio, quando è registrato, e dall'ultimo incontro del diario registrato o
+corretto, oppure dalla registrazione per chi non ha né segnalazioni né tutoraggi; la sola modifica della scheda del
+beneficiario MUST NOT contare come attività. Una nuova attività SHALL togliere il segno; il controllo SHALL togliere il
+segno anche a chi, dopo un allungamento del periodo, non è più senza attività da tutto il periodo. Il Tutor proprietario
+e l'ADMIN SHALL vedere evidenziati e filtrare i beneficiari da anonimizzare e decidere: anonimizzarli, dopo una
+conferma, oppure tenerne i dati per sempre con un motivo obbligatorio. L'anonimizzazione MUST lasciare di nome e cognome
+solo le iniziali e cancellare CV, vincoli, le note degli incontri del diario e, dalle schede dei tirocini, codice
+fiscale, data e luogo di nascita, residenza e note; i dati statistici MUST restare. Ogni passaggio SHALL essere
+registrato nell'audit senza valori personali. Un beneficiario anonimizzato MUST NOT essere modificato né segnalato.
 
 #### Scenario: Segno notturno
 - **WHEN** l'ultima segnalazione di un beneficiario si è mossa più di 10 anni fa
