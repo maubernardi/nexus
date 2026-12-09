@@ -84,11 +84,18 @@ aws s3api put-object-lock-configuration --bucket "$BUCKET" --object-lock-configu
   '{"ObjectLockEnabled":"Enabled","Rule":{"DefaultRetention":{"Mode":"GOVERNANCE","Days":1}}}' >/dev/null
 ok "contenitore $BUCKET con blocco GOVERNANCE di 1 giorno, come su IONOS"
 
-step "Chiave age di prova"
-docker run --rm --entrypoint age-keygen "$IMAGE" >"$tmp/chiave.txt" 2>/dev/null
+step "Chiavi age di prova"
+# il backup completo usa la chiave classica (age1…), come quella creata sul PC con l'age di Ubuntu (README), che apre
+# solo queste; l'age-keygen dell'immagine (age 1.4) la crea con -pq=false
+docker run --rm --entrypoint age-keygen "$IMAGE" -pq=false >"$tmp/chiave.txt" 2>/dev/null
 recipient=$(docker run --rm -i --entrypoint age-keygen "$IMAGE" -y <"$tmp/chiave.txt")
-[[ $recipient == age1* ]] || ko "chiave pubblica non valida"
-ok "chiave pubblica ${recipient:0:12}…"
+[[ $recipient == age1* && ${#recipient} -eq 62 ]] || ko "chiave pubblica classica non valida: ${recipient:0:12}…"
+ok "chiave pubblica classica ${recipient:0:12}…"
+# la chiave post-quantistica (age1pq1…), il default da age 1.4, è accettata e cifra (passo del caricamento rifiutato)
+pq=$(docker run --rm --entrypoint age-keygen "$IMAGE" 2>/dev/null \
+  | docker run --rm -i --entrypoint age-keygen "$IMAGE" -y)
+[[ $pq == age1pq1* ]] || ko "chiave pubblica post-quantistica non valida: ${pq:0:12}…"
+ok "chiave pubblica post-quantistica ${pq:0:12}…"
 
 base_env=(-e PGHOST="$PG" -e NEXUS_VERSION=e2e -e NEXUS_OWNER_PASSWORD="$pw" -e KEYCLOAK_DB_PASSWORD="$pw")
 s3_env=(-e NEXUS_BACKUP_S3_ENDPOINT="http://$S3:7070" -e NEXUS_BACKUP_ALLOW_HTTP=true
@@ -115,9 +122,17 @@ if nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_ALLOW_HTTP=false -e NEXUS_
   -- backup >"$tmp/log" 2>&1; then ko "un endpoint HTTP deve essere rifiutato"; fi
 grep -q "deve cominciare con https://" "$tmp/log" || ko "endpoint HTTP: $(cat "$tmp/log")"
 ok "endpoint senza HTTPS rifiutato"
+if nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_AGE_RECIPIENT="${pq:0:100}" \
+  -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" -- backup >"$tmp/log" 2>&1; then
+  ko "una chiave pubblica troncata deve essere rifiutata"
+fi
+grep -q "non è una chiave pubblica age" "$tmp/log" || ko "chiave troncata: $(cat "$tmp/log")"
+ok "chiave pubblica troncata rifiutata"
 
 step "Caricamento rifiutato (chiave segreta sbagliata)"
-if nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_S3_SECRET_KEY=sbagliata -- backup >"$tmp/log" 2>&1; then
+# con la chiave age post-quantistica: la cifratura riesce, il caricamento no
+if nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_AGE_RECIPIENT="$pq" -e NEXUS_BACKUP_S3_SECRET_KEY=sbagliata \
+  -- backup >"$tmp/log" 2>&1; then
   ko "con la chiave sbagliata il backup deve fallire"
 fi
 out=$(nb -- stato || true)
@@ -187,7 +202,7 @@ if backup/ripristino-di-prova.sh "$tmp/alterato.tar.age" "$tmp/chiave.txt" >"$tm
   ko "un archivio alterato è stato ripristinato"
 fi
 grep -q "non riesco a decifrare" "$tmp/log" || ko "archivio alterato: $(cat "$tmp/log")"
-docker run --rm --entrypoint age-keygen "$IMAGE" >"$tmp/altra-chiave.txt" 2>/dev/null
+docker run --rm --entrypoint age-keygen "$IMAGE" -pq=false >"$tmp/altra-chiave.txt" 2>/dev/null
 if backup/ripristino-di-prova.sh "$tmp/archivio.tar.age" "$tmp/altra-chiave.txt" >"$tmp/log" 2>&1; then
   ko "l'archivio è stato aperto con un'altra chiave"
 fi
