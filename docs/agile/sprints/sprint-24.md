@@ -1,66 +1,75 @@
 # Sprint 24 — 10 – 12 dicembre 2026
 
 **Stato:** 📝 proposta del 09/12, da confermare dal PO.
-**Planning:** 09/12, dalla [review dello Sprint 23](sprint-23-review.md) (§8.4, §9) e dall'elemento nuovo del PO: il
-Controllore.
+**Planning:** 09/12, dalla [review dello Sprint 23](sprint-23-review.md) (§8.4, §9) e dagli elementi nuovi del PO: la
+presa in carico, il censimento e il Supervisore.
 
 ## Obiettivo
 
-> Il Controllore di un Comune legge schede e diari dei tutoraggi dei suoi beneficiari; il tutoraggio si sposta tra
-> Tutor; sito e backup avvisano in pochi minuti.
+> Ogni beneficiario nasce dal censimento già preso in carico da un Tutor, e diario e segnalazioni partono dalla presa
+> in carico.
 
-## Impegno (22 punti)
+## Impegno (21 punti)
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-1410 | Il ruolo Controllore | 5 | ✅ Ready | | |
-| US-1411 | Il Controllore legge schede e diari | 5 | ✅ Ready | | |
-| US-1412 | Storico della scheda per il Controllore | 3 | ✅ Ready | | |
-| US-1409 | Spostamento del tutoraggio tra Tutor | 5 | ✅ Ready | | |
-| US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
-| US-1301 | Verifica della PWA online | 1 | ✅ Ready | | |
+| US-1413 | La presa in carico in tutti i progetti | 5 | ✅ Ready | | |
+| US-1414 | Le segnalazioni partono dalla presa in carico | 5 | ✅ Ready | | |
+| US-208 | Censimento del beneficiario, con la presa in carico | 8 | ✅ Ready | | |
+| US-209 | Dati obbligatori quando servono | 3 | ✅ Ready | | |
 
-**Ordine:** come in tabella. Prima il Controllore, l'elemento nuovo, nelle sue tre storie; poi lo spostamento, che
-chiude il tutoraggio (R5); infine gli avvisi e la PWA. All'inizio di ogni storia ti riassumo in tre righe i percorsi
-principali (A49).
+**Ordine:** come in tabella. Prima la presa in carico in tutti i progetti, su cui si appoggia tutto il resto; poi le
+segnalazioni che partono da lì; poi il censimento, che prende in carico subito; infine i dati obbligatori solo quando
+servono. All'inizio di ogni storia ti riassumo in tre righe i percorsi principali (A49).
 
-**Fuori:** US-1313 (azzeramento della pre-produzione, 5 punti, Ready). Con 22 punti lo sprint è già sopra la media
-(21,3), e l'azzeramento lo lanci tu alla data che decidi: conviene farlo quando il Controllore c'è già. Va allo Sprint
-25, insieme al raffinamento della revisione UX/UI (US-1305).
+**Perché solo questo:** «Cambia una logica FONDAMENTALE, e deve avere priorità su tutto» (PO, 09/12). Le quattro storie
+fanno 21 punti, la nostra velocity media.
+
+**Dopo, nello Sprint 25 (proposta):** il Supervisore e i report (US-1410, US-1411, US-1412, 13 punti), che contano i
+beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in carico (US-1409, 5 punti); la PWA
+(US-1301, 1 punto). Restano nel backlog, Ready: gli avvisi (US-1311) e l'azzeramento (US-1313).
 
 ## Decisioni del planning (09/12)
 
 - **Sprint 23 chiuso** con velocity 21 (review, §8.1); scelte delle storie confermate (§8.2); deploy fatto il 09/12
   (§8.3, `9291066`).
-- **L'elemento nuovo, il Controllore** (PO, 09/12): un ruolo che controlla i diari senza scriverli, di solito un
-  utente di un Comune.
-  - Si chiama **«Controllore»**.
-  - Vede i tutoraggi dei suoi **progetti** e, insieme, dei beneficiari in carico ai suoi **enti**.
-  - L'**ente diventa obbligatorio** per avviare un tutoraggio.
-  - Legge la scheda completa, **CV** compreso, il **diario con le note**, le **segnalazioni collegate** (numero e
-    stato) e lo **storico della scheda**.
-- **US-1313**: si tiene l'ADMIN di oggi (review, §8.5). **US-1409**: esito «Spostato a un altro Tutor», il nuovo Tutor
-  legge le note, la segnalazione collegata passa al nuovo Tutor (review, §8.6).
+- **La presa in carico è fondamentale** per il diario e per le segnalazioni (PO, 09/12; Q22): un'unica presa in
+  carico, che prende il posto del tutoraggio in tutti i progetti; una sola aperta per beneficiario.
+- **Censimento** al posto di inserimento (PO, 09/12; Q23):
+  - la presa in carico è obbligatoria già al censimento;
+  - sono obbligatori nome, cognome, codice fiscale, sesso e anno di nascita;
+  - tutti gli altri dati si possono inserire subito e diventano obbligatori solo quando servono.
+- **Il Supervisore sostituisce in toto il Controllore** (PO, 09/12):
+  - è abilitato su uno o più progetti come gli altri ruoli;
+  - non vede né le persone né il diario;
+  - scarica in Excel i report dei suoi progetti, e il Coordinatore gli stessi report;
+  - nei report contano la data X e un «dal» facoltativo;
+  - le statistiche comprendono anche caratteristiche, esiti e tempi (Q24).
+- **L'ente non diventa obbligatorio alla presa in carico**: la scelta valeva per il Controllore, che non c'è più, e
+  vale la regola nuova dei dati obbligatori solo quando servono (US-209). Da confermare dal PO.
+- **US-1313**: si tiene l'ADMIN di oggi (review, §8.5). **US-1409**: diventa lo spostamento della presa in carico, con
+  i dettagli decisi (review, §8.6).
 
 ## Come li faccio
 
 - Ogni storia: una change OpenSpec, una PR verso `main` (A45), il collaudo sul PC del PO prima del merge (EN-11).
-- Migrazioni previste da **V69**: gli enti dell'utente (US-1410) e l'esito «spostato» (US-1409). I numeri si fissano
-  quando le PR arrivano su `main`.
-- Il ruolo nuovo va anche in Keycloak: realm di sviluppo e del collaudo nel repository, in produzione uno script una
-  tantum che lanci tu sul server, prima del deploy di US-1410.
-- Le date dello spostamento le sceglie chi lo fa (A59).
+- Migrazioni previste da **V69**:
+  - il tutoraggio diventa presa in carico, anche nei progetti senza tutoraggio;
+  - le segnalazioni aperte ricevono la loro presa in carico;
+  - data e luogo di nascita e residenza passano dalla scheda del tirocinio a quella del beneficiario;
+  - i dati della persona diventano facoltativi al censimento.
+
+  I numeri si fissano quando le PR arrivano su `main`.
+- È pre-produzione: i dati di prova si trasformano con le migrazioni, poi si azzerano con US-1313.
+- Le date le sceglie chi le registra (A59); i testi nuovi li vedi nel collaudo (A57).
 
 ## Per il PO
 
-- [ ] Confermare contenuto e ordine dello sprint.
+- [ ] Confermare contenuto e ordine dello sprint, e che l'ente resta facoltativo alla presa in carico.
 - [ ] Collaudo di ogni storia sul PC prima del merge.
-- [ ] Lo script del ruolo Controllore sul server, prima del deploy di US-1410.
-- [ ] Gli account di UptimeRobot e Healthchecks.io (US-1311), e l'indirizzo del segnale nel `.env` del server.
-- [ ] La prova della PWA sullo smartphone (US-1301, T-10.1).
 
 ## Burndown
 
 | Momento | Punti residui |
 |---|---|
-| Inizio (10/12) | 22 |
+| Inizio (10/12) | 21 |
