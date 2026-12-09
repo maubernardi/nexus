@@ -3,7 +3,7 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 135 elementi, 556 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-23](sprints/sprint-23.md), il 04/12 ([review](sprints/sprint-23-review.md)); lo [Sprint 24](sprints/sprint-24.md) è in planning (proposta del 09/12).
+**Totale: 136 elementi, 558 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-23](sprints/sprint-23.md), il 04/12 ([review](sprints/sprint-23-review.md)); lo [Sprint 24](sprints/sprint-24.md) è in planning (proposta del 09/12).
 
 ## Epiche
 
@@ -12,7 +12,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | E1 | Utenti e progetti | L'ADMIN gestisce utenti, ruoli, progetti, il calendario e i cataloghi senza passare dalla console di Keycloak. | 20 | 84 |
 | E2 | Anagrafica beneficiari | Il Tutor registra e mantiene i dati dei tirocinanti, nel rispetto della minimizzazione GDPR. | 9 | 39 |
 | E3 | Segnalazioni (fase 1) | Il Tutor segnala un beneficiario per un percorso di tirocinio e ne segue lo stato. | 9 | 34 |
-| E4 | Coda Call Center e fast-track (fase 3) | Il Call Center lavora le segnalazioni in ordine FIFO, con priorità alle segnalazioni speciali. | 5 | 17 |
+| E4 | Coda Call Center e fast-track (fase 3) | Il Call Center lavora le segnalazioni in ordine FIFO, con priorità alle segnalazioni speciali. | 6 | 19 |
 | E5 | Aziende e mansioni | Il Call Center mantiene il database delle aziende ospitanti e delle mansioni offerte. | 15 | 54 |
 | E6 | Abbinamento (fase 4) | Il Call Center abbina il beneficiario a una mansione libera e la blocca. | 6 | 28 |
 | E7 | Proposta e timer (fase 5) | Il Tutor valuta la proposta; i tempi di risposta sono presidiati da un timer di 7 giorni lavorativi. | 5 | 15 |
@@ -32,7 +32,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | R2 | Proposta, timer, appuntamenti, bacheca e fast-track | 21 | 69 |
 | R3 | Tirocinio, documenti Word, chiusura, email | 11 | 40 |
 | R4 | Produzione: utenti, backup, GDPR, UX, sicurezza | 49 | 248 |
-| R5 | Ruoli sovrapponibili, presa in carico e tutoraggio (raccolta dello Sprint 20, PO 09/12) | 22 | 93 |
+| R5 | Ruoli sovrapponibili, presa in carico e tutoraggio (raccolta dello Sprint 20, PO 09/12) | 23 | 95 |
 
 ## Domande aperte per il Product Owner
 
@@ -62,7 +62,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | Q20 | Cosa vedono del diario gli altri Tutor dello stesso progetto, dato che dentro il progetto le segnalazioni sono condivise (Q11)? *Proposta: solo date e tipologie, come per i tutoraggi precedenti; le note solo il Tutor e il Coordinatore.* | US-1404, US-1406 | **Date, tipologie e nome del Tutor** (PO, 30/11): tra colleghi deve essere possibile sentirsi. Le note solo il Tutor e il Coordinatore. |
 | Q21 | Al contrario di Q15: un beneficiario in tutoraggio con un Tutor può ricevere una segnalazione da un altro Tutor, in un altro progetto? *Proposta: no, come in Q15: l'avviso dice il progetto se è un altro progetto, il Tutor se è lo stesso progetto. Nei progetti con entrambe le funzionalità la segnalazione nasce dal tutoraggio (US-1407).* | US-1407 | **No** (PO, 01/12): come in Q15, con lo stesso avviso (il Tutor se è lo stesso progetto, il progetto se è un altro). |
 | Q22 | La presa in carico diventa fondamentale per il diario e per le segnalazioni (PO, 09/12): come si modella? | US-1413, US-1414, US-208 | **Un'unica presa in carico** (PO, 09/12): il tutoraggio diventa la presa in carico, in tutti i progetti; il diario nei progetti con il tutoraggio, le segnalazioni nei progetti con le segnalazioni; una sola aperta per beneficiario. |
-| Q23 | Al censimento (l'ex inserimento) quali dati della persona sono obbligatori? | US-208, US-209 | **Nome, cognome, codice fiscale, sesso e anno di nascita**, più la presa in carico (progetto e data) (PO, 09/12). Tutti gli altri si possono inserire già al censimento e diventano obbligatori solo quando servono. |
+| Q23 | Al censimento (l'ex inserimento) quali dati della persona sono obbligatori? | US-208, US-209 | **Nome, cognome, codice fiscale, sesso e anno di nascita**, più la presa in carico (progetto e data) (PO, 09/12) e l'**ente che lo ha in carico**, obbligatorio per la presa in carico (PO, 10/12). Tutti gli altri si possono inserire già al censimento e diventano obbligatori solo quando servono. |
 | Q24 | Nei report del Supervisore e del Coordinatore, come si sceglie il momento? Quali statistiche oltre a quelle chieste? | US-1411, US-1412 | **Data X e «dal» facoltativo**: attivi alla data X, il resto nel periodo (PO, 09/12). Statistiche in più: caratteristiche, esiti e tempi (PO, 09/12). |
 
 ## Elenco delle storie
@@ -121,6 +121,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-403](#us-403) | E4 | Approvazione fast-track | Must | 5 | R2 | 🎉 Done (Sprint 7) |
 | [US-404](#us-404) | E4 | Rifiuto fast-track | Must | 3 | R2 | 🎉 Done (Sprint 7) |
 | [US-405](#us-405) | E4 | Lavorazione condivisa tra operatori | Must | 2 | R1 | 🎉 Done (Sprint 3) |
+| [US-406](#us-406) | E4 | «Acquisizione» per il Call Center | Must | 2 | R5 | ✅ Ready |
 | [US-501](#us-501) | E5 | Anagrafica aziende | Must | 3 | R1 | 🎉 Done (Sprint 2) |
 | [US-502](#us-502) | E5 | Mansioni dell'azienda | Must | 3 | R1 | 🎉 Done (Sprint 2) |
 | [US-503](#us-503) | E5 | Storico e pregressi dell'azienda | Must | 3 | R1 | 🎉 Done (Sprint 4) |
@@ -640,9 +641,9 @@ Criteri di accettazione:
   della segnalazione (A60).
 - **La presa in carico è obbligatoria al censimento** (PO, 09/12): progetto, tra quelli attivi del Tutor, e data di
   avvio, scelta da chi censisce (A59). Il beneficiario nasce in carico a chi lo censisce (US-1413).
-- **Obbligatori al censimento**: nome, cognome, codice fiscale, sesso e anno di nascita (PO, 09/12; Q23). Tutti gli
-  altri dati della persona si possono inserire già al censimento, facoltativi; diventano obbligatori solo quando
-  servono (US-209).
+- **Obbligatori al censimento**: nome, cognome, codice fiscale, sesso e anno di nascita (PO, 09/12; Q23), e l'ente
+  che lo ha in carico, obbligatorio per la presa in carico (PO, 10/12; US-1413). Tutti gli altri dati della persona si
+  possono inserire già al censimento, facoltativi; diventano obbligatori solo quando servono (US-209).
 - **Tutti i dati della persona nella scheda**, anche data e luogo di nascita e residenza (comune, via, numero civico),
   che oggi si scrivono nella scheda del tirocinio (US-1007). Passano nella scheda del beneficiario, con quelli già
   scritti; la scheda del tirocinio e i documenti li prendono da lì. Con la data di nascita l'anno viene da lì
@@ -663,7 +664,8 @@ Criteri di accettazione:
   scheda per completarli.
 - Per **la scheda del tirocinio** e i documenti servono data e luogo di nascita, residenza (comune, via, numero civico)
   e codice fiscale, come sopra.
-- Per il **tirocinio di inclusione** serve l'ente che lo ha in carico, come oggi (US-206).
+- L'**ente che lo ha in carico** c'è già dalla presa in carico (US-1413): per il tirocinio di inclusione non si chiede
+  più.
 - L'elenco dei dati mancanti dice solo i fatti (PO, 02/12).
 
 Dipendenze: US-208
@@ -857,6 +859,24 @@ Criteri di accettazione:
 - Nella lavorazione di una segnalazione di un collega compare "In carico a …" e il pulsante "Prendila in carico tu",
   che sposta l'assegnazione su di sé con evento di audit (operatore prima/dopo).
 - "Le mie lavorazioni" offre anche la vista "Tutte le lavorazioni" del Call Center, con la colonna dell'operatore.
+
+#### US-406
+**«Acquisizione» per il Call Center** · Must · 2 punti · R5 · ✅ Ready
+
+Come **operatore del Call Center** voglio che la mia azione sulla segnalazione e sulla richiesta di contatto si chiami
+«acquisizione», perché «presa in carico» ora è solo del Tutor sul beneficiario (PO, 10/12; US-1413).
+
+Criteri di accettazione:
+- Nei testi del Call Center «presa in carico» diventa **«acquisizione»** (PO, 10/12). Testi proposti dal team, da
+  vedere nel collaudo: «Prendi in carico» → «Acquisisci», «Prendila in carico tu» → «Acquisiscila tu», «in carico a te»
+  → «acquisita da te», «non ancora presa in carico» → «non ancora acquisita», lo stato «In carico» della richiesta di
+  contatto → «Acquisita».
+- Lo stesso nelle notifiche, nelle email, nei messaggi di errore, nell'aiuto e nelle spec. I testi già cambiati
+  dall'ADMIN in «Testi dei messaggi» (US-1204) non cambiano da soli.
+- «Presa in carico» resta solo per il Tutor sul beneficiario (US-1413); l'ente resta «l'ente che lo ha in carico»
+  (US-206).
+
+Dipendenze: US-402, US-405, US-507
 
 ### E5 — Aziende e mansioni
 
@@ -2222,8 +2242,8 @@ del Call Center sulla segnalazione.
 
 Dal 09/12 (PO): la **presa in carico** del beneficiario da parte del Tutor è la base di tutto, del diario e delle
 segnalazioni (Q22). Il tutoraggio diventa la presa in carico, in tutti i progetti; il diario resta nei progetti con il
-tutoraggio. Per distinguerla dalla presa in carico del Call Center, che riguarda la segnalazione, si parla sempre di
-«presa in carico del beneficiario» (US-1413).
+tutoraggio. «Presa in carico» resta solo del Tutor: il Call Center «acquisisce» la segnalazione e la richiesta di
+contatto (PO, 10/12; US-406).
 
 #### US-1401
 **Tutoraggio e segnalazioni come funzionalità del progetto** · Must · 3 punti · R5 · 🎉 Done (Sprint 22)
@@ -2540,18 +2560,20 @@ Criteri di accettazione:
   tutti i progetti attivi del Tutor e non solo in quelli con il tutoraggio acceso. Restano le regole del tutoraggio:
   una sola presa in carico aperta per beneficiario; Tutor, progetto e data di avvio; chiusura con data ed esito
   (US-1403, US-1405, A59).
+- **L'ente che lo ha in carico è obbligatorio per la presa in carico** (PO, 10/12). Se nella scheda manca, il Tutor
+  lo sceglie insieme alla presa in carico; finché la presa in carico è aperta l'ente si può cambiare, non togliere.
 - Il **diario degli incontri** resta solo nei progetti con il tutoraggio acceso (US-1401, US-1404).
-- **Le parole** (proposte del team, da vedere nel collaudo): «Prendi in carico», «Chiudi la presa in carico», «Prese in
-  carico precedenti», «Le mie prese in carico» al posto di «I miei tutoraggi». La sezione «Presa in carico» della
-  scheda di oggi, con l'ente e il case manager (US-206), diventa «Ente e case manager». La presa in carico della
-  segnalazione da parte del Call Center resta com'è.
+- **Le parole**: «presa in carico» è solo del Tutor sul beneficiario (PO, 10/12); il Call Center «acquisisce»
+  (US-406). Testi proposti dal team, da vedere nel collaudo: «Prendi in carico», «Chiudi la presa in carico», «Prese
+  in carico precedenti», «Le mie prese in carico» al posto di «I miei tutoraggi». La sezione «Presa in carico» della
+  scheda di oggi, con l'ente e il case manager (US-206), diventa «Ente e case manager».
 - **La scheda** la modifica il Tutor della presa in carico aperta (Q14); senza presa in carico aperta, nessun Tutor la
   modifica finché qualcuno non prende in carico il beneficiario (proposta del team). Chi vede la scheda non cambia
   (US-204, Q11, US-1406).
 - I tutoraggi di oggi diventano prese in carico, con il loro diario; per la conservazione dei 10 anni conta anche la
   presa in carico (US-1314).
 
-Dipendenze: US-1403 … US-1408
+Dipendenze: US-1403 … US-1408, US-406
 
 #### US-1414
 **Le segnalazioni partono dalla presa in carico** · Must · 5 punti · R5 · ✅ Ready

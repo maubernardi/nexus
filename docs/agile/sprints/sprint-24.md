@@ -9,21 +9,23 @@ presa in carico, il censimento e il Supervisore.
 > Ogni beneficiario nasce dal censimento già preso in carico da un Tutor, e diario e segnalazioni partono dalla presa
 > in carico.
 
-## Impegno (21 punti)
+## Impegno (23 punti)
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
+| US-406 | «Acquisizione» per il Call Center | 2 | ✅ Ready | | |
 | US-1413 | La presa in carico in tutti i progetti | 5 | ✅ Ready | | |
 | US-1414 | Le segnalazioni partono dalla presa in carico | 5 | ✅ Ready | | |
 | US-208 | Censimento del beneficiario, con la presa in carico | 8 | ✅ Ready | | |
 | US-209 | Dati obbligatori quando servono | 3 | ✅ Ready | | |
 
-**Ordine:** come in tabella. Prima la presa in carico in tutti i progetti, su cui si appoggia tutto il resto; poi le
-segnalazioni che partono da lì; poi il censimento, che prende in carico subito; infine i dati obbligatori solo quando
-servono. All'inizio di ogni storia ti riassumo in tre righe i percorsi principali (A49).
+**Ordine:** come in tabella. Prima le parole del Call Center, così «presa in carico» resta solo del Tutor già dal primo
+collaudo; poi la presa in carico in tutti i progetti, su cui si appoggia tutto il resto; poi le segnalazioni che
+partono da lì; poi il censimento, che prende in carico subito; infine i dati obbligatori solo quando servono.
+All'inizio di ogni storia ti riassumo in tre righe i percorsi principali (A49).
 
-**Perché solo questo:** «Cambia una logica FONDAMENTALE, e deve avere priorità su tutto» (PO, 09/12). Le quattro storie
-fanno 21 punti, la nostra velocity media.
+**Perché solo questo:** «Cambia una logica FONDAMENTALE, e deve avere priorità su tutto» (PO, 09/12). Le cinque storie
+fanno 23 punti, poco sopra la velocity media (21,3).
 
 **Dopo, nello Sprint 25 (proposta):** il Supervisore e i report (US-1410, US-1411, US-1412, 13 punti), che contano i
 beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in carico (US-1409, 5 punti); la PWA
@@ -45,8 +47,9 @@ beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in
   - scarica in Excel i report dei suoi progetti, e il Coordinatore gli stessi report;
   - nei report contano la data X e un «dal» facoltativo;
   - le statistiche comprendono anche caratteristiche, esiti e tempi (Q24).
-- **L'ente non diventa obbligatorio alla presa in carico**: la scelta valeva per il Controllore, che non c'è più, e
-  vale la regola nuova dei dati obbligatori solo quando servono (US-209). Da confermare dal PO.
+- **L'ente che lo ha in carico è obbligatorio per la presa in carico** (PO, 10/12), quindi anche al censimento.
+- **«Presa in carico» è solo del Tutor**; il Call Center «acquisisce» la segnalazione e la richiesta di contatto (PO,
+  10/12; US-406).
 - **US-1313**: si tiene l'ADMIN di oggi (review, §8.5). **US-1409**: diventa lo spostamento della presa in carico, con
   i dettagli decisi (review, §8.6).
 
@@ -65,11 +68,12 @@ beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in
 
 ## Per il PO
 
-- [ ] Confermare contenuto e ordine dello sprint, e che l'ente resta facoltativo alla presa in carico.
+- [x] L'ente obbligatorio e «acquisizione» per il Call Center (10/12).
+- [ ] Confermare contenuto e ordine dello sprint.
 - [ ] Collaudo di ogni storia sul PC prima del merge.
 
 ## Burndown
 
 | Momento | Punti residui |
 |---|---|
-| Inizio (10/12) | 21 |
+| Inizio (10/12) | 23 |
