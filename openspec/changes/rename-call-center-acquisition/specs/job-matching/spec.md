@@ -1,0 +1,93 @@
+## MODIFIED Requirements
+
+### Requirement: Abbinamento e proposta
+Il sistema SHALL permettere a qualunque operatore del Call Center, o all'ADMIN, di abbinare una segnalazione acquisita,
+con il tipo di tirocinio indicato, a una mansione compatibile, anche se è acquisita da un collega. La mansione diventa
+assegnata alla segnalazione per quel tipo, la segnalazione passa in `PROPOSTA_AZIENDA`, l'assegnazione all'operatore non
+cambia e l'azione è registrata con il suo autore nell'audit, nella cronologia e nell'audit trail dell'azienda. Il
+sistema SHALL rispondere `409` con un messaggio chiaro, senza modificare nulla, se:
+- la mansione è appena stata assegnata a un'altra segnalazione dello stesso tipo, o è cambiata;
+- la segnalazione non è ancora stata acquisita;
+- la segnalazione non ha il tipo di tirocinio.
+
+#### Scenario: Proposta riuscita
+- **WHEN** l'operatore conferma la proposta di una mansione compatibile
+- **THEN** la segnalazione è in `PROPOSTA_AZIENDA` con la mansione proposta e la mansione è assegnata alla segnalazione
+
+#### Scenario: Stessa mansione, due tipi
+- **WHEN** la mansione «Cameriere» è assegnata a una segnalazione Extracurriculare e l'operatore la propone a una
+  segnalazione Di inclusione
+- **THEN** la proposta riesce e la mansione è assegnata a entrambe
+
+#### Scenario: Stesso tipo
+- **WHEN** l'operatore propone una mansione già assegnata a un'altra segnalazione dello stesso tipo
+- **THEN** la risposta è `409` con il numero di quella segnalazione e la segnalazione resta in lavorazione
+
+#### Scenario: Mansione appena bloccata
+- **WHEN** la mansione scelta è stata assegnata a un'altra segnalazione, o modificata, un istante prima
+- **THEN** la risposta è `409`, la segnalazione resta in lavorazione e l'interfaccia spiega cosa è successo
+
+#### Scenario: Tipo non indicato
+- **WHEN** l'operatore propone una mansione a una segnalazione senza tipo di tirocinio
+- **THEN** la risposta è `409` e l'interfaccia spiega che il tipo lo indica il Tutor
+
+#### Scenario: Segnalazione di un collega
+- **WHEN** un operatore abbina una segnalazione acquisita da un collega
+- **THEN** l'abbinamento riesce, la segnalazione resta al collega e l'audit indica l'operatore che ha agito
+
+### Requirement: Presa in carico di una segnalazione di un collega
+Il sistema SHALL permettere a un operatore di spostare su di sé una segnalazione acquisita da un collega ("Acquisiscila
+tu"), partendo dalla versione vista, con un evento di audit che riporta l'operatore prima e dopo.
+
+#### Scenario: Collega assente
+- **WHEN** un operatore usa "Acquisiscila tu" su una segnalazione acquisita da un collega
+- **THEN** la segnalazione è acquisita da lui, compare nelle sue lavorazioni e l'audit registra `TAKE_OVER`
+
+### Requirement: Esclusione di un'azienda
+Il Call Center e l'ADMIN SHALL poter escludere un'azienda per una segnalazione acquisita, in lavorazione o
+riaperta, indicando un motivo obbligatorio; l'azienda esclusa MUST NOT comparire più tra le mansioni compatibili della
+segnalazione. L'esclusione SHALL essere registrata nella cronologia (con il motivo) e nello storico dell'azienda, e le
+aziende escluse SHALL essere elencate nel dettaglio con motivo, autore e data.
+
+#### Scenario: Esclusione
+- **WHEN** l'operatore esclude Alfa Logistica con il motivo "Non assume nel periodo estivo"
+- **THEN** Alfa Logistica non compare più tra le compatibili, l'elenco delle escluse la mostra con il motivo e la
+  cronologia registra l'esclusione
+
+#### Scenario: Motivo mancante o azienda già esclusa
+- **WHEN** l'operatore non indica il motivo, o l'azienda è già esclusa
+- **THEN** il sistema chiede il motivo, oppure risponde `409`
+
+#### Scenario: Stato o ruolo non ammessi
+- **WHEN** la segnalazione non è acquisita, o chi esclude è un Tutor
+- **THEN** la risposta è rispettivamente `409` e `403`
+
+### Requirement: Rimozione dell'esclusione di un'azienda
+Il Call Center e l'ADMIN SHALL poter togliere l'esclusione di un'azienda per una segnalazione acquisita, in
+lavorazione o riaperta, indicando un motivo obbligatorio, anche quando l'esclusione è nata dal rifiuto della proposta.
+L'azienda SHALL tornare tra le mansioni compatibili della segnalazione e si SHALL poter escludere di nuovo.
+L'esclusione tolta MUST NOT sparire: il dettaglio SHALL elencarla tra le esclusioni tolte, con il motivo
+dell'esclusione e quello della rimozione, autore e data; la cronologia e lo storico dell'azienda SHALL registrare la
+rimozione con il motivo.
+
+#### Scenario: Rimozione
+- **WHEN** l'operatore toglie l'esclusione di Alfa Logistica con il motivo "Ha ripreso ad assumere"
+- **THEN** le mansioni di Alfa Logistica tornano tra le compatibili, Alfa Logistica compare tra le esclusioni tolte
+  con i due motivi, e la cronologia registra «Esclusione tolta»
+
+#### Scenario: Esclusione dal rifiuto della proposta
+- **WHEN** l'operatore toglie l'esclusione nata dal rifiuto della proposta da parte del Tutor
+- **THEN** l'azienda torna tra le compatibili come per ogni altra esclusione
+
+#### Scenario: Nuova esclusione dopo la rimozione
+- **WHEN** l'operatore esclude di nuovo un'azienda di cui aveva tolto l'esclusione
+- **THEN** l'azienda è di nuovo esclusa e l'esclusione tolta resta nell'elenco delle tolte
+
+#### Scenario: Motivo mancante o esclusione già tolta
+- **WHEN** l'operatore non indica il motivo, o l'esclusione è già stata tolta da un collega
+- **THEN** il sistema chiede il motivo, oppure risponde `409`
+
+#### Scenario: Stato o ruolo non ammessi
+- **WHEN** la segnalazione non è acquisita o non è in lavorazione né riaperta, oppure chi toglie l'esclusione è
+  un Tutor
+- **THEN** la risposta è rispettivamente `409` e `403`

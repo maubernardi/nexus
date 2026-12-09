@@ -95,7 +95,7 @@ public class ContactRequest extends AbstractTsidEntity {
         return request;
     }
 
-    /** Presa in carico da un operatore (US-507); solo da aperta. */
+    /** Acquisita da un operatore (US-507); solo da aperta. */
     public void take(AppUser operator, Instant at) {
         if (status != ContactRequestStatus.APERTA) {
             throw new IllegalStateException("Richiesta non aperta");
@@ -106,12 +106,13 @@ public class ContactRequest extends AbstractTsidEntity {
     }
 
     /**
-     * Chiusura a mano (US-512), solo da in carico: esito finale, nota per il Tutor e, se c'è, l'azienda dell'anagrafica.
+     * Chiusura a mano (US-512), solo se acquisita: esito finale, nota per il Tutor e, se c'è, l'azienda
+     * dell'anagrafica.
      * Una richiesta chiusa non si riapre.
      */
     public void close(ContactOutcome finalOutcome, String note, Company linkedCompany, Instant at) {
         if (status != ContactRequestStatus.IN_CARICO) {
-            throw new IllegalStateException("Richiesta non in carico");
+            throw new IllegalStateException("Richiesta non acquisita");
         }
         status = ContactRequestStatus.CHIUSA;
         outcome = finalOutcome;

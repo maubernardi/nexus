@@ -26,7 +26,7 @@ const today = (): string => {
 };
 
 /**
- * Nuovo tentativo di contatto (US-512), per l'operatore che ha la richiesta in carico: data (non futura), esito fisso
+ * Nuovo tentativo di contatto (US-512), per l'operatore che ha acquisito la richiesta: data (non futura), esito fisso
  * e nota facoltativa per il Tutor. Dopo il salvataggio il modulo si svuota e l'esito si annuncia.
  */
 export const ContactAttemptForm = ({ requestId }: { requestId: string }) => {

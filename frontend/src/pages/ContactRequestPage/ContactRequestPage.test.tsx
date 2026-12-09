@@ -122,12 +122,12 @@ describe('<ContactRequestPage>', () => {
     expect(attempts[1]).toHaveTextContent('26/11/26 · Non raggiungibile');
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /Segna il tentativo|Chiudi la richiesta|Prendi in carico/ }),
+      screen.queryByRole('button', { name: /Segna il tentativo|Chiudi la richiesta|Acquisisci/ }),
     ).toBeNull();
     await expectNoAxeViolations();
   });
 
-  it('chi la ha in carico segna un tentativo: non futuro, con l’esito', async () => {
+  it('chi l’ha acquisita segna un tentativo: non futuro, con l’esito', async () => {
     vi.mocked(addContactAttempt).mockResolvedValue(inCharge());
     const user = userEvent.setup();
     renderPage();
@@ -240,12 +240,12 @@ describe('<ContactRequestPage>', () => {
     expect(screen.queryByRole('region', { name: 'Chiudi la richiesta' })).not.toBeInTheDocument();
   });
 
-  it('in carico a un altro: lo dice; aperta: «Prendi in carico» da qui', async () => {
+  it('acquisita da un altro: lo dice; aperta: «Acquisisci» da qui', async () => {
     vi.mocked(fetchContactRequest).mockResolvedValue(inCharge({ assignedToMe: false }));
     const { unmount } = renderPage();
     expect(
       await screen.findByText(
-        /In carico a Olga Operatrice: i tentativi e la chiusura li segna chi l’ha in carico/,
+        /Acquisita da Olga Operatrice: i tentativi e la chiusura li segna chi l’ha acquisita/,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Nuovo tentativo' })).not.toBeInTheDocument();
@@ -262,12 +262,12 @@ describe('<ContactRequestPage>', () => {
         statusText: 'Conflict',
         headers: new AxiosHeaders(),
         config: { headers: new AxiosHeaders() },
-        data: { status: 409, message: 'La richiesta di contatto n. 3 è già in carico a Piero Operatore' },
+        data: { status: 409, message: 'La richiesta di contatto n. 3 è già acquisita da Piero Operatore' },
       }),
     );
     const user = userEvent.setup();
     renderPage();
-    await user.click(await screen.findByRole('button', { name: 'Prendi in carico' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('già in carico a Piero Operatore');
+    await user.click(await screen.findByRole('button', { name: 'Acquisisci' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('già acquisita da Piero Operatore');
   });
 });

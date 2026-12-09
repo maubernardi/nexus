@@ -67,7 +67,7 @@ public interface UserAdminService {
 
     /**
      * Disattiva o riattiva l'utente in NEXUS e in Keycloak (US-105). Disattivato, non accede più e le sue sessioni si
-     * chiudono; i ticket che aveva in carico tornano in coda.
+     * chiudono; i ticket che aveva acquisito tornano in coda.
      *
      * @throws it.nexus.web.errors.BadRequestException l'ADMIN stesso, o un Tutor con segnalazioni aperte
      * @throws it.nexus.web.errors.ServiceUnavailableException Keycloak non raggiungibile: nulla cambia
@@ -76,7 +76,7 @@ public interface UserAdminService {
 
     /**
      * Cambia i ruoli in NEXUS e in Keycloak (US-105, US-117); valgono dal login successivo, le sessioni degli altri si
-     * chiudono. Chi non è più né Operatore né ADMIN lascia in coda i ticket che aveva in carico; chi non è più Tutor
+     * chiudono. Chi non è più né Operatore né ADMIN lascia in coda i ticket che aveva acquisito; chi non è più Tutor
      * perde il coordinamento.
      *
      * @throws it.nexus.web.errors.BadRequestException l'ADMIN che si toglie il ruolo ADMIN, l'ultimo ADMIN attivo, o un

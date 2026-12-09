@@ -9,7 +9,7 @@ import it.nexus.domain.enumeration.NotificationType;
 
 public interface NotificationService {
 
-    /** Avvisa il destinatario; nessuna notifica se manca (es. segnalazione non ancora in carico) o se è chi agisce. */
+    /** Avvisa il destinatario; nessuna notifica se manca (es. segnalazione non ancora acquisita) o se è chi agisce. */
     default void notify(AppUser recipient, NotificationType type, Ticket ticket) {
         notify(recipient, type, ticket, null);
     }

@@ -50,7 +50,7 @@ import jakarta.persistence.EntityManager;
 
 /**
  * Richieste di contatto di un'azienda dal Tutor al Call Center (US-507): invio solo per un'azienda non ancora in
- * anagrafica, nomi simili, elenco del Call Center con il numero delle aperte, presa in carico, «Le mie richieste», audit.
+ * anagrafica, nomi simili, elenco del Call Center con il numero delle aperte, acquisizione, «Le mie richieste», audit.
  */
 @SpringBootTest
 @Transactional
@@ -210,7 +210,7 @@ class ContactRequestResourceIT {
                 .andExpect(jsonPath("$.assignedOperatorName").value("Olga Operatrice"))
                 .andExpect(jsonPath("$.takenAt").exists());
         mockMvc.perform(get(API + "/open-count").header(USER, "tutor.operatore")).andExpect(jsonPath("$").value(2));
-        // in cima quelle da prendere in carico, dalla più vecchia (PO, 27/11); quella in carico resta, in fondo
+        // in cima quelle da acquisire, dalla più vecchia (PO, 27/11); quella acquisita resta, in fondo
         mockMvc.perform(get(API).header(USER, "tutor.operatore"))
                 .andExpect(jsonPath("$[*].companyName",
                         contains("Trattoria Bianchi Due", "Bar Centrale", "Officina del Ponte")))
@@ -220,7 +220,7 @@ class ContactRequestResourceIT {
         // già presa: avviso con il nome di chi ce l'ha
         take("tutor.operatore", first, 1)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message", containsString("già in carico a Olga Operatrice")));
+                .andExpect(jsonPath("$.message", containsString("già acquisita da Olga Operatrice")));
 
         // il Tutor vede le sue, dalla più recente, con lo stato e l'operatore; mai quelle degli altri
         mockMvc.perform(get(API + "/mine").header(USER, "tutor1"))
@@ -282,7 +282,7 @@ class ContactRequestResourceIT {
 
     // --- US-512: tentativi, chiusura con l'esito, pagina della richiesta, avviso al Tutor ---
 
-    /** Una richiesta di tutor1 presa in carico da operatore.cc: il suo id. */
+    /** Una richiesta di tutor1 acquisita da operatore.cc: il suo id. */
     private String takenRequest() throws Exception {
         String id = JsonPath.read(send("tutor1", newCompany("Officina del Ponte"))
                 .andReturn().getResponse().getContentAsString(), "$.id");
@@ -343,13 +343,13 @@ class ContactRequestResourceIT {
         String today = java.time.LocalDate.now(TimeConfig.ZONE).toString();
         attempt("operatore.cc", open, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message", containsString("prima prendila in carico")));
+                .andExpect(jsonPath("$.message", containsString("prima acquisiscila")));
 
         String id = takenRequest();
         // un altro utente del Call Center: avviso con chi ce l'ha
         attempt("tutor.operatore", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message", containsString("in carico a Olga Operatrice")));
+                .andExpect(jsonPath("$.message", containsString("acquisita da Olga Operatrice")));
         attempt("tutor1", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}".formatted(today))
                 .andExpect(status().isForbidden());
         attempt("operatore.cc", id, "{\"date\": \"%s\", \"outcome\": \"DISPONIBILE\"}"

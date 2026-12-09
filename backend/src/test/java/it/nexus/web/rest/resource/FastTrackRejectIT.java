@@ -155,7 +155,7 @@ class FastTrackRejectIT {
                 scenarios.publishedPost(scenarios.freeSlot(place, "Cuoco"), null), null);
         reject("operatore.cc", unassigned, "Motivo")
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Prendi in carico la segnalazione n. " + unassigned.getNumber()
+                .andExpect(jsonPath("$.message").value("Acquisisci la segnalazione n. " + unassigned.getNumber()
                         + " prima di decidere sulla corsia veloce"));
 
         // l'ADMIN non lavora la coda (US-118)

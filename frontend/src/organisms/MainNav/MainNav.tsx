@@ -40,7 +40,7 @@ const NavItemLink = ({ item, active, count = 0 }: { item: NavItem; active: boole
           >
             {count}
           </span>
-          {/* spazio come nodo a sé: «Richieste di contatto (2 da prendere in carico)» */}{' '}
+          {/* spazio come nodo a sé: «Richieste di contatto (2 da acquisire)» */}{' '}
           <span className="sr-only">{t('nav.openContactRequests', { count })}</span>
         </>
       )}

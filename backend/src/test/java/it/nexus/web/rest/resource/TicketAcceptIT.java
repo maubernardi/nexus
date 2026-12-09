@@ -273,7 +273,7 @@ class TicketAcceptIT {
                 .andExpect(jsonPath("$.events[0].detail").value("Causa: L'azienda non ha confermato il tirocinio"));
         mockMvc.perform(get("/api/v1/notifications").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$.items[0].type").value("APPOINTMENT_FAILED"));
-        // resta in carico all'operatore, in cima a "In carico a me", e si propone di nuovo (anche la stessa azienda)
+        // resta all'operatore, in cima a "Acquisite da me", e si propone di nuovo (anche la stessa azienda)
         mockMvc.perform(get("/api/v1/tickets").param("view", "ASSIGNED_TO_ME").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$[0].id").value(id()))
                 .andExpect(jsonPath("$[0].status").value("RIAPERTO"));

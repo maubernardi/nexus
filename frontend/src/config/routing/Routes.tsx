@@ -109,8 +109,8 @@ export const routes: RouteObject[] = [
         handle: { titleKey: 'pages.ticketNew.title' } satisfies RouteHandle,
       },
       // indirizzi delle pagine sostituite dalla Home (US-303): restano validi segnalibri e link già condivisi
-      { path: 'coda', element: <Navigate to="/?vista=da-prendere" replace /> },
-      { path: 'lavorazioni', element: <Navigate to="/?vista=in-carico" replace /> },
+      { path: 'coda', element: <Navigate to="/?vista=da-acquisire" replace /> },
+      { path: 'lavorazioni', element: <Navigate to="/?vista=acquisite" replace /> },
       {
         path: 'segnalazioni/:id',
         element: <TicketPage />,
@@ -161,7 +161,7 @@ export const routes: RouteObject[] = [
         handle: { titleKey: 'pages.companyEdit.title' } satisfies RouteHandle,
       },
       {
-        // richieste di contatto di un'azienda (US-507): il Tutor le invia, il Call Center le prende in carico
+        // richieste di contatto di un'azienda (US-507): il Tutor le invia, il Call Center le acquisisce
         path: 'richieste',
         element: (
           <RoleRoute roles={['TUTOR']}>

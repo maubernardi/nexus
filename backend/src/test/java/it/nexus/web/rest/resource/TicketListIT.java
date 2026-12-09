@@ -150,7 +150,7 @@ class TicketListIT {
     void callCenter_predefinitaDaPrendereInCarico_fastTrackPrimaPoiPerArrivo() throws Exception {
         mockMvc.perform(get(LIST).header(USER, "operatore.cc"))
                 .andExpect(status().isOk())
-                // la segnalazione del collega (4 ore fa) è nuova e non presa in carico: è in coda, prima delle più recenti
+                // la segnalazione del collega (4 ore fa) è nuova e non acquisita: è in coda, prima delle più recenti
                 .andExpect(jsonPath("$[*].number", contains((int) fastTrack, (int) colleagueNum, (int) normaleNord,
                         (int) normaleSud)))
                 .andExpect(jsonPath("$[0].fastTrack").value(true))

@@ -32,9 +32,9 @@ type TicketsTableProps = {
   columns?: TicketsTableColumns;
   /** Se presente, il numero è un link (lavorazione o dettaglio della segnalazione). */
   rowLink?: (item: TicketListItem) => string;
-  /** Se presente, ogni riga ha il pulsante "Prendi in carico". */
+  /** Se presente, ogni riga ha il pulsante "Acquisisci". */
   onTakeCharge?: (item: TicketListItem) => void;
-  /** Riga la cui presa in carico è in corso (pulsanti disabilitati). */
+  /** Riga la cui acquisizione è in corso (pulsanti disabilitati). */
   pendingId?: string | null;
 };
 
@@ -211,7 +211,7 @@ export const TicketsTable = ({
                     onClick={() => onTakeCharge(item)}
                   >
                     {t('tickets.takeCharge')}
-                    {/* spazio come nodo a sé: nome accessibile "Prendi in carico la segnalazione n. 12" */}{' '}
+                    {/* spazio come nodo a sé: nome accessibile "Acquisisci la segnalazione n. 12" */}{' '}
                     <span className="sr-only">{t('tickets.takeChargeTarget', { number: item.number })}</span>
                   </Button>
                 </td>

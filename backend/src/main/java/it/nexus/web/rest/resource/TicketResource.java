@@ -72,7 +72,7 @@ public class TicketResource {
 
     @PostMapping("/{id}/take-charge")
     @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
-    @Operation(summary = "Prende in carico una segnalazione dalla coda (409 se già presa o modificata)")
+    @Operation(summary = "Acquisisce una segnalazione dalla coda (409 se già acquisita o modificata)")
     public ResponseEntity<TicketListItemDTO> takeCharge(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(ticketService.takeCharge(id, body.version()));
     }
@@ -146,7 +146,7 @@ public class TicketResource {
 
     @PostMapping("/{id}/take-over")
     @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
-    @Operation(summary = "Sposta su di sé una segnalazione in carico a un collega")
+    @Operation(summary = "Sposta su di sé una segnalazione acquisita da un collega")
     public ResponseEntity<TicketDetailDTO> takeOver(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(ticketService.takeOver(id, body.version()));
     }

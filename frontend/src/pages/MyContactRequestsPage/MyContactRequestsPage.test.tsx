@@ -54,7 +54,7 @@ describe('<MyContactRequestsPage>', () => {
     ).toEqual(['N.', 'Azienda', 'Zona', 'Categoria', 'Inviata il', 'Stato', 'Operatore']);
     expect(within(nuova).getByRole('rowheader')).toHaveTextContent('Officina del Ponte');
     expect(within(nuova).getAllByRole('cell')[4]).toHaveTextContent('Aperta');
-    expect(within(inCarico).getAllByRole('cell')[4]).toHaveTextContent('In carico');
+    expect(within(inCarico).getAllByRole('cell')[4]).toHaveTextContent('Acquisita');
     expect(within(inCarico).getAllByRole('cell')[5]).toHaveTextContent('Olga Operatrice');
     expect(within(inCarico).queryByRole('link', { name: 'Bar Pasticceria Stella' })).not.toBeInTheDocument();
     // il numero apre la pagina della richiesta (US-512)
@@ -76,9 +76,7 @@ describe('<MyContactRequestsPage>', () => {
   it('dopo l’invio: l’esito con il numero, con il focus', async () => {
     renderPage({ sent: 4 });
     const sent = await screen.findByRole('status');
-    expect(sent).toHaveTextContent(
-      'Richiesta di contatto n. 4 inviata: il Call Center la prenderà in carico.',
-    );
+    expect(sent).toHaveTextContent('Richiesta di contatto n. 4 inviata: il Call Center l’acquisirà.');
     await waitFor(() => expect(sent).toHaveFocus());
   });
 

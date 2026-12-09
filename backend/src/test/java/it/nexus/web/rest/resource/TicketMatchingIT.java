@@ -284,11 +284,11 @@ class TicketMatchingIT {
         Ticket unassigned = workingTicket(null);
         doMatch("tutor.operatore", unassigned, match, match.getVersion())
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Prendi in carico")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Acquisisci")));
     }
 
     @Test
-    void prendilaInCaricoTu_spostaLAssegnazioneConAudit() throws Exception {
+    void acquisiscilaTu_spostaLAssegnazioneConAudit() throws Exception {
         Ticket ofColleague = workingTicket(colleague);
         mockMvc.perform(post("/api/v1/tickets/" + id(ofColleague) + "/take-over").header(USER, "operatore.cc")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"version\": " + ofColleague.getVersion() + "}"))

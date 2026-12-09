@@ -115,7 +115,7 @@ class UserLifecycleIT {
 
     @Test
     void operatoreDisattivato_ticketInCoda_nonAccedePiu_poiRiattivato() throws Exception {
-        // tutor2 non ha segnalazioni aperte: il ticket in carico all'operatore è di tutor1
+        // tutor2 non ha segnalazioni aperte: il ticket acquisito dall'operatore è di tutor1
         Ticket ticket = inChargeOfOperator(actors.tutor1(), "Magazziniere");
         mockMvc.perform(get("/api/v1/users/" + id(actors.operator()) + "/impact").header(USER, "admin"))
                 .andExpect(jsonPath("$.ticketsInCharge").value(1))
@@ -195,7 +195,8 @@ class UserLifecycleIT {
                 operator.getId()).getLast().getChanges().get("roles"))
                 .isEqualTo(Map.of("before", List.of("CALL_CENTER"), "after", List.of("TUTOR")));
 
-        // con l'ADMIN in più i ticket in carico restano: è ancora Operatore; da solo ADMIN no, non lavora la coda (US-118)
+        // con l'ADMIN in più i ticket acquisiti restano: è ancora Operatore; da solo ADMIN no, non lavora la coda
+        // (US-118)
         AppUser other = users.save(TestEntities.user("operatore.due", Role.CALL_CENTER));
         Ticket second = scenarios.appointmentTicket(actors.tutor2(), gol, scenarios.freeSlot(place, "Cuoco"), other);
         changeRoles("admin", other, Role.CALL_CENTER, Role.ADMIN)

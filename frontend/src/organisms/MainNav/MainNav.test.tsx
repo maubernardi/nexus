@@ -97,7 +97,7 @@ describe('<MainNav>', () => {
     unmount();
 
     renderWithProviders(<MainNav roles={['CALL_CENTER']} />);
-    const link = await screen.findByRole('link', { name: 'Richieste di contatto (2 da prendere in carico)' });
+    const link = await screen.findByRole('link', { name: 'Richieste di contatto (2 da acquisire)' });
     expect(link).toHaveAttribute('href', '/richieste-contatto');
     expect(screen.queryByRole('link', { name: 'Richieste' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
@@ -106,7 +106,7 @@ describe('<MainNav>', () => {
   it('ADMIN e Operatore: le richieste di contatto, con il numero, nel menu del Call Center', async () => {
     renderWithProviders(<MainNav roles={['CALL_CENTER', 'ADMIN']} />);
     expect(
-      await screen.findByRole('link', { name: 'Richieste di contatto (2 da prendere in carico)' }),
+      await screen.findByRole('link', { name: 'Richieste di contatto (2 da acquisire)' }),
     ).toHaveAttribute('href', '/richieste-contatto');
     expect(screen.getByRole('link', { name: 'Aziende' })).toBeInTheDocument();
   });
@@ -116,7 +116,7 @@ describe('<MainNav>', () => {
     expect(screen.getByRole('link', { name: 'Beneficiari' })).toHaveAttribute('href', '/beneficiari');
     expect(screen.getByRole('link', { name: 'Richieste' })).toHaveAttribute('href', '/richieste');
     expect(
-      await screen.findByRole('link', { name: 'Richieste di contatto (2 da prendere in carico)' }),
+      await screen.findByRole('link', { name: 'Richieste di contatto (2 da acquisire)' }),
     ).toHaveAttribute('href', '/richieste-contatto');
     expect(screen.getAllByRole('link', { name: 'Aziende' })).toHaveLength(1);
     await expectNoAxeViolations();

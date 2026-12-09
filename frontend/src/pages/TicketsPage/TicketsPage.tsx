@@ -24,9 +24,9 @@ const PROJECT_PARAM = 'progetto';
 const VIEW_SLUGS: Record<TicketListView, string> = {
   MINE: 'le-mie',
   PROJECT: 'del-progetto',
-  TO_TAKE: 'da-prendere',
+  TO_TAKE: 'da-acquisire',
   TO_APPROVE: 'da-approvare',
-  ASSIGNED_TO_ME: 'in-carico',
+  ASSIGNED_TO_ME: 'acquisite',
   ALL: 'tutte',
 };
 const TUTOR_VIEWS: TicketListView[] = ['MINE', 'PROJECT'];

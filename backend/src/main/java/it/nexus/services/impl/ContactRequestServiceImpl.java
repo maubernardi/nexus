@@ -108,7 +108,7 @@ public class ContactRequestServiceImpl implements ContactRequestService {
         ContactRequest request = find(id);
         if (request.getStatus() != ContactRequestStatus.APERTA) {
             AppUser operator = request.getAssignedOperator();
-            throw new ConflictException("La richiesta di contatto n. %d è già in carico a %s", request.getNumber(),
+            throw new ConflictException("La richiesta di contatto n. %d è già acquisita da %s", request.getNumber(),
                     operator == null ? "un altro operatore" : fullName(operator));
         }
         if (request.getVersion() != expectedVersion) {
@@ -186,15 +186,15 @@ public class ContactRequestServiceImpl implements ContactRequestService {
                 .orElseThrow(() -> new NotFoundException("Richiesta di contatto non trovata"));
     }
 
-    /** Tentativi e chiusura solo da parte dell'operatore che ha la richiesta in carico (US-512). */
+    /** Tentativi e chiusura solo da parte dell'operatore che ha acquisito la richiesta (US-512). */
     private static void requireMine(ContactRequest request, AppUser me) {
         switch (request.getStatus()) {
             case APERTA -> throw new ConflictException(
-                    "La richiesta di contatto n. %d non è ancora in carico: prima prendila in carico", request.getNumber());
+                    "La richiesta di contatto n. %d non è ancora acquisita: prima acquisiscila", request.getNumber());
             case CHIUSA -> throw new ConflictException("La richiesta di contatto n. %d è chiusa", request.getNumber());
             case IN_CARICO -> {
                 if (!request.getAssignedOperator().getId().equals(me.getId())) {
-                    throw new ConflictException("La richiesta di contatto n. %d è in carico a %s", request.getNumber(),
+                    throw new ConflictException("La richiesta di contatto n. %d è acquisita da %s", request.getNumber(),
                             fullName(request.getAssignedOperator()));
                 }
             }

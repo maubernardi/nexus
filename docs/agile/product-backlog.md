@@ -121,7 +121,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-403](#us-403) | E4 | Approvazione fast-track | Must | 5 | R2 | 🎉 Done (Sprint 7) |
 | [US-404](#us-404) | E4 | Rifiuto fast-track | Must | 3 | R2 | 🎉 Done (Sprint 7) |
 | [US-405](#us-405) | E4 | Lavorazione condivisa tra operatori | Must | 2 | R1 | 🎉 Done (Sprint 3) |
-| [US-406](#us-406) | E4 | «Acquisizione» per il Call Center | Must | 2 | R5 | ✅ Ready |
+| [US-406](#us-406) | E4 | «Acquisizione» per il Call Center | Must | 2 | R5 | 🔨 In corso |
 | [US-501](#us-501) | E5 | Anagrafica aziende | Must | 3 | R1 | 🎉 Done (Sprint 2) |
 | [US-502](#us-502) | E5 | Mansioni dell'azienda | Must | 3 | R1 | 🎉 Done (Sprint 2) |
 | [US-503](#us-503) | E5 | Storico e pregressi dell'azienda | Must | 3 | R1 | 🎉 Done (Sprint 4) |
@@ -861,7 +861,7 @@ Criteri di accettazione:
 - "Le mie lavorazioni" offre anche la vista "Tutte le lavorazioni" del Call Center, con la colonna dell'operatore.
 
 #### US-406
-**«Acquisizione» per il Call Center** · Must · 2 punti · R5 · ✅ Ready
+**«Acquisizione» per il Call Center** · Must · 2 punti · R5 · 🔨 In corso
 
 Come **operatore del Call Center** voglio che la mia azione sulla segnalazione e sulla richiesta di contatto si chiami
 «acquisizione», perché «presa in carico» ora è solo del Tutor sul beneficiario (PO, 10/12; US-1413).
@@ -875,6 +875,15 @@ Criteri di accettazione:
   dall'ADMIN in «Testi dei messaggi» (US-1204) non cambiano da soli.
 - «Presa in carico» resta solo per il Tutor sul beneficiario (US-1413); l'ente resta «l'ente che lo ha in carico»
   (US-206).
+- Fatto il 10/12:
+  - nella Home «Coda delle segnalazioni (1 da acquisire)», «Segnalazioni acquisite da me», «Richieste di contatto (1 da
+    acquisire)»; le viste «Da acquisire» e «Acquisite da me», con gli indirizzi `?vista=da-acquisire` e
+    `?vista=acquisite`;
+  - «Acquisisci», «Segnalazione n. … acquisita.», la colonna «Acquisita da», «acquisita da te», «Acquisiscila tu» e
+    l'evento «Acquisizione» nella cronologia;
+  - nelle richieste di contatto lo stato «Acquisita», «Hai acquisito la richiesta di contatto n. …» e «Acquisita da …»;
+  - gli stessi verbi nei messaggi di errore, nell'avviso della disattivazione di un operatore e nelle spec; nessuna
+    migrazione.
 
 Dipendenze: US-402, US-405, US-507
 

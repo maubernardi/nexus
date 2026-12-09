@@ -17,21 +17,21 @@ public interface ContactRequestService {
     /** Le richieste del Tutor corrente, dalla più recente. */
     List<ContactRequestDTO> mine();
 
-    /** Le richieste aperte e in carico per il Call Center: prima quelle da prendere in carico, dalla più vecchia. */
+    /** Le richieste aperte e acquisite per il Call Center: prima quelle da acquisire, dalla più vecchia. */
     List<ContactRequestDTO> queue();
 
-    /** Richieste ancora da prendere in carico. */
+    /** Richieste ancora da acquisire. */
     long openCount();
 
-    /** Presa in carico da parte dell'operatore corrente (409 se già presa o cambiata). */
+    /** Presa in carico da parte dell'operatore corrente (409 se già acquisita o cambiata). */
     ContactRequestDTO take(String id, long expectedVersion);
 
     /** Pagina della richiesta (US-512): il Tutor solo le sue, Call Center e ADMIN tutte; 404 altrimenti. */
     ContactRequestDetailDTO detail(String id);
 
-    /** Tentativo di contatto, solo da parte dell'operatore che ha la richiesta in carico (US-512). */
+    /** Tentativo di contatto, solo da parte dell'operatore che ha acquisito la richiesta (US-512). */
     ContactRequestDetailDTO addAttempt(String id, ContactAttemptFormDTO form);
 
-    /** Chiusura con l'esito, solo da parte dell'operatore che ha la richiesta in carico; avvisa il Tutor (US-512). */
+    /** Chiusura con l'esito, solo da parte dell'operatore che ha acquisito la richiesta; avvisa il Tutor (US-512). */
     ContactRequestDetailDTO close(String id, ContactRequestCloseDTO form);
 }

@@ -34,7 +34,7 @@ const conflict = (message: string): AxiosError => {
 
 describe('<ContactRequestsPage>', () => {
   beforeEach(() => {
-    // come le manda il server: in cima quelle da prendere in carico (PO, 27/11)
+    // come le manda il server: in cima quelle da acquisire (PO, 27/11)
     vi.mocked(fetchContactRequestQueue).mockResolvedValue([
       contactRequest(2),
       contactRequest(1, {
@@ -47,13 +47,13 @@ describe('<ContactRequestsPage>', () => {
     vi.mocked(takeContactRequest).mockReset();
   });
 
-  it('in cima quelle da prendere in carico, con il Tutor, quante sono e chi ce l’ha (US-507)', async () => {
+  it('in cima quelle da acquisire, con il Tutor, quante sono e chi ce l’ha (US-507)', async () => {
     renderPage();
-    const table = await screen.findByRole('table', { name: /prima quelle da prendere in carico/ });
-    expect(screen.getByText('2 richieste: 1 da prendere in carico')).toBeInTheDocument();
+    const table = await screen.findByRole('table', { name: /prima quelle da acquisire/ });
+    expect(screen.getByText('2 richieste: 1 da acquisire')).toBeInTheDocument();
     const [, first, second] = within(table).getAllByRole('row');
     expect(
-      within(first).getByRole('button', { name: 'Prendi in carico la richiesta di contatto n. 2' }),
+      within(first).getByRole('button', { name: 'Acquisisci la richiesta di contatto n. 2' }),
     ).toBeInTheDocument();
     expect(within(second).getByRole('rowheader')).toHaveTextContent('Bar Pasticceria Stella');
     expect(within(second).getAllByRole('cell')[3]).toHaveTextContent('Ugo Tutor');
@@ -62,28 +62,28 @@ describe('<ContactRequestsPage>', () => {
     await expectNoAxeViolations();
   });
 
-  it('presa in carico: esito con il focus e versione inviata', async () => {
+  it('acquisizione: esito con il focus e versione inviata', async () => {
     vi.mocked(takeContactRequest).mockResolvedValue(
       contactRequest(2, { status: 'IN_CARICO', assignedOperatorName: 'Olga Operatrice', version: 1 }),
     );
     const user = userEvent.setup();
     renderPage();
-    await user.click(await screen.findByRole('button', { name: /Prendi in carico/ }));
+    await user.click(await screen.findByRole('button', { name: /Acquisisci/ }));
     const outcome = await screen.findByRole('status');
-    expect(outcome).toHaveTextContent('Hai preso in carico la richiesta di contatto n. 2.');
+    expect(outcome).toHaveTextContent('Hai acquisito la richiesta di contatto n. 2.');
     await waitFor(() => expect(outcome).toHaveFocus());
     expect(vi.mocked(takeContactRequest).mock.calls[0][0]).toEqual({ id: 'R2', version: 0 });
   });
 
-  it('già presa da un altro: l’avviso dice chi ce l’ha', async () => {
+  it('già acquisita da un altro: l’avviso dice chi ce l’ha', async () => {
     vi.mocked(takeContactRequest).mockRejectedValue(
-      conflict('La richiesta di contatto n. 2 è già in carico a Piero Operatore'),
+      conflict('La richiesta di contatto n. 2 è già acquisita da Piero Operatore'),
     );
     const user = userEvent.setup();
     renderPage();
-    await user.click(await screen.findByRole('button', { name: /Prendi in carico/ }));
+    await user.click(await screen.findByRole('button', { name: /Acquisisci/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'La richiesta di contatto n. 2 è già in carico a Piero Operatore',
+      'La richiesta di contatto n. 2 è già acquisita da Piero Operatore',
     );
   });
 

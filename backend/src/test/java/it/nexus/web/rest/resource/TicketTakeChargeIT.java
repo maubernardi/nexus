@@ -180,7 +180,7 @@ class TicketTakeChargeIT {
 
         take("tutor.operatore", special, aggiornata)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("già stata presa in carico")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("già stata acquisita")));
     }
 
     @Test

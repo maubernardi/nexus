@@ -101,16 +101,13 @@ describe('<TicketsPage>', () => {
     vi.mocked(takeCharge).mockReset();
   });
 
-  it('Call Center: predefinita "Da prendere in carico", con fast-track, link alla lavorazione e presa in carico', async () => {
+  it('Call Center: predefinita "Da acquisire", con fast-track, link alla lavorazione e acquisizione', async () => {
     asUser('CALL_CENTER');
     renderPage();
 
-    const table = await screen.findByRole('table', { name: /Segnalazioni da prendere in carico/ });
+    const table = await screen.findByRole('table', { name: /Segnalazioni da acquisire/ });
     expect(fetchTickets).toHaveBeenCalledWith({ view: 'TO_TAKE', status: undefined, projectId: undefined });
-    expect(screen.getByRole('link', { name: 'Da prendere in carico' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(screen.getByRole('link', { name: 'Da acquisire' })).toHaveAttribute('aria-current', 'page');
     const [first] = within(table).getAllByRole('row').slice(1);
     expect(within(first).getByText('Fast-track')).toBeInTheDocument();
     expect(within(first).getByRole('link', { name: 'Apri la segnalazione n. 7' })).toHaveAttribute(
@@ -118,7 +115,7 @@ describe('<TicketsPage>', () => {
       '/segnalazioni/T7',
     );
     expect(
-      within(first).getByRole('button', { name: 'Prendi in carico la segnalazione n. 7' }),
+      within(first).getByRole('button', { name: 'Acquisisci la segnalazione n. 7' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('2 segnalazioni');
     // nessun filtro per zona (nota 4 del PO)
@@ -126,7 +123,7 @@ describe('<TicketsPage>', () => {
     await expectNoAxeViolations();
   });
 
-  it('Call Center: la vista "Tutte" mostra chi ha in carico, senza pulsanti di presa in carico', async () => {
+  it('Call Center: la vista "Tutte" mostra chi ha acquisito, senza pulsanti di acquisizione', async () => {
     const user = userEvent.setup();
     asUser('CALL_CENTER');
     vi.mocked(fetchTickets).mockResolvedValue([
@@ -141,13 +138,13 @@ describe('<TicketsPage>', () => {
     const table = await screen.findByRole('table', { name: /Tutte le segnalazioni/ });
     expect(within(table).getByText('Operatore Due')).toBeInTheDocument();
     expect(within(table).getByText('Proposta all’azienda')).toBeInTheDocument();
-    expect(within(table).queryByRole('button', { name: /Prendi in carico/ })).not.toBeInTheDocument();
+    expect(within(table).queryByRole('button', { name: /Acquisisci/ })).not.toBeInTheDocument();
   });
 
   it('filtri per stato e progetto nell’indirizzo e nella richiesta', async () => {
     const user = userEvent.setup();
     asUser('CALL_CENTER');
-    const { router } = renderPage('/?vista=in-carico');
+    const { router } = renderPage('/?vista=acquisite');
     await screen.findByRole('table');
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Stato' }), 'IN_LAVORAZIONE');
@@ -160,12 +157,12 @@ describe('<TicketsPage>', () => {
         projectId: 'P2',
       }),
     );
-    expect(router.state.location.search).toBe('?vista=in-carico&stato=IN_LAVORAZIONE&progetto=P2');
+    expect(router.state.location.search).toBe('?vista=acquisite&stato=IN_LAVORAZIONE&progetto=P2');
     await user.click(screen.getByRole('button', { name: 'Azzera filtri' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?vista=in-carico'));
+    await waitFor(() => expect(router.state.location.search).toBe('?vista=acquisite'));
   });
 
-  it('presa in carico: esito con focus e link alla lavorazione; conflitto spiegato', async () => {
+  it('acquisizione: esito con focus e link alla lavorazione; conflitto spiegato', async () => {
     const user = userEvent.setup();
     asUser('CALL_CENTER');
     vi.mocked(takeCharge)
@@ -176,21 +173,21 @@ describe('<TicketsPage>', () => {
           statusText: 'Conflict',
           headers: {},
           config: { headers: new AxiosHeaders() },
-          data: { status: 409, message: 'già presa' },
+          data: { status: 409, message: 'già acquisita' },
         }),
       );
     renderPage();
 
-    await user.click(await screen.findByRole('button', { name: 'Prendi in carico la segnalazione n. 3' }));
-    const ok = await screen.findByText('Segnalazione n. 3 presa in carico.');
+    await user.click(await screen.findByRole('button', { name: 'Acquisisci la segnalazione n. 3' }));
+    const ok = await screen.findByText('Segnalazione n. 3 acquisita.');
     await waitFor(() => expect(ok.parentElement).toHaveFocus());
     expect(screen.getByRole('link', { name: 'Lavora la segnalazione n. 3' })).toHaveAttribute(
       'href',
       '/segnalazioni/T3',
     );
 
-    await user.click(screen.getByRole('button', { name: 'Prendi in carico la segnalazione n. 7' }));
-    const ko = await screen.findByText(/un collega l’ha appena presa/);
+    await user.click(screen.getByRole('button', { name: 'Acquisisci la segnalazione n. 7' }));
+    const ko = await screen.findByText(/un collega l’ha appena acquisita/);
     await waitFor(() => expect(ko.parentElement).toHaveFocus());
   });
 
@@ -205,8 +202,8 @@ describe('<TicketsPage>', () => {
       'href',
       '/segnalazioni/nuova',
     );
-    expect(screen.queryByRole('link', { name: 'Da prendere in carico' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Prendi in carico/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Da acquisire' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Acquisisci/ })).not.toBeInTheDocument();
     expect(fetchProjects).not.toHaveBeenCalled();
     await expectNoAxeViolations();
 
@@ -220,7 +217,7 @@ describe('<TicketsPage>', () => {
     });
   });
 
-  it('Tutor e Operatore: le viste di tutti e due, la nuova segnalazione e la presa in carico (US-117)', async () => {
+  it('Tutor e Operatore: le viste di tutti e due, la nuova segnalazione e l’acquisizione (US-117)', async () => {
     const user = userEvent.setup();
     asUser('TUTOR', 'CALL_CENTER');
     renderPage();
@@ -235,9 +232,9 @@ describe('<TicketsPage>', () => {
     ).toEqual([
       'Le mie segnalazioni',
       'Del mio progetto',
-      'Da prendere in carico',
+      'Da acquisire',
       'Da approvare',
-      'In carico a me',
+      'Acquisite da me',
       'Tutte',
     ]);
     expect(screen.getByRole('link', { name: 'Nuova segnalazione' })).toBeInTheDocument();
@@ -245,11 +242,11 @@ describe('<TicketsPage>', () => {
     expect(fetchProjects).toHaveBeenCalled();
     await expectNoAxeViolations();
 
-    await user.click(within(views).getByRole('link', { name: 'Da prendere in carico' }));
-    expect(await screen.findAllByRole('button', { name: /Prendi in carico/ })).not.toHaveLength(0);
+    await user.click(within(views).getByRole('link', { name: 'Da acquisire' }));
+    expect(await screen.findAllByRole('button', { name: /Acquisisci/ })).not.toHaveLength(0);
   });
 
-  it('ADMIN che non è Operatore: solo «Tutte», in lettura, senza nuova segnalazione né presa in carico (US-118)', async () => {
+  it('ADMIN che non è Operatore: solo «Tutte», in lettura, senza nuova segnalazione né acquisizione (US-118)', async () => {
     asUser('ADMIN');
     renderPage();
 
@@ -262,7 +259,7 @@ describe('<TicketsPage>', () => {
         .map((l) => l.textContent),
     ).toEqual(['Tutte']);
     expect(screen.queryByRole('link', { name: 'Nuova segnalazione' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Prendi in carico/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Acquisisci/ })).not.toBeInTheDocument();
     expect(fetchProjects).toHaveBeenCalled();
     await expectNoAxeViolations();
   });
@@ -295,7 +292,7 @@ describe('<TicketsPage>', () => {
     vi.mocked(fetchTickets).mockResolvedValue([item(7)]);
     renderPage();
 
-    const table = await screen.findByRole('table', { name: /Segnalazioni da prendere in carico/ });
+    const table = await screen.findByRole('table', { name: /Segnalazioni da acquisire/ });
     expect(within(table).queryByRole('columnheader', { name: 'Scadenza' })).not.toBeInTheDocument();
   });
 
@@ -325,8 +322,8 @@ describe('<TicketsPage>', () => {
   it('vista vuota: messaggio al posto della tabella', async () => {
     asUser('CALL_CENTER');
     vi.mocked(fetchTickets).mockResolvedValue([]);
-    renderPage('/?vista=in-carico');
-    expect(await screen.findByText(/Non hai segnalazioni in carico/)).toBeInTheDocument();
+    renderPage('/?vista=acquisite');
+    expect(await screen.findByText(/Non hai segnalazioni acquisite/)).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });

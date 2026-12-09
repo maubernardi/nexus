@@ -45,7 +45,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long>, JpaSpecif
     /** Segnalazioni aperte di cui l'utente è il Tutor: bloccano disattivazione e cambio di ruolo (US-105). */
     long countByTutorIdAndStatusNot(Long tutorId, TicketStatus closed);
 
-    /** Ticket aperti in carico all'operatore: tornano in coda quando esce (US-105). */
+    /** Ticket aperti acquisiti dall'operatore: tornano in coda quando esce (US-105). */
     List<Ticket> findByAssignedCcOperatorIdAndStatusNot(Long operatorId, TicketStatus closed);
 
     /** Segnalazioni non concluse dei beneficiari indicati (al più una per beneficiario). */

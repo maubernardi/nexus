@@ -20,7 +20,7 @@ public record ContactRequestDTO(
         ReferenceItemDTO zone,
         ReferenceItemDTO businessCategory,
         ContactRequestStatus status,
-        /** Nome e cognome dell'operatore che l'ha in carico. */
+        /** Nome e cognome dell'operatore che l'ha acquisita. */
         String assignedOperatorName,
         Instant takenAt,
         /** Esito finale e istante della chiusura (US-512); assenti finché non è chiusa. */

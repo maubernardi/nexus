@@ -22,8 +22,8 @@ const formatDay = (iso: string): string => day.format(new Date(`${iso}T00:00:00Z
 
 /**
  * Pagina della richiesta di contatto (US-512): dati, esito e tentativi dal più recente. Il Tutor la vede in sola
- * lettura da «Le mie richieste»; Call Center e ADMIN da «Richieste di contatto». Chi ha la richiesta in carico segna i
- * tentativi e la chiude; se è ancora aperta, un operatore la prende in carico da qui.
+ * lettura da «Le mie richieste»; Call Center e ADMIN da «Richieste di contatto». Chi ha acquisito la richiesta segna i
+ * tentativi e la chiude; se è ancora aperta, un operatore l'acquisisce da qui.
  */
 export const ContactRequestPage = () => {
   const { t } = useTranslation();
@@ -33,7 +33,7 @@ export const ContactRequestPage = () => {
   const take = useTakeContactRequest();
   const [notice, setNotice] = useState<{ kind: 'done' | 'error'; message: string } | null>(null);
   const noticeRef = useRef<HTMLParagraphElement>(null);
-  // chi è anche Operatore (US-117) torna all'elenco del Call Center, che le ha tutte, e può prenderle in carico
+  // chi è anche Operatore (US-117) torna all'elenco del Call Center, che le ha tutte, e può acquisirle
   const isTutor = !worksQueue(user?.roles ?? []);
   const back = isTutor ? (
     <BackLink to="/richieste">{t('contactRequest.detail.backTutor')}</BackLink>
