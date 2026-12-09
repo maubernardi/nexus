@@ -326,6 +326,9 @@ sono in «Stato del server», servizio `backup`.
    sudo apt install age
    age-keygen -o ~/nexus-backup-chiave.txt && chmod 600 ~/nexus-backup-chiave.txt   # stampa «Public key: age1…»
    ```
+   L'age di Ubuntu crea la chiave classica (`age1…`). `nexus-backup` accetta anche quella post-quantistica che
+   `age-keygen` crea da age 1.4 (`age1pq1…`, 1959 caratteri), ma i backup cifrati così si aprono solo con un age
+   recente: l'age 1.2 di Ubuntu non li apre.
    Il contenuto del file è la **chiave privata**: va nel password manager e in una copia offline (chiavetta o carta).
    **Senza, i backup non si aprono più.** Sul server va solo la chiave pubblica `age1…`.
 3. **Variabili sul server**: `sudo nano /opt/nexus/.env`, in fondo:
