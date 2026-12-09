@@ -1,6 +1,6 @@
 # Sprint 24 — 10 – 12 dicembre 2026
 
-**Stato:** 📝 proposta del 09/12, da confermare dal PO.
+**Stato:** 🔨 in corso dal 10/12; planning confermato dal PO il 10/12.
 **Planning:** 09/12, dalla [review dello Sprint 23](sprint-23-review.md) (§8.4, §9) e dagli elementi nuovi del PO: la
 presa in carico, il censimento e il Supervisore.
 
@@ -27,7 +27,7 @@ All'inizio di ogni storia ti riassumo in tre righe i percorsi principali (A49).
 **Perché solo questo:** «Cambia una logica FONDAMENTALE, e deve avere priorità su tutto» (PO, 09/12). Le cinque storie
 fanno 23 punti, poco sopra la velocity media (21,3).
 
-**Dopo, nello Sprint 25 (proposta):** il Supervisore e i report (US-1410, US-1411, US-1412, 13 punti), che contano i
+**Dopo, nello Sprint 25 (da pianificare):** il Supervisore e i report (US-1410, US-1411, US-1412, 13 punti), che contano i
 beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in carico (US-1409, 5 punti); la PWA
 (US-1301, 1 punto). Restano nel backlog, Ready: gli avvisi (US-1311) e l'azzeramento (US-1313).
 
@@ -69,7 +69,7 @@ beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in
 ## Per il PO
 
 - [x] L'ente obbligatorio e «acquisizione» per il Call Center (10/12).
-- [ ] Confermare contenuto e ordine dello sprint.
+- [x] Confermare contenuto e ordine dello sprint (10/12).
 - [ ] Collaudo di ogni storia sul PC prima del merge.
 
 ## Burndown
