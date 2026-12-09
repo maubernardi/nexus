@@ -3,7 +3,7 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 128 elementi, 522 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-23](sprints/sprint-23.md), il 04/12 ([review](sprints/sprint-23-review.md)); il prossimo si decide nella review.
+**Totale: 128 elementi, 522 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-23](sprints/sprint-23.md), il 04/12 ([review](sprints/sprint-23-review.md)); il prossimo si pianifica alla sua apertura (PO, 09/12).
 
 ## Epiche
 
@@ -58,7 +58,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | Q16 | Si può chiudere un tutoraggio con una segnalazione collegata ancora aperta? *Proposta: sì, la segnalazione prosegue e resta collegata al tutoraggio chiuso.* | US-1405, US-1407 | **Sì** (PO, 30/11): la segnalazione prosegue e resta collegata al tutoraggio chiuso. |
 | Q17 | Un incontro registrato si può correggere o cancellare? *Proposta: il Tutor lo corregge finché il tutoraggio è aperto, con la correzione nell'audit; nessuna cancellazione.* | US-1404 | **Sì alla proposta** (PO, 30/11): il Tutor corregge l'incontro finché il tutoraggio è aperto, con la correzione nell'audit; nessuna cancellazione. |
 | Q18 | Quali grandi pulsanti nella Home di ogni ruolo? *Proposta in US-1315.* | US-1315 | **Confermato** (PO, 01/12): l'elenco di US-1315; «vediamo come torna, al massimo ristrutturiamo». Dopo il collaudo resta così (PO, 02/12). |
-| Q19 | Come si sposta un tutoraggio con un diario già scritto? *Idea del PO (30/11): chiuderlo e riaprirlo sul nuovo Tutor; da definire in un secondo momento.* | US-1409 | **OK** (PO, 30/11): chiudere e riaprire sul nuovo Tutor; i dettagli si definiscono più avanti. |
+| Q19 | Come si sposta un tutoraggio con un diario già scritto? *Idea del PO (30/11): chiuderlo e riaprirlo sul nuovo Tutor; da definire in un secondo momento.* | US-1409 | **OK** (PO, 30/11): chiudere e riaprire sul nuovo Tutor. **Dettagli decisi il 09/12** (review dello Sprint 23, §8.6): esito «Spostato a un altro Tutor», il nuovo Tutor legge anche le note, la segnalazione collegata aperta passa al nuovo Tutor. |
 | Q20 | Cosa vedono del diario gli altri Tutor dello stesso progetto, dato che dentro il progetto le segnalazioni sono condivise (Q11)? *Proposta: solo date e tipologie, come per i tutoraggi precedenti; le note solo il Tutor e il Coordinatore.* | US-1404, US-1406 | **Date, tipologie e nome del Tutor** (PO, 30/11): tra colleghi deve essere possibile sentirsi. Le note solo il Tutor e il Coordinatore. |
 | Q21 | Al contrario di Q15: un beneficiario in tutoraggio con un Tutor può ricevere una segnalazione da un altro Tutor, in un altro progetto? *Proposta: no, come in Q15: l'avviso dice il progetto se è un altro progetto, il Tutor se è lo stesso progetto. Nei progetti con entrambe le funzionalità la segnalazione nasce dal tutoraggio (US-1407).* | US-1407 | **No** (PO, 01/12): come in Q15, con lo stesso avviso (il Tutor se è lo stesso progetto, il progetto se è un altro). |
 
@@ -184,7 +184,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1310](#us-1310) | E13 | Sessione attiva finché NEXUS è aperto | Must | 3 | R4 | 🎉 Done (Sprint 17) |
 | [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | 📋 Backlog |
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
-| [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 📋 Backlog |
+| [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | ✅ Ready |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
@@ -195,7 +195,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
-| [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | 📋 Backlog |
+| [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | ✅ Ready |
 
 ## Dettaglio per epica
 
@@ -2083,7 +2083,7 @@ Criteri di accettazione:
   scritta: a 320 px i pulsanti si sovrapponevano.
 
 #### US-1313
-**Azzeramento della pre-produzione** · Must · 5 punti · R4 · 📋 Backlog
+**Azzeramento della pre-produzione** · Must · 5 punti · R4 · ✅ Ready
 
 Come **PO** voglio azzerare la pre-produzione quando lo decido, e ripartire con i dati veri del database attuale, per
 dare gli account a Tutor e Call Center su un NEXUS pulito (review dello Sprint 18, §8.3). Dal 25/11 portalenexus.it è
@@ -2100,8 +2100,8 @@ Criteri di accettazione:
 - **Tutti i contatori ripartono da 1**: il numero delle segnalazioni, quello degli annunci della bacheca e quelli
   aggiunti nel frattempo (per esempio le richieste di contatto di US-507). Lo script li trova da solo nel database e
   controlla che il prossimo numero sia 1. Il passaggio del 24/11 non li aveva azzerati (PO, 27/11).
-- Gli utenti si tolgono da NEXUS e da Keycloak; il primo ADMIN si ricrea come nel passaggio (US-1306). Domanda aperta,
-  da chiudere prima del Ready: tenere l'ADMIN di oggi, con il suo accesso, oppure ricrearlo con un invito nuovo.
+- Gli utenti si tolgono da NEXUS e da Keycloak, tranne l'**ADMIN di oggi**, che resta con il suo accesso: niente
+  invito nuovo (PO, 09/12; review dello Sprint 23, §8.5).
 - Tutto in una transazione: se un controllo non torna, non cambia niente. Lo script si prova nella CI, su un server
   finto, come quello del passaggio.
 - La data la decide il PO; l'azzeramento si concorda con chi usa già la pre-produzione.
@@ -2400,14 +2400,21 @@ Criteri di accettazione:
 Dipendenze: US-1403
 
 #### US-1409
-**Spostamento del tutoraggio tra Tutor** · Should · 5 punti · R5 · 📋 Backlog
+**Spostamento del tutoraggio tra Tutor** · Should · 5 punti · R5 · ✅ Ready
 
 Come **Coordinatore** o **ADMIN** voglio spostare un tutoraggio a un altro Tutor dello stesso progetto, quando chi lo
 segue non può più farlo (PO, 30/11).
 
 Criteri di accettazione:
 - D'accordo sull'idea, ma non è semplice: con un diario già scritto il tutoraggio va **chiuso e riaperto sul nuovo
-  Tutor** (PO, 30/11; Q19). I dettagli si definiscono con il PO in un secondo momento.
+  Tutor** (PO, 30/11; Q19).
+- Dettagli decisi dal PO il 09/12 (review dello Sprint 23, §8.6):
+  - il tutoraggio si chiude con un esito nuovo, **«Spostato a un altro Tutor»**, alla data scelta da chi lo sposta
+    (A59); quello nuovo parte dalla stessa data;
+  - il nuovo Tutor legge anche le **note** del diario del tutoraggio spostato, perché continua lo stesso lavoro: non è
+    un Tutor qualsiasi, che vede solo date e tipologie (Q20);
+  - la **segnalazione collegata** aperta passa al nuovo Tutor e si collega al nuovo tutoraggio, come nello
+    spostamento delle segnalazioni (US-111).
 - Come lo spostamento delle segnalazioni (US-111): audit, cronologia e notifica al nuovo Tutor.
 
 Dipendenze: US-111, US-1405

@@ -1,7 +1,7 @@
 # Sprint 23 — 3 – 5 dicembre 2026
 
 **Stato:** 🎉 concluso il 04/12: 21 punti su 21 (tutte e sei le storie); V64 … V68 non ancora in produzione (deploy
-quando lo chiedi); [review](sprint-23-review.md) del 09/12, con le decisioni da prendere.
+quando lo chiedi); [review](sprint-23-review.md) del 09/12: chiuso con velocity 21.
 **Planning:** 02/12, dalla [review dello Sprint 22](sprint-22-review.md) (§8, §9).
 
 ## Obiettivo

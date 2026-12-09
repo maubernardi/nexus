@@ -138,6 +138,8 @@ Da segnalare:
 *Proposta:* Sprint 23 chiuso con velocity **21**: le sei storie sono fatte e collaudate. In produzione arrivano con il
 deploy (§8.3).
 
+> ✅ **Deciso (PO, 09/12):** Sprint 23 chiuso con velocity 21.
+
 ### 8.2 Le scelte fatte nelle storie
 Le hai viste nel collaudo, ma non me le hai mai confermate esplicitamente:
 - **Diario**: l'ADMIN non lo vede. Le note le leggono il Tutor del tutoraggio e il Coordinatore del progetto, e il
@@ -153,12 +155,16 @@ Le hai viste nel collaudo, ma non me le hai mai confermate esplicitamente:
 
 *Proposta:* confermarle tutte. Quella che non va diventa una storia nuova.
 
+> ✅ **Deciso (PO, 09/12):** confermate tutte.
+
 ### 8.3 Il deploy del tutoraggio
 In produzione mancano le sei storie e le date, con cinque migrazioni (V64 … V68).
 
 *Proposta:* un solo deploy, subito dopo il merge di questa PR, come nello Sprint 22. Dopo il deploy i Tutor vedono in
 «I miei beneficiari» il riquadro «Trova con il codice fiscale»; il resto del tutoraggio compare solo nei progetti dove
 lo accendi (§3).
+
+> ✅ **Deciso (PO, 09/12):** un solo deploy, dopo il merge di questa PR.
 
 ### 8.4 Che cosa fare nello Sprint 24
 Restano 22 punti: R4 (17) e US-1409 (5).
@@ -172,11 +178,16 @@ Restano 22 punti: R4 (17) e US-1409 (5).
 *Proposta:* **B**, e durante lo sprint una sessione con te per raffinare US-1305, così lo Sprint 25 è quello della
 revisione UX/UI.
 
+> ⏸️ **Rinviato (PO, 09/12):** «C'è un altro elemento da aggiungere, ne parliamo quando riapriamo il prossimo
+> SPRINT». Lo Sprint 24 si pianifica alla sua apertura (§9).
+
 ### 8.5 L'ADMIN nell'azzeramento (US-1313)
 È la domanda aperta della storia. L'azzeramento toglie gli utenti da NEXUS e da Keycloak: tenere l'ADMIN di oggi, con il
 suo accesso, oppure ricrearlo con un invito nuovo, come nel passaggio in produzione?
 
 *Proposta:* **tenerlo**. È il tuo account: niente invito da aspettare e nessun rischio di restare fuori da NEXUS.
+
+> ✅ **Deciso (PO, 09/12):** si tiene l'ADMIN di oggi. US-1313 è Ready.
 
 ### 8.6 I dettagli dello spostamento del tutoraggio (US-1409, Q19)
 Hai già deciso che un tutoraggio con il diario si chiude e si riapre sul nuovo Tutor (Q19). Restano tre punti:
@@ -187,7 +198,12 @@ Hai già deciso che un tutoraggio con il diario si chiude e si riapre sul nuovo 
 - **La segnalazione collegata aperta**: *proposta:* passa al nuovo Tutor e si collega al nuovo tutoraggio, come nello
   spostamento delle segnalazioni (US-111).
 
+> ✅ **Deciso (PO, 09/12):** confermati tutti e tre. US-1409 è Ready.
+
 ## 9. Sprint 24 (proposta)
+
+> ⏸️ **Da pianificare all'apertura dello sprint** (PO, 09/12): c'è un altro elemento da aggiungere. La proposta qui
+> sotto resta come punto di partenza.
 
 **Date:** 10 – 12 dicembre 2026. **Obiettivo:** *NEXUS è pronto per gli utenti veri: avvisi affidabili, pre-produzione
 azzerabile, PWA verificata, e il tutoraggio si sposta tra Tutor.*
@@ -207,7 +223,7 @@ decidi. La PWA la provi tu sullo smartphone (T-10.1). Migrazioni previste da **V
 ## 10. Azioni a carico del PO
 
 - [x] Unire le PR dello sprint, fino alla #271, e le quattro di Dependabot (09/12).
-- [ ] Decidere i punti §8.1 … §8.6.
+- [x] Decidere i punti §8.1 … §8.6 (09/12); lo Sprint 24 si pianifica alla sua apertura.
 - [ ] Unire questa PR dopo le decisioni.
 - [ ] Chiedere il deploy (V64 … V68), se decidi così (§8.3).
 - [ ] Dopo il deploy, quando servirà: accendere il tutoraggio nei progetti che lo fanno e aggiungere le tipologie di
