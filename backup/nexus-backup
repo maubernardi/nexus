@@ -52,8 +52,12 @@ config_problem() {
   for v in "${REQUIRED[@]}"; do
     [[ -n ${!v:-} ]] || { echo "manca $v nel .env"; return; }
   done
-  [[ $NEXUS_BACKUP_AGE_RECIPIENT =~ ^age1[02-9ac-hj-np-z]{58}$ ]] \
-    || { echo "NEXUS_BACKUP_AGE_RECIPIENT non è una chiave pubblica age (age1…)"; return; }
+  # chiave classica X25519 (age1…, 62 caratteri) o post-quantistica ibrida ML-KEM-768 + X25519 (age1pq1…, 1959
+  # caratteri), quella che age-keygen genera da age 1.4; la lunghezza a parte: le regex arrivano a {255}
+  local key=$NEXUS_BACKUP_AGE_RECIPIENT
+  [[ ($key =~ ^age1[02-9ac-hj-np-z]+$ && ${#key} -eq 62) \
+    || ($key =~ ^age1pq1[02-9ac-hj-np-z]+$ && ${#key} -eq 1959) ]] \
+    || { echo "NEXUS_BACKUP_AGE_RECIPIENT non è una chiave pubblica age (age1… o age1pq1…)"; return; }
   # solo HTTPS; HTTP solo per la prova della CI, su richiesta esplicita
   [[ $NEXUS_BACKUP_S3_ENDPOINT == https://* || ${NEXUS_BACKUP_ALLOW_HTTP:-} == true ]] \
     || echo "NEXUS_BACKUP_S3_ENDPOINT deve cominciare con https://"

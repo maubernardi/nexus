@@ -2605,7 +2605,11 @@ tutoraggio e segnalazioni la segnalazione nasce dal tutoraggio aperto e resta co
 beneficiario in tutoraggio. Nei dati finti `tutor1` è in GOL, `tutor2` in GOL e POLIS; Demo Uno (di `tutor1`) ha una
 segnalazione «Nuova» in GOL, Demo Nove (di `tutor1`) e Demo Undici (di `tutor2`) nessuna.
 
-- [ ] **T-59.1 Dal tutoraggio la segnalazione collegata (US-1407)**
+> Nota (04/12): T-59.1 … T-59.6 riuscite dal PO sul suo PC, con il collaudo della PR #265 (`f7c6521`); su T-59.1 i
+> pulsanti «Invia» sono diventati «Inserisci» (`fa08842`). Unita con la #265 (`f374c6b`, V68); in produzione con il
+> prossimo deploy.
+
+- [x] **T-59.1 Dal tutoraggio la segnalazione collegata (US-1407)**
   1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» accendi «Tutoraggio con diario»
      per GOL.
   2. Entra come `tutor1`, apri «I miei beneficiari» e la scheda di «Demo Nove Beneficiaria»; premi «Avvia il
@@ -2618,30 +2622,30 @@ segnalazione «Nuova» in GOL, Demo Nove (di `tutor1`) e Demo Undici (di `tutor2
   5. Torna alla scheda di Demo Nove. **Atteso:** sotto «Lo segui tu, nel progetto GOL …» la scritta «Segnalazione
      collegata» con «Segnalazione n. … (Nuova)»; «Inserisci una segnalazione» non c'è più.
 
-- [ ] **T-59.2 Dalla segnalazione al tutoraggio, e il Call Center (US-1407)**
+- [x] **T-59.2 Dalla segnalazione al tutoraggio, e il Call Center (US-1407)**
   1. Nella scheda di Demo Nove premi «Segnalazione n. …». **Atteso:** nel dettaglio, in «Dati della segnalazione»,
      «Tutoraggio collegato» con «Con Tutor Uno, dal …» e la data di oggi; premendolo torni alla scheda.
   2. Entra come `operatore.cc`, apri «Tutti i beneficiari» e la scheda di Demo Nove. **Atteso:** nella sezione
      «Tutoraggio» «Segnalazione collegata» con il numero, senza il «Diario degli incontri».
   3. Premi «Segnalazione n. …». **Atteso:** il dettaglio con «Tutoraggio collegato».
 
-- [ ] **T-59.3 La segnalazione aperta si collega all'avvio (US-1407)**
+- [x] **T-59.3 La segnalazione aperta si collega all'avvio (US-1407)**
   1. Entra come `tutor1` e apri la scheda di «Demo Uno Beneficiario»; premi «Avvia il tutoraggio» e poi «Avvia il
      tutoraggio» nella finestra. **Atteso:** «Segnalazione collegata» con la sua segnalazione «(Nuova)», e nessun
      «Inserisci una segnalazione».
 
-- [ ] **T-59.4 In tutoraggio con un altro Tutor (Q21)**
+- [x] **T-59.4 In tutoraggio con un altro Tutor (Q21)**
   1. Come `tutor1`, in «I miei beneficiari», in «Trova con il codice fiscale», scrivi `DMNDBF95E52D612M` (Demo Undici),
      premi «Trova», poi «Avvia il tutoraggio» e «Avvia il tutoraggio» nella finestra.
   2. Entra come `tutor2` e apri «Nuova segnalazione». **Atteso:** nell'elenco Beneficiario «Demo Undici Beneficiaria
      (1995) – in tutoraggio con Tutor Uno», che non si può scegliere.
 
-- [ ] **T-59.5 Chiusura con la segnalazione aperta (Q16)**
+- [x] **T-59.5 Chiusura con la segnalazione aperta (Q16)**
   1. Come `tutor1`, nella scheda di Demo Nove premi «Chiudi il tutoraggio», scegli «Concluso» e conferma. **Atteso:** in
      «Tutoraggi precedenti» il tutoraggio di GOL con «Segnalazione collegata» e «Segnalazione n. … (Nuova)».
   2. Premi «Segnalazione n. …». **Atteso:** la segnalazione prosegue «Nuova»; «Tutoraggio collegato» dice «Con Tutor
      Uno, dal … al … (chiuso)».
 
-- [ ] **T-59.6 Smartphone e tema scuro**
+- [x] **T-59.6 Smartphone e tema scuro**
   1. Come `tutor1`, apri la scheda di Demo Uno con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** «Segnalazione collegata» e i pulsanti leggibili; la pagina non scorre di lato.

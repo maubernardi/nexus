@@ -1,6 +1,7 @@
 # Sprint 23 — 3 – 5 dicembre 2026
 
-**Stato:** 🔨 in corso dal 02/12 (US-1403 iniziata subito dopo il merge della review).
+**Stato:** 🎉 concluso il 04/12: 21 punti su 21 (tutte e sei le storie); V64 … V68 non ancora in produzione (deploy
+quando lo chiedi); review da fare.
 **Planning:** 02/12, dalla [review dello Sprint 22](sprint-22-review.md) (§8, §9).
 
 ## Obiettivo
@@ -17,7 +18,7 @@
 | US-1404 | Diario degli incontri | 5 | 🎉 Done | `add-meeting-diary` | [#257](https://github.com/maubernardi/nexus/pull/257) |
 | US-1405 | Chiusura del tutoraggio | 2 | 🎉 Done | `add-tutoring-close` | [#259](https://github.com/maubernardi/nexus/pull/259) |
 | US-1406 | Storico dei tutoraggi nella scheda del beneficiario | 3 | 🎉 Done | `add-tutoring-history` | [#261](https://github.com/maubernardi/nexus/pull/261) |
-| US-1407 | Segnalazione collegata al tutoraggio | 3 | 🔨 In corso | `add-tutoring-ticket` | — |
+| US-1407 | Segnalazione collegata al tutoraggio | 3 | 🎉 Done | `add-tutoring-ticket` | [#265](https://github.com/maubernardi/nexus/pull/265) |
 
 Le storie vengono dalla raccolta dello Sprint 20 (R5). Resta fuori US-1409 (spostamento del tutoraggio tra Tutor), da
 definire più avanti.
@@ -40,7 +41,7 @@ definire più avanti.
 
 ## Per il PO
 
-- [ ] Collaudo di ogni storia sul PC prima del merge.
+- [x] Collaudo di ogni storia sul PC prima del merge.
 
 ## Burndown
 
@@ -54,3 +55,4 @@ definire più avanti.
 | US-1405 Done: collaudo T-56.1 … T-56.5 sul PC (03/12), unita con la #259 (`d549103`, V66); deploy quando lo chiedi | 6 |
 | US-1406 Done: collaudo T-57.1 … T-57.5 sul PC (03/12), unita con la #261 (`faee131`, nessuna migrazione); deploy quando lo chiedi | 3 |
 | Senza punti: date di avvio e di chiusura scelte da chi le registra (PO, 03/12), collaudo T-58.1 … T-58.4 sul PC, unita con la #263 (`72239f5`, V67); deploy quando lo chiedi | 3 |
+| US-1407 Done: collaudo T-59.1 … T-59.6 sul PC (04/12), con «Inserisci» al posto di «Invia» nei pulsanti, unita con la #265 (`f374c6b`, V68); deploy quando lo chiedi | 0 |
