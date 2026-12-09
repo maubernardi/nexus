@@ -3,16 +3,16 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 128 elementi, 522 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-23](sprints/sprint-23.md), il 04/12 ([review](sprints/sprint-23-review.md)); il prossimo si pianifica alla sua apertura (PO, 09/12).
+**Totale: 136 elementi, 558 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-23](sprints/sprint-23.md), il 04/12 ([review](sprints/sprint-23-review.md)); in corso lo [Sprint 24](sprints/sprint-24.md), dal 10/12.
 
 ## Epiche
 
 | Epica | Titolo | Obiettivo | Storie | Punti |
 |---|---|---|---|---|
 | E1 | Utenti e progetti | L'ADMIN gestisce utenti, ruoli, progetti, il calendario e i cataloghi senza passare dalla console di Keycloak. | 20 | 84 |
-| E2 | Anagrafica beneficiari | Il Tutor registra e mantiene i dati dei tirocinanti, nel rispetto della minimizzazione GDPR. | 7 | 28 |
+| E2 | Anagrafica beneficiari | Il Tutor registra e mantiene i dati dei tirocinanti, nel rispetto della minimizzazione GDPR. | 9 | 39 |
 | E3 | Segnalazioni (fase 1) | Il Tutor segnala un beneficiario per un percorso di tirocinio e ne segue lo stato. | 9 | 34 |
-| E4 | Coda Call Center e fast-track (fase 3) | Il Call Center lavora le segnalazioni in ordine FIFO, con priorità alle segnalazioni speciali. | 5 | 17 |
+| E4 | Coda Call Center e fast-track (fase 3) | Il Call Center lavora le segnalazioni in ordine FIFO, con priorità alle segnalazioni speciali. | 6 | 19 |
 | E5 | Aziende e mansioni | Il Call Center mantiene il database delle aziende ospitanti e delle mansioni offerte. | 15 | 54 |
 | E6 | Abbinamento (fase 4) | Il Call Center abbina il beneficiario a una mansione libera e la blocca. | 6 | 28 |
 | E7 | Proposta e timer (fase 5) | Il Tutor valuta la proposta; i tempi di risposta sono presidiati da un timer di 7 giorni lavorativi. | 5 | 15 |
@@ -22,7 +22,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | E11 | Chiusura e restituzione | Il percorso si chiude con un report e la traccia immodificabile nell'audit trail dell'azienda. | 4 | 14 |
 | E12 | Notifiche | Le persone giuste sono avvisate al momento giusto, in app e via email. | 4 | 23 |
 | E13 | Trasversali e produzione | Qualità, sicurezza, audit, GDPR e passaggio dalla demo alla produzione. | 23 | 98 |
-| E14 | Tutoraggio | Il Tutor segue il beneficiario nel tempo con un diario degli incontri, nei progetti che lo prevedono. | 9 | 32 |
+| E14 | Presa in carico e tutoraggio | Il Tutor prende in carico il beneficiario: da lì partono le segnalazioni e, nei progetti che lo prevedono, il diario degli incontri. Supervisore e Coordinatore scaricano i numeri del progetto. | 14 | 55 |
 
 ## Release
 
@@ -32,7 +32,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | R2 | Proposta, timer, appuntamenti, bacheca e fast-track | 21 | 69 |
 | R3 | Tirocinio, documenti Word, chiusura, email | 11 | 40 |
 | R4 | Produzione: utenti, backup, GDPR, UX, sicurezza | 49 | 248 |
-| R5 | Ruoli sovrapponibili e tutoraggio (raccolta dello Sprint 20) | 15 | 59 |
+| R5 | Ruoli sovrapponibili, presa in carico e tutoraggio (raccolta dello Sprint 20, PO 09/12) | 23 | 95 |
 
 ## Domande aperte per il Product Owner
 
@@ -61,6 +61,9 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | Q19 | Come si sposta un tutoraggio con un diario già scritto? *Idea del PO (30/11): chiuderlo e riaprirlo sul nuovo Tutor; da definire in un secondo momento.* | US-1409 | **OK** (PO, 30/11): chiudere e riaprire sul nuovo Tutor. **Dettagli decisi il 09/12** (review dello Sprint 23, §8.6): esito «Spostato a un altro Tutor», il nuovo Tutor legge anche le note, la segnalazione collegata aperta passa al nuovo Tutor. |
 | Q20 | Cosa vedono del diario gli altri Tutor dello stesso progetto, dato che dentro il progetto le segnalazioni sono condivise (Q11)? *Proposta: solo date e tipologie, come per i tutoraggi precedenti; le note solo il Tutor e il Coordinatore.* | US-1404, US-1406 | **Date, tipologie e nome del Tutor** (PO, 30/11): tra colleghi deve essere possibile sentirsi. Le note solo il Tutor e il Coordinatore. |
 | Q21 | Al contrario di Q15: un beneficiario in tutoraggio con un Tutor può ricevere una segnalazione da un altro Tutor, in un altro progetto? *Proposta: no, come in Q15: l'avviso dice il progetto se è un altro progetto, il Tutor se è lo stesso progetto. Nei progetti con entrambe le funzionalità la segnalazione nasce dal tutoraggio (US-1407).* | US-1407 | **No** (PO, 01/12): come in Q15, con lo stesso avviso (il Tutor se è lo stesso progetto, il progetto se è un altro). |
+| Q22 | La presa in carico diventa fondamentale per il diario e per le segnalazioni (PO, 09/12): come si modella? | US-1413, US-1414, US-208 | **Un'unica presa in carico** (PO, 09/12): il tutoraggio diventa la presa in carico, in tutti i progetti; il diario nei progetti con il tutoraggio, le segnalazioni nei progetti con le segnalazioni; una sola aperta per beneficiario. |
+| Q23 | Al censimento (l'ex inserimento) quali dati della persona sono obbligatori? | US-208, US-209 | **Nome, cognome, codice fiscale, sesso e anno di nascita**, più la presa in carico (progetto e data) (PO, 09/12) e l'**ente che lo ha in carico**, obbligatorio per la presa in carico (PO, 10/12). Tutti gli altri si possono inserire già al censimento e diventano obbligatori solo quando servono. |
+| Q24 | Nei report del Supervisore e del Coordinatore, come si sceglie il momento? Quali statistiche oltre a quelle chieste? | US-1411, US-1412 | **Data X e «dal» facoltativo**: attivi alla data X, il resto nel periodo (PO, 09/12). Statistiche in più: caratteristiche, esiti e tempi (PO, 09/12). |
 
 ## Elenco delle storie
 
@@ -102,6 +105,8 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-205](#us-205) | E2 | Curriculum del beneficiario | Could | 5 | — | 🎉 Done (Sprint 11) |
 | [US-206](#us-206) | E2 | Contatti, ente di presa in carico e case manager del beneficiario | Must | 5 | R4 | 🎉 Done (Sprint 12) |
 | [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | 🎉 Done (Sprint 22) |
+| [US-208](#us-208) | E2 | Censimento del beneficiario, con la presa in carico | Must | 8 | R5 | ✅ Ready |
+| [US-209](#us-209) | E2 | Dati obbligatori quando servono | Must | 3 | R5 | ✅ Ready |
 | [US-301](#us-301) | E3 | Nuova segnalazione | Must | 5 | R1 | 🎉 Done (Sprint 1) |
 | [US-302](#us-302) | E3 | Nuova tipologia di mansione dal Tutor, approvata dal Call Center | Should | 5 | R2 | 🎉 Done (Sprint 4) |
 | [US-303](#us-303) | E3 | Elenco delle segnalazioni (Home) | Must | 5 | R1 | 🎉 Done (Sprint 3) |
@@ -116,6 +121,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-403](#us-403) | E4 | Approvazione fast-track | Must | 5 | R2 | 🎉 Done (Sprint 7) |
 | [US-404](#us-404) | E4 | Rifiuto fast-track | Must | 3 | R2 | 🎉 Done (Sprint 7) |
 | [US-405](#us-405) | E4 | Lavorazione condivisa tra operatori | Must | 2 | R1 | 🎉 Done (Sprint 3) |
+| [US-406](#us-406) | E4 | «Acquisizione» per il Call Center | Must | 2 | R5 | ✅ Ready |
 | [US-501](#us-501) | E5 | Anagrafica aziende | Must | 3 | R1 | 🎉 Done (Sprint 2) |
 | [US-502](#us-502) | E5 | Mansioni dell'azienda | Must | 3 | R1 | 🎉 Done (Sprint 2) |
 | [US-503](#us-503) | E5 | Storico e pregressi dell'azienda | Must | 3 | R1 | 🎉 Done (Sprint 4) |
@@ -172,7 +178,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1202](#us-1202) | E12 | Email transazionali | Must | 5 | R3 | 🎉 Done (Sprint 8) |
 | [US-1203](#us-1203) | E12 | Avvisi di fine tirocinio e blocco delle nuove segnalazioni | Must | 5 | R4 | 🎉 Done (Sprint 16) |
 | [US-1204](#us-1204) | E12 | Testi delle notifiche e delle email modificabili dall'ADMIN | Must | 8 | R4 | 🎉 Done (Sprint 16) |
-| [US-1301](#us-1301) | E13 | Verifica della PWA online | Must | 1 | R1 | 📋 Backlog |
+| [US-1301](#us-1301) | E13 | Verifica della PWA online | Must | 1 | R1 | ✅ Ready |
 | [US-1302](#us-1302) | E13 | Backup del database | Must | 5 | R4 | 🎉 Done (Sprint 16) |
 | [US-1303](#us-1303) | E13 | Anonimizzazione a scadenza | Must | 8 | R4 | 🎉 Done (Sprint 10) |
 | [US-1304](#us-1304) | E13 | Tema di Keycloak | Should | 3 | R4 | 🎉 Done (Sprint 7, fuori piano) |
@@ -182,7 +188,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1308](#us-1308) | E13 | Recupero password | Should | 2 | R4 | 🎉 Done (Sprint 10) |
 | [US-1309](#us-1309) | E13 | Importazione dal database attuale | Must | 8 | R4 | 🎉 Done (Sprint 15) |
 | [US-1310](#us-1310) | E13 | Sessione attiva finché NEXUS è aperto | Must | 3 | R4 | 🎉 Done (Sprint 17) |
-| [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | 📋 Backlog |
+| [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | ✅ Ready |
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | ✅ Ready |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
@@ -195,7 +201,12 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
-| [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | ✅ Ready |
+| [US-1409](#us-1409) | E14 | Spostamento della presa in carico tra Tutor | Should | 5 | R5 | ✅ Ready |
+| [US-1410](#us-1410) | E14 | Il ruolo Supervisore | Must | 3 | R5 | ✅ Ready |
+| [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | ✅ Ready |
+| [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | ✅ Ready |
+| [US-1413](#us-1413) | E14 | La presa in carico in tutti i progetti | Must | 5 | R5 | ✅ Ready |
+| [US-1414](#us-1414) | E14 | Le segnalazioni partono dalla presa in carico | Must | 5 | R5 | ✅ Ready |
 
 ## Dettaglio per epica
 
@@ -618,6 +629,47 @@ Criteri di accettazione:
 
 Dipendenze: US-201, US-203
 
+#### US-208
+**Censimento del beneficiario, con la presa in carico** · Must · 8 punti · R5 · ✅ Ready
+
+Come **Tutor** voglio censire un beneficiario inserendo subito tutti i dati che ho, e prenderlo in carico nello stesso
+momento, perché da lì partono il diario e le segnalazioni (PO, 09/12: «deve avere priorità su tutto»).
+
+Criteri di accettazione:
+- **L'inserimento del beneficiario diventa «censimento»** (PO, 09/12): «Censisci un beneficiario», «Censimento del
+  beneficiario», «Beneficiario censito» (testi proposti dal team, da vedere nel collaudo). «Inserisci» resta il verbo
+  della segnalazione (A60).
+- **La presa in carico è obbligatoria al censimento** (PO, 09/12): progetto, tra quelli attivi del Tutor, e data di
+  avvio, scelta da chi censisce (A59). Il beneficiario nasce in carico a chi lo censisce (US-1413).
+- **Obbligatori al censimento**: nome, cognome, codice fiscale, sesso e anno di nascita (PO, 09/12; Q23), e l'ente
+  che lo ha in carico, obbligatorio per la presa in carico (PO, 10/12; US-1413). Tutti gli altri dati della persona si
+  possono inserire già al censimento, facoltativi; diventano obbligatori solo quando servono (US-209).
+- **Tutti i dati della persona nella scheda**, anche data e luogo di nascita e residenza (comune, via, numero civico),
+  che oggi si scrivono nella scheda del tirocinio (US-1007). Passano nella scheda del beneficiario, con quelli già
+  scritti; la scheda del tirocinio e i documenti li prendono da lì. Con la data di nascita l'anno viene da lì
+  (proposta del team).
+- **Codice fiscale già censito**: nessun doppione; NEXUS porta alla scheda che c'è (US-207, US-1403).
+
+Dipendenze: US-1413, US-207
+
+#### US-209
+**Dati obbligatori quando servono** · Must · 3 punti · R5 · ✅ Ready
+
+Come **Tutor** voglio che NEXUS mi chieda i dati del beneficiario solo quando servono, e mi dica quali mancano (PO,
+09/12).
+
+Criteri di accettazione:
+- Per **inserire la segnalazione** servono i dati che oggi sono obbligatori alla registrazione e che usa il Call
+  Center: zona di residenza, patente, mezzo proprio, iscrizione alla L. 68/99. Se mancano, NEXUS li elenca e porta alla
+  scheda per completarli.
+- Per **la scheda del tirocinio** e i documenti servono data e luogo di nascita, residenza (comune, via, numero civico)
+  e codice fiscale, come sopra.
+- L'**ente che lo ha in carico** c'è già dalla presa in carico (US-1413): per il tirocinio di inclusione non si chiede
+  più.
+- L'elenco dei dati mancanti dice solo i fatti (PO, 02/12).
+
+Dipendenze: US-208
+
 ### E3 — Segnalazioni (fase 1)
 
 _Il Tutor segnala un beneficiario per un percorso di tirocinio e ne segue lo stato._
@@ -807,6 +859,24 @@ Criteri di accettazione:
 - Nella lavorazione di una segnalazione di un collega compare "In carico a …" e il pulsante "Prendila in carico tu",
   che sposta l'assegnazione su di sé con evento di audit (operatore prima/dopo).
 - "Le mie lavorazioni" offre anche la vista "Tutte le lavorazioni" del Call Center, con la colonna dell'operatore.
+
+#### US-406
+**«Acquisizione» per il Call Center** · Must · 2 punti · R5 · ✅ Ready
+
+Come **operatore del Call Center** voglio che la mia azione sulla segnalazione e sulla richiesta di contatto si chiami
+«acquisizione», perché «presa in carico» ora è solo del Tutor sul beneficiario (PO, 10/12; US-1413).
+
+Criteri di accettazione:
+- Nei testi del Call Center «presa in carico» diventa **«acquisizione»** (PO, 10/12). Testi proposti dal team, da
+  vedere nel collaudo: «Prendi in carico» → «Acquisisci», «Prendila in carico tu» → «Acquisiscila tu», «in carico a te»
+  → «acquisita da te», «non ancora presa in carico» → «non ancora acquisita», lo stato «In carico» della richiesta di
+  contatto → «Acquisita».
+- Lo stesso nelle notifiche, nelle email, nei messaggi di errore, nell'aiuto e nelle spec. I testi già cambiati
+  dall'ADMIN in «Testi dei messaggi» (US-1204) non cambiano da soli.
+- «Presa in carico» resta solo per il Tutor sul beneficiario (US-1413); l'ente resta «l'ente che lo ha in carico»
+  (US-206).
+
+Dipendenze: US-402, US-405, US-507
 
 ### E5 — Aziende e mansioni
 
@@ -1843,7 +1913,7 @@ Criteri di accettazione:
 Dipendenze: US-1306
 
 #### US-1301
-**Verifica della PWA online** · Must · 1 punti · R1 · 📋 Backlog
+**Verifica della PWA online** · Must · 1 punti · R1 · ✅ Ready
 
 Come **PO** voglio verificare installazione e service worker su smartphone per confermare il requisito PWA.
 
@@ -2036,7 +2106,7 @@ Criteri di accettazione:
 Dipendenze: US-1307
 
 #### US-1311
-**Avvisi affidabili su sito e backup** · Must · 3 punti · R4 · 📋 Backlog
+**Avvisi affidabili su sito e backup** · Must · 3 punti · R4 · ✅ Ready
 
 Tolta dallo Sprint 19 e rimessa nel backlog dal PO il 27/11: la riprende quando lo dice lui. È già Ready: i servizi
 sono scelti (UptimeRobot e Healthchecks.io) e restano i criteri qui sotto.
@@ -2161,7 +2231,7 @@ Criteri di accettazione:
 
 Dipendenze: US-117. Collegata a US-1305 (revisione UX/UI).
 
-### E14 — Tutoraggio
+### E14 — Presa in carico e tutoraggio
 
 _Il Tutor segue il beneficiario nel tempo, con un diario degli incontri, nei progetti che lo prevedono. Il beneficiario
 diventa il centro di NEXUS (raccolta dello Sprint 20, PO 30/11)._
@@ -2169,6 +2239,11 @@ diventa il centro di NEXUS (raccolta dello Sprint 20, PO 30/11)._
 Parole scelte con il PO (30/11): **tutoraggio** per il processo («Avvia il tutoraggio», «Chiudi il tutoraggio»),
 **diario degli incontri** per il registro, **incontro** e **tipologia di incontro**. «Presa in carico» resta l'azione
 del Call Center sulla segnalazione.
+
+Dal 09/12 (PO): la **presa in carico** del beneficiario da parte del Tutor è la base di tutto, del diario e delle
+segnalazioni (Q22). Il tutoraggio diventa la presa in carico, in tutti i progetti; il diario resta nei progetti con il
+tutoraggio. «Presa in carico» resta solo del Tutor: il Call Center «acquisisce» la segnalazione e la richiesta di
+contatto (PO, 10/12; US-406).
 
 #### US-1401
 **Tutoraggio e segnalazioni come funzionalità del progetto** · Must · 3 punti · R5 · 🎉 Done (Sprint 22)
@@ -2400,10 +2475,10 @@ Criteri di accettazione:
 Dipendenze: US-1403
 
 #### US-1409
-**Spostamento del tutoraggio tra Tutor** · Should · 5 punti · R5 · ✅ Ready
+**Spostamento della presa in carico tra Tutor** · Should · 5 punti · R5 · ✅ Ready
 
-Come **Coordinatore** o **ADMIN** voglio spostare un tutoraggio a un altro Tutor dello stesso progetto, quando chi lo
-segue non può più farlo (PO, 30/11).
+Come **Coordinatore** o **ADMIN** voglio spostare la presa in carico di un beneficiario (fino al 09/12: il tutoraggio)
+a un altro Tutor dello stesso progetto, quando chi lo segue non può più farlo (PO, 30/11; Q22).
 
 Criteri di accettazione:
 - D'accordo sull'idea, ma non è semplice: con un diario già scritto il tutoraggio va **chiuso e riaperto sul nuovo
@@ -2417,4 +2492,108 @@ Criteri di accettazione:
     spostamento delle segnalazioni (US-111).
 - Come lo spostamento delle segnalazioni (US-111): audit, cronologia e notifica al nuovo Tutor.
 
-Dipendenze: US-111, US-1405
+Dipendenze: US-111, US-1405, US-1414
+
+#### US-1410
+**Il ruolo Supervisore** · Must · 3 punti · R5 · ✅ Ready
+
+Come **ADMIN** voglio dare a un utente il ruolo **Supervisore** su uno o più progetti, perché scarichi i report
+quantitativi dei suoi progetti (PO, 09/12). Sostituisce in toto il Controllore, proposto lo stesso giorno, che non serve
+più.
+
+Criteri di accettazione:
+- **Un ruolo nuovo, «Supervisore»**, assegnato a uno o più progetti con le stesse regole degli altri ruoli (US-104,
+  US-117) (PO, 09/12). Si combina con gli altri ruoli.
+- **Non vede le persone né il diario** (PO, 09/12): nessuna scheda, nessun nome, nessuna riga di diario, nessuna
+  segnalazione. Solo i report (US-1411, US-1412).
+- Nella Home e nel menu solo «Report».
+- **Keycloak**: il ruolo nuovo nei realm di produzione, di sviluppo e del collaudo; la CI verifica il realm. In
+  produzione lo aggiunge uno script una tantum lanciato dal PO, come `keycloak-user-profile.sh`.
+
+Dipendenze: US-104, US-117
+
+#### US-1411
+**Report dei numeri del progetto** · Must · 5 punti · R5 · ✅ Ready
+
+Come **Supervisore** o **Coordinatore** voglio scaricare in Excel i numeri di un mio progetto a una data, per
+controllarne l'andamento (PO, 09/12).
+
+Criteri di accettazione:
+- **Pagina «Report»** per il Supervisore, sui suoi progetti, e per il Coordinatore, sui progetti che coordina (PO,
+  09/12). Si scelgono il progetto, la data X e, facoltativo, «dal» (Q24).
+- **Un file Excel** (`.xlsx`) con un foglio per report (proposta del team):
+  - **beneficiari attivi** alla data X: presi in carico da un Tutor sul progetto, cioè con la presa in carico aperta
+    quel giorno (PO, 09/12);
+  - **tirocini attivi** alla data X sul progetto: avviati e non ancora conclusi quel giorno;
+  - **segnalazioni inserite** dal … alla data X (senza «dal», dall'inizio), anche per stato (proposta del team).
+- Solo numeri: mai nomi né dati che riconoscano una persona.
+
+Dipendenze: US-1410, US-1413
+
+#### US-1412
+**Statistiche sui beneficiari** · Must · 5 punti · R5 · ✅ Ready
+
+Come **Supervisore** o **Coordinatore** voglio le statistiche dei beneficiari di un mio progetto, nello stesso Excel dei
+report (PO, 09/12).
+
+Criteri di accettazione:
+- Sui beneficiari presi in carico sul progetto dal … alla data X (proposta del team), un foglio per tema, con numeri e
+  percentuali:
+  - **chieste dal PO**: sesso, nazionalità, zona di residenza, mansione più richiesta nelle segnalazioni, fasce d'età
+    (proposta: fino a 24 anni, 25–34, 35–44, 45–54, 55 e oltre);
+  - **caratteristiche**: titolo di studio, patente e mezzo proprio, iscritti alla L. 68/99, ente che li ha in carico
+    (PO, 09/12);
+  - **esiti**: prese in carico chiuse per esito; tirocini conclusi e assunzioni, dal report di restituzione (PO, 09/12);
+  - **tempi**: giorni medi dalla segnalazione alla proposta dell'azienda e all'avvio del tirocinio (PO, 09/12).
+- I dati facoltativi non inseriti (US-208) compaiono come «Non indicato».
+
+Dipendenze: US-1411
+
+#### US-1413
+**La presa in carico in tutti i progetti** · Must · 5 punti · R5 · ✅ Ready
+
+Come **Tutor** voglio prendere in carico un beneficiario in un mio progetto, con o senza tutoraggio, perché la presa in
+carico è la base del diario e delle segnalazioni (PO, 09/12: «deve avere priorità su tutto»).
+
+Criteri di accettazione:
+- **Un'unica presa in carico** (PO, 09/12; Q22): il tutoraggio di oggi diventa la presa in carico del beneficiario, in
+  tutti i progetti attivi del Tutor e non solo in quelli con il tutoraggio acceso. Restano le regole del tutoraggio:
+  una sola presa in carico aperta per beneficiario; Tutor, progetto e data di avvio; chiusura con data ed esito
+  (US-1403, US-1405, A59).
+- **L'ente che lo ha in carico è obbligatorio per la presa in carico** (PO, 10/12). Se nella scheda manca, il Tutor
+  lo sceglie insieme alla presa in carico; finché la presa in carico è aperta l'ente si può cambiare, non togliere.
+- Il **diario degli incontri** resta solo nei progetti con il tutoraggio acceso (US-1401, US-1404).
+- **Le parole**: «presa in carico» è solo del Tutor sul beneficiario (PO, 10/12); il Call Center «acquisisce»
+  (US-406). Testi proposti dal team, da vedere nel collaudo: «Prendi in carico», «Chiudi la presa in carico», «Prese
+  in carico precedenti», «Le mie prese in carico» al posto di «I miei tutoraggi». La sezione «Presa in carico» della
+  scheda di oggi, con l'ente e il case manager (US-206), diventa «Ente e case manager».
+- **La scheda** la modifica il Tutor della presa in carico aperta (Q14); senza presa in carico aperta, nessun Tutor la
+  modifica finché qualcuno non prende in carico il beneficiario (proposta del team). Chi vede la scheda non cambia
+  (US-204, Q11, US-1406).
+- I tutoraggi di oggi diventano prese in carico, con il loro diario; per la conservazione dei 10 anni conta anche la
+  presa in carico (US-1314).
+
+Dipendenze: US-1403 … US-1408, US-406
+
+#### US-1414
+**Le segnalazioni partono dalla presa in carico** · Must · 5 punti · R5 · ✅ Ready
+
+Come **Tutor** voglio inserire la segnalazione di un beneficiario che ho in carico, perché ogni segnalazione nasca da
+una presa in carico (PO, 09/12).
+
+Criteri di accettazione:
+- **Solo il Tutor della presa in carico aperta** inserisce la segnalazione del beneficiario, nel progetto della presa
+  in carico, se il progetto ha le segnalazioni accese (PO, 09/12). Senza presa in carico aperta la segnalazione non
+  si inserisce.
+- **Ogni segnalazione è collegata alla sua presa in carico**, in tutti i progetti (US-1407). Il progetto della
+  segnalazione è quello della presa in carico e non si cambia (proposta del team).
+- «Inserisci segnalazione» propone solo i beneficiari che il Tutor ha in carico.
+- **Q15 e Q21 si semplificano**: con una sola presa in carico aperta, un altro Tutor non può né prendere in carico il
+  beneficiario né segnalarlo. L'avviso dice chi lo ha in carico e in quale progetto, solo i fatti.
+- **Il proprietario della scheda** (chi l'ha registrata, US-201) non serve più: al suo posto c'è il Tutor della presa
+  in carico. Lo spostamento delle segnalazioni tra Tutor (US-111) sposta insieme la presa in carico; con il diario lo
+  fa US-1409.
+- **I dati di oggi**: ogni segnalazione aperta senza presa in carico ne riceve una, con Tutor e progetto della
+  segnalazione e la sua data. È pre-produzione: i dati di prova si azzerano con US-1313.
+
+Dipendenze: US-1413, US-1407, US-111
