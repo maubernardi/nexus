@@ -11,7 +11,7 @@ Con sprint corti di 3 giorni (dal 05/10), la durata delle release si stimerà da
 | **R2** ✅ | Proposta, timer, appuntamenti, bacheca, fast-track | E7, E8, E9, E4 (fast-track), E12 (in app), calendario unico (US-107), cataloghi (US-106) | 69 | ciclo completo fino all'appuntamento, con timer, rilancio in bacheca e segnalazioni speciali |
 | **R3** ✅ | Tirocinio e chiusura | E10, E11, E12 (email), tipi di tirocinio (US-108), dati dell'azienda per i documenti (US-506), cataloghi del report (US-109) | 40 | Convenzione e Progetto Formativo in Word, report di restituzione, audit trail, email (completata nello Sprint 8, sulla demo dal 05/11; US-205 senza release) |
 | **R4** | Produzione | E1, E13 | 86 | gestione utenti, backup, GDPR, UX, sicurezza; go-live con dati reali |
-| **R5** | Ruoli sovrapponibili e tutoraggio | E1 (ruoli), E2 (codice fiscale), E13 (conservazione, Home), E14 | 59 | una persona con più ruoli; il Tutor segue il beneficiario nel tempo con il diario degli incontri, nei progetti che lo prevedono (raccolta dello Sprint 20, PO 30/11) |
+| **R5** | Ruoli sovrapponibili e tutoraggio | E1 (ruoli), E2 (codice fiscale), E13 (conservazione, Home), E14 | 72 | una persona con più ruoli; il Tutor segue il beneficiario nel tempo con il diario degli incontri, nei progetti che lo prevedono (raccolta dello Sprint 20, PO 30/11); il Controllore di un ente legge schede e diari dei suoi beneficiari (PO, 09/12) |
 
 ## Prerequisiti da preparare in anticipo (lato cooperativa)
 

@@ -1,7 +1,7 @@
 # Sprint 23 — 3 – 5 dicembre 2026
 
-**Stato:** 🎉 concluso il 04/12: 21 punti su 21 (tutte e sei le storie); V64 … V68 non ancora in produzione (deploy
-quando lo chiedi); [review](sprint-23-review.md) del 09/12: chiuso con velocity 21.
+**Stato:** 🎉 concluso il 04/12: 21 punti su 21 (tutte e sei le storie); in produzione dal 09/12 (`9291066`, V64 …
+V68); [review](sprint-23-review.md) del 09/12: chiuso con velocity 21.
 **Planning:** 02/12, dalla [review dello Sprint 22](sprint-22-review.md) (§8, §9).
 
 ## Obiettivo
@@ -58,3 +58,4 @@ definire più avanti.
 | US-1407 Done: collaudo T-59.1 … T-59.6 sul PC (04/12), con «Inserisci» al posto di «Invia» nei pulsanti, unita con la #265 (`f374c6b`, V68); deploy quando lo chiedi | 0 |
 | Senza punti: la prova del backup accetta la chiave post-quantistica di age 1.4 (immagine di PostgreSQL su Alpine 3.25), corretta con la #271 (`3256918`, nessuna migrazione) | 0 |
 | Senza punti: aggiornamenti di Dependabot (09/12): `setup-node` 7.2.0 (#266), Mailpit v1.34.1 (#267), 21 librerie del frontend (#268), `jest-dom` 8 (#269); `main` a `4d78cf0`, CI verde | 0 |
+| Senza punti: deploy `9291066` (09/12, dopo la review): il tutoraggio in produzione, V64 … V68, tutoraggio spento in tutti i progetti | 0 |

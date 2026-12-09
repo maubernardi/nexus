@@ -203,7 +203,8 @@ Hai già deciso che un tutoraggio con il diario si chiude e si riapre sul nuovo 
 ## 9. Sprint 24 (proposta)
 
 > ⏸️ **Da pianificare all'apertura dello sprint** (PO, 09/12): c'è un altro elemento da aggiungere. La proposta qui
-> sotto resta come punto di partenza.
+> sotto resta come punto di partenza. L'elemento è il **Controllore** (US-1410 … US-1412): il planning è in
+> [sprint-24](sprint-24.md).
 
 **Date:** 10 – 12 dicembre 2026. **Obiettivo:** *NEXUS è pronto per gli utenti veri: avvisi affidabili, pre-produzione
 azzerabile, PWA verificata, e il tutoraggio si sposta tra Tutor.*

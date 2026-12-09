@@ -3,7 +3,7 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 128 elementi, 522 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-23](sprints/sprint-23.md), il 04/12 ([review](sprints/sprint-23-review.md)); il prossimo si pianifica alla sua apertura (PO, 09/12).
+**Totale: 131 elementi, 535 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-23](sprints/sprint-23.md), il 04/12 ([review](sprints/sprint-23-review.md)); lo [Sprint 24](sprints/sprint-24.md) è in planning (proposta del 09/12).
 
 ## Epiche
 
@@ -22,7 +22,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | E11 | Chiusura e restituzione | Il percorso si chiude con un report e la traccia immodificabile nell'audit trail dell'azienda. | 4 | 14 |
 | E12 | Notifiche | Le persone giuste sono avvisate al momento giusto, in app e via email. | 4 | 23 |
 | E13 | Trasversali e produzione | Qualità, sicurezza, audit, GDPR e passaggio dalla demo alla produzione. | 23 | 98 |
-| E14 | Tutoraggio | Il Tutor segue il beneficiario nel tempo con un diario degli incontri, nei progetti che lo prevedono. | 9 | 32 |
+| E14 | Tutoraggio | Il Tutor segue il beneficiario nel tempo con un diario degli incontri, nei progetti che lo prevedono. | 12 | 45 |
 
 ## Release
 
@@ -32,7 +32,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | R2 | Proposta, timer, appuntamenti, bacheca e fast-track | 21 | 69 |
 | R3 | Tirocinio, documenti Word, chiusura, email | 11 | 40 |
 | R4 | Produzione: utenti, backup, GDPR, UX, sicurezza | 49 | 248 |
-| R5 | Ruoli sovrapponibili e tutoraggio (raccolta dello Sprint 20) | 15 | 59 |
+| R5 | Ruoli sovrapponibili e tutoraggio (raccolta dello Sprint 20) | 18 | 72 |
 
 ## Domande aperte per il Product Owner
 
@@ -172,7 +172,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1202](#us-1202) | E12 | Email transazionali | Must | 5 | R3 | 🎉 Done (Sprint 8) |
 | [US-1203](#us-1203) | E12 | Avvisi di fine tirocinio e blocco delle nuove segnalazioni | Must | 5 | R4 | 🎉 Done (Sprint 16) |
 | [US-1204](#us-1204) | E12 | Testi delle notifiche e delle email modificabili dall'ADMIN | Must | 8 | R4 | 🎉 Done (Sprint 16) |
-| [US-1301](#us-1301) | E13 | Verifica della PWA online | Must | 1 | R1 | 📋 Backlog |
+| [US-1301](#us-1301) | E13 | Verifica della PWA online | Must | 1 | R1 | ✅ Ready |
 | [US-1302](#us-1302) | E13 | Backup del database | Must | 5 | R4 | 🎉 Done (Sprint 16) |
 | [US-1303](#us-1303) | E13 | Anonimizzazione a scadenza | Must | 8 | R4 | 🎉 Done (Sprint 10) |
 | [US-1304](#us-1304) | E13 | Tema di Keycloak | Should | 3 | R4 | 🎉 Done (Sprint 7, fuori piano) |
@@ -182,7 +182,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1308](#us-1308) | E13 | Recupero password | Should | 2 | R4 | 🎉 Done (Sprint 10) |
 | [US-1309](#us-1309) | E13 | Importazione dal database attuale | Must | 8 | R4 | 🎉 Done (Sprint 15) |
 | [US-1310](#us-1310) | E13 | Sessione attiva finché NEXUS è aperto | Must | 3 | R4 | 🎉 Done (Sprint 17) |
-| [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | 📋 Backlog |
+| [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | ✅ Ready |
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | ✅ Ready |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
@@ -196,6 +196,9 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1409](#us-1409) | E14 | Spostamento del tutoraggio tra Tutor | Should | 5 | R5 | ✅ Ready |
+| [US-1410](#us-1410) | E14 | Il ruolo Controllore | Must | 5 | R5 | ✅ Ready |
+| [US-1411](#us-1411) | E14 | Il Controllore legge schede e diari | Must | 5 | R5 | ✅ Ready |
+| [US-1412](#us-1412) | E14 | Storico della scheda per il Controllore | Must | 3 | R5 | ✅ Ready |
 
 ## Dettaglio per epica
 
@@ -1843,7 +1846,7 @@ Criteri di accettazione:
 Dipendenze: US-1306
 
 #### US-1301
-**Verifica della PWA online** · Must · 1 punti · R1 · 📋 Backlog
+**Verifica della PWA online** · Must · 1 punti · R1 · ✅ Ready
 
 Come **PO** voglio verificare installazione e service worker su smartphone per confermare il requisito PWA.
 
@@ -2036,7 +2039,7 @@ Criteri di accettazione:
 Dipendenze: US-1307
 
 #### US-1311
-**Avvisi affidabili su sito e backup** · Must · 3 punti · R4 · 📋 Backlog
+**Avvisi affidabili su sito e backup** · Must · 3 punti · R4 · ✅ Ready
 
 Tolta dallo Sprint 19 e rimessa nel backlog dal PO il 27/11: la riprende quando lo dice lui. È già Ready: i servizi
 sono scelti (UptimeRobot e Healthchecks.io) e restano i criteri qui sotto.
@@ -2418,3 +2421,61 @@ Criteri di accettazione:
 - Come lo spostamento delle segnalazioni (US-111): audit, cronologia e notifica al nuovo Tutor.
 
 Dipendenze: US-111, US-1405
+
+#### US-1410
+**Il ruolo Controllore** · Must · 5 punti · R5 · ✅ Ready
+
+Come **ADMIN** voglio dare a un utente di un Comune, o di un altro ente, il ruolo **Controllore**, abilitato per alcuni
+progetti e alcuni enti, perché controlli i diari dei tutoraggi senza poterli scrivere (PO, 09/12; elemento nuovo dello
+Sprint 24). Di solito sono utenti di un Comune che controllano l'operato del progetto di riferimento.
+
+Criteri di accettazione:
+- **Un ruolo nuovo, «Controllore»** (nome scelto dal PO il 09/12): solo lettura. Non scrive niente: né schede, né
+  incontri, né segnalazioni. Si combina con gli altri ruoli come quelli di oggi (US-117).
+- **Abilitato per progetti ed enti** (PO, 09/12): in «Utenti» l'ADMIN gli assegna uno o più progetti e uno o più enti
+  di presa in carico (il catalogo di US-115), almeno uno per tipo. Vede solo i tutoraggi dei suoi progetti, dei
+  beneficiari in carico ai suoi enti: il Controllore del Comune di Firenze in GOL vede solo i beneficiari di GOL in
+  carico al Comune di Firenze. Le assegnazioni vanno nell'audit dell'utente, come i progetti.
+- **L'ente diventa obbligatorio per avviare un tutoraggio** (PO, 09/12): senza ente il beneficiario non lo vedrebbe
+  nessun Controllore. Se nella scheda manca, il Tutor lo sceglie nella finestra «Avvia il tutoraggio» (proposta del
+  team, da vedere nel collaudo). Finché il tutoraggio è aperto l'ente si può cambiare, non togliere.
+- **Keycloak**: il ruolo nuovo nei realm di produzione, di sviluppo e del collaudo; la CI verifica il realm. In
+  produzione lo aggiunge uno script una tantum lanciato dal PO, come `keycloak-user-profile.sh`.
+- Nella Home del Controllore il pulsante «Tutoraggi da controllare» (US-1411); nel menu solo le voci che gli servono.
+- Una migrazione: gli enti dell'utente.
+
+Dipendenze: US-115, US-117, US-1403
+
+#### US-1411
+**Il Controllore legge schede e diari** · Must · 5 punti · R5 · ✅ Ready
+
+Come **Controllore** voglio leggere la scheda dei beneficiari in tutoraggio e tutto il loro diario, per controllare
+l'operato del progetto (PO, 09/12).
+
+Criteri di accettazione:
+- **«Tutoraggi da controllare»**: l'elenco dei tutoraggi aperti e chiusi dei suoi progetti, dei beneficiari in carico
+  ai suoi enti, con beneficiario, progetto, ente, Tutor, date ed esito. Ricerca per nome e cognome, filtri per
+  progetto, ente e aperti o chiusi, pagine come «I miei tutoraggi».
+- **La scheda completa in sola lettura** (PO, 09/12): tutti i dati del beneficiario, compreso il CV, senza pulsanti
+  per modificare.
+- **Il diario con le note** di tutti i tutoraggi dei suoi progetti, aperti e chiusi (PO, 09/12); niente dei tutoraggi
+  di altri progetti.
+- **Le segnalazioni collegate** al tutoraggio (US-1407), con numero e stato, senza aprirne il dettaglio (PO, 09/12).
+- Un beneficiario fuori dai suoi progetti o dai suoi enti non si apre, come oggi per chi non vede la scheda.
+
+Dipendenze: US-1410, US-1404, US-1406, US-1407
+
+#### US-1412
+**Storico della scheda per il Controllore** · Must · 3 punti · R5 · ✅ Ready
+
+Come **Controllore** voglio vedere chi ha registrato o corretto la scheda e gli incontri, e quando, per controllare
+come è stato seguito il beneficiario (PO, 09/12).
+
+Criteri di accettazione:
+- Nella scheda, per il Controllore, lo **storico** preso dall'audit del beneficiario (EN-2), dal più recente:
+  registrazione e correzioni della scheda, avvio e chiusura del tutoraggio, incontri registrati e corretti,
+  segnalazioni collegate. Per ogni evento data e ora, nome e ruolo di chi ha agito (US-119).
+- Senza i valori dei dati personali: delle correzioni solo i campi cambiati, come li registra l'audit.
+- Oggi lo storico della scheda non lo mostra nessuna pagina: questa è la prima.
+
+Dipendenze: US-1411, US-119
