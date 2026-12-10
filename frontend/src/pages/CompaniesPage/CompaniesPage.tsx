@@ -21,6 +21,7 @@ import { parsePage, parsePageSize } from '@/lib/pageParams';
 import { RATING_MAX } from '@/lib/rating';
 import { cn } from '@/lib/utils';
 import { Pagination } from '@/molecules/Pagination/Pagination';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 // parametri dell'indirizzo: Indietro e link condivisi mantengono la ricerca
 const SEARCH_PARAM = 'q';
@@ -211,7 +212,10 @@ export const CompaniesPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.companies.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.companies.heading')}</PageHeading>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground">{t('pages.companies.intro')}</p>
         <Button asChild size="lg">

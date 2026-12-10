@@ -12,6 +12,7 @@ import { useTutorings } from '@/config/hooks/useTutoring';
 import { formatIsoDateLong } from '@/lib/isoDate';
 import { parsePage, parsePageSize } from '@/lib/pageParams';
 import { Pagination } from '@/molecules/Pagination/Pagination';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 // parametri dell'indirizzo, come nelle aziende
 const SEARCH_PARAM = 'q';
@@ -24,10 +25,10 @@ const number = new Intl.NumberFormat('it-IT');
 type Filters = { q: string; project: string };
 
 /**
- * «Le mie prese in carico» (US-1408, US-1413): quelle aperte del Tutor e, per il Coordinatore, quelle dei Tutor dei
- * progetti che coordina, con la colonna del Tutor; ultimo incontro e numero di incontri dal diario (US-1404), solo per
- * le prese in carico con il diario. Ricerca per nome e cognome, filtro per progetto e pagine stanno nell'indirizzo,
- * come nelle aziende (US-513); dal nome si apre la scheda del beneficiario.
+ * «I miei beneficiari in carico» (US-1408, US-1413): i beneficiari in carico al Tutor e, per il Coordinatore, quelli dei
+ * Tutor dei progetti che coordina, con la colonna del Tutor; ultimo incontro e numero di incontri dal diario (US-1404),
+ * solo per le prese in carico con il diario. Ricerca per nome e cognome, filtro per progetto e pagine stanno
+ * nell'indirizzo, come nelle aziende (US-513); dal nome si apre la scheda del beneficiario.
  */
 export const MyTutoringsPage = () => {
   const { t } = useTranslation();
@@ -114,7 +115,10 @@ export const MyTutoringsPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.myTutorings.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.myTutorings.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">
         {t(coordinator ? 'pages.myTutorings.introCoordinator' : 'pages.myTutorings.intro')}
       </p>

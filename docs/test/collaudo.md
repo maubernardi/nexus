@@ -2693,9 +2693,13 @@ con il tutoraggio acceso, e l'ente che lo ha in carico è obbligatorio (PO, 10/1
 tutoraggio è spento in tutti i progetti e nessun beneficiario ha l'ente; Demo Uno (di `tutor1`) ha una segnalazione
 «Nuova» in GOL.
 
+> Nota (10/12): dopo il primo collaudo del PO, la pagina si chiama «I miei beneficiari in carico» e conta «N beneficiari
+> in carico»; le pagine che si aprono dalla Home hanno «Torna alla Home»; accendendo il tutoraggio, le prese in carico
+> già aperte ricevono il diario («le funzionalità aggiunte valgono anche per il pregresso»).
+
 - [ ] **T-61.1 La presa in carico senza tutoraggio, con l'ente (US-1413)**
-  1. Entra come `tutor1`. **Atteso:** nella Home, in «Funzioni principali», il pulsante «Le mie prese in carico»; la
-     pagina dice «Nessuna presa in carico aperta.».
+  1. Entra come `tutor1`. **Atteso:** nella Home, in «Funzioni principali», il pulsante «I miei beneficiari in carico»;
+     la pagina ha sopra il titolo «Torna alla Home» e dice «Nessun beneficiario in carico.».
   2. Apri «I miei beneficiari» e la scheda di «Demo Nove Beneficiaria». **Atteso:** la sezione «Presa in carico» con
      «Non è preso in carico.» e il pulsante «Prendi in carico».
   3. Premi «Prendi in carico». **Atteso:** la finestra «Prendi in carico Beneficiaria Demo Nove» con «Nel progetto GOL -
@@ -2712,9 +2716,10 @@ tutoraggio è spento in tutti i progetti e nessun beneficiario ha l'ente; Demo U
   2. In «Ente che lo ha in carico» scegli «Seleziona…» e premi «Salva modifiche». **Atteso:** sul campo «L'ente non si
      può togliere mentre il beneficiario è preso in carico»; nulla è salvato.
 
-- [ ] **T-61.3 Le mie prese in carico (US-1413)**
-  1. Apri «Le mie prese in carico» dalla Home. **Atteso:** «1 presa in carico aperta» con Demo Nove, GOL, la data di
-     oggi e, al posto dell'ultimo incontro, «Senza diario».
+- [ ] **T-61.3 I miei beneficiari in carico (US-1413)**
+  1. Apri «I miei beneficiari in carico» dalla Home. **Atteso:** «1 beneficiario in carico» con Demo Nove, GOL, la data
+     di oggi e, al posto dell'ultimo incontro, «Senza diario».
+  2. Premi «Torna alla Home». **Atteso:** la Home.
 
 - [ ] **T-61.4 Con il tutoraggio acceso, il diario (US-1413)**
   1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» accendi «Tutoraggio con diario»
@@ -2722,9 +2727,18 @@ tutoraggio è spento in tutti i progetti e nessun beneficiario ha l'ente; Demo U
   2. Entra come `tutor1`, apri la scheda di «Demo Uno Beneficiario», premi «Prendi in carico», scegli «Comune di
      Firenze» e premi «Prendi in carico». **Atteso:** «Lo hai in carico tu …», il «Diario degli incontri» con «Registra
      un incontro» e «Segnalazione collegata» con la sua segnalazione «(Nuova)».
-  3. Torna alla scheda di Demo Nove. **Atteso:** ancora nessun diario: la presa in carico è nata senza il tutoraggio.
+  3. Torna alla scheda di Demo Nove. **Atteso:** ora c'è il «Diario degli incontri» con «Registra un incontro»: il
+     tutoraggio acceso vale anche per le prese in carico già aperte.
+  4. Apri «I miei beneficiari in carico». **Atteso:** «2 beneficiari in carico»; per Demo Nove, al posto di «Senza
+     diario», «Nessuno» e 0 incontri.
 
 - [ ] **T-61.5 La chiusura e lo storico (US-1413)**
   1. Nella scheda di Demo Nove premi «Chiudi la presa in carico», scegli «Concluso» e premi «Chiudi la presa in
-     carico». **Atteso:** «Presa in carico chiusa con l'esito «Concluso».», poi «Prese in carico precedenti» con GOL,
-     senza «Mostra gli incontri».
+     carico». **Atteso:** «Presa in carico chiusa con l'esito «Concluso».», poi «Prese in carico precedenti» con GOL e
+     «Mostra gli incontri».
+
+- [ ] **T-61.6 «Torna alla Home» nelle sezioni**
+  1. Come `tutor1`, apri dalla Home «I miei beneficiari», «Bacheca», «Nuova segnalazione» e «Nuovo beneficiario».
+     **Atteso:** sopra il titolo di ognuna «Torna alla Home», che riporta alla Home.
+  2. Apri la scheda di un beneficiario. **Atteso:** in alto il suo ritorno («Torna ai miei beneficiari»), non «Torna
+     alla Home».

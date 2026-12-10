@@ -33,7 +33,7 @@ public class TutoringResource {
 
     @GetMapping
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Le mie prese in carico aperte e, per il Coordinatore, quelle dei suoi progetti (US-1408)")
+    @Operation(summary = "I miei beneficiari in carico e, per il Coordinatore, quelli dei suoi progetti (US-1408)")
     public ResponseEntity<TutoringPageDTO> mine(@RequestParam(required = false) String search,
             @RequestParam(required = false) String projectId,
             @RequestParam(defaultValue = "0") int page,

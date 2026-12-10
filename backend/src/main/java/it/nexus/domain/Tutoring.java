@@ -55,10 +55,11 @@ public class Tutoring extends AbstractTsidEntity {
     private TutoringOutcome outcome;
 
     /**
-     * Con il diario degli incontri (US-1413): deciso all'avvio dal tutoraggio acceso nel progetto, come le altre
-     * funzionalità (US-1401). La presa in carico c'è in tutti i progetti, il diario solo lì.
+     * Con il diario degli incontri (US-1413): c'è se il progetto ha il tutoraggio acceso all'avvio, e arriva alle prese
+     * in carico aperte quando l'ADMIN lo accende dopo (PO, 10/12: le funzionalità aggiunte valgono anche per il
+     * pregresso); spegnendo il tutoraggio resta (US-1401). La presa in carico c'è in tutti i progetti.
      */
-    @Column(name = "with_diary", nullable = false, updatable = false)
+    @Column(name = "with_diary", nullable = false)
     private boolean withDiary;
 
     /** Nuova presa in carico (fino al 09/12: tutoraggio), aperta da adesso, con il diario se il progetto lo prevede. */

@@ -12,6 +12,7 @@ import { useMyBeneficiaries } from '@/config/hooks/useBeneficiaries';
 import { cn } from '@/lib/utils';
 import { FiscalCodeLookup } from '@/organisms/FiscalCodeLookup/FiscalCodeLookup';
 import { RetentionDecision } from '@/organisms/RetentionDecision/RetentionDecision';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 // parametri dell'indirizzo: Indietro e link condivisi mantengono ricerca e filtro
 const SEARCH_PARAM = 'q';
@@ -76,7 +77,10 @@ export const BeneficiariesPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.beneficiaries.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.beneficiaries.heading')}</PageHeading>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground">{t('pages.beneficiaries.intro')}</p>
         <Button asChild size="lg">

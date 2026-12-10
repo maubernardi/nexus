@@ -2571,24 +2571,29 @@ Criteri di accettazione:
   (US-1403, US-1405, A59).
 - **L'ente che lo ha in carico è obbligatorio per la presa in carico** (PO, 10/12). Se nella scheda manca, il Tutor
   lo sceglie insieme alla presa in carico; finché la presa in carico è aperta l'ente si può cambiare, non togliere.
-- Il **diario degli incontri** resta solo nei progetti con il tutoraggio acceso (US-1401, US-1404).
+- Il **diario degli incontri** resta solo nei progetti con il tutoraggio acceso (US-1401, US-1404). Accendendo il
+  tutoraggio, il diario arriva anche alle prese in carico già aperte: «le funzionalità aggiunte valgono anche per il
+  pregresso» (PO, 10/12, collaudo T-61.4).
 - **Le parole**: «presa in carico» è solo del Tutor sul beneficiario (PO, 10/12); il Call Center «acquisisce»
-  (US-406). Testi proposti dal team, da vedere nel collaudo: «Prendi in carico», «Chiudi la presa in carico», «Prese
-  in carico precedenti», «Le mie prese in carico» al posto di «I miei tutoraggi». La sezione «Presa in carico» della
-  scheda di oggi, con l'ente e il case manager (US-206), diventa «Ente e case manager».
+  (US-406). «Prendi in carico», «Chiudi la presa in carico», «Prese in carico precedenti»; la pagina si chiama «I miei
+  beneficiari in carico», con «N beneficiari in carico» (PO, 10/12, collaudo). La sezione «Presa in carico» della scheda
+  di oggi, con l'ente e il case manager (US-206), diventa «Ente e case manager».
+- **«Torna alla Home»** sopra il titolo delle pagine che si aprono dalla Home e dal menu (PO, 10/12, collaudo).
 - **La scheda** la modifica il Tutor della presa in carico aperta (Q14); senza presa in carico aperta, ancora il
   proprietario, che sparisce con US-1414. Chi vede la scheda non cambia (US-204, Q11, US-1406).
 - I tutoraggi di oggi diventano prese in carico, con il loro diario; per la conservazione dei 10 anni conta anche la
   presa in carico (US-1314).
 - Fatto il 10/12:
   - «Prendi in carico» in ogni progetto attivo del Tutor; la presa in carico ha il diario se all'avvio il progetto ha il
-    tutoraggio acceso, e lo tiene fino alla chiusura (migrazione V69, `tutoring.with_diary`);
-  - senza diario non si registrano incontri, nella scheda non c'è il diario e in «Le mie prese in carico» la riga dice
-    «Senza diario»;
+    tutoraggio acceso, o quando l'ADMIN lo accende dopo, e lo tiene fino alla chiusura (migrazione V69,
+    `tutoring.with_diary`);
+  - senza diario non si registrano incontri, nella scheda non c'è il diario e in «I miei beneficiari in carico» la riga
+    dice «Senza diario»;
   - l'ente, se manca, si sceglie nella finestra «Prendi in carico» ed entra nella scheda; con la presa in carico aperta
     non si toglie;
-  - le parole nuove nella scheda, nella pagina «Le mie prese in carico» (`/prese-in-carico`, `/tutoraggi` porta lì),
-    nella Home, nei messaggi e nelle spec; nel codice, nelle API e nel database resta `tutoring`.
+  - le parole nuove nella scheda, nella pagina «I miei beneficiari in carico» (`/beneficiari-in-carico`, `/tutoraggi`
+    porta lì), nella Home, nei messaggi e nelle spec; nel codice, nelle API e nel database resta `tutoring`;
+  - «Torna alla Home» nelle pagine che si aprono dalla Home e dal menu.
 
 Dipendenze: US-1403 … US-1408, US-406
 

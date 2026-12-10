@@ -7,9 +7,11 @@ Q22). La presa in carico MUST richiedere il codice fiscale del beneficiario e MU
 anonimizzato o per un progetto a cui il Tutor non è assegnato. Ogni presa in carico SHALL essere nuova, con il Tutor, il
 progetto e la data di avvio scelta da chi la registra: una presa in carico chiusa MUST NOT riaprirsi. La data di avvio
 MUST NOT essere futura, in ora italiana, né precedere la chiusura della presa in carico precedente dello stesso
-beneficiario. La presa in carico SHALL avere il diario degli incontri se il progetto ha il tutoraggio acceso al momento
-dell'avvio, e lo SHALL tenere fino alla chiusura anche se il tutoraggio poi si spegne. La presa in carico SHALL essere
-registrata nell'audit del beneficiario, con la data e se ha il diario, senza dati personali.
+beneficiario. La presa in carico SHALL avere il diario degli incontri se il progetto ha il tutoraggio acceso all'avvio;
+quando l'ADMIN accende il tutoraggio dopo, le prese in carico aperte del progetto SHALL avere il diario da subito (PO,
+10/12: le funzionalità aggiunte valgono anche per il pregresso). Spegnendo il tutoraggio, le prese in carico aperte
+SHALL tenere il loro diario fino alla chiusura. La presa in carico SHALL essere registrata nell'audit del beneficiario,
+con la data e se ha il diario, senza dati personali.
 
 #### Scenario: Avvio dalla scheda
 - **WHEN** Mario Rossi, Tutor di GOL con il tutoraggio acceso, prende in carico un suo beneficiario in GOL
@@ -100,19 +102,19 @@ prima di confermare.
 - **THEN** sceglie il progetto e conferma; con un solo progetto conferma soltanto
 
 ### Requirement: I miei tutoraggi
-Un Tutor SHALL vedere in «Le mie prese in carico» le sue prese in carico aperte, con beneficiario, progetto e data di
-avvio, in ordine di cognome e nome; dal nome SHALL aprirsi la scheda del beneficiario. Il Coordinatore di un progetto
-SHALL vedere anche le prese in carico aperte dei Tutor di quel progetto, con il nome del Tutor. L'elenco SHALL avere la
-ricerca per nome e cognome, il filtro per progetto e le pagine come l'elenco delle aziende. Le prese in carico chiuse
-MUST NOT comparire. Solo il Tutor SHALL poter chiedere l'elenco.
+Un Tutor SHALL vedere in «I miei beneficiari in carico» i beneficiari che ha in carico, con progetto e data di avvio,
+in ordine di cognome e nome, e quanti sono («N beneficiari in carico», PO, 10/12); dal nome SHALL aprirsi la scheda del
+beneficiario. Il Coordinatore di un progetto SHALL vedere anche i beneficiari in carico ai Tutor di quel progetto, con
+il nome del Tutor. L'elenco SHALL avere la ricerca per nome e cognome, il filtro per progetto e le pagine come l'elenco
+delle aziende. Le prese in carico chiuse MUST NOT comparire. Solo il Tutor SHALL poter chiedere l'elenco.
 
 #### Scenario: I tutoraggi del Tutor
-- **WHEN** Mario Rossi, Tutor di GOL, apre «Le mie prese in carico» con due prese in carico aperte e una chiusa
-- **THEN** vede le due aperte, in ordine di cognome, con progetto e data di avvio
+- **WHEN** Mario Rossi, Tutor di GOL, apre «I miei beneficiari in carico» con due prese in carico aperte e una chiusa
+- **THEN** vede «2 beneficiari in carico», in ordine di cognome, con progetto e data di avvio
 
 #### Scenario: Il Coordinatore
 - **WHEN** Mario Rossi coordina GOL e Lucia Verdi ha una presa in carico aperta in GOL e una in POLIS
-- **THEN** in «Le mie prese in carico» Mario Rossi vede anche quella di Lucia Verdi in GOL, con il suo nome, e non
+- **THEN** in «I miei beneficiari in carico» Mario Rossi vede anche quella di Lucia Verdi in GOL, con il suo nome, e non
   quella in POLIS
 
 #### Scenario: Ricerca e filtro
@@ -136,8 +138,8 @@ correggere finché la presa in carico è aperta e MUST NOT potersi cancellare. L
 presa in carico e il Coordinatore del progetto; gli altri Tutor del progetto SHALL vedere date e tipologie; gli altri
 utenti MUST NOT vedere il diario, tranne quello di una presa in carico chiusa: date e tipologie SHALL vederle anche i
 Tutor che vedono la scheda del beneficiario, di qualsiasi progetto. L'aggiunta e la correzione SHALL essere nell'audit
-del beneficiario senza il testo delle note. In «Le mie prese in carico» SHALL comparire la data dell'ultimo incontro e
-il numero di incontri; per una presa in carico senza diario, «Senza diario».
+del beneficiario senza il testo delle note. In «I miei beneficiari in carico» SHALL comparire la data dell'ultimo
+incontro e il numero di incontri; per una presa in carico senza diario, «Senza diario».
 
 #### Scenario: Registrazione
 - **WHEN** Mario Rossi registra nella sua presa in carico in GOL, con il tutoraggio, un incontro di ieri, tipologia A3,
@@ -174,13 +176,14 @@ il numero di incontri; per una presa in carico senza diario, «Senza diario».
 
 #### Scenario: Ultimo incontro nei miei tutoraggi
 - **WHEN** il Tutor ha registrato due incontri, l'ultimo ieri
-- **THEN** in «Le mie prese in carico» la presa in carico ha come ultimo incontro ieri e 2 incontri
+- **THEN** in «I miei beneficiari in carico» la presa in carico ha come ultimo incontro ieri e 2 incontri
 
 #### Scenario: Presa in carico senza diario
 - **WHEN** Mario Rossi ha in carico un beneficiario in un progetto con il tutoraggio spento e prova a registrare un
   incontro
-- **THEN** la richiesta è rifiutata con `409`, la scheda non ha il diario né «Registra un incontro», e in «Le mie prese
-  in carico» la riga dice «Senza diario»
+- **THEN** la richiesta è rifiutata con `409`, la scheda non ha il diario né «Registra un incontro», e in «I miei
+  beneficiari in carico» la riga dice «Senza diario»; quando l'ADMIN accende il tutoraggio del progetto, la stessa presa
+  in carico ha il diario e l'incontro si registra
 
 ### Requirement: Chiusura del tutoraggio
 Il Tutor della presa in carico o il Coordinatore del progetto SHALL poter chiudere una presa in carico aperta con un

@@ -218,6 +218,37 @@ class TutoringIT {
     }
 
     @Test
+    void tutoraggioAccesoDopo_valeAnchePerLePreseInCaricoAperte_spentoResta() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+        Project off = scenarios.project("OFF", actors.tutor1());
+        start("tutor1", mine, off).andExpect(status().isCreated());
+        detail("tutor1", mine).andExpect(jsonPath("$.tutoring.open.diary").value(false));
+
+        // le funzionalità aggiunte valgono anche per il pregresso (PO, 10/12)
+        features(off, true).andExpect(status().isOk());
+        detail("tutor1", mine).andExpect(jsonPath("$.tutoring.open.diary").value(true));
+        String id = TsidMapper.toExternal(tutorings.findByBeneficiaryIdAndClosedAtIsNull(mine.getId()).orElseThrow()
+                .getId());
+        mockMvc.perform(get("/api/v1/tutorings/" + id + "/meetings").header(USER, "tutor1"))
+                .andExpect(status().isOk());
+
+        // spegnendolo, la presa in carico aperta tiene il suo diario (US-1401)
+        features(off, false).andExpect(status().isOk());
+        detail("tutor1", mine).andExpect(jsonPath("$.tutoring.open.diary").value(true));
+    }
+
+    /** Funzionalità del progetto (US-1401); poi il contesto si pulisce come tra due richieste vere. */
+    private ResultActions features(Project project, boolean tutoring) throws Exception {
+        ResultActions result = mockMvc.perform(put("/api/v1/document-catalogs/projects/"
+                + TsidMapper.toExternal(project.getId()) + "/features").header(USER, "admin")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"referrals\": true, \"tutoring\": %s}".formatted(tutoring)));
+        entityManager.flush();
+        entityManager.clear();
+        return result;
+    }
+
+    @Test
     void conIlTutoraggioAcceso_laPresaInCaricoHaIlDiario() throws Exception {
         Beneficiary mine = beneficiaryOf(actors.tutor1());
 

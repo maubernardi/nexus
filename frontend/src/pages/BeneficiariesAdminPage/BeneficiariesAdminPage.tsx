@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useAllBeneficiaries } from '@/config/hooks/useBeneficiaries';
 import { cn } from '@/lib/utils';
 import { RetentionDecision } from '@/organisms/RetentionDecision/RetentionDecision';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 const TO_ANONYMIZE_PARAM = 'anonimizzare';
 const date = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeZone: 'Europe/Rome' });
@@ -41,7 +42,10 @@ export const BeneficiariesAdminPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('retention.adminHeading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('retention.adminHeading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('retention.adminIntro')}</p>
 
       <label

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { apiError } from '@/config/api/errors';
 import type { AdminUser } from '@/config/api/userAdminApi';
 import { useResendInvitation, useUsers } from '@/config/hooks/useUsers';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /** Esito passato con la navigazione da «Nuovo utente» o da «Progetti dell'utente» (nome dell'utente). */
 export type UsersPageState = {
@@ -72,7 +73,10 @@ export const UsersPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('users.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('users.heading')}</PageHeading>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground">{t('users.intro')}</p>
         <div className="flex flex-wrap items-center gap-3">

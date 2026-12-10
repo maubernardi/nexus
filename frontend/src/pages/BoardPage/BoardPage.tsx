@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import type { BoardPostStatus } from '@/config/api/boardPostApi';
 import { useBoardPosts } from '@/config/hooks/useBoardPosts';
 import { cn } from '@/lib/utils';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 // la vista sta nell'indirizzo: Indietro e link condivisi la mantengono
 const VIEW_PARAM = 'stato';
@@ -31,7 +32,10 @@ export const BoardPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.board.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.board.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('pages.board.intro')}</p>
 
       <nav aria-label={t('board.views')}>

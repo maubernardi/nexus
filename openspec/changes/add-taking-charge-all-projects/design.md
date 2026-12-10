@@ -16,10 +16,13 @@ esiste solo nei progetti con la funzionalità «Tutoraggio con diario» accesa (
   ormai «presa in carico del beneficiario». Rinominare tabella, API e circa cinquanta classi è un rischio senza valore
   per chi usa NEXUS; le parole contano nell'interfaccia, nei messaggi e nelle spec. Nelle spec i nomi dei requisiti e
   degli scenari restano quelli di prima, come vuole OpenSpec per le modifiche.
-- **Il diario si decide all'avvio** (`tutoring.with_diary`, V69). Se dipendesse dalla funzionalità del progetto in quel
-  momento, spegnendo il tutoraggio sparirebbe il diario delle prese in carico aperte, contro la regola di US-1401
-  («quelle già aperte proseguono fino alla fine»). Accendendo il tutoraggio, le prese in carico già aperte restano senza
-  diario fino alla chiusura: come le altre funzionalità, conta l'avvio.
+- **Il diario sta sulla presa in carico** (`tutoring.with_diary`, V69). Se dipendesse solo dalla funzionalità del
+  progetto in quel momento, spegnendo il tutoraggio sparirebbe il diario delle prese in carico aperte, contro la regola
+  di US-1401 («quelle già aperte proseguono fino alla fine»). Il diario c'è se il tutoraggio è acceso all'avvio; quando
+  l'ADMIN lo accende dopo, un solo aggiornamento lo dà alle prese in carico aperte del progetto (PO, 10/12: «le
+  funzionalità aggiunte valgono anche per il pregresso»), e l'audit del progetto dice quante; spegnendolo resta.
+- **«Torna alla Home»** è un componente unico (`HomeBackLink`) sopra il titolo delle pagine-sezione: elenchi, pannelli
+  e moduli di inserimento che si aprono dalla Home o dal menu. Le schede hanno già il loro ritorno (`PageHeader`).
 - **L'ente si sceglie nella finestra della presa in carico**, solo se manca: chi prende in carico un beneficiario di un
   collega (US-1403) non può modificarne la scheda prima di averlo in carico. L'ente scelto entra nella scheda e
   nell'audit della presa in carico compare solo che è cambiato, come nelle modifiche della scheda (GDPR).

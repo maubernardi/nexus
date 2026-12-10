@@ -13,7 +13,7 @@ type HomeShortcutsProps = {
   roles: readonly Role[];
   /** Coordina almeno un progetto: vede il Coordinamento (US-112). */
   coordinator?: boolean;
-  /** Ha un progetto attivo o prese in carico aperte: vede «Le mie prese in carico» (US-1408, US-1413). */
+  /** Ha un progetto attivo o prese in carico aperte: vede «I miei beneficiari in carico» (US-1408, US-1413). */
   tutoring?: boolean;
 };
 

@@ -40,6 +40,8 @@ export const it = {
     loadError: 'Impossibile caricare i dati. Controlla la connessione e riprova.',
     retry: 'Riprova',
     cancel: 'Annulla',
+    /** Sopra il titolo delle pagine che si aprono dalla Home e dal menu (PO, 10/12). */
+    backToHome: 'Torna alla Home',
   },
   form: {
     required: 'obbligatorio',
@@ -1549,7 +1551,7 @@ export const it = {
       newTicket: 'Nuova segnalazione',
       beneficiaries: 'I miei beneficiari',
       newBeneficiary: 'Nuovo beneficiario',
-      tutorings: 'Le mie prese in carico',
+      tutorings: 'I miei beneficiari in carico',
       board: 'Bacheca',
       companies: 'Aziende',
       myContactRequests: 'Le mie richieste di contatto',
@@ -2103,14 +2105,14 @@ export const it = {
     sendTicketFor: 'Inserisci una segnalazione per {{name}}',
   },
   /** Ricerca per codice fiscale esatto in «I miei beneficiari» (US-1403). */
-  /** «Le mie prese in carico» (US-1408, US-1413): quelle aperte del Tutor e, per il Coordinatore, dei suoi progetti. */
+  /** «I miei beneficiari in carico» (US-1408, US-1413): del Tutor e, per il Coordinatore, dei Tutor del progetto. */
   myTutorings: {
     search: 'Cerca per nome e cognome',
     searchSubmit: 'Cerca',
     projectFilter: 'Progetto',
     allProjects: 'Tutti i progetti',
     resetFilters: 'Azzera i filtri',
-    caption: 'Prese in carico aperte, in ordine di cognome',
+    caption: 'Beneficiari in carico, in ordine di cognome',
     beneficiary: 'Beneficiario',
     project: 'Progetto',
     tutor: 'Tutor',
@@ -2121,15 +2123,15 @@ export const it = {
     noMeeting: 'Nessuno',
     /** Presa in carico in un progetto senza il tutoraggio (US-1413): il diario non c'è. */
     noDiary: 'Senza diario',
-    count_one: '1 presa in carico aperta',
-    count_other: '{{total}} prese in carico aperte',
-    /** Più di una pagina: quante sono in tutto e quali si vedono. */
-    countRange: '{{total}} prese in carico aperte: dalla {{from}} alla {{to}}',
-    empty: 'Nessuna presa in carico aperta.',
-    emptyFiltered: 'Nessuna presa in carico corrisponde alla ricerca.',
-    pageSize: 'Prese in carico per pagina',
-    pages: 'Pagine delle prese in carico',
-    loadError: 'Impossibile caricare le prese in carico. Controlla la connessione e riprova.',
+    count_one: '1 beneficiario in carico',
+    count_other: '{{total}} beneficiari in carico',
+    /** Più di una pagina: quanti sono in tutto e quali si vedono. */
+    countRange: '{{total}} beneficiari in carico: dal {{from}} al {{to}}',
+    empty: 'Nessun beneficiario in carico.',
+    emptyFiltered: 'Nessun beneficiario in carico corrisponde alla ricerca.',
+    pageSize: 'Beneficiari per pagina',
+    pages: 'Pagine dei beneficiari in carico',
+    loadError: 'Impossibile caricare i beneficiari in carico. Controlla la connessione e riprova.',
   },
   /** Diario degli incontri della presa in carico, nei progetti con il tutoraggio (US-1404, US-1413). */
   tutoringDiary: {
@@ -2788,11 +2790,11 @@ export const it = {
       title: 'Beneficiario',
     },
     myTutorings: {
-      title: 'Le mie prese in carico',
-      heading: 'Le mie prese in carico',
-      intro: 'Le prese in carico aperte che segui. Apri il nome per la scheda del beneficiario.',
+      title: 'I miei beneficiari in carico',
+      heading: 'I miei beneficiari in carico',
+      intro: 'I beneficiari che hai in carico. Apri il nome per la scheda del beneficiario.',
       introCoordinator:
-        'Le prese in carico aperte che segui e quelle dei Tutor dei progetti che coordini. Apri il nome per la scheda del beneficiario.',
+        'I beneficiari che hai in carico e quelli dei Tutor dei progetti che coordini. Apri il nome per la scheda del beneficiario.',
     },
     beneficiaryEdit: {
       title: 'Modifica beneficiario',

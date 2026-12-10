@@ -7,6 +7,7 @@ import type { ContactRequest } from '@/config/api/contactRequestApi';
 import { apiError } from '@/config/api/errors';
 import { useContactRequestQueue, useTakeContactRequest } from '@/config/hooks/useContactRequests';
 import { ContactRequestsTable } from '@/organisms/ContactRequestsTable/ContactRequestsTable';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 type Outcome = { kind: 'taken' | 'error'; message: string };
 
@@ -52,7 +53,10 @@ export const ContactRequestsPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.contactRequests.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.contactRequests.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('pages.contactRequests.intro')}</p>
 
       {outcome && (

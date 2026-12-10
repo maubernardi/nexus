@@ -5,6 +5,7 @@ import type { TemplatePlaceholder } from '@/config/api/documentTemplateApi';
 import { useTemplatePlaceholders } from '@/config/hooks/useDocumentTemplates';
 import { DocumentTemplatesList } from '@/organisms/DocumentTemplatesList/DocumentTemplatesList';
 import { DocumentTemplateUploadForm } from '@/organisms/DocumentTemplateUploadForm/DocumentTemplateUploadForm';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /** I segnaposto divisi per gruppo, nell'ordine in cui arrivano (US-1011). */
 const groups = (placeholders: TemplatePlaceholder[]): [string, TemplatePlaceholder[]][] => {
@@ -23,7 +24,10 @@ export const DocumentTemplatesPage = () => {
 
   return (
     <div className="space-y-8">
-      <PageHeading>{t('pages.documentTemplates.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.documentTemplates.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('pages.documentTemplates.intro')}</p>
 
       <details className="rounded-xl border border-border bg-card p-4">

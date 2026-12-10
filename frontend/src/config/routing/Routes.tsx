@@ -66,8 +66,8 @@ export const routes: RouteObject[] = [
         handle: { titleKey: 'pages.beneficiaries.title' } satisfies RouteHandle,
       },
       {
-        // US-1408, US-1413: le prese in carico aperte del Tutor e, per il Coordinatore, dei suoi progetti
-        path: 'prese-in-carico',
+        // US-1408, US-1413: i beneficiari in carico al Tutor e, per il Coordinatore, ai Tutor dei suoi progetti
+        path: 'beneficiari-in-carico',
         element: (
           <RoleRoute roles={['TUTOR']}>
             <MyTutoringsPage />
@@ -111,8 +111,8 @@ export const routes: RouteObject[] = [
       // indirizzi delle pagine sostituite dalla Home (US-303): restano validi segnalibri e link già condivisi
       { path: 'coda', element: <Navigate to="/?vista=da-acquisire" replace /> },
       { path: 'lavorazioni', element: <Navigate to="/?vista=acquisite" replace /> },
-      // «I miei tutoraggi» è diventata «Le mie prese in carico» (US-1413)
-      { path: 'tutoraggi', element: <Navigate to="/prese-in-carico" replace /> },
+      // «I miei tutoraggi» è diventata «I miei beneficiari in carico» (US-1413)
+      { path: 'tutoraggi', element: <Navigate to="/beneficiari-in-carico" replace /> },
       {
         path: 'segnalazioni/:id',
         element: <TicketPage />,

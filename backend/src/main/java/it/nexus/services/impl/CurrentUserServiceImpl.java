@@ -28,8 +28,8 @@ public class CurrentUserServiceImpl implements CurrentUserService {
                     return mapper.toDto(user)
                             .withCoordinator(tutor && userProjectRepository.existsByUserExternalIdAndCoordinatorTrue(
                                     user.id()))
-                            // «Le mie prese in carico» (US-1408, US-1413): con un progetto attivo, o con prese in
-                            // carico ancora aperte in progetti non più attivi
+                            // «I miei beneficiari in carico» (US-1408, US-1413): con un progetto attivo, o con
+                            // prese in carico ancora aperte in progetti non più attivi
                             .withTutoring(tutor && (userProjectRepository.hasActiveProject(user.id())
                                     || tutoringRepository.existsByTutorExternalIdAndClosedAtIsNull(user.id())));
                 })

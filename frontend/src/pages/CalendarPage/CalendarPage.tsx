@@ -17,6 +17,7 @@ import {
   useUpdatePatron,
 } from '@/config/hooks/useCalendar';
 import { FormField } from '@/molecules/FormField/FormField';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) =>
   new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(new Date(2026, i, 1)),
@@ -56,7 +57,10 @@ export const CalendarPage = () => {
   if (calendar.isError && !calendar.data) {
     return (
       <div className="space-y-4">
-        <PageHeading>{t('pages.calendar.heading')}</PageHeading>
+        <div className="space-y-2">
+          <HomeBackLink />
+          <PageHeading>{t('pages.calendar.heading')}</PageHeading>
+        </div>
         <div role="alert" className="space-y-3 rounded-md border-2 border-destructive bg-card p-4">
           <p className="font-medium text-destructive">{t('common.loadError')}</p>
           <Button variant="outline" onClick={() => void calendar.refetch()}>
@@ -72,7 +76,10 @@ export const CalendarPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.calendar.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.calendar.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('pages.calendar.intro')}</p>
 
       {outcome && (
