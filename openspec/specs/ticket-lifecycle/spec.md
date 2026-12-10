@@ -56,7 +56,7 @@ L'accettazione SHALL essere registrata nell'audit e nello storico dell'azienda. 
 Il Tutor della segnalazione SHALL poter registrare, previa conferma e con una nota facoltativa, che l'appuntamento con
 l'azienda è fissato, per una segnalazione in `PROPOSTA_ACCOLTA`: la segnalazione passa in `APPUNTAMENTO` e il timer si
 ferma. L'evento SHALL essere registrato nell'audit (con i valori del timer), nella cronologia e nello storico
-dell'azienda, e notificato all'operatore che ha in carico la segnalazione. Altri utenti MUST NOT poterlo registrare.
+dell'azienda, e notificato all'operatore che ha acquisito la segnalazione. Altri utenti MUST NOT poterlo registrare.
 
 #### Scenario: Appuntamento registrato
 - **WHEN** il Tutor registra l'appuntamento con la nota "Giovedì alle 10"
@@ -74,7 +74,7 @@ dell'azienda, e notificato all'operatore che ha in carico la segnalazione. Altri
 ### Requirement: Appuntamento non andato a buon fine
 Il Tutor della segnalazione SHALL poter registrare, per una segnalazione in `APPUNTAMENTO`, che l'appuntamento non è
 andato a buon fine, indicando una causa (dall'elenco) e una nota, obbligatoria con la causa "Altro". La segnalazione
-passa in `RIAPERTO`, resta in carico allo stesso operatore e la mansione torna libera; l'azienda MUST NOT essere esclusa
+passa in `RIAPERTO`, resta allo stesso operatore e la mansione torna libera; l'azienda MUST NOT essere esclusa
 automaticamente. L'evento SHALL essere registrato nell'audit, in cronologia (con causa e nota) e nello storico
 dell'azienda, e notificato all'operatore. Una segnalazione riaperta SHALL poter essere abbinata di nuovo.
 
@@ -97,7 +97,7 @@ dell'azienda, e notificato all'operatore. Una segnalazione riaperta SHALL poter 
 
 ### Requirement: Rifiuto della proposta
 Il Tutor della segnalazione SHALL poter rifiutare, con motivo obbligatorio, una proposta non ancora accettata
-(`PROPOSTA_AZIENDA`): la segnalazione passa in `RIAPERTO` in carico allo stesso operatore, la mansione torna libera e
+(`PROPOSTA_AZIENDA`): la segnalazione passa in `RIAPERTO` allo stesso operatore, la mansione torna libera e
 l'azienda è esclusa per quella segnalazione, così da non comparire più tra le mansioni compatibili. Il rifiuto SHALL
 essere registrato nell'audit, in cronologia (con il motivo) e nello storico dell'azienda, e notificato all'operatore.
 
@@ -135,7 +135,7 @@ promemoria.
 
 ### Requirement: Scadenza del timer
 Il sistema SHALL controllare ogni ora le proposte accettate e, raggiunta la scadenza del timer (fine del 7° giorno
-lavorativo, ora di Roma), SHALL riportare la segnalazione in `RIAPERTO` in carico allo stesso operatore, azzerare il
+lavorativo, ora di Roma), SHALL riportare la segnalazione in `RIAPERTO` allo stesso operatore, azzerare il
 timer e liberare la mansione, registrando l'evento nell'audit e nello storico degli stati come azione del sistema e
 notificandolo al Tutor e all'operatore. La scadenza MUST essere applicata solo dal sistema, mai su richiesta di un
 utente, e MUST NOT essere seguita dal promemoria.
@@ -158,7 +158,7 @@ Il Tutor della segnalazione SHALL poter avviare il tirocinio di una segnalazione
 segnalazione passa in `IN_TIROCINIO` solo se la scheda del tirocinio è completa. L'avvio MUST essere registrato:
 - nella cronologia e nell'audit;
 - nello storico dell'azienda (`TIROCINIO_AVVIATO`);
-- con una notifica all'operatore che ha in carico la segnalazione.
+- con una notifica all'operatore che ha acquisito la segnalazione.
 
 Gli altri utenti MUST NOT poter avviare il tirocinio.
 
@@ -184,7 +184,7 @@ così in `FORM_RESTITUZIONE`. Il report contiene:
 
 Il report MUST NOT essere modificabile dopo l'invio. L'invio MUST essere registrato:
 - nella cronologia e nell'audit, con le scelte ma senza i testi liberi;
-- con una notifica all'operatore che ha in carico la segnalazione.
+- con una notifica all'operatore che ha acquisito la segnalazione.
 
 Gli altri utenti MUST NOT poter inviare il report. Il report inviato SHALL essere visibile nel dettaglio della
 segnalazione a chi vede la segnalazione.

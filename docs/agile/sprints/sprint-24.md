@@ -13,7 +13,7 @@ presa in carico, il censimento e il Supervisore.
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-406 | «Acquisizione» per il Call Center | 2 | 🔨 In corso | `rename-call-center-acquisition` | — |
+| US-406 | «Acquisizione» per il Call Center | 2 | 🎉 Done | `rename-call-center-acquisition` | [#274](https://github.com/maubernardi/nexus/pull/274) |
 | US-1413 | La presa in carico in tutti i progetti | 5 | ✅ Ready | | |
 | US-1414 | Le segnalazioni partono dalla presa in carico | 5 | ✅ Ready | | |
 | US-208 | Censimento del beneficiario, con la presa in carico | 8 | ✅ Ready | | |
@@ -77,3 +77,4 @@ beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in
 | Momento | Punti residui |
 |---|---|
 | Inizio (10/12) | 23 |
+| US-406 Done: collaudo T-60.1 … T-60.4 sul PC (10/12), unita con la #274 (`fecc443`, nessuna migrazione); deploy quando lo chiedi | 21 |

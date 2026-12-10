@@ -1,22 +1,22 @@
 # notifications Specification
 
 ## Purpose
-Notifiche in app: ogni passaggio della segnalazione avvisa la controparte (Tutor ↔ operatore che l'ha in carico).
+Notifiche in app: ogni passaggio della segnalazione avvisa la controparte (Tutor ↔ operatore che l'ha acquisita, US-406).
 ## Requirements
 ### Requirement: Notifiche ai destinatari
 Il sistema SHALL avvisare con una notifica in app la controparte di ogni passaggio della segnalazione: il Tutor della
-segnalazione per la proposta all'azienda e per la decisione sulla nuova tipologia, l'operatore che ha in carico la
+segnalazione per la proposta all'azienda e per la decisione sulla nuova tipologia, l'operatore che ha acquisito la
 segnalazione per l'accettazione della proposta. Chi compie l'azione MUST NOT ricevere la propria notifica. Le notifiche
 MUST NOT contenere dati personali oltre al riferimento alla segnalazione.
 
 #### Scenario: Proposta al Tutor
 - **WHEN** l'operatore propone una mansione per la segnalazione n. 15
-- **THEN** il Tutor della segnalazione ha una notifica non letta "C'è una proposta di tirocinio per la segnalazione n. 15"
-  e l'operatore nessuna
+- **THEN** il Tutor della segnalazione ha una notifica non letta "C'è una proposta di tirocinio per la segnalazione n.
+  15" e l'operatore nessuna
 
 #### Scenario: Accettazione all'operatore
 - **WHEN** il Tutor accetta la proposta
-- **THEN** l'operatore che ha in carico la segnalazione riceve la notifica dell'accettazione
+- **THEN** l'operatore che ha acquisito la segnalazione riceve la notifica dell'accettazione
 
 ### Requirement: Campanella ed elenco
 Ogni utente SHALL vedere nell'intestazione una campanella con il numero di notifiche non lette, compreso nel nome

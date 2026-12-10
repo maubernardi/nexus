@@ -104,7 +104,7 @@ la mansione è ritirata, l'azienda è disattivata.
 ### Requirement: Rilancio in bacheca dopo un appuntamento fallito
 Registrando un appuntamento fallito, il Tutor della segnalazione SHALL poter chiedere il rilancio della mansione in
 bacheca. Il sistema SHALL creare nella stessa operazione una bozza di annuncio con la mansione appena liberata,
-riservata al progetto della segnalazione e collegata a essa, e SHALL notificare l'operatore che ha in carico la
+riservata al progetto della segnalazione e collegata a essa, e SHALL notificare l'operatore che ha acquisito la
 segnalazione. Pubblicarla resta una scelta del Call Center. La bozza MUST NOT essere visibile ai Tutor finché non è
 pubblicata.
 
@@ -165,13 +165,13 @@ il Call Center non decide, e in bacheca l'annuncio mostra «Candidatura in valut
 - **THEN** vede quale segnalazione lo blocca, con il link
 
 ### Requirement: Approvazione della corsia veloce
-Il Call Center e l'ADMIN SHALL poter approvare la corsia veloce di una segnalazione speciale presa in carico. In
+Il Call Center e l'ADMIN SHALL poter approvare la corsia veloce di una segnalazione speciale acquisita. In
 un'unica operazione la segnalazione passa a `PROPOSTA_AZIENDA` con la mansione dell'annuncio, la mansione si blocca,
 l'annuncio si archivia e il Tutor riceve la notifica della proposta. La corsia veloce è consumata, il tipo SPECIAL
 resta. Finché la corsia veloce aspetta la decisione, la segnalazione MUST NOT essere abbinata a un'altra mansione.
 
 #### Scenario: Approvazione
-- **WHEN** l'operatore che ha preso in carico la segnalazione speciale approva la corsia veloce e conferma
+- **WHEN** l'operatore che ha acquisito la segnalazione speciale approva la corsia veloce e conferma
 - **THEN** la segnalazione è una proposta all'azienda dell'annuncio, la mansione è bloccata, l'annuncio è archiviato
   e il Tutor riceve la notifica
 
@@ -185,8 +185,8 @@ resta. Finché la corsia veloce aspetta la decisione, la segnalazione MUST NOT e
 
 ### Requirement: Rifiuto della corsia veloce
 Il Call Center e l'ADMIN SHALL poter rifiutare, con un motivo obbligatorio, la corsia veloce di una segnalazione
-speciale presa in carico. La segnalazione resta SPECIAL e in lavorazione, senza corsia veloce, e si lavora come le
-altre; l'annuncio resta pubblicato e torna candidabile; il Tutor riceve la notifica e il motivo è in cronologia.
+speciale acquisita. La segnalazione resta SPECIAL e in lavorazione, senza corsia veloce, e si lavora come le altre;
+l'annuncio resta pubblicato e torna candidabile; il Tutor riceve la notifica e il motivo è in cronologia.
 
 #### Scenario: Rifiuto
 - **WHEN** l'operatore rifiuta la corsia veloce scrivendo il motivo

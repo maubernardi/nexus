@@ -26,8 +26,8 @@ i ruoli con cui ha agito, azione, eventuale cambio di stato in testo, dettaglio 
 registrati SHALL mostrare il solo nome.
 
 #### Scenario: Dall'invio alla proposta
-- **WHEN** una segnalazione è stata inviata, presa in carico e proposta a un'azienda
-- **THEN** la cronologia mostra "Segnalazione inviata", "Presa in carico" con l'operatore e "Proposta all'azienda" con
+- **WHEN** una segnalazione è stata inviata, acquisita e proposta a un'azienda
+- **THEN** la cronologia mostra "Segnalazione inviata", "Acquisizione" con l'operatore e "Proposta all'azienda" con
   «mansione» presso azienda, ciascuna con autore e data
 
 #### Scenario: Segnalazione precedente all'audit
@@ -35,7 +35,7 @@ registrati SHALL mostrare il solo nome.
 - **THEN** la cronologia include anche i cambi di stato registrati solo nello storico
 
 #### Scenario: Ruolo accanto al nome
-- **WHEN** Mario Rossi, Tutor e Operatore, ha preso in carico la segnalazione
+- **WHEN** Mario Rossi, Tutor e Operatore, ha acquisito la segnalazione
 - **THEN** la cronologia mostra «Mario Rossi (Operatore)»; gli eventi registrati prima mostrano il solo nome
 
 ### Requirement: Collegamento alla scheda del beneficiario

@@ -1,19 +1,20 @@
 # cc-queue Specification
 
 ## Purpose
-Coda di lavoro del Call Center: le segnalazioni da lavorare, in ordine equo, con priorità alle speciali.
+Coda di lavoro del Call Center: le segnalazioni da acquisire e lavorare, in ordine equo, con priorità alle speciali.
+Dal 10/12 il Call Center «acquisisce» le segnalazioni: «presa in carico» è solo del Tutor sul beneficiario (US-406).
 ## Requirements
 ### Requirement: Contenuto e ordine della coda
-Il sistema SHALL mostrare al Call Center e all'ADMIN, nella vista "Da prendere in carico" della Home (predefinita per
+Il sistema SHALL mostrare al Call Center e all'ADMIN, nella vista "Da acquisire" della Home (predefinita per
 questi ruoli), i ticket aperti non assegnati a un operatore, esclusi quelli in attesa di approvazione della tipologia,
 ordinati mettendo prima i fast-track e poi dal più vecchio al più recente. Oltre ai ticket `NUOVA` e alle speciali
-`IN_LAVORAZIONE` non assegnate, la coda comprende i ticket tornati liberi perché l'operatore che li aveva in carico è
-stato disattivato o è diventato Tutor (US-105), in qualunque fase: chi li prende in carico MUST seguirli dalla fase in
+`IN_LAVORAZIONE` non assegnate, la coda comprende i ticket tornati liberi perché l'operatore che li aveva acquisiti è
+stato disattivato o è diventato Tutor (US-105), in qualunque fase: chi li acquisisce MUST seguirli dalla fase in
 cui erano, senza che lo stato cambi. Il Tutor SHALL NOT accedere a questa vista.
 
 #### Scenario: Nuova segnalazione in coda
 - **WHEN** un Tutor invia una segnalazione
-- **THEN** il ticket compare in "Da prendere in carico" dopo i fast-track e dopo i ticket arrivati prima
+- **THEN** il ticket compare in "Da acquisire" dopo i fast-track e dopo i ticket arrivati prima
 
 #### Scenario: Fast-track in cima
 - **WHEN** la coda contiene un ticket fast-track arrivato dopo alcuni ticket normali
@@ -21,14 +22,14 @@ cui erano, senza che lo stato cambi. Il Tutor SHALL NOT accedere a questa vista.
 
 #### Scenario: Ticket assegnati o avanzati
 - **WHEN** un ticket è assegnato a un operatore, in qualunque fase, oppure è in attesa di approvazione della tipologia
-- **THEN** non compare in "Da prendere in carico"
+- **THEN** non compare in "Da acquisire"
 
 #### Scenario: Ticket tornato in coda
 - **WHEN** l'operatore di un ticket in stato APPUNTAMENTO viene disattivato e un collega lo prende dalla coda
-- **THEN** il ticket è del collega, resta in APPUNTAMENTO e la presa in carico è nella cronologia
+- **THEN** il ticket è del collega, resta in APPUNTAMENTO e l'acquisizione è nella cronologia
 
 #### Scenario: Accesso del Tutor
-- **WHEN** un Tutor chiede all'API la vista "Da prendere in carico"
+- **WHEN** un Tutor chiede all'API la vista "Da acquisire"
 - **THEN** la risposta è `400` e l'interfaccia non gli mostra questa vista
 
 ### Requirement: Filtri della coda
@@ -54,33 +55,33 @@ L'elenco SHALL essere una tabella dati accessibile (didascalia, intestazioni di 
 desktop e utilizzabile a 320 px senza scorrimento orizzontale della pagina; SHALL indicare quando la vista è vuota.
 
 #### Scenario: Coda vuota
-- **WHEN** non ci sono ticket da prendere in carico con i filtri scelti
+- **WHEN** non ci sono ticket da acquisire con i filtri scelti
 - **THEN** la pagina lo dice al posto della tabella
 
 ### Requirement: Presa in carico
-Il sistema SHALL permettere a Call Center e ADMIN di prendere in carico una segnalazione della coda indicando la versione
+Il sistema SHALL permettere a Call Center e ADMIN di acquisire una segnalazione della coda indicando la versione
 vista: il ticket passa in `IN_LAVORAZIONE`, è assegnato all'operatore, esce dalla coda e l'azione è registrata nella
 cronologia e nell'audit. Se la segnalazione è già assegnata o è cambiata nel frattempo, il sistema SHALL rispondere
 `409` senza modificarla.
 
 #### Scenario: Presa in carico riuscita
-- **WHEN** un operatore prende in carico una segnalazione `NUOVA`
+- **WHEN** un operatore acquisisce una segnalazione `NUOVA`
 - **THEN** il ticket è `IN_LAVORAZIONE`, assegnato a lui, non compare più nella coda e l'audit registra `TAKE_CHARGE`
   con stato prima/dopo e operatore assegnato
 
 #### Scenario: Collega più veloce
-- **WHEN** due operatori prendono in carico la stessa segnalazione partendo dalla stessa versione
+- **WHEN** due operatori acquisiscono la stessa segnalazione partendo dalla stessa versione
 - **THEN** il primo riesce e il secondo riceve `409` e vede un messaggio che lo spiega, con la coda aggiornata
 
 #### Scenario: Ruolo non autorizzato
-- **WHEN** un Tutor tenta la presa in carico
+- **WHEN** un Tutor tenta l'acquisizione
 - **THEN** la risposta è `403`
 
 ### Requirement: Le mie lavorazioni
-Il sistema SHALL mostrare all'operatore, nella vista "In carico a me" della Home, le segnalazioni aperte assegnate a lui,
-dalla più vecchia, in una tabella accessibile come quella della coda.
+Il sistema SHALL mostrare all'operatore, nella vista "Acquisite da me" della Home, le segnalazioni aperte assegnate a
+lui, dalla più vecchia, in una tabella accessibile come quella della coda.
 
 #### Scenario: Dopo la presa in carico
-- **WHEN** l'operatore ha preso in carico una segnalazione
-- **THEN** la trova in "In carico a me", e un altro operatore non la vede tra le proprie
+- **WHEN** l'operatore ha acquisito una segnalazione
+- **THEN** la trova in "Acquisite da me", e un altro operatore non la vede tra le proprie
 
