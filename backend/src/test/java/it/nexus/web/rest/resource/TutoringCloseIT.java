@@ -135,7 +135,7 @@ class TutoringCloseIT {
     }
 
     @Test
-    void ilTutorChiude_conLEsito_ePoiLaSchedaTornaAlProprietario_eSiRiavvia() throws Exception {
+    void ilTutorChiude_conLEsito_ePoiNessunoModificaLaScheda_eSiRiavvia() throws Exception {
         // beneficiario di tutor2, in tutoraggio con tutor1
         Tutoring tutoring = tutoring(actors.tutor2(), actors.tutor1());
         detail("tutor1", tutoring).andExpect(jsonPath("$.tutoring.closable").value(true))
@@ -151,11 +151,12 @@ class TutoringCloseIT {
             assertThat(e.getChanges()).containsKeys("tutoring", "outcome");
         });
         mockMvc.perform(get("/api/v1/tutorings").header(USER, "tutor1")).andExpect(jsonPath("$.total").value(0));
-        // la scheda torna al proprietario (Q14) e il beneficiario si può riavviare, anche da un altro Tutor
+        // senza presa in carico nessuno modifica la scheda (US-1414); il beneficiario si riprende in carico, anche da
+        // un altro Tutor
         detail("tutor2", tutoring).andExpect(jsonPath("$.tutoring.open").doesNotExist())
                 .andExpect(jsonPath("$.tutoring.closable").value(false))
                 .andExpect(jsonPath("$.tutoring.startable").value(true))
-                .andExpect(jsonPath("$.editable").value(true));
+                .andExpect(jsonPath("$.editable").value(false));
         mockMvc.perform(post("/api/v1/tutorings").header(USER, "tutor2").contentType(MediaType.APPLICATION_JSON)
                 .content(("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\", "
                         + "\"careAgencyId\": \"%s\"}")

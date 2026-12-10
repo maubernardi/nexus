@@ -26,7 +26,15 @@ vi.mock('@/config/api/ticketApi', () => ({
   fetchInternshipsToClose: vi.fn(async () => []),
 }));
 
-const MARIO = { id: 'C1', firstName: 'Mario', lastName: 'Rossi', birthYear: 1998, residenceZoneName: 'Nord' };
+// in carico al Tutor in GOL (US-1414): la segnalazione nasce dalla presa in carico
+const MARIO = {
+  id: 'C1',
+  firstName: 'Mario',
+  lastName: 'Rossi',
+  birthYear: 1998,
+  residenceZoneName: 'Nord',
+  inChargeProject: { id: 'P1', code: 'GOL', name: 'GOL' },
+};
 
 describe('<TicketNewPage>', () => {
   beforeEach(() => {
@@ -76,10 +84,14 @@ describe('<TicketNewPage>', () => {
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('');
   });
 
-  it('dal tutoraggio aperto: beneficiario e progetto dall’indirizzo (US-1407)', async () => {
+  it('dalla presa in carico: il beneficiario dall’indirizzo, il progetto è il suo (US-1414)', async () => {
     vi.mocked(fetchMyProjects).mockResolvedValue([
       { id: 'P1', code: 'GOL', name: 'GOL', referrals: true, tutoring: true },
       { id: 'P2', code: 'POLIS', name: 'POLIS', referrals: true, tutoring: false },
+    ]);
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      MARIO,
+      { ...MARIO, id: 'C2', firstName: 'Luca', inChargeProject: { id: 'P2', code: 'POLIS', name: 'POLIS' } },
     ]);
     renderRoutes({
       routes: [
@@ -92,11 +104,11 @@ describe('<TicketNewPage>', () => {
           ),
         },
       ],
-      initialPath: '/segnalazioni/nuova?beneficiario=C2&progetto=P1',
+      initialPath: '/segnalazioni/nuova?beneficiario=C2',
     });
 
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('C2');
-    expect(screen.getByLabelText(/^Progetto/)).toHaveValue('P1');
+    expect(screen.getByText('Il progetto della presa in carico: POLIS.')).toBeInTheDocument();
   });
 
   it('con tirocini finiti da chiudere non mostra il modulo ma l’elenco, con i collegamenti', async () => {

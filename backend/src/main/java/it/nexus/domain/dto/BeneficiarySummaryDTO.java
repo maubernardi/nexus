@@ -2,23 +2,30 @@ package it.nexus.domain.dto;
 
 import it.nexus.domain.enumeration.RetentionStatus;
 
-/** Riepilogo per elenchi e selezioni. */
 /**
- * Beneficiario in sintesi. {@code openTicketNumber} è valorizzato solo nell'elenco del Tutor: numero della segnalazione
- * aperta, che impedisce di inviarne un'altra. {@code retention}: conservazione dei dati, assente se normale (US-1303).
+ * Beneficiario in sintesi, per elenchi e selezioni. {@code openTicketNumber} è valorizzato solo nell'elenco del Tutor:
+ * numero della segnalazione aperta, che impedisce di inviarne un'altra. {@code retention}: conservazione dei dati,
+ * assente se normale (US-1303). {@code inChargeProject}: solo nell'elenco del Tutor, il progetto in cui lo ha in
+ * carico; la segnalazione nasce lì (US-1414), assente se non lo ha in carico.
  */
 public record BeneficiarySummaryDTO(String id, String firstName, String lastName, Integer birthYear, String residenceZoneName,
         Long openTicketNumber, RetentionStatus retention, boolean fiscalCodeMissing,
-        TutoringNoticeDTO blockingTutoring) {
+        TutoringNoticeDTO blockingTutoring, ReferenceItemDTO inChargeProject) {
 
     public BeneficiarySummaryDTO withOpenTicketNumber(Long number) {
         return new BeneficiarySummaryDTO(id, firstName, lastName, birthYear, residenceZoneName, number, retention,
-                fiscalCodeMissing, blockingTutoring);
+                fiscalCodeMissing, blockingTutoring, inChargeProject);
     }
 
     /** Nell'elenco del Tutor: il tutoraggio aperto di un altro Tutor, che impedisce la segnalazione (US-1407, Q21). */
     public BeneficiarySummaryDTO withBlockingTutoring(TutoringNoticeDTO tutoring) {
         return new BeneficiarySummaryDTO(id, firstName, lastName, birthYear, residenceZoneName, openTicketNumber,
-                retention, fiscalCodeMissing, tutoring);
+                retention, fiscalCodeMissing, tutoring, inChargeProject);
+    }
+
+    /** Nell'elenco del Tutor: il progetto della sua presa in carico, dove nasce la segnalazione (US-1414). */
+    public BeneficiarySummaryDTO withInChargeProject(ReferenceItemDTO project) {
+        return new BeneficiarySummaryDTO(id, firstName, lastName, birthYear, residenceZoneName, openTicketNumber,
+                retention, fiscalCodeMissing, blockingTutoring, project);
     }
 }

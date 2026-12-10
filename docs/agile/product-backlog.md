@@ -2615,9 +2615,23 @@ Criteri di accettazione:
   beneficiario né segnalarlo. L'avviso dice chi lo ha in carico e in quale progetto, solo i fatti.
 - **Il proprietario della scheda** (chi l'ha registrata, US-201) non serve più: al suo posto c'è il Tutor della presa
   in carico. Senza presa in carico aperta nessun Tutor modifica la scheda, finché qualcuno non prende in carico il
-  beneficiario (proposta del team). Lo spostamento delle segnalazioni tra Tutor (US-111) sposta insieme la presa in carico; con il diario lo
-  fa US-1409.
+  beneficiario (proposta del team). Lo spostamento delle segnalazioni tra Tutor (US-111) sposta insieme la presa in
+  carico; con il diario lo fa US-1409.
 - **I dati di oggi**: ogni segnalazione aperta senza presa in carico ne riceve una, con Tutor e progetto della
   segnalazione e la sua data. È pre-produzione: i dati di prova si azzerano con US-1313.
+- Decisioni del PO del 10/12: il progetto della segnalazione **non si cambia**; i beneficiari registrati dal Tutor ma
+  non in carico **restano in «I miei beneficiari», in sola lettura** (chi registra dà la visibilità, non diritti); lo
+  spostamento tra Tutor sposta anche la presa in carico.
+- Fatto il 10/12:
+  - la segnalazione, normale o dalla bacheca, nasce solo dalla presa in carico del Tutor, nel suo progetto, collegata;
+    per chi non è in carico «Prima prendilo in carico, poi inserisci la segnalazione»;
+  - nel modulo e nella candidatura il progetto si legge («Il progetto della presa in carico: …») e i beneficiari che non
+    si segnalano dicono perché («da prendere in carico», «in carico a te nel progetto …»); un annuncio riservato vale
+    solo per chi è in carico nel suo progetto;
+  - la correzione della segnalazione corregge solo la mansione: il progetto non si cambia;
+  - scheda, CV, ente e case manager li modifica solo il Tutor della presa in carico; «I miei beneficiari» ha la colonna
+    «Presa in carico»; dopo il censimento «Apri la scheda» al posto di «Inserisci segnalazione»;
+  - lo spostamento tra Tutor (US-111) sposta la presa in carico collegata alla segnalazione;
+  - migrazione V70 (solo dati) per le segnalazioni aperte di oggi; lo stesso per i dati finti del seed.
 
 Dipendenze: US-1413, US-1407, US-111

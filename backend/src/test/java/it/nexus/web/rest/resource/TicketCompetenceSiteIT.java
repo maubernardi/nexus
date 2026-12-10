@@ -85,8 +85,10 @@ class TicketCompetenceSiteIT {
                 : TsidMapper.toExternal(((Project) entity).getId());
     }
 
+    /** Segnalazione di un beneficiario in carico a tutor1 nel progetto: nasce lì (US-1414). */
     private ResultActions submit(Project project, String siteId) throws Exception {
-        String beneficiary = TsidMapper.toExternal(scenarios.beneficiary(actors.tutor1(), place).getId());
+        String beneficiary = TsidMapper.toExternal(
+                scenarios.beneficiaryInCharge(actors.tutor1(), place, project).getId());
         String site = siteId == null ? "" : ", \"competenceSiteId\": \"%s\"".formatted(siteId);
         return mockMvc.perform(post("/api/v1/tickets").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"beneficiaryId\": \"%s\", \"projectId\": \"%s\", \"jobCategoryId\": \"%s\", \"internshipTypeId\": \"0RSRFD8XW8G36\"%s}".formatted(
@@ -182,7 +184,7 @@ class TicketCompetenceSiteIT {
     void candidaturaDallaBacheca_ancheLeiConLaSede() throws Exception {
         BoardPost post = scenarios.publishedPost(scenarios.freeSlot(place, "Cameriere"), gol);
         em.flush();
-        String beneficiary = TsidMapper.toExternal(scenarios.beneficiary(actors.tutor1(), place).getId());
+        String beneficiary = TsidMapper.toExternal(scenarios.beneficiaryInCharge(actors.tutor1(), place, gol).getId());
         String json = "{\"boardPostId\": \"%s\", \"beneficiaryId\": \"%s\", \"projectId\": null, \"internshipTypeId\": \"0RSRFD8XW8G36\"%s}";
         mockMvc.perform(post("/api/v1/tickets/special").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
                         .content(json.formatted(TsidMapper.toExternal(post.getId()), beneficiary, "")))

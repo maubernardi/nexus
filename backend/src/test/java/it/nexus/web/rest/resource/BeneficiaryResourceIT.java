@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import java.time.Year;
 import java.util.Map;
 
@@ -33,12 +34,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jayway.jsonpath.JsonPath;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.Beneficiary;
 import it.nexus.domain.JobCategory;
 import it.nexus.domain.Project;
 import it.nexus.domain.TestEntities;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.Zone;
 import it.nexus.domain.enumeration.AuditEntityType;
@@ -50,6 +53,7 @@ import it.nexus.repository.BeneficiaryRepository;
 import it.nexus.repository.JobCategoryRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.TicketRepository;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 import it.nexus.support.TestFiscalCodes;
@@ -72,10 +76,13 @@ class BeneficiaryResourceIT {
     @Autowired UserProjectRepository userProjects;
     @Autowired JobCategoryRepository categories;
     @Autowired BeneficiaryRepository beneficiaries;
+    @Autowired TutoringRepository tutorings;
     @Autowired TicketRepository tickets;
 
     private String zoneId;
     private String inactiveZoneId;
+    /** L'ente che lo ha in carico: con la presa in carico aperta non si toglie (US-1413). */
+    private static final String COMUNE = TsidMapper.toExternal(893700000000000351L);
 
     @BeforeEach
     void setUp() {
@@ -99,8 +106,9 @@ class BeneficiaryResourceIT {
                  "nationality": "IT", "citizenship": "IT", "residenceZoneId": "%s",
                  "licenseTypes": ["B", "CQC"], "hasVehicle": true, "transportMode": "AUTO_PROPRIA",
                  "hasLaw68": false, "educationLevel": "DIPLOMA", "constraints": "  ",
-                 "languages": [{"language": "it", "level": "MADRELINGUA"}, {"language": "en", "level": "B1"}] %s}
-                """.formatted(fiscalCode, zoneId, overrides);
+                 "languages": [{"language": "it", "level": "MADRELINGUA"}, {"language": "en", "level": "B1"}],
+                 "careAgencyId": "%s" %s}
+                """.formatted(fiscalCode, zoneId, COMUNE, overrides);
     }
 
     private ResultActions register(String user, String json) throws Exception {
@@ -182,6 +190,7 @@ class BeneficiaryResourceIT {
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Questo codice fiscale è già registrato per un"
                         + " altro beneficiario: lo trovi con «Trova con il codice fiscale» in «I miei beneficiari»"));
         // in modifica lo stesso beneficiario tiene il suo codice
+        inCharge("tutor1", id);
         update("tutor1", id, body(code, "").replace("Mario", "Marco")).andExpect(status().isOk());
     }
 
@@ -190,6 +199,7 @@ class BeneficiaryResourceIT {
         // registrato prima della regola (US-207): nessun codice
         Beneficiary old = beneficiaries.saveAndFlush(TestEntities.beneficiary(users.findByUsername("tutor1").orElseThrow(),
                 zones.findById(TsidMapper.toInternal(zoneId)).orElseThrow()));
+        inCharge("tutor1", TsidMapper.toExternal(old.getId()));
         registered("tutor1");
 
         mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor1"))
@@ -273,7 +283,20 @@ class BeneficiaryResourceIT {
 
     private String registered(String user) throws Exception {
         cf = TestFiscalCodes.next();
-        return JsonPath.read(register(user, body(cf, "")).andReturn().getResponse().getContentAsString(), "$.id");
+        String id = JsonPath.read(register(user, body(cf, "")).andReturn().getResponse().getContentAsString(), "$.id");
+        inCharge(user, id);
+        return id;
+    }
+
+    private int projectSeq;
+
+    /** Il beneficiario in carico a chi l'ha registrato, in un suo progetto: così ne modifica la scheda (US-1414). */
+    private void inCharge(String user, String beneficiaryId) {
+        AppUser tutor = users.findByUsername(user).orElseThrow();
+        Project project = projects.save(TestEntities.project("QREG" + ++projectSeq));
+        userProjects.save(new UserProject(tutor, project));
+        tutorings.save(new Tutoring(beneficiaries.findById(TsidMapper.toInternal(beneficiaryId)).orElseThrow(), project,
+                tutor, LocalDate.now(TimeConfig.ZONE)));
     }
 
     @Test

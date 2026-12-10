@@ -1496,6 +1496,21 @@ describe('<TicketPage>', () => {
       await expectNoAxeViolations();
     });
 
+    it('nuova: si corregge la mansione, il progetto della presa in carico non si cambia (US-1414)', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchTicket).mockResolvedValue(
+        detail({ status: 'NUOVA', myTicket: true, canCorrectRequest: true, canCorrectProject: false }),
+      );
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: 'Correggi la mansione' }));
+      const form = screen.getByRole('form', { name: 'Correzione della mansione' });
+      expect(form).toHaveTextContent('Il progetto è quello della presa in carico, GOL, e non si cambia.');
+      expect(form).not.toHaveTextContent('riaperta');
+      expect(within(form).queryByRole('combobox', { name: /^Progetto/ })).toBeNull();
+      await expectNoAxeViolations();
+    });
+
     it('annullando il focus torna sul comando; senza permesso nessun comando', async () => {
       const user = userEvent.setup();
       vi.mocked(fetchTicket).mockResolvedValue(

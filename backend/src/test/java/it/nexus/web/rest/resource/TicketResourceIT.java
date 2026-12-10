@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,11 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jayway.jsonpath.JsonPath;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
+import it.nexus.domain.Beneficiary;
 import it.nexus.domain.JobCategory;
 import it.nexus.domain.Project;
 import it.nexus.domain.TestEntities;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.Zone;
 import it.nexus.domain.enumeration.AuditEntityType;
@@ -41,6 +46,7 @@ import it.nexus.repository.JobCategoryRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.TicketStatusHistoryRepository;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 import jakarta.persistence.EntityManager;
@@ -65,10 +71,15 @@ class TicketResourceIT {
     @Autowired TicketStatusHistoryRepository history;
     @Autowired EntityManager em;
     @Autowired AuditEventRepository audit;
+    @Autowired TutoringRepository tutorings;
 
     private String beneficiaryId;
     private String secondBeneficiaryId;
     private String otherTutorBeneficiaryId;
+    /** Registrato da tutor1, che non lo ha in carico. */
+    private String notInChargeBeneficiaryId;
+    /** Progetto di tutor1 diverso da quello della presa in carico. */
+    private String polisProjectId;
     private String projectId;
     private String inactiveProjectId;
     private String unassignedProjectId;
@@ -99,9 +110,20 @@ class TicketResourceIT {
         inactiveCategory.setActive(false);
         inactiveCategory = categories.save(inactiveCategory);
 
-        beneficiaryId = TsidMapper.toExternal(beneficiaries.save(TestEntities.beneficiary(tutor1, zone)).getId());
-        secondBeneficiaryId = TsidMapper.toExternal(beneficiaries.save(TestEntities.beneficiary(tutor1, zone)).getId());
-        otherTutorBeneficiaryId = TsidMapper.toExternal(beneficiaries.save(TestEntities.beneficiary(tutor2, zone)).getId());
+        // la segnalazione nasce dalla presa in carico, nel suo progetto (US-1414)
+        LocalDate today = LocalDate.now(TimeConfig.ZONE);
+        Beneficiary first = beneficiaries.save(TestEntities.beneficiary(tutor1, zone));
+        Beneficiary second = beneficiaries.save(TestEntities.beneficiary(tutor1, zone));
+        Beneficiary others = beneficiaries.save(TestEntities.beneficiary(tutor2, zone));
+        tutorings.save(new Tutoring(first, gol, tutor1, today));
+        tutorings.save(new Tutoring(second, gol, tutor1, today));
+        tutorings.save(new Tutoring(others, unassigned, tutor2, today));
+        notInChargeBeneficiaryId = TsidMapper.toExternal(
+                beneficiaries.save(TestEntities.beneficiary(tutor1, zone)).getId());
+        beneficiaryId = TsidMapper.toExternal(first.getId());
+        secondBeneficiaryId = TsidMapper.toExternal(second.getId());
+        otherTutorBeneficiaryId = TsidMapper.toExternal(others.getId());
+        polisProjectId = TsidMapper.toExternal(polis.getId());
         projectId = TsidMapper.toExternal(gol.getId());
         inactiveProjectId = TsidMapper.toExternal(closed.getId());
         unassignedProjectId = TsidMapper.toExternal(unassigned.getId());
@@ -186,6 +208,34 @@ class TicketResourceIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == '%s')].openTicketNumber".formatted(beneficiaryId)).value(number.intValue()))
                 .andExpect(jsonPath("$[?(@.id == '%s')].openTicketNumber".formatted(secondBeneficiaryId)).isEmpty());
+    }
+
+    @Test
+    void beneficiarioNonInCarico_400_primaLaPresaInCarico() throws Exception {
+        submit("tutor1", notInChargeBeneficiaryId, projectId, categoryId)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("beneficiaryId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message")
+                        .value("Prima prendilo in carico, poi inserisci la segnalazione"));
+        assertThat(tickets.count()).isZero();
+    }
+
+    @Test
+    void progettoDiversoDaQuelloDellaPresaInCarico_400SulCampo() throws Exception {
+        submit("tutor1", beneficiaryId, polisProjectId, categoryId)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message")
+                        .value(org.hamcrest.Matchers.startsWith(
+                                "La segnalazione è nel progetto della presa in carico")));
+        assertThat(tickets.count()).isZero();
+    }
+
+    @Test
+    void laSegnalazioneNasceCollegataAllaPresaInCarico() throws Exception {
+        Long id = TsidMapper.toInternal(JsonPath.read(submit("tutor1", beneficiaryId, projectId, categoryId)
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id"));
+        assertThat(tickets.findById(id).orElseThrow().getTutoring()).isNotNull();
     }
 
     @Test

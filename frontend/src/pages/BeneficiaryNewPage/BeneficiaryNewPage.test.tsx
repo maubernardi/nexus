@@ -20,7 +20,7 @@ vi.mock('@/organisms/BeneficiaryForm/BeneficiaryForm', () => ({
 }));
 
 describe('<BeneficiaryNewPage>', () => {
-  it('dopo la registrazione: «Inserisci segnalazione» porta al modulo con il beneficiario (PO, 30/11)', async () => {
+  it('dopo la registrazione: «Apri la scheda» porta alla presa in carico (US-1414)', async () => {
     const user = userEvent.setup();
     renderWithProviders(
       <main>
@@ -31,10 +31,9 @@ describe('<BeneficiaryNewPage>', () => {
 
     const heading = await screen.findByRole('heading', { name: 'Beneficiario registrato' });
     await waitFor(() => expect(heading).toHaveFocus());
-    expect(screen.getByRole('link', { name: 'Inserisci segnalazione' })).toHaveAttribute(
-      'href',
-      '/segnalazioni/nuova?beneficiario=B1',
-    );
+    expect(screen.getByText(/Per inserire una segnalazione prendilo prima in carico/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Apri la scheda' })).toHaveAttribute('href', '/beneficiari/B1');
+    expect(screen.queryByRole('link', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
     expect(screen.queryByText('Segnala questo beneficiario')).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });

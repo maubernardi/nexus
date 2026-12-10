@@ -116,15 +116,14 @@ public class TutoringRules {
         });
     }
 
-    /** Il Tutor segue il beneficiario nel tutoraggio aperto: gli invia le segnalazioni come ai suoi (Q14, US-1407). */
+    /** Il Tutor ha in carico il beneficiario: solo lui gli inserisce le segnalazioni (Q14, US-1407, US-1414). */
     public boolean tutors(Beneficiary beneficiary, AppUser tutor) {
-        return openTutoring(beneficiary).filter(t -> t.getTutor().getId().equals(tutor.getId())).isPresent();
+        return inChargeOf(beneficiary, tutor).isPresent();
     }
 
-    /** Il tutoraggio aperto del Tutor nel progetto della segnalazione: la segnalazione vi si collega (US-1407). */
-    public Optional<Tutoring> linkable(Beneficiary beneficiary, Project project, AppUser tutor) {
-        return openTutoring(beneficiary).filter(t -> t.getTutor().getId().equals(tutor.getId())
-                && t.getProject().getId().equals(project.getId()));
+    /** La presa in carico aperta del beneficiario, se è del Tutor: la segnalazione nasce lì (US-1414). */
+    public Optional<Tutoring> inChargeOf(Beneficiary beneficiary, AppUser tutor) {
+        return openTutoring(beneficiary).filter(t -> t.getTutor().getId().equals(tutor.getId()));
     }
 
     /**

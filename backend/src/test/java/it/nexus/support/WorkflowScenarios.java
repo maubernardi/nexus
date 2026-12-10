@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.boot.test.context.TestComponent;
 
+import it.nexus.config.TimeConfig;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.Beneficiary;
 import it.nexus.domain.BoardPost;
@@ -19,6 +20,7 @@ import it.nexus.domain.Project;
 import it.nexus.domain.Province;
 import it.nexus.domain.TestEntities;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.Zone;
 import it.nexus.domain.enumeration.BoardPostStatus;
@@ -37,6 +39,7 @@ import it.nexus.repository.MunicipalityRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.ProvinceRepository;
 import it.nexus.repository.TicketRepository;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 import lombok.RequiredArgsConstructor;
@@ -66,6 +69,7 @@ public class WorkflowScenarios {
     private final MunicipalityRepository municipalities;
     private final InternshipTypeRepository internshipTypes;
     private final CareAgencyRepository careAgencies;
+    private final TutoringRepository tutorings;
 
     /** Gli utenti della sicurezza mock (header {@code X-USER-ID}), con gli stessi id esterni della configurazione. */
     public record Actors(AppUser tutor1, AppUser tutor2, AppUser operator, AppUser admin) {
@@ -135,6 +139,21 @@ public class WorkflowScenarios {
     /** Un nuovo beneficiario del Tutor, senza segnalazioni. */
     public Beneficiary beneficiary(AppUser tutor, Place place) {
         return beneficiaries.save(TestEntities.beneficiary(tutor, place.zone()));
+    }
+
+    /**
+     * Il beneficiario in carico al Tutor nel progetto, da oggi (US-1413): solo da qui nascono le segnalazioni e solo il
+     * Tutor della presa in carico modifica la scheda (US-1414).
+     */
+    public Tutoring inCharge(Beneficiary beneficiary, AppUser tutor, Project project) {
+        return tutorings.saveAndFlush(new Tutoring(beneficiary, project, tutor, LocalDate.now(TimeConfig.ZONE)));
+    }
+
+    /** Un nuovo beneficiario del Tutor, già in carico a lui nel progetto (US-1414). */
+    public Beneficiary beneficiaryInCharge(AppUser tutor, Place place, Project project) {
+        Beneficiary beneficiary = beneficiary(tutor, place);
+        inCharge(beneficiary, tutor, project);
+        return beneficiary;
     }
 
     /**

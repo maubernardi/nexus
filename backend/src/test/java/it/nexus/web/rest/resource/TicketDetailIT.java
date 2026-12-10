@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,8 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jayway.jsonpath.JsonPath;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
+import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Company;
 import it.nexus.domain.JobCategory;
 import it.nexus.domain.JobSlot;
@@ -29,6 +33,7 @@ import it.nexus.domain.Project;
 import it.nexus.domain.TestEntities;
 import it.nexus.domain.Ticket;
 import it.nexus.domain.TicketStatusHistory;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.Zone;
 import it.nexus.domain.enumeration.Role;
@@ -42,6 +47,7 @@ import it.nexus.repository.JobSlotRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.TicketStatusHistoryRepository;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 import jakarta.persistence.EntityManager;
@@ -64,6 +70,7 @@ class TicketDetailIT {
     @Autowired ZoneRepository zones;
     @Autowired JobCategoryRepository categories;
     @Autowired BeneficiaryRepository beneficiaries;
+    @Autowired TutoringRepository tutorings;
     @Autowired CompanyRepository companies;
     @Autowired JobSlotRepository jobSlots;
     @Autowired TicketRepository tickets;
@@ -120,7 +127,9 @@ class TicketDetailIT {
 
     @Test
     void cronologia_dallInvioAllaProposta_conAutoriEDettagli() throws Exception {
-        String beneficiaryId = TsidMapper.toExternal(beneficiaries.save(TestEntities.beneficiary(tutor1, zone)).getId());
+        Beneficiary inCharge = beneficiaries.save(TestEntities.beneficiary(tutor1, zone));
+        tutorings.save(new Tutoring(inCharge, gol, tutor1, LocalDate.now(TimeConfig.ZONE)));
+        String beneficiaryId = TsidMapper.toExternal(inCharge.getId());
         String id = JsonPath.read(mockMvc.perform(post("/api/v1/tickets").header(USER, "tutor1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"beneficiaryId\": \"%s\", \"projectId\": \"%s\", \"jobCategoryId\": \"%s\", \"internshipTypeId\": \"0RSRFD8XW8G36\"}".formatted(

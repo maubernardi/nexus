@@ -72,7 +72,8 @@ class BeneficiaryCvIT {
     void setUp() {
         actors = scenarios.actors();
         place = scenarios.place();
-        beneficiary = scenarios.beneficiary(actors.tutor1(), place);
+        // il CV lo gestisce chi ha in carico il beneficiario (US-1414)
+        beneficiary = scenarios.beneficiaryInCharge(actors.tutor1(), place, scenarios.project("CVP", actors.tutor1()));
     }
 
     private String url() {
@@ -166,6 +167,8 @@ class BeneficiaryCvIT {
         // registrato più di 10 anni fa e senza segnalazioni (US-1314)
         java.sql.Timestamp old = java.sql.Timestamp.from(Instant.now().minusSeconds(11L * 366 * 24 * 3600));
         jdbc.update("UPDATE beneficiary SET created_at = ?, updated_at = ? WHERE id = ?", old, old, beneficiary.getId());
+        // anche la presa in carico, che è attività (US-1414)
+        jdbc.update("UPDATE tutoring SET created_at = ? WHERE beneficiary_id = ?", old, beneficiary.getId());
         retention.review(Instant.now());
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders

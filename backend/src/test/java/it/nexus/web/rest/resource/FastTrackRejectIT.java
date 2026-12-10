@@ -128,7 +128,8 @@ class FastTrackRejectIT {
         mockMvc.perform(post("/api/v1/tickets/special").header(USER, "tutor2").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"boardPostId\": \"%s\", \"beneficiaryId\": \"%s\", \"projectId\": \"%s\", \"internshipTypeId\": \"0RSRFD8XW8G36\"}".formatted(
                                 TsidMapper.toExternal(post.getId()),
-                                TsidMapper.toExternal(scenarios.beneficiary(actors.tutor2(), place).getId()),
+                                TsidMapper.toExternal(
+                                        scenarios.beneficiaryInCharge(actors.tutor2(), place, gol).getId()),
                                 TsidMapper.toExternal(gol.getId()))))
                 .andExpect(status().isCreated());
 
