@@ -649,6 +649,9 @@ Criteri di accettazione:
   scritti; la scheda del tirocinio e i documenti li prendono da lì. Con la data di nascita l'anno viene da lì
   (proposta del team).
 - **Codice fiscale già censito**: nessun doppione; NEXUS porta alla scheda che c'è (US-207, US-1403).
+- **Codice fiscale nella presa in carico** (PO, 10/12): se il beneficiario non ha il codice fiscale (registrato prima di
+  US-207), la finestra «Prendi in carico» lo chiede, come l'ente (US-1413). Senza presa in carico nessuno ne modifica
+  la scheda (US-1414).
 
 Dipendenze: US-1413, US-207
 
@@ -2621,7 +2624,8 @@ Criteri di accettazione:
   segnalazione e la sua data. È pre-produzione: i dati di prova si azzerano con US-1313.
 - Decisioni del PO del 10/12: il progetto della segnalazione **non si cambia**; i beneficiari registrati dal Tutor ma
   non in carico **restano in «I miei beneficiari», in sola lettura** (chi registra dà la visibilità, non diritti); lo
-  spostamento tra Tutor sposta anche la presa in carico.
+  spostamento tra Tutor sposta anche la presa in carico; l'**anonimizzazione** (US-1303) resta a chi ha registrato il
+  beneficiario e all'ADMIN; il codice fiscale mancante si chiede in «Prendi in carico» con US-208.
 - Fatto il 10/12:
   - la segnalazione, normale o dalla bacheca, nasce solo dalla presa in carico del Tutor, nel suo progetto, collegata;
     per chi non è in carico «Prima prendilo in carico, poi inserisci la segnalazione»;

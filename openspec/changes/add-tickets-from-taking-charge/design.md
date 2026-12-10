@@ -41,9 +41,9 @@ beneficiario il progetto in cui chi chiede lo ha in carico: il modulo deriva il 
 spiega perché un beneficiario non si sceglie e «I miei beneficiari» mostra la colonna «Presa in carico». 5. **Modifica
 solo al Tutor della presa in carico.** `canEdit` = Tutor della presa in carico aperta; il controllo «anonimizzato» viene
 prima dei diritti, così chi apre un anonimizzato legge il motivo vero. L'anonimizzazione resta decisione del
-proprietario o dell'ADMIN (US-1303), fuori da questa storia. 6. **Spostamento (US-111).** `TicketTransferServiceImpl`
-passa al nuovo Tutor la presa in carico aperta collegata alla segnalazione, se è del Tutor di prima
-(`Tutoring.transferTo`), e lo registra nell'audit del beneficiario (`tutoringTutorId`). 7. **V70 solo dati, id
+proprietario o dell'ADMIN (US-1303), fuori da questa storia (confermato dal PO il 10/12). 6. **Spostamento (US-111).**
+`TicketTransferServiceImpl` passa al nuovo Tutor la presa in carico aperta collegata alla segnalazione, se è del Tutor
+di prima (`Tutoring.transferTo`), e lo registra nell'audit del beneficiario (`tutoringTutorId`). 7. **V70 solo dati, id
 riusato.** Per le segnalazioni aperte senza presa in carico: collegamento a quella del loro Tutor nello stesso progetto;
 altrimenti, se nessuno ha in carico il beneficiario, una presa in carico nuova con id = id della segnalazione (TSID già
 univoco, come V18), avvio = giorno della segnalazione in ora italiana, diario se il progetto ha il tutoraggio. Gli altri
@@ -53,8 +53,8 @@ Gli script del seed girano dopo le migrazioni: `R__seed_09_taking_charge` applic
 ## Risks / Trade-offs
 
 - [Beneficiari senza codice fiscale (prima di US-207) e non in carico: nessuno li modifica e la presa in carico vuole il
-  codice fiscale] → in produzione (pre-produzione) i dati si azzerano con US-1313; da decidere con il PO se in US-208
-  il codice fiscale si chiede nella finestra «Prendi in carico», come l'ente.
+  codice fiscale] → in produzione (pre-produzione) i dati si azzerano con US-1313; deciso dal PO il 10/12: con US-208
+  il codice fiscale mancante si chiede nella finestra «Prendi in carico», come l'ente.
 - [Un Tutor con una pagina del modulo aperta da prima del rilascio manda il progetto scelto] → il server risponde con
   l'errore sul campo del progetto, nessuna segnalazione sbagliata.
 - [Le segnalazioni aperte in carico a un altro Tutor restano senza collegamento] → sono casi di prova; le regole nuove
