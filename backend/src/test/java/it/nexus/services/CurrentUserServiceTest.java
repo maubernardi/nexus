@@ -52,7 +52,7 @@ class CurrentUserServiceTest {
                 false);
         when(mapper.toDto(user)).thenReturn(dto);
         when(userProjectRepository.existsByUserExternalIdAndCoordinatorTrue("id-1")).thenReturn(true);
-        when(userProjectRepository.hasTutoringProject("id-1")).thenReturn(false);
+        when(userProjectRepository.hasActiveProject("id-1")).thenReturn(false);
         when(tutoringRepository.existsByTutorExternalIdAndClosedAtIsNull("id-1")).thenReturn(true);
 
         assertThat(service.getCurrentUser()).isEqualTo(dto.withCoordinator(true).withTutoring(true));

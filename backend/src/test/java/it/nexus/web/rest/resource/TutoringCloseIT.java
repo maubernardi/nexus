@@ -157,8 +157,10 @@ class TutoringCloseIT {
                 .andExpect(jsonPath("$.tutoring.startable").value(true))
                 .andExpect(jsonPath("$.editable").value(true));
         mockMvc.perform(post("/api/v1/tutorings").header(USER, "tutor2").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(
-                        tutoring.getBeneficiary().getFiscalCode(), TsidMapper.toExternal(gol.getId()), TODAY)))
+                .content(("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\", "
+                        + "\"careAgencyId\": \"%s\"}")
+                        .formatted(tutoring.getBeneficiary().getFiscalCode(), TsidMapper.toExternal(gol.getId()), TODAY,
+                                TsidMapper.toExternal(scenarios.careAgency().getId()))))
                 .andExpect(status().isCreated());
     }
 
@@ -199,7 +201,7 @@ class TutoringCloseIT {
         close("tutor1", tutoring, "{\"outcome\": \"RINUNCIA\"}").andExpect(status().isBadRequest());
         close("tutor1", tutoring, TutoringOutcome.CONCLUDED).andExpect(status().isNoContent());
         close("tutor1", tutoring, TutoringOutcome.EMPLOYED).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Il tutoraggio è già chiuso"));
+                .andExpect(jsonPath("$.message").value("La presa in carico è già chiusa"));
     }
 
     @Test

@@ -116,7 +116,8 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         Beneficiary beneficiary = findVisible(id);
         if (!canEdit(beneficiary)) {
             throw new AccessDeniedException(
-                    "Solo il Tutor del tutoraggio o, senza tutoraggio, il proprietario può modificare il beneficiario");
+                    "Solo il Tutor della presa in carico o, senza presa in carico, il proprietario può modificare il "
+                            + "beneficiario");
         }
         if (beneficiary.getAnonymizedAt() != null) {
             throw new BadRequestException("Il beneficiario è anonimizzato: i suoi dati non si modificano più");
@@ -323,10 +324,15 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     }
 
     /**
-     * Con un tirocinio aperto l'ente non cambia; con un tirocinio di inclusione aperto nome, mail e telefono del case
-     * manager restano (US-206).
+     * Con la presa in carico aperta l'ente si cambia ma non si toglie (PO, 10/12; US-1413). Con un tirocinio aperto
+     * l'ente non cambia; con un tirocinio di inclusione aperto nome, mail e telefono del case manager restano (US-206).
      */
     private void requireCareRules(Beneficiary beneficiary, BeneficiaryFormDTO dto, CareAgency agency) {
+        boolean inCharge = tutoringRepository.findByBeneficiaryIdAndClosedAtIsNull(beneficiary.getId()).isPresent();
+        if (agency == null && inCharge) {
+            throw new FieldValidationException("careAgencyId",
+                    "L'ente non si può togliere mentre il beneficiario è preso in carico");
+        }
         Optional<Internship> open = openInternship(beneficiary);
         if (open.isEmpty()) {
             return;

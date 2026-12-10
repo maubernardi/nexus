@@ -2,6 +2,7 @@ package it.nexus.web.rest.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -85,6 +86,9 @@ class TutoringIT {
     /** POLIS con il tutoraggio: solo tutor2. */
     private Project polis;
 
+    /** Ente scelto con la presa in carico, obbligatorio se la scheda non ce l'ha (PO, 10/12). */
+    private String agencyId;
+
     @BeforeEach
     void setUp() {
         actors = scenarios.actors();
@@ -93,6 +97,7 @@ class TutoringIT {
         place = scenarios.place();
         gol = withTutoring(scenarios.project("GOL", actors.tutor1(), actors.tutor2()));
         polis = withTutoring(scenarios.project("POLIS", actors.tutor2()));
+        agencyId = TsidMapper.toExternal(scenarios.careAgency().getId());
     }
 
     private void rename(AppUser user, String firstName, String lastName) {
@@ -123,8 +128,9 @@ class TutoringIT {
 
     private ResultActions start(String user, String fiscalCode, String projectId) throws Exception {
         return mockMvc.perform(post("/api/v1/tutorings").header(USER, user).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(fiscalCode,
-                        projectId, LocalDate.now(TimeConfig.ZONE))));
+                .content(("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\", "
+                        + "\"careAgencyId\": \"%s\"}")
+                        .formatted(fiscalCode, projectId, LocalDate.now(TimeConfig.ZONE), agencyId)));
     }
 
     private ResultActions lookup(String user, String fiscalCode) throws Exception {
@@ -177,15 +183,96 @@ class TutoringIT {
     }
 
     @Test
-    void progettoSenzaTutoraggioONonSuo_rifiutato() throws Exception {
+    void progettoNonSuo_rifiutato() throws Exception {
         Beneficiary mine = beneficiaryOf(actors.tutor1());
-        Project off = scenarios.project("OFF", actors.tutor1());
 
-        start("tutor1", mine, off).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
         start("tutor1", mine, polis).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
         assertThat(tutorings.findByBeneficiaryIdAndClosedAtIsNull(mine.getId())).isEmpty();
+    }
+
+    @Test
+    void progettoSenzaTutoraggio_presaInCaricoSenzaDiario() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+        Project off = scenarios.project("OFF", actors.tutor1());
+        detail("tutor1", mine).andExpect(jsonPath("$.tutoring.startProjects[*].code", hasItem(off.getCode())));
+
+        start("tutor1", mine, off).andExpect(status().isCreated());
+
+        String tutoringId = tutorings.findByBeneficiaryIdAndClosedAtIsNull(mine.getId())
+                .map(t -> {
+                    assertThat(t.isWithDiary()).isFalse();
+                    return TsidMapper.toExternal(t.getId());
+                })
+                .orElseThrow();
+        detail("tutor1", mine).andExpect(jsonPath("$.tutoring.open.diary").value(false))
+                .andExpect(jsonPath("$.tutoring.closable").value(true));
+        mockMvc.perform(get("/api/v1/tutorings/" + tutoringId + "/meetings").header(USER, "tutor1"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/v1/tutorings/" + tutoringId + "/meetings").header(USER, "tutor1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"date\": \"%s\", \"meetingTypeId\": \"%s\", \"notes\": \"Primo colloquio\"}"
+                                .formatted(LocalDate.now(TimeConfig.ZONE), tutoringId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(containsString("non ha il diario")));
+    }
+
+    @Test
+    void conIlTutoraggioAcceso_laPresaInCaricoHaIlDiario() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+
+        start("tutor1", mine, gol).andExpect(status().isCreated());
+
+        assertThat(tutorings.findByBeneficiaryIdAndClosedAtIsNull(mine.getId()))
+                .hasValueSatisfying(t -> assertThat(t.isWithDiary()).isTrue());
+        detail("tutor1", mine).andExpect(jsonPath("$.tutoring.open.diary").value(true));
+    }
+
+    @Test
+    void enteObbligatorio_loScegliChiPrendeInCarico() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+        detail("tutor1", mine).andExpect(jsonPath("$.tutoring.careAgencyMissing").value(true));
+
+        mockMvc.perform(post("/api/v1/tutorings").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(
+                                mine.getFiscalCode(), TsidMapper.toExternal(gol.getId()),
+                                LocalDate.now(TimeConfig.ZONE))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("careAgencyId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Scegli l'ente che lo ha in carico"));
+        assertThat(tutorings.findByBeneficiaryIdAndClosedAtIsNull(mine.getId())).isEmpty();
+
+        start("tutor1", mine, gol).andExpect(status().isCreated());
+
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(beneficiaries.findById(mine.getId()).orElseThrow().getCareAgency().getId())
+                .isEqualTo(TsidMapper.toInternal(agencyId));
+        assertThat(events(mine)).last().satisfies(e -> {
+            assertThat(e.getAction()).isEqualTo("TUTORING_STARTED");
+            // l'ente è un dato della persona: nell'audit solo che è cambiato (GDPR)
+            assertThat(e.getChanges()).containsKey("careAgency");
+            assertThat(e.getChanges().toString()).doesNotContain(agencyId);
+        });
+        detail("tutor1", mine).andExpect(jsonPath("$.tutoring.careAgencyMissing").value(false));
+    }
+
+    @Test
+    void conLEnteGiaNellaScheda_nonSiChiedeENonCambia() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+        mine.setCareAgency(scenarios.careAgency());
+        Long agency = beneficiaries.saveAndFlush(mine).getCareAgency().getId();
+
+        mockMvc.perform(post("/api/v1/tutorings").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(
+                                mine.getFiscalCode(), TsidMapper.toExternal(gol.getId()),
+                                LocalDate.now(TimeConfig.ZONE))))
+                .andExpect(status().isCreated());
+
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(beneficiaries.findById(mine.getId()).orElseThrow().getCareAgency().getId()).isEqualTo(agency);
+        assertThat(events(mine)).last().satisfies(e -> assertThat(e.getChanges()).doesNotContainKey("careAgency"));
     }
 
     @Test
@@ -262,9 +349,9 @@ class TutoringIT {
         start("tutor2", b, gol).andExpect(status().isCreated());
 
         start("tutor1", b, gol).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("In tutoraggio con Lucia Verdi"));
+                .andExpect(jsonPath("$.message").value("In carico a Lucia Verdi"));
         start("tutor2", b, gol).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Lo segui già tu in tutoraggio"));
+                .andExpect(jsonPath("$.message").value("Lo hai già in carico tu"));
         assertThat(tutorings.findAll()).hasSize(1);
     }
 
@@ -274,7 +361,7 @@ class TutoringIT {
         start("tutor2", b, polis).andExpect(status().isCreated());
 
         start("tutor1", b, gol).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("In tutoraggio nel progetto " + polis.getName()))
+                .andExpect(jsonPath("$.message").value("In carico nel progetto " + polis.getName()))
                 .andExpect(jsonPath("$.message", not(containsString("Verdi"))));
         lookup("tutor1", b.getFiscalCode()).andExpect(status().isOk())
                 .andExpect(jsonPath("$.tutoring.open.projectName").value(polis.getName()))
@@ -325,7 +412,7 @@ class TutoringIT {
         assertThat(tickets.findFirstByBeneficiaryIdAndStatusNot(ownElsewhere.getId(), TicketStatus.CLOSED)).isPresent();
         // per il collega dello stesso progetto ora blocca il tutoraggio
         start("tutor2", own, gol).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("In tutoraggio con Mario Rossi"));
+                .andExpect(jsonPath("$.message").value("In carico a Mario Rossi"));
     }
 
     @Test
@@ -387,7 +474,8 @@ class TutoringIT {
         entityManager.clear();
         startOn("tutor1", b, gol, today.minusDays(11).toString()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value(
-                        "La data di avvio non può essere prima della chiusura del tutoraggio precedente (%s)".formatted(
+                        ("La data di avvio non può essere prima della chiusura della presa in carico precedente "
+                                + "(%s)").formatted(
                                 today.minusDays(10)
                                         .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")))));
         startOn("tutor1", b, gol, today.minusDays(10).toString()).andExpect(status().isCreated());
@@ -397,13 +485,16 @@ class TutoringIT {
             throws Exception {
         String startDate = date.isEmpty() ? "" : ", \"startDate\": \"%s\"".formatted(date);
         return mockMvc.perform(post("/api/v1/tutorings").header(USER, user).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\"%s}".formatted(beneficiary.getFiscalCode(),
-                        projectId, startDate)));
+                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"careAgencyId\": \"%s\"%s}".formatted(
+                        beneficiary.getFiscalCode(), projectId, agencyId, startDate)));
     }
 
+    /** Modifica della scheda con l'ente scelto alla presa in carico, che non si toglie (PO, 10/12). */
     private ResultActions update(String user, Beneficiary beneficiary) throws Exception {
+        String form = form(beneficiary.getFiscalCode());
         return mockMvc.perform(put("/api/v1/beneficiaries/" + id(beneficiary)).header(USER, user)
-                .contentType(MediaType.APPLICATION_JSON).content(form(beneficiary.getFiscalCode())));
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(form.substring(0, form.lastIndexOf('}')) + ", \"careAgencyId\": \"" + agencyId + "\"}"));
     }
 
     /** Scheda valida del beneficiario. */

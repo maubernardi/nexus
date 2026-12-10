@@ -25,21 +25,21 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping(PathAPI.BASE_PATH_V1 + "/tutorings/{tutoringId}/meetings")
 @RequiredArgsConstructor
-@Tag(name = "Tutoraggio")
+@Tag(name = "Presa in carico")
 public class TutoringDiaryResource {
 
     private final TutoringDiaryService diaryService;
 
     @GetMapping
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Diario degli incontri del tutoraggio, con le note solo al suo Tutor e al Coordinatore (US-1404)")
+    @Operation(summary = "Diario della presa in carico, con le note solo al suo Tutor e al Coordinatore (US-1404)")
     public ResponseEntity<TutoringDiaryDTO> diary(@PathVariable String tutoringId) {
         return ResponseEntity.ok(diaryService.diary(tutoringId));
     }
 
     @PostMapping
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Registra un incontro nel diario del tutoraggio aperto (US-1404)")
+    @Operation(summary = "Registra un incontro nel diario della presa in carico aperta (US-1404)")
     public ResponseEntity<MeetingDTO> add(@PathVariable String tutoringId, @RequestBody @Valid MeetingFormDTO form) {
         MeetingDTO meeting = diaryService.add(tutoringId, form);
         return ResponseEntity.created(URI.create(
@@ -48,7 +48,7 @@ public class TutoringDiaryResource {
 
     @PutMapping("/{meetingId}")
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Corregge un incontro del diario finché il tutoraggio è aperto (US-1404, Q17)")
+    @Operation(summary = "Corregge un incontro del diario finché la presa in carico è aperta (US-1404, Q17)")
     public ResponseEntity<MeetingDTO> correct(@PathVariable String tutoringId, @PathVariable String meetingId,
             @RequestBody @Valid MeetingFormDTO form) {
         return ResponseEntity.ok(diaryService.correct(tutoringId, meetingId, form));

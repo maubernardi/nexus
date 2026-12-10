@@ -179,8 +179,8 @@ class BeneficiaryRetentionIT {
         beneficiaries.flush();
         age("beneficiary", followed.getId(), OLD);
         Instant oneYearAgo = Instant.now().minus(366, ChronoUnit.DAYS);
-        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, created_at, created_by,"
-                + " updated_at, updated_by) VALUES (915606978083600201, ?, ?, ?, ?, ?, 'test', ?, 'test')",
+        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, with_diary, started_at, created_at,"
+                + " created_by, updated_at, updated_by) VALUES (915606978083600201, ?, ?, ?, true, ?, ?, 'test', ?, 'test')",
                 followed.getId(), gol.getId(), actors.tutor1().getId(), java.sql.Timestamp.from(oneYearAgo),
                 java.sql.Timestamp.from(oneYearAgo), java.sql.Timestamp.from(oneYearAgo));
 
@@ -197,8 +197,8 @@ class BeneficiaryRetentionIT {
         age("beneficiary", followed.getId(), OLD);
         java.sql.Timestamp old = java.sql.Timestamp.from(OLD);
         java.sql.Timestamp oneYearAgo = java.sql.Timestamp.from(Instant.now().minus(366, ChronoUnit.DAYS));
-        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, created_at,"
-                + " created_by, updated_at, updated_by) VALUES (915606978083600301, ?, ?, ?, ?, ?, 'test', ?, 'test')",
+        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, with_diary, started_at, created_at,"
+                + " created_by, updated_at, updated_by) VALUES (915606978083600301, ?, ?, ?, true, ?, ?, 'test', ?, 'test')",
                 followed.getId(), gol.getId(), actors.tutor1().getId(), old, old, old);
         jdbc.update("INSERT INTO tutoring_meeting (id, tutoring_id, meeting_date, meeting_type_id, notes, created_at,"
                 + " created_by, updated_at, updated_by) VALUES (915606978083600302, 915606978083600301, current_date"
@@ -269,9 +269,9 @@ class BeneficiaryRetentionIT {
         retention.review(Instant.now());
         // un tutoraggio di più di 10 anni fa con un incontro del diario (US-1404)
         java.sql.Timestamp longAgo = java.sql.Timestamp.from(OLD);
-        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, closed_at, outcome,"
-                + " created_at, created_by, updated_at, updated_by)"
-                + " VALUES (915606978083600311, ?, ?, ?, ?, ?, 'CONCLUDED', ?, 'test', ?, 'test')",
+        jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, with_diary, started_at, closed_at,"
+                + " outcome, created_at, created_by, updated_at, updated_by)"
+                + " VALUES (915606978083600311, ?, ?, ?, true, ?, ?, 'CONCLUDED', ?, 'test', ?, 'test')",
                 old.getId(), gol.getId(), actors.tutor1().getId(), longAgo, longAgo, longAgo, longAgo);
         jdbc.update("INSERT INTO tutoring_meeting (id, tutoring_id, meeting_date, meeting_type_id, notes, created_at,"
                 + " created_by, updated_at, updated_by) VALUES (915606978083600312, 915606978083600311, current_date"

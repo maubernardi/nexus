@@ -130,8 +130,10 @@ class TutoringHistoryIT {
         Tutoring older = closed(b, polis, actors.tutor2(), 40, TutoringOutcome.DROPPED_OUT);
         Tutoring newer = closed(b, gol, actors.tutor2(), 5, TutoringOutcome.CONCLUDED);
         mockMvc.perform(post("/api/v1/tutorings").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(
-                        b.getFiscalCode(), TsidMapper.toExternal(gol.getId()), TODAY)))
+                .content(("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\", "
+                        + "\"careAgencyId\": \"%s\"}")
+                        .formatted(b.getFiscalCode(), TsidMapper.toExternal(gol.getId()), TODAY,
+                                TsidMapper.toExternal(scenarios.careAgency().getId()))))
                 .andExpect(status().isCreated());
 
         detail("tutor1", b).andExpect(status().isOk())

@@ -108,6 +108,8 @@ export type TutoringNotice = {
   id?: string;
   /** Le segnalazioni collegate al tutoraggio aperto che l’utente vede, solo nella scheda (US-1407). */
   tickets?: TutoringTicket[];
+  /** La presa in carico ha il diario degli incontri: solo nei progetti con il tutoraggio (US-1413). */
+  diary: boolean;
 };
 
 /** Segnalazione collegata a un tutoraggio (US-1407): dal numero si apre la segnalazione. */
@@ -118,9 +120,9 @@ export type TutoringTicket = {
 };
 
 /**
- * Tutoraggio nella scheda (US-1403): «open» il tutoraggio aperto, «openTicket» la segnalazione aperta di un altro
- * Tutor, che impedisce l’avvio (la propria no); «startProjects» i progetti del Tutor con il tutoraggio, «startable» se
- * si avvia ora.
+ * Presa in carico nella scheda (US-1403, US-1413): «open» la presa in carico aperta, «openTicket» la segnalazione aperta
+ * di un altro Tutor, che impedisce l’avvio (la propria no); «startProjects» i progetti attivi del Tutor, con o senza il
+ * tutoraggio; «startable» se si prende in carico ora.
  */
 export type BeneficiaryTutoring = {
   open?: TutoringNotice;
@@ -133,6 +135,8 @@ export type BeneficiaryTutoring = {
   history: TutoringHistoryItem[];
   /** Progetto in cui il Tutor del tutoraggio aperto invia da lì una segnalazione collegata (US-1407), se ora può. */
   ticketProjectId?: string;
+  /** Manca l’ente che lo ha in carico, obbligatorio per la presa in carico: lo sceglie chi la avvia (PO, 10/12). */
+  careAgencyMissing: boolean;
 };
 
 /**
@@ -148,6 +152,8 @@ export type TutoringHistoryItem = {
   outcome: TutoringOutcome;
   /** Segnalazioni collegate, che restano dopo la chiusura (US-1407, Q16). */
   tickets?: TutoringTicket[];
+  /** La presa in carico aveva il diario degli incontri (US-1413). */
+  diary: boolean;
 };
 
 /** Beneficiario trovato con il codice fiscale esatto (US-1403); «visible»: se ne apre già la scheda. */

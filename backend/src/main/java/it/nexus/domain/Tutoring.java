@@ -54,12 +54,20 @@ public class Tutoring extends AbstractTsidEntity {
     @Column(name = "outcome", length = 30)
     private TutoringOutcome outcome;
 
-    /** Nuovo tutoraggio, aperto da adesso. */
+    /**
+     * Con il diario degli incontri (US-1413): deciso all'avvio dal tutoraggio acceso nel progetto, come le altre
+     * funzionalità (US-1401). La presa in carico c'è in tutti i progetti, il diario solo lì.
+     */
+    @Column(name = "with_diary", nullable = false, updatable = false)
+    private boolean withDiary;
+
+    /** Nuova presa in carico (fino al 09/12: tutoraggio), aperta da adesso, con il diario se il progetto lo prevede. */
     public Tutoring(Beneficiary beneficiary, Project project, AppUser tutor, LocalDate startedAt) {
         this.beneficiary = beneficiary;
         this.project = project;
         this.tutor = tutor;
         this.startedAt = startedAt;
+        this.withDiary = project.isTutoringEnabled();
     }
 
     public boolean isOpen() {

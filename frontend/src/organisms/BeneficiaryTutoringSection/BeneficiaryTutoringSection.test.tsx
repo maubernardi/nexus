@@ -4,11 +4,17 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BeneficiaryTutoring } from '@/config/api/beneficiaryApi';
+import { fetchCareAgencies } from '@/config/api/referenceApi';
 import { closeTutoring, fetchTutoringDiary, startTutoring } from '@/config/api/tutoringApi';
 import { BeneficiaryTutoringSection } from '@/organisms/BeneficiaryTutoringSection/BeneficiaryTutoringSection';
 import { todayIso } from '@/lib/isoDate';
 import { expectNoAxeViolations } from '@/tests/axe';
 import { renderWithProviders } from '@/tests/renderWithProviders';
+
+vi.mock('@/config/api/referenceApi', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchCareAgencies: vi.fn(),
+}));
 
 vi.mock('@/config/api/tutoringApi', () => ({
   startTutoring: vi.fn(),
@@ -22,8 +28,13 @@ const CODE = 'RSSMRA95A01D612X';
 
 type Options = { fiscalCode?: string; editable?: boolean; beneficiaryId?: string };
 
-const render = (tutoring: BeneficiaryTutoring, options: Options = { fiscalCode: CODE }) =>
-  renderWithProviders(
+/** Senza «careAgencyMissing» l'ente c'è già nella scheda. */
+const render = (
+  given: Omit<BeneficiaryTutoring, 'careAgencyMissing'> & { careAgencyMissing?: boolean },
+  options: Options = { fiscalCode: CODE },
+) => {
+  const tutoring: BeneficiaryTutoring = { careAgencyMissing: false, ...given };
+  return renderWithProviders(
     <main>
       <h1>Mario Rossi</h1>
       <BeneficiaryTutoringSection
@@ -35,6 +46,7 @@ const render = (tutoring: BeneficiaryTutoring, options: Options = { fiscalCode: 
       />
     </main>,
   );
+};
 
 const conflict = (message: string): AxiosError =>
   new AxiosError('Conflict', 'ERR_BAD_REQUEST', undefined, undefined, {
@@ -61,45 +73,59 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
 
   it('tutoraggio mio in corso: progetto e data, nessun pulsante', async () => {
     render({
-      open: { projectName: 'GOL', tutorName: 'Mario Bianchi', startedAt: '2026-12-02', mine: true },
+      open: {
+        projectName: 'GOL',
+        tutorName: 'Mario Bianchi',
+        startedAt: '2026-12-02',
+        mine: true,
+        diary: true,
+      },
       startProjects: [GOL],
       startable: false,
       closable: false,
       history: [],
     });
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Tutoraggio' })).toBeInTheDocument();
-    expect(screen.getByText('Lo segui tu, nel progetto GOL, dal 2 dicembre 2026.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Avvia il tutoraggio/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Presa in carico' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Lo hai in carico tu, nel progetto GOL, dal 2 dicembre 2026.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Prendi in carico/ })).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });
 
   it('in tutoraggio con un collega dello stesso progetto, o solo il progetto se è un altro', () => {
     const { unmount } = render({
-      open: { projectName: 'GOL', tutorName: 'Lucia Verdi', startedAt: '2026-12-01', mine: false },
+      open: {
+        projectName: 'GOL',
+        tutorName: 'Lucia Verdi',
+        startedAt: '2026-12-01',
+        mine: false,
+        diary: true,
+      },
       startProjects: [],
       startable: false,
       closable: false,
       history: [],
     });
     expect(
-      screen.getByText('In tutoraggio con Lucia Verdi, nel progetto GOL, dal 1 dicembre 2026.'),
+      screen.getByText('In carico a Lucia Verdi, nel progetto GOL, dal 1 dicembre 2026.'),
     ).toBeInTheDocument();
     unmount();
 
     render({
-      open: { projectName: 'POLIS', mine: false },
+      open: { projectName: 'POLIS', mine: false, diary: true },
       startProjects: [GOL],
       startable: false,
       closable: false,
       history: [],
     });
-    expect(screen.getByText('In tutoraggio nel progetto POLIS.')).toBeInTheDocument();
+    expect(screen.getByText('In carico nel progetto POLIS.')).toBeInTheDocument();
   });
 
   it('segnalazione aperta: chi la segue, oppure il solo progetto', () => {
     const { unmount } = render({
-      openTicket: { projectName: 'GOL', tutorName: 'Lucia Verdi', mine: false },
+      openTicket: { projectName: 'GOL', tutorName: 'Lucia Verdi', mine: false, diary: true },
       startProjects: [GOL],
       startable: false,
       closable: false,
@@ -111,7 +137,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     unmount();
 
     render({
-      openTicket: { projectName: 'POLIS', mine: false },
+      openTicket: { projectName: 'POLIS', mine: false, diary: true },
       startProjects: [GOL],
       startable: false,
       closable: false,
@@ -126,14 +152,14 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       { fiscalCode: undefined, editable: true },
     );
     expect(
-      screen.getByText('Per avviare il tutoraggio serve il codice fiscale: inseriscilo con «Modifica».'),
+      screen.getByText('Per prenderlo in carico serve il codice fiscale: inseriscilo con «Modifica».'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('senza progetti con il tutoraggio e senza tutoraggio: nessuna sezione', () => {
     render({ startProjects: [], startable: false, closable: false, history: [] });
-    expect(screen.queryByRole('heading', { name: 'Tutoraggio' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Presa in carico' })).not.toBeInTheDocument();
   });
 
   it('un solo progetto: conferma e avvio con il codice fiscale', async () => {
@@ -141,33 +167,99 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     const user = userEvent.setup();
     render({ startProjects: [GOL], startable: true, closable: false, history: [] });
 
-    expect(screen.getByText('Non è in tutoraggio.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio di Mario Rossi' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Avvia il tutoraggio di Mario Rossi' });
+    expect(screen.getByText('Non è preso in carico.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico Mario Rossi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Prendi in carico Mario Rossi' });
     expect(dialog).toHaveTextContent('Nel progetto GOL.');
     await expectNoAxeViolations();
-    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio' }));
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
 
     expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P1', startDate: todayIso() });
-    expect(await screen.findByText('Tutoraggio avviato: ora segui tu Mario Rossi.')).toHaveFocus();
+    expect(await screen.findByText('Preso in carico: ora segui tu Mario Rossi.')).toHaveFocus();
+  });
+
+  it('senza ente nella scheda: si sceglie con la presa in carico (PO, 10/12)', async () => {
+    vi.mocked(fetchCareAgencies).mockResolvedValue([
+      { id: 'E1', code: 'COMUNE_FI', name: 'Comune di Firenze' },
+    ]);
+    vi.mocked(startTutoring).mockResolvedValue({ id: 'TU1', beneficiaryId: 'B1' });
+    const user = userEvent.setup();
+    render({ startProjects: [GOL], startable: true, closable: false, history: [], careAgencyMissing: true });
+
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico Mario Rossi' }));
+    await screen.findByRole('dialog', { name: 'Prendi in carico Mario Rossi' });
+    const agency = screen.getByRole('combobox', { name: 'Ente che lo ha in carico' });
+    expect(agency).toHaveAccessibleDescription('Nella scheda non c’è: serve per prenderlo in carico.');
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Scegli l’ente che lo ha in carico');
+    expect(agency).toHaveAttribute('aria-invalid', 'true');
+    expect(startTutoring).not.toHaveBeenCalled();
+
+    await user.selectOptions(agency, await screen.findByRole('option', { name: 'Comune di Firenze' }));
+    await expectNoAxeViolations();
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
+    expect(startTutoring).toHaveBeenCalledWith({
+      fiscalCode: CODE,
+      projectId: 'P1',
+      startDate: todayIso(),
+      careAgencyId: 'E1',
+    });
+  });
+
+  it('presa in carico senza il tutoraggio: niente diario, né ora né nello storico (US-1413)', async () => {
+    render({
+      open: {
+        projectName: 'POLIS',
+        tutorName: 'Mario Bianchi',
+        startedAt: '2026-12-02',
+        mine: true,
+        id: 'TU1',
+        diary: false,
+      },
+      startProjects: [GOL],
+      startable: false,
+      closable: true,
+      history: [
+        {
+          id: 'TU0',
+          projectName: 'POLIS',
+          tutorName: 'Lucia Verdi',
+          startedAt: '2026-10-01',
+          closedAt: '2026-11-01',
+          outcome: 'CONCLUDED',
+          diary: false,
+        },
+      ],
+    });
+
+    expect(
+      screen.getByText('Lo hai in carico tu, nel progetto POLIS, dal 2 dicembre 2026.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Chiudi la presa in carico di Mario Rossi' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Diario degli incontri' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Mostra gli incontri/ })).not.toBeInTheDocument();
+    expect(fetchTutoringDiary).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
   });
 
   it('più progetti: si sceglie il progetto, e l’avviso del server resta nel dialogo', async () => {
-    vi.mocked(startTutoring).mockRejectedValue(conflict('In tutoraggio con Lucia Verdi'));
+    vi.mocked(startTutoring).mockRejectedValue(conflict('In carico a Lucia Verdi'));
     const user = userEvent.setup();
     render({ startProjects: [GOL, POLIS], startable: true, closable: false, history: [] });
 
-    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio di Mario Rossi' }));
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico Mario Rossi' }));
     await screen.findByRole('dialog');
-    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio' }));
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Scegli il progetto');
     expect(startTutoring).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('radio', { name: 'POLIS' }));
-    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio' }));
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
     expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P2', startDate: todayIso() });
-    expect(await screen.findByRole('alert')).toHaveTextContent('In tutoraggio con Lucia Verdi');
-    expect(screen.getByRole('group', { name: 'Progetto del tutoraggio' })).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('In carico a Lucia Verdi');
+    expect(screen.getByRole('group', { name: 'Progetto della presa in carico' })).toBeInTheDocument();
     await expectNoAxeViolations();
   });
 
@@ -180,6 +272,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
         tutorName: 'Mario Bianchi',
         startedAt: '2026-12-02',
         mine: true,
+        diary: true,
         id: 'TU1',
       },
       startProjects: [GOL],
@@ -191,31 +284,40 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     expect(
       await screen.findByRole('heading', { level: 3, name: 'Diario degli incontri' }),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio di Mario Rossi' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Chiudi il tutoraggio di Mario Rossi' });
+    await user.click(screen.getByRole('button', { name: 'Chiudi la presa in carico di Mario Rossi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Chiudi la presa in carico di Mario Rossi' });
     expect(screen.getByRole('group', { name: 'Esito' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio' }));
+    await user.click(screen.getByRole('button', { name: 'Chiudi la presa in carico' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Scegli l’esito');
     expect(closeTutoring).not.toHaveBeenCalled();
     await expectNoAxeViolations();
 
     await user.click(screen.getByRole('radio', { name: 'Inserito al lavoro' }));
-    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio' }));
+    await user.click(screen.getByRole('button', { name: 'Chiudi la presa in carico' }));
 
-    expect(closeTutoring).toHaveBeenCalledWith('TU1', { outcome: 'EMPLOYED', closeDate: todayIso() });
-    expect(await screen.findByText('Tutoraggio chiuso con l’esito «Inserito al lavoro».')).toHaveFocus();
+    expect(closeTutoring).toHaveBeenCalledWith('TU1', {
+      outcome: 'EMPLOYED',
+      closeDate: todayIso(),
+    });
+    expect(await screen.findByText('Presa in carico chiusa con l’esito «Inserito al lavoro».')).toHaveFocus();
     expect(dialog).not.toBeInTheDocument();
   });
 
   it('senza il diritto di chiudere, nessun pulsante', () => {
     render({
-      open: { projectName: 'GOL', tutorName: 'Lucia Verdi', startedAt: '2026-12-01', mine: false },
+      open: {
+        projectName: 'GOL',
+        tutorName: 'Lucia Verdi',
+        startedAt: '2026-12-01',
+        mine: false,
+        diary: true,
+      },
       startProjects: [GOL],
       startable: false,
       closable: false,
       history: [],
     });
-    expect(screen.queryByRole('button', { name: /Chiudi il tutoraggio/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Chiudi la presa in carico/ })).not.toBeInTheDocument();
   });
 
   it('tutoraggi precedenti: progetto, Tutor, date ed esito; gli incontri a richiesta, in sola lettura (US-1406)', async () => {
@@ -238,6 +340,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
         tutorName: 'Mario Rossi',
         startedAt: '2026-12-02',
         mine: true,
+        diary: true,
         id: 'TU1',
       },
       startProjects: [GOL],
@@ -251,17 +354,18 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
           startedAt: '2026-09-20',
           closedAt: '2026-11-15',
           outcome: 'DROPPED_OUT',
+          diary: true,
         },
       ],
     });
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Tutoraggi precedenti' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Prese in carico precedenti' })).toBeInTheDocument();
     expect(screen.getByText('POLIS')).toBeInTheDocument();
     expect(
       screen.getByText('Con Lucia Verdi, dal 20 settembre 2026 al 15 novembre 2026. Esito: Abbandono.'),
     ).toBeInTheDocument();
     const toggle = screen.getByRole('button', {
-      name: 'Mostra gli incontri del tutoraggio in POLIS dal 20 settembre 2026',
+      name: 'Mostra gli incontri della presa in carico in POLIS dal 20 settembre 2026',
     });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
@@ -271,17 +375,17 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     expect(screen.getByRole('heading', { level: 4, name: 'Diario degli incontri' })).toBeInTheDocument();
     expect(
       screen.getByRole('region', {
-        name: 'Diario degli incontri del tutoraggio in POLIS dal 20 settembre 2026',
+        name: 'Diario degli incontri della presa in carico in POLIS dal 20 settembre 2026',
       }),
     ).toBeInTheDocument();
     // il diario del tutoraggio chiuso: in sola lettura, nessun pulsante
     const closedDiary = screen.getByRole('region', {
-      name: 'Diario degli incontri del tutoraggio in POLIS dal 20 settembre 2026',
+      name: 'Diario degli incontri della presa in carico in POLIS dal 20 settembre 2026',
     });
     expect(within(closedDiary).queryByRole('button')).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: 'Nascondi gli incontri del tutoraggio in POLIS dal 20 settembre 2026',
+        name: 'Nascondi gli incontri della presa in carico in POLIS dal 20 settembre 2026',
       }),
     ).toHaveAttribute('aria-expanded', 'true');
     await expectNoAxeViolations();
@@ -299,11 +403,12 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
           startedAt: '2026-09-20',
           closedAt: '2026-11-15',
           outcome: 'EMPLOYED',
+          diary: true,
         },
       ],
     });
 
-    expect(screen.getByText('Non è in tutoraggio.')).toBeInTheDocument();
+    expect(screen.getByText('Non è preso in carico.')).toBeInTheDocument();
     expect(
       screen.getByText(
         'Con Mario Bianchi, dal 20 settembre 2026 al 15 novembre 2026. Esito: Inserito al lavoro.',
@@ -316,11 +421,11 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     const user = userEvent.setup();
     render({ startProjects: [GOL], startable: true, closable: false, history: [] });
 
-    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio di Mario Rossi' }));
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico Mario Rossi' }));
     const date = await screen.findByLabelText('Data di avvio');
     expect(date).toHaveValue(todayIso());
     fireEvent.change(date, { target: { value: '2999-01-01' } });
-    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio' }));
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent('La data di avvio non può essere futura');
     expect(date).toHaveAttribute('aria-invalid', 'true');
@@ -335,6 +440,7 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
         tutorName: 'Mario Bianchi',
         startedAt: '2026-12-02',
         mine: true,
+        diary: true,
         id: 'TU1',
       },
       startProjects: [GOL],
@@ -343,11 +449,11 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
       history: [],
     });
 
-    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio di Mario Rossi' }));
+    await user.click(screen.getByRole('button', { name: 'Chiudi la presa in carico di Mario Rossi' }));
     await user.click(await screen.findByRole('radio', { name: 'Concluso' }));
     const date = screen.getByLabelText('Data di chiusura');
     fireEvent.change(date, { target: { value: '2026-11-30' } });
-    await user.click(screen.getByRole('button', { name: 'Chiudi il tutoraggio' }));
+    await user.click(screen.getByRole('button', { name: 'Chiudi la presa in carico' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'La data di chiusura non può essere prima dell’avvio (02/12/2026)',
@@ -378,6 +484,7 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
           tutorName: 'Mario Bianchi',
           startedAt: '2026-12-02',
           mine: true,
+          diary: true,
           id: 'TU1',
           tickets: [],
         },
@@ -407,6 +514,7 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
           tutorName: 'Mario Bianchi',
           startedAt: '2026-12-02',
           mine: false,
+          diary: true,
           tickets: [{ id: 'T12', number: 12, status: 'NUOVA' }],
         },
         startProjects: [],
@@ -419,6 +527,7 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
             startedAt: '2026-09-01',
             closedAt: '2026-10-31',
             outcome: 'CONCLUDED',
+            diary: true,
             tickets: [
               { id: 'T7', number: 7, status: 'FORM_RESTITUZIONE' },
               { id: 'T9', number: 9, status: 'IN_TIROCINIO' },
@@ -460,12 +569,14 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
               projectName: 'GOL',
               startedAt: '2026-12-02',
               mine: true,
+              diary: true,
               tickets: [{ id: 'T12', number: 12, status: 'NUOVA' }],
             },
             startProjects: [GOL],
             startable: false,
             closable: false,
             history: [],
+            careAgencyMissing: false,
             ticketProjectId: 'P1',
           }}
         />

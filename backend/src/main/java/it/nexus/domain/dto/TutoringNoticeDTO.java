@@ -9,7 +9,8 @@ import java.util.List;
  * progetto. {@code mine}: il Tutor è l'utente corrente. {@code id}: il tutoraggio aperto, solo a chi ne vede il diario
  * degli incontri, cioè il suo Tutor e i Tutor del progetto (US-1404). {@code tickets}: le segnalazioni collegate al
  * tutoraggio aperto che l'utente vede (US-1407); assente per la segnalazione aperta e per chi non le vede.
+ * {@code diary}: la presa in carico ha il diario degli incontri (US-1413); falso per la segnalazione aperta.
  */
 public record TutoringNoticeDTO(String projectName, String tutorName, LocalDate startedAt, boolean mine, String id,
-        List<TutoringTicketDTO> tickets) {
+        List<TutoringTicketDTO> tickets, boolean diary) {
 }

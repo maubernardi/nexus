@@ -224,18 +224,21 @@ describe('<TicketForm>', () => {
 
   it('in tutoraggio con un altro Tutor: visibile ma non selezionabile (US-1407, Q21)', async () => {
     vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
-      { ...MARIO, blockingTutoring: { projectName: 'GOL', tutorName: 'Lucia Bianchi', mine: false } },
-      { ...GIULIA, blockingTutoring: { projectName: 'POLIS', mine: false } },
+      {
+        ...MARIO,
+        blockingTutoring: { projectName: 'GOL', tutorName: 'Lucia Bianchi', mine: false, diary: true },
+      },
+      { ...GIULIA, blockingTutoring: { projectName: 'POLIS', mine: false, diary: true } },
       { ...GIULIA, id: 'C3', firstName: 'Anna' },
     ]);
     renderForm({ initialBeneficiaryId: 'C1' });
 
     expect(
-      await screen.findByRole('option', { name: 'Rossi Mario (1998) – in tutoraggio con Lucia Bianchi' }),
+      await screen.findByRole('option', { name: 'Rossi Mario (1998) – in carico a Lucia Bianchi' }),
     ).toBeDisabled();
     // di un altro progetto si dice solo il progetto
     expect(
-      screen.getByRole('option', { name: 'Verdi Giulia (2001) – in tutoraggio nel progetto POLIS' }),
+      screen.getByRole('option', { name: 'Verdi Giulia (2001) – in carico nel progetto POLIS' }),
     ).toBeDisabled();
     expect(screen.getByLabelText(/^Beneficiario/)).toHaveValue('C3');
     await expectNoAxeViolations();
@@ -244,7 +247,7 @@ describe('<TicketForm>', () => {
   it('se nessuno si può segnalare, tra segnalazioni aperte e tutoraggi di altri, lo spiega', async () => {
     vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
       { ...MARIO, openTicketNumber: 12 },
-      { ...GIULIA, blockingTutoring: { projectName: 'POLIS', mine: false } },
+      { ...GIULIA, blockingTutoring: { projectName: 'POLIS', mine: false, diary: true } },
     ]);
     renderForm();
 

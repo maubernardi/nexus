@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
   TUTORING_OUTCOMES,
@@ -15,6 +16,7 @@ import {
 } from '@/config/api/beneficiaryApi';
 import { apiError } from '@/config/api/errors';
 import type { TutoringStarted } from '@/config/api/tutoringApi';
+import { useActiveCareAgencies } from '@/config/hooks/useReferenceData';
 import { useCloseTutoring, useStartTutoring } from '@/config/hooks/useTutoring';
 import { formatIsoDate, formatIsoDateLong, todayIso } from '@/lib/isoDate';
 import { TutoringDiary } from '@/organisms/TutoringDiary/TutoringDiary';
@@ -60,11 +62,12 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
 };
 
 /**
- * Tutoraggio del beneficiario (US-1403): quello in corso, con «Chiudi il tutoraggio» per il suo Tutor e il Coordinatore
- * (US-1405), le segnalazioni collegate e, per il suo Tutor, «Inserisci una segnalazione» (US-1407), oppure per il Tutor
- * il pulsante «Avvia il tutoraggio» o il motivo per cui non si avvia (un tutoraggio aperto o la segnalazione aperta di
- * un altro Tutor, Q15; il codice fiscale mancante, US-207). Non compare a chi non ha progetti con il tutoraggio, se il
- * beneficiario non è in tutoraggio.
+ * Presa in carico del beneficiario (US-1403, US-1413; fino al 09/12 «tutoraggio»): quella in corso, con «Chiudi la
+ * presa in carico» per il suo Tutor e il Coordinatore (US-1405), le segnalazioni collegate, il diario solo nei progetti
+ * con il tutoraggio e, per il suo Tutor, «Inserisci una segnalazione» (US-1407); oppure per il Tutor il pulsante
+ * «Prendi in carico» o il motivo per cui non si prende (una presa in carico aperta o la segnalazione aperta di un altro
+ * Tutor, Q15; il codice fiscale mancante, US-207). Non compare a chi non ha progetti attivi, se il beneficiario non è
+ * in carico.
  */
 export const BeneficiaryTutoringSection = ({
   beneficiaryId,
@@ -170,7 +173,7 @@ export const BeneficiaryTutoringSection = ({
           />
         </>
       )}
-      {diary && tutoring.open?.id && (
+      {diary && tutoring.open?.id && tutoring.open.diary && (
         <TutoringDiary tutoringId={tutoring.open.id} headingLevel={headingLevel === 2 ? 3 : 4} />
       )}
       {tutoring.startable && fiscalCode && (
@@ -188,6 +191,7 @@ export const BeneficiaryTutoringSection = ({
             name={name}
             fiscalCode={fiscalCode}
             projects={tutoring.startProjects}
+            careAgencyMissing={tutoring.careAgencyMissing}
             onClose={() => setDialogOpen(false)}
             onStarted={(result) => {
               setDialogOpen(false);
@@ -273,7 +277,7 @@ const TutoringHistory = ({ items, headingLevel }: TutoringHistoryProps) => {
                 })}
               </p>
               {item.tickets && <LinkedTickets tickets={item.tickets} />}
-              {item.id && (
+              {item.id && item.diary && (
                 <>
                   <Button
                     type="button"
@@ -312,6 +316,8 @@ type StartDialogProps = {
   name: string;
   fiscalCode: string;
   projects: BeneficiaryTutoring['startProjects'];
+  /** Manca l’ente che lo ha in carico: si sceglie qui, è obbligatorio per la presa in carico (PO, 10/12). */
+  careAgencyMissing: boolean;
   onClose: () => void;
   onStarted: (started: TutoringStarted) => void;
 };
@@ -324,10 +330,26 @@ const failure = (e: unknown, fallback: string): string => {
     : fallback;
 };
 
-/** Conferma dell'avvio; con più progetti con il tutoraggio, prima si sceglie il progetto. */
-const StartDialog = ({ open, name, fiscalCode, projects, onClose, onStarted }: StartDialogProps) => {
+/**
+ * Conferma della presa in carico (US-1403, US-1413): con più progetti attivi, prima si sceglie il progetto; se la scheda
+ * non ha l'ente che lo ha in carico, si sceglie qui (PO, 10/12).
+ */
+const StartDialog = ({
+  open,
+  name,
+  fiscalCode,
+  projects,
+  careAgencyMissing,
+  onClose,
+  onStarted,
+}: StartDialogProps) => {
   const { t } = useTranslation();
   const start = useStartTutoring();
+  // gli enti servono solo se manca nella scheda, e solo a finestra aperta
+  const agencies = useActiveCareAgencies(open && careAgencyMissing);
+  const [careAgencyId, setCareAgencyId] = useState('');
+  const [agencyError, setAgencyError] = useState(false);
+  const agencyId = useId();
   const errorId = useId();
   const single = projects.length === 1 ? projects[0] : undefined;
   const [projectId, setProjectId] = useState<string>(single?.id ?? '');
@@ -341,8 +363,14 @@ const StartDialog = ({ open, name, fiscalCode, projects, onClose, onStarted }: S
     event.preventDefault();
     const chosen = single?.id ?? projectId;
     setDateError(false);
+    setAgencyError(false);
     if (!chosen) {
       setError(t('tutoring.projectRequired'));
+      return;
+    }
+    if (careAgencyMissing && !careAgencyId) {
+      setAgencyError(true);
+      setError(t('tutoring.careAgencyRequired'));
       return;
     }
     // la data di avvio la sceglie chi avvia (PO, 03/12): non futura
@@ -353,9 +381,18 @@ const StartDialog = ({ open, name, fiscalCode, projects, onClose, onStarted }: S
     }
     setError(null);
     try {
-      onStarted(await start.mutateAsync({ fiscalCode, projectId: chosen, startDate }));
+      onStarted(
+        await start.mutateAsync({
+          fiscalCode,
+          projectId: chosen,
+          startDate,
+          ...(careAgencyMissing ? { careAgencyId } : {}),
+        }),
+      );
     } catch (e) {
-      setDateError(apiError(e)?.fieldErrors?.[0]?.field === 'startDate');
+      const field = apiError(e)?.fieldErrors?.[0]?.field;
+      setDateError(field === 'startDate');
+      setAgencyError(field === 'careAgencyId');
       setError(failure(e, t('tutoring.error')));
     }
   };
@@ -402,6 +439,31 @@ const StartDialog = ({ open, name, fiscalCode, projects, onClose, onStarted }: S
             onChange={setStartDate}
             errorId={dateError ? errorId : undefined}
           />
+          {careAgencyMissing && (
+            <div className="space-y-1">
+              <label htmlFor={agencyId} className="block text-sm font-medium">
+                {t('tutoring.careAgency')}
+              </label>
+              <p id={`${agencyId}-hint`} className="text-sm text-muted-foreground">
+                {t('tutoring.careAgencyHint')}
+              </p>
+              <NativeSelect
+                id={agencyId}
+                value={careAgencyId}
+                onChange={(e) => setCareAgencyId(e.target.value)}
+                aria-invalid={agencyError || undefined}
+                aria-describedby={agencyError ? `${agencyId}-hint ${errorId}` : `${agencyId}-hint`}
+                className="max-w-md"
+              >
+                <option value="">{t('form.select')}</option>
+                {(agencies.data ?? []).map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+          )}
           {error && (
             <p id={errorId} role="alert" className="font-medium text-destructive">
               {error}

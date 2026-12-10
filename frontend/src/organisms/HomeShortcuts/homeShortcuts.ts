@@ -55,7 +55,7 @@ export type Shortcut = {
   count?: ShortcutCount;
   /** Solo per chi coordina almeno un progetto (US-112). */
   coordinatorOnly?: boolean;
-  /** Solo per il Tutor con un progetto con il tutoraggio o con tutoraggi aperti (US-1408). */
+  /** Solo per il Tutor con un progetto attivo o con prese in carico aperte (US-1408, US-1413). */
   tutoringOnly?: boolean;
 };
 
@@ -64,7 +64,7 @@ export type RoleShortcuts = { role: Role; main: readonly Shortcut[]; more: reado
 
 /**
  * Funzioni principali di ogni ruolo nella Home (US-1315, elenco confermato dal PO il 01/12, Q18), nell'ordine dei
- * ruoli; «I miei tutoraggi» del Tutor con US-1408, solo nei progetti con il tutoraggio.
+ * ruoli; «Le mie prese in carico» del Tutor con US-1408 e US-1413, in tutti i progetti.
  */
 export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
   {
@@ -77,7 +77,7 @@ export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
         icon: Users,
         secondary: { to: '/beneficiari/nuovo', label: 'newBeneficiary' },
       },
-      { to: '/tutoraggi', label: 'tutorings', icon: HeartHandshake, tutoringOnly: true },
+      { to: '/prese-in-carico', label: 'tutorings', icon: HeartHandshake, tutoringOnly: true },
       { to: '/bacheca', label: 'board', icon: Megaphone },
     ],
     more: [

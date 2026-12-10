@@ -29,9 +29,14 @@ export const useJobCategories = (): UseQueryResult<ReferenceItem[]> =>
 export const useHiringFormulas = (): UseQueryResult<ReferenceItem[]> =>
   useQuery({ queryKey: ['reference', 'hiringFormulas'], queryFn: fetchHiringFormulas, staleTime: STALE });
 
-/** Enti di presa in carico attivi (US-206). */
-export const useActiveCareAgencies = (): UseQueryResult<ReferenceItem[]> =>
-  useQuery({ queryKey: ['reference', 'careAgencies'], queryFn: fetchCareAgencies, staleTime: STALE });
+/** Enti di presa in carico attivi (US-206); con «enabled» falso non li chiede, per esempio a finestra chiusa. */
+export const useActiveCareAgencies = (enabled = true): UseQueryResult<ReferenceItem[]> =>
+  useQuery({
+    queryKey: ['reference', 'careAgencies'],
+    queryFn: fetchCareAgencies,
+    staleTime: STALE,
+    enabled,
+  });
 
 export const useNoHireReasons = (): UseQueryResult<ReferenceItem[]> =>
   useQuery({ queryKey: ['reference', 'noHireReasons'], queryFn: fetchNoHireReasons, staleTime: STALE });

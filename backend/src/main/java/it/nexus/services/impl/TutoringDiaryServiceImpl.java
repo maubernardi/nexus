@@ -34,6 +34,7 @@ import it.nexus.services.AuditService;
 import it.nexus.services.BeneficiaryVisibility;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.TutoringDiaryService;
+import it.nexus.web.errors.ConflictException;
 import it.nexus.web.errors.FieldValidationException;
 import it.nexus.web.errors.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +65,10 @@ public class TutoringDiaryServiceImpl implements TutoringDiaryService {
     public TutoringDiaryDTO diary(String tutoringId) {
         Tutoring tutoring = findTutoring(tutoringId);
         Access access = access(tutoring);
+        if (!tutoring.isWithDiary()) {
+            // presa in carico in un progetto senza il tutoraggio (US-1413): il diario non c'è
+            throw new NotFoundException("Questa presa in carico non ha il diario degli incontri");
+        }
         List<MeetingDTO> meetings = meetingRepository.findByTutoringIdOrderByDateDescIdDesc(tutoring.getId()).stream()
                 .map(m -> toDto(m, access.notes()))
                 .toList();
@@ -128,7 +133,7 @@ public class TutoringDiaryServiceImpl implements TutoringDiaryService {
     private Access access(Tutoring tutoring) {
         AppUser me = currentAppUserService.getCurrentAppUser();
         if (!me.hasRole(Role.TUTOR)) {
-            throw new NotFoundException("Tutoraggio non trovato");
+            throw new NotFoundException("Presa in carico non trovata");
         }
         if (tutoring.getTutor().getId().equals(me.getId())) {
             return new Access(true, tutoring.isOpen());
@@ -142,22 +147,26 @@ public class TutoringDiaryServiceImpl implements TutoringDiaryService {
         if (!tutoring.isOpen() && beneficiaryVisibility.canSee(tutoring.getBeneficiary())) {
             return new Access(false, false);
         }
-        throw new NotFoundException("Tutoraggio non trovato");
+        throw new NotFoundException("Presa in carico non trovata");
     }
 
     private Tutoring findTutoring(String tutoringId) {
         return Optional.ofNullable(TsidMapper.toInternal(tutoringId))
                 .flatMap(tutoringRepository::findById)
-                .orElseThrow(() -> new NotFoundException("Tutoraggio non trovato"));
+                .orElseThrow(() -> new NotFoundException("Presa in carico non trovata"));
     }
 
-    /** Il tutoraggio che l'utente corrente può scrivere: il suo, aperto. */
+    /** La presa in carico che l'utente corrente può scrivere: la sua, aperta, con il diario (US-1413). */
     private Tutoring writableTutoring(String tutoringId) {
         Tutoring tutoring = findTutoring(tutoringId);
+        if (!tutoring.isWithDiary()) {
+            throw new ConflictException("Nel progetto " + tutoring.getProject().getName()
+                    + " la presa in carico non ha il diario degli incontri: il tutoraggio è spento");
+        }
         if (!access(tutoring).writes()) {
             throw new AccessDeniedException(tutoring.isOpen()
-                    ? "Il diario lo scrive il Tutor del tutoraggio"
-                    : "Il tutoraggio è chiuso: il diario non si modifica");
+                    ? "Il diario lo scrive il Tutor della presa in carico"
+                    : "La presa in carico è chiusa: il diario non si modifica");
         }
         return tutoring;
     }

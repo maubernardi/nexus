@@ -962,11 +962,11 @@ describe('<TicketPage>', () => {
     const { unmount } = renderPage();
 
     const link = await screen.findByRole('link', {
-      name: 'Con Lucia Verdi, dal 1 novembre 2026, apri il tutoraggio nella scheda del beneficiario',
+      name: 'Con Lucia Verdi, dal 1 novembre 2026, apri la presa in carico nella scheda del beneficiario',
     });
     expect(link).toHaveTextContent('Con Lucia Verdi, dal 1 novembre 2026');
     expect(link).toHaveAttribute('href', `/beneficiari/${detail().beneficiary.id}`);
-    expect(screen.getByText('Tutoraggio collegato')).toBeInTheDocument();
+    expect(screen.getByText('Presa in carico collegata')).toBeInTheDocument();
     await expectNoAxeViolations();
     unmount();
 
@@ -983,7 +983,7 @@ describe('<TicketPage>', () => {
   it('senza tutoraggio collegato non se ne parla', async () => {
     renderPage();
     expect(await screen.findByText('Beneficiario')).toBeInTheDocument();
-    expect(screen.queryByText('Tutoraggio collegato')).not.toBeInTheDocument();
+    expect(screen.queryByText('Presa in carico collegata')).not.toBeInTheDocument();
   });
 
   it('Call Center: una segnalazione riaperta si abbina di nuovo', async () => {

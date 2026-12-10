@@ -2019,8 +2019,8 @@ class DomainConstraintsIT {
     class Tutoraggio {
 
         private static final String INSERT = "INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, "
-                + "started_at, closed_at, outcome, created_at, created_by, updated_at, updated_by) "
-                + "VALUES (?, ?, ?, ?, now(), %s, ?, now(), 'test', now(), 'test')";
+                + "with_diary, started_at, closed_at, outcome, created_at, created_by, updated_at, updated_by) "
+                + "VALUES (?, ?, ?, ?, true, now(), %s, ?, now(), 'test', now(), 'test')";
 
         /** Chiuso con l'esito «Concluso», aperto senza esito (US-1405). */
         private int insert(long id, Long beneficiary, Long project, Long tutor, String closedAt) {
@@ -2112,8 +2112,9 @@ class DomainConstraintsIT {
 
         private void tutoring() {
             Graph g = fixtures.graph();
-            jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, created_at, "
-                    + "created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, now(), now(), 'test', now(), 'test')",
+            jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, with_diary, started_at, "
+                    + "created_at, created_by, updated_at, updated_by) "
+                    + "VALUES (?, ?, ?, ?, true, now(), now(), 'test', now(), 'test')",
                     TUTORING, g.beneficiary().getId(), g.project().getId(), g.tutor().getId());
         }
 
@@ -2162,9 +2163,9 @@ class DomainConstraintsIT {
         private static final long TUTORING = 915606978083600301L;
 
         private void tutoring(Beneficiary beneficiary, Project project, AppUser tutor) {
-            jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, started_at, created_at, "
-                    + "created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, current_date, now(), 'test', now(), "
-                    + "'test')", TUTORING, beneficiary.getId(), project.getId(), tutor.getId());
+            jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, with_diary, started_at, "
+                    + "created_at, created_by, updated_at, updated_by) "
+                    + "VALUES (?, ?, ?, ?, true, current_date, now(), 'test', now(), 'test')", TUTORING, beneficiary.getId(), project.getId(), tutor.getId());
         }
 
         private int link(Ticket ticket, long tutoring) {

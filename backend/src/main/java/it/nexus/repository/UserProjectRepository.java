@@ -42,10 +42,13 @@ public interface UserProjectRepository extends JpaRepository<UserProject, UserPr
     /** Vero se l'utente (per identificativo di Keycloak) coordina almeno un progetto (US-112). */
     boolean existsByUserExternalIdAndCoordinatorTrue(String externalId);
 
-    /** Vero se l'utente (per identificativo di Keycloak) è in un progetto attivo con il tutoraggio acceso (US-1408). */
+    /**
+     * Vero se l'utente (per identificativo di Keycloak) è in un progetto attivo (US-1408): la presa in carico c'è in
+     * tutti i progetti, con o senza il tutoraggio (US-1413).
+     */
     @Query("""
             select count(up) > 0 from UserProject up
-            where up.user.externalId = :externalId and up.project.active = true and up.project.tutoringEnabled = true
+            where up.user.externalId = :externalId and up.project.active = true
             """)
-    boolean hasTutoringProject(@Param("externalId") String externalId);
+    boolean hasActiveProject(@Param("externalId") String externalId);
 }
