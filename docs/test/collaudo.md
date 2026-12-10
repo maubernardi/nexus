@@ -2752,30 +2752,30 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
 dalla **presa in carico** del beneficiario, nel suo progetto (PO, 09/12); il progetto non si cambia, chi ha registrato
 il beneficiario senza averlo in carico ne legge la scheda e basta, e lo spostamento tra Tutor sposta anche la presa in
 carico (PO, 10/12). Nei dati finti le segnalazioni aperte hanno già la loro presa in carico (come farà la V70 in
-produzione): `tutor1` ha in carico in GOL Demo Uno, Demo Due, Demo Tre e Demo Sei, tutti con una segnalazione aperta, e
-ha registrato Demo Otto e Demo Nove, non in carico; `tutor2` ha registrato Demo Dieci e Demo Undici, non in carico.
+produzione): `tutor1` ha in carico in GOL Demo Uno, Demo Due, Demo Tre, Demo Sei e Demo Otto, tutti con una
+segnalazione aperta, e ha registrato Demo Nove, non in carico; `tutor2` ha registrato Demo Dieci e Demo Undici, non in
+carico.
 
 - [ ] **T-62.1 Si segnala solo chi è in carico (US-1414)**
-  1. Entra come `tutor1` e apri «I miei beneficiari in carico». **Atteso:** «4 beneficiari in carico»: Demo Uno, Demo
-     Due, Demo Tre e Demo Sei, in GOL.
+  1. Entra come `tutor1` e apri «I miei beneficiari in carico». **Atteso:** «5 beneficiari in carico»: Demo Uno, Demo
+     Due, Demo Tre, Demo Sei e Demo Otto, in GOL.
   2. Apri «Nuova segnalazione». **Atteso:** al posto del modulo «Nessuno dei tuoi beneficiari si può segnalare ora», con
      «Si segnalano solo i beneficiari che hai in carico, senza una segnalazione aperta.».
   3. Apri «I miei beneficiari». **Atteso:** la colonna «Presa in carico» dice «In carico a te in GOL - Garanzia
-     Occupabilità dei Lavoratori» per Demo Uno e «Non in carico» per Demo Otto e Demo Nove.
+     Occupabilità dei Lavoratori» per Demo Uno e «Non in carico» per Demo Nove.
   4. Apri la scheda di «Demo Nove Beneficiaria». **Atteso:** «Non è preso in carico.» con «Prendi in carico», e nessun
      «Modifica»: chi l'ha registrata la legge soltanto.
   5. Premi «Prendi in carico», scegli «Comune di Firenze» come «Ente che lo ha in carico» e premi «Prendi in carico».
-     **Atteso:** «Lo hai in carico tu …», il pulsante «Modifica» e «Inserisci una segnalazione per Beneficiaria Demo
-     Nove».
+     **Atteso:** «Lo hai in carico tu, nel progetto GOL - Garanzia Occupabilità dei Lavoratori, …», il pulsante
+     «Modifica» e il pulsante «Inserisci una segnalazione».
 
 - [ ] **T-62.2 Il progetto è quello della presa in carico (US-1414)**
-  1. Premi «Inserisci una segnalazione per Beneficiaria Demo Nove». **Atteso:** in «Beneficiario» «Demo Nove
-     Beneficiaria (1980)»; sotto «Progetto», al posto del menu, «Il progetto della presa in carico: GOL - Garanzia
-     Occupabilità dei Lavoratori.»; nell'elenco «Demo Otto Beneficiaria (1985) – da prendere in carico» e gli altri
-     con «segnalazione n. … aperta», non selezionabili.
+  1. Premi «Inserisci una segnalazione». **Atteso:** in «Beneficiario» «Demo Nove Beneficiaria (1980)»; sotto
+     «Progetto», al posto del menu, «Il progetto della presa in carico: GOL - Garanzia Occupabilità dei Lavoratori.»;
+     nell'elenco gli altri con «segnalazione n. … aperta», non selezionabili.
   2. Scegli «Firenze» in «Sede di competenza», «Extracurriculare» in «Tipo di tirocinio» e «Magazziniere» in «Mansione
      richiesta», poi premi «Inserisci segnalazione». **Atteso:** «Segnalazione n. … inviata»; nella scheda di Demo Nove,
-     in «Segnalazione collegata», la segnalazione «(Nuova)».
+     in «Segnalazione collegata», «Segnalazione n. … (Nuova)».
   3. Apri la segnalazione e premi «Correggi la mansione». **Atteso:** «Puoi correggere la mansione fino alla proposta
      all'azienda. Il progetto è quello della presa in carico, GOL - Garanzia Occupabilità dei Lavoratori, e non si
      cambia.», senza il campo «Progetto»; premi «Annulla».
