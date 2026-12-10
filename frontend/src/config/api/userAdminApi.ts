@@ -75,7 +75,7 @@ export const updateUserProjects = async ({
 export type UserImpact = {
   /** Segnalazioni aperte di cui è il Tutor: bloccano, prima vanno spostate. */
   openTickets: number;
-  /** Ticket in carico come operatore: tornano in coda. */
+  /** Ticket acquisiti come operatore: tornano in coda. */
   ticketsInCharge: number;
   /** È l'ADMIN collegato: non può toccare se stesso. */
   self: boolean;

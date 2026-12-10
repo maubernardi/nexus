@@ -2,7 +2,7 @@ package it.nexus.domain.enumeration;
 
 /**
  * Tipi di notifica in app (US-1201). Ogni passaggio avvisa la controparte: il Call Center avvisa il Tutor della
- * segnalazione, il Tutor avvisa l'operatore che l'ha in carico. Le storie successive aggiungono i propri tipi.
+ * segnalazione, il Tutor avvisa l'operatore che l'ha acquisita. Le storie successive aggiungono i propri tipi.
  */
 public enum NotificationType {
     /** Al Tutor: il Call Center ha scelto una tipologia diversa da quella proposta (US-302). */

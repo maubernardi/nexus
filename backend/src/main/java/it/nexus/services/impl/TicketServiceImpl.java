@@ -134,7 +134,7 @@ public class TicketServiceImpl implements TicketService {
     static final int TIMER_WORKING_DAYS = 7;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    /** Stati della coda: nuove segnalazioni e speciali non ancora prese in carico. */
+    /** Stati della coda: nuove segnalazioni e speciali non ancora acquisite. */
 
     private final TicketRepository ticketRepository;
     private final BeneficiaryRepository beneficiaryRepository;
@@ -532,7 +532,7 @@ public class TicketServiceImpl implements TicketService {
         Ticket saved = stateMachine.apply(ticket, TicketTransitions.TAKE_CHARGE, expectedVersion, null, t -> {
             // una speciale in lavorazione può essere già assegnata: la coda mostra solo quelle libere
             if (t.getAssignedCcOperator() != null) {
-                throw new ConflictException("La segnalazione n. %d è già stata presa in carico", t.getNumber());
+                throw new ConflictException("La segnalazione n. %d è già stata acquisita", t.getNumber());
             }
             t.setAssignedCcOperator(me);
             return AuditChanges.of().value("assignedCcOperatorId", null, TsidMapper.toExternal(me.getId()));
@@ -541,7 +541,7 @@ public class TicketServiceImpl implements TicketService {
     }
 
     /**
-     * Segnalazione più avanti nel percorso, tornata in coda perché l'operatore che l'aveva in carico è uscito (US-105):
+     * Segnalazione più avanti nel percorso, tornata in coda perché l'operatore che l'aveva acquisita è uscito (US-105):
      * chi la prende la segue da dove era, senza cambiare stato.
      */
     private Ticket takeBack(Ticket ticket, long expectedVersion, AppUser me) {
@@ -549,7 +549,7 @@ public class TicketServiceImpl implements TicketService {
             throw new ConflictException("La segnalazione è stata modificata nel frattempo: ricarica la pagina e riprova");
         }
         if (ticket.getAssignedCcOperator() != null) {
-            throw new ConflictException("La segnalazione n. %d è già stata presa in carico", ticket.getNumber());
+            throw new ConflictException("La segnalazione n. %d è già stata acquisita", ticket.getNumber());
         }
         ticket.setAssignedCcOperator(me);
         Ticket saved = ticketRepository.saveAndFlush(ticket);
@@ -643,7 +643,7 @@ public class TicketServiceImpl implements TicketService {
                 .map(e -> status(e, "before") + ">" + status(e, "after"))
                 .collect(Collectors.toSet());
         List<TicketStatusHistory> earlier = historyRepository.findByTicketIdOrderByCreatedAtAsc(ticket.getId()).stream()
-                // presa in carico di una speciale (già in lavorazione): lo stato non cambia, nulla da mostrare
+                // acquisizione di una speciale (già in lavorazione): lo stato non cambia, nulla da mostrare
                 .filter(r -> r.getFromStatus() != r.getToStatus())
                 .filter(r -> !inAudit.contains(r.getFromStatus() + ">" + r.getToStatus()))
                 .toList();
@@ -681,7 +681,7 @@ public class TicketServiceImpl implements TicketService {
         return text.isEmpty() ? null : text;
     }
 
-    /** Dettaglio leggibile di un evento: chi ha preso in carico, a chi è passata, quale proposta. */
+    /** Dettaglio leggibile di un evento: chi l'ha acquisita, a chi è passata, quale proposta. */
     private String describe(AuditEvent event) {
         return switch (event.getAction()) {
             case "SUBMIT" -> Optional.ofNullable(TsidMapper.toInternal(changed(event, "boardPostId", "after")))
@@ -1131,7 +1131,7 @@ public class TicketServiceImpl implements TicketService {
         }
         AppUser previous = ticket.getAssignedCcOperator();
         if (ticket.getStatus() == TicketStatus.CLOSED || previous == null) {
-            throw new ConflictException("La segnalazione n. %d non è in carico a nessuno: prendila dalla coda",
+            throw new ConflictException("La segnalazione n. %d non è acquisita da nessuno: acquisiscila dalla coda",
                     ticket.getNumber());
         }
         if (previous.getId().equals(me.getId())) {
@@ -1152,12 +1152,12 @@ public class TicketServiceImpl implements TicketService {
     }
 
     /**
-     * Una segnalazione si lavora dopo la presa in carico, da parte di qualunque operatore o dell'ADMIN, anche se è in
+     * Una segnalazione si lavora dopo l'acquisizione, da parte di qualunque operatore o dell'ADMIN, anche se è in
      * carico a un collega (US-405, decisione del PO del 05/10): l'assegnazione non cambia e l'audit registra chi agisce.
      */
     private static void requireTakenInCharge(Ticket ticket, String action) {
         if (ticket.getAssignedCcOperator() == null) {
-            throw new ConflictException("Prendi in carico la segnalazione n. %d prima di %s", ticket.getNumber(), action);
+            throw new ConflictException("Acquisisci la segnalazione n. %d prima di %s", ticket.getNumber(), action);
         }
     }
 

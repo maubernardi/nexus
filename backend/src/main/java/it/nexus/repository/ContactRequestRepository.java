@@ -20,7 +20,7 @@ public interface ContactRequestRepository extends JpaRepository<ContactRequest, 
     List<ContactRequest> findByRequestedByIdOrderByCreatedAtDescIdDesc(Long tutorId);
 
     /**
-     * Elenco del Call Center (US-507): in cima quelle da prendere in carico (PO, 27/11), poi le altre; dentro ognuna
+     * Elenco del Call Center (US-507): in cima quelle da acquisire (PO, 27/11), poi le altre; dentro ognuna
      * dalla più vecchia.
      */
     @EntityGraph(attributePaths = {"requestedBy", "company", "zone", "businessCategory", "assignedOperator"})
@@ -32,6 +32,6 @@ public interface ContactRequestRepository extends JpaRepository<ContactRequest, 
             """)
     List<ContactRequest> queue(@Param("statuses") Collection<ContactRequestStatus> statuses);
 
-    /** Richieste ancora da prendere in carico: il numero nel menu del Call Center. */
+    /** Richieste ancora da acquisire: il numero nel menu del Call Center. */
     long countByStatus(ContactRequestStatus status);
 }

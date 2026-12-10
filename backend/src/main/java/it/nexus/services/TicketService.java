@@ -93,18 +93,18 @@ public interface TicketService {
     TicketDetailDTO match(String ticketId, MatchRequestDTO request);
 
     /**
-     * Approva la corsia veloce di una segnalazione speciale presa in carico (US-403): proposta all'azienda con la
+     * Approva la corsia veloce di una segnalazione speciale acquisita (US-403): proposta all'azienda con la
      * mansione dell'annuncio, mansione bloccata e annuncio archiviato, in un'unica operazione (409 se non si può).
      */
     TicketDetailDTO approveFastTrack(String ticketId, long expectedVersion);
 
     /**
-     * Rifiuta la corsia veloce di una segnalazione speciale presa in carico, con il motivo (US-404): resta SPECIAL e in
+     * Rifiuta la corsia veloce di una segnalazione speciale acquisita, con il motivo (US-404): resta SPECIAL e in
      * lavorazione, l'annuncio torna candidabile, il Tutor è avvisato.
      */
     TicketDetailDTO rejectFastTrack(String ticketId, FastTrackRejectDTO dto);
 
-    /** "Prendila in carico tu": la segnalazione in carico a un collega passa all'operatore corrente (US-405). */
+    /** "Acquisiscila tu": la segnalazione acquisita da un collega passa all'operatore corrente (US-405). */
     TicketDetailDTO takeOver(String ticketId, long expectedVersion);
 
     /**
@@ -135,13 +135,13 @@ public interface TicketService {
     TicketDetailDTO submitClosureReport(String ticketId, ClosureReportFormDTO form);
 
     /**
-     * Il Tutor della segnalazione registra l'appuntamento fallito, con causa: stato RIAPERTO in carico allo stesso
+     * Il Tutor della segnalazione registra l'appuntamento fallito, con causa: stato RIAPERTO, allo stesso
      * operatore, mansione di nuovo libera, nessuna esclusione automatica dell'azienda (US-802).
      */
     TicketDetailDTO appointmentFailed(String ticketId, AppointmentFailedDTO dto);
 
     /**
-     * Il Tutor della segnalazione rifiuta la proposta con motivo: stato RIAPERTO in carico allo stesso operatore,
+     * Il Tutor della segnalazione rifiuta la proposta con motivo: stato RIAPERTO, allo stesso operatore,
      * mansione di nuovo libera, azienda esclusa per la segnalazione (US-702, Q3).
      */
     TicketDetailDTO rejectProposal(String ticketId, ProposalRejectDTO dto);
@@ -151,7 +151,7 @@ public interface TicketService {
 
     /**
      * Il Call Center esclude un'azienda per la segnalazione, con motivo: non compare più tra le compatibili (US-603).
-     * Solo su segnalazioni prese in carico e senza una proposta in corso.
+     * Solo su segnalazioni acquisite e senza una proposta in corso.
      */
     List<CompanyExclusionDTO> excludeCompany(String ticketId, CompanyExclusionFormDTO dto);
 

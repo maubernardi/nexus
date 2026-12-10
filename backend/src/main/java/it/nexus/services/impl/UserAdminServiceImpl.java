@@ -413,7 +413,7 @@ public class UserAdminServiceImpl implements UserAdminService {
             changes.value("coordinated", codes(coordinated, false), List.of());
             coordinated.forEach(up -> up.setCoordinator(false));
         }
-        // chi non lavora più la coda (non è più Operatore) lascia liberi i ticket che aveva in carico
+        // chi non lavora più la coda (non è più Operatore) lascia liberi i ticket che aveva acquisito
         if (worksQueue(before) && !worksQueue(after)) {
             changes.merge(released(release(user)));
         }

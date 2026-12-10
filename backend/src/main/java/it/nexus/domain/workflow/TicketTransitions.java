@@ -49,7 +49,7 @@ public final class TicketTransitions {
             Set.of(IN_ATTESA_APPROVAZIONE), NUOVA, Set.of(Role.CALL_CENTER));
 
     /**
-     * Fase 3 — presa in carico dalla coda (US-402): una segnalazione nuova, o speciale già in lavorazione ma non
+     * Fase 3 — acquisizione dalla coda (US-402): una segnalazione nuova, o speciale già in lavorazione ma non
      * assegnata, passa all'operatore che la prende.
      */
     public static final TicketTransition TAKE_CHARGE = new TicketTransition("TAKE_CHARGE", Set.of(NUOVA, IN_LAVORAZIONE),
@@ -61,14 +61,14 @@ public final class TicketTransitions {
 
     /**
      * Fase 3 — il Call Center approva la corsia veloce di una segnalazione speciale (US-403): diventa subito proposta
-     * all'azienda con la mansione dell'annuncio, che si blocca; l'annuncio si archivia. Serve la presa in carico.
+     * all'azienda con la mansione dell'annuncio, che si blocca; l'annuncio si archivia. Serve l'acquisizione.
      */
     public static final TicketTransition FAST_TRACK_APPROVE = new TicketTransition("FAST_TRACK_APPROVE",
             Set.of(IN_LAVORAZIONE), PROPOSTA_AZIENDA, Set.of(Role.CALL_CENTER));
 
     /**
      * Fase 3 — il Call Center rifiuta la corsia veloce con il motivo (US-404): la segnalazione resta SPECIAL e in
-     * lavorazione, senza corsia veloce; l'annuncio torna candidabile. Serve la presa in carico.
+     * lavorazione, senza corsia veloce; l'annuncio torna candidabile. Serve l'acquisizione.
      */
     public static final TicketTransition FAST_TRACK_REJECT = new TicketTransition("FAST_TRACK_REJECT",
             Set.of(IN_LAVORAZIONE), IN_LAVORAZIONE, Set.of(Role.CALL_CENTER));
@@ -95,7 +95,7 @@ public final class TicketTransitions {
             Set.of(PROPOSTA_ACCOLTA), APPUNTAMENTO, Set.of(Role.TUTOR));
 
     /**
-     * Fase 6 — appuntamento non andato a buon fine (US-802): la segnalazione torna al Call Center, in carico allo stesso
+     * Fase 6 — appuntamento non andato a buon fine (US-802): la segnalazione torna al Call Center, allo stesso
      * operatore, e la mansione torna libera. Solo il Tutor della segnalazione (controllo nel servizio).
      */
     public static final TicketTransition APPOINTMENT_FAILED = new TicketTransition("APPOINTMENT_FAILED",
@@ -125,7 +125,7 @@ public final class TicketTransitions {
 
     /**
      * Fase 5 — scadenza del timer alla fine del 7° giorno lavorativo senza appuntamento (US-705): la segnalazione torna
-     * al Call Center, in carico allo stesso operatore, e la mansione torna libera. La applica solo il sistema.
+     * al Call Center, allo stesso operatore, e la mansione torna libera. La applica solo il sistema.
      */
     public static final TicketTransition TIMER_EXPIRE = TicketTransition.bySystem("TIMER_EXPIRE",
             Set.of(PROPOSTA_ACCOLTA), RIAPERTO);

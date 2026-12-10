@@ -11,13 +11,13 @@ const dateTime = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyl
 type ContactRequestsTableProps = {
   requests: ContactRequest[];
   caption: string;
-  /** `tutor`: le proprie richieste; `callCenter`: anche il Tutor e la presa in carico. */
+  /** `tutor`: le proprie richieste; `callCenter`: anche il Tutor e l'acquisizione. */
   mode: 'tutor' | 'callCenter';
   /** Dove si apre la pagina della richiesta (US-512): `/richieste` per il Tutor, `/richieste-contatto` per il Call Center. */
   detailBase: '/richieste' | '/richieste-contatto';
-  /** Solo per il Call Center: prende in carico una richiesta aperta. */
+  /** Solo per il Call Center: acquisisce una richiesta aperta. */
   onTake?: (request: ContactRequest) => void;
-  /** Richiesta in corso di presa in carico: i pulsanti sono disattivati. */
+  /** Richiesta in corso di acquisizione: i pulsanti sono disattivati. */
   pendingId?: string | null;
 };
 
@@ -125,7 +125,7 @@ export const ContactRequestsTable = ({
                       onClick={() => onTake(r)}
                     >
                       {t('contactRequest.take')}
-                      {/* spazio come nodo a sé: «Prendi in carico la richiesta di contatto n. 3» */}{' '}
+                      {/* spazio come nodo a sé: «Acquisisci la richiesta di contatto n. 3» */}{' '}
                       <span className="sr-only">{t('contactRequest.takeTarget', { number: r.number })}</span>
                     </Button>
                   ) : (

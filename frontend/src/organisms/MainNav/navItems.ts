@@ -40,7 +40,7 @@ export type NavItem = {
   admin?: boolean;
   /** Etichetta se un'altra voce visibile ha la stessa (più ruoli insieme, US-117). */
   altLabelKey?: 'nav.allBeneficiaries';
-  /** Numero accanto alla voce: le richieste di contatto da prendere in carico (US-507). */
+  /** Numero accanto alla voce: le richieste di contatto da acquisire (US-507). */
   count?: 'openContactRequests';
 };
 

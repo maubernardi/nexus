@@ -153,13 +153,13 @@ class TicketStateMachineTest {
         when(tickets.saveAndFlush(any())).thenAnswer(inv -> inv.getArgument(0));
         Ticket ticket = ticketIn(NUOVA);
 
-        stateMachine.apply(ticket, TAKE, ticket.getVersion(), " Presa in carico ");
+        stateMachine.apply(ticket, TAKE, ticket.getVersion(), " Acquisizione ");
 
         assertThat(ticket.getStatus()).isEqualTo(IN_LAVORAZIONE);
         ArgumentCaptor<TicketStatusHistory> row = ArgumentCaptor.forClass(TicketStatusHistory.class);
         verify(history).save(row.capture());
         assertThat(row.getValue().getFromStatus()).isEqualTo(NUOVA);
         assertThat(row.getValue().getToStatus()).isEqualTo(IN_LAVORAZIONE);
-        assertThat(row.getValue().getNote()).isEqualTo("Presa in carico");
+        assertThat(row.getValue().getNote()).isEqualTo("Acquisizione");
     }
 }

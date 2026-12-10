@@ -270,9 +270,7 @@ describe('<TicketPage>', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Segnalazione n\. 9/ })).toBeInTheDocument();
     expect(await screen.findByText(/Segnalazione inviata/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Aziende escluse' })).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Proponi|Prendi in carico|Prendila in carico tu/ }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: /Proponi|Acquisisci|Acquisiscila tu/ })).toBeNull();
     expect(fetchCompatibleJobSlots).not.toHaveBeenCalled();
     await expectNoAxeViolations();
   });
@@ -599,7 +597,7 @@ describe('<TicketPage>', () => {
     ).toHaveFocus();
   });
 
-  it('in carico a un collega: si può lavorare e prendere in carico, l’assegnazione resta', async () => {
+  it('acquisita da un collega: si può lavorare e acquisire, l’assegnazione resta', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchTicket).mockResolvedValue(
       detail({ assignedToMe: false, assignedOperatorName: 'Collega Due' }),
@@ -607,18 +605,18 @@ describe('<TicketPage>', () => {
     vi.mocked(takeOverTicket).mockResolvedValue(detail({ assignedToMe: true, version: 3 }));
     renderPage();
 
-    expect(await screen.findByText(/in carico a Collega Due/)).toBeInTheDocument();
+    expect(await screen.findByText(/acquisita da Collega Due/)).toBeInTheDocument();
     expect(screen.getByText('Puoi lavorarla anche tu: l’assegnazione resta al collega.')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Mansioni compatibili' })).toBeInTheDocument();
     await screen.findByRole('button', { name: /^Proponi Magazziniere/ });
     await expectNoAxeViolations();
 
-    await user.click(screen.getByRole('button', { name: 'Prendila in carico tu' }));
-    expect(await screen.findByText(/Ora la segnalazione è in carico a te/)).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Acquisiscila tu' }));
+    expect(await screen.findByText(/Ora la segnalazione è acquisita da te/)).toHaveFocus();
     expect(takeOverTicket).toHaveBeenCalledWith({ id: 'T9', version: 2 }, expect.anything());
   });
 
-  it('non ancora presa in carico: niente ricerca, rimanda alla coda', async () => {
+  it('non ancora acquisita: niente ricerca, rimanda alla coda', async () => {
     // come lo manda l'API: i campi vuoti sono omessi, non null
     const unassigned: Partial<TicketDetail> = detail({ assignedToMe: false });
     delete unassigned.assignedOperatorName;
@@ -626,11 +624,11 @@ describe('<TicketPage>', () => {
     renderPage();
 
     expect(
-      await screen.findByText('Prendi in carico la segnalazione dalla coda per poterla abbinare.'),
+      await screen.findByText('Acquisisci la segnalazione dalla coda per poterla abbinare.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Mansioni compatibili' })).not.toBeInTheDocument();
     expect(fetchCompatibleJobSlots).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: /Prendila in carico tu/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Acquisiscila tu/ })).not.toBeInTheDocument();
   });
 
   it('dopo l’abbinamento mostra la proposta e non la ricerca', async () => {
@@ -835,7 +833,7 @@ describe('<TicketPage>', () => {
     expect(await within(section).findByText('Alfa Logistica')).toBeInTheDocument();
     expect(fetchCompatibleJobSlots).not.toHaveBeenCalled();
     expect(
-      screen.queryByText('Prendi in carico la segnalazione dalla coda per poterla abbinare.'),
+      screen.queryByText('Acquisisci la segnalazione dalla coda per poterla abbinare.'),
     ).not.toBeInTheDocument();
     await expectNoAxeViolations();
 
@@ -912,7 +910,7 @@ describe('<TicketPage>', () => {
     expect(screen.queryByRole('region', { name: /Corsia veloce/ })).not.toBeInTheDocument();
   });
 
-  it('corsia veloce non ancora presa in carico: si vede, ma si decide dopo la presa in carico', async () => {
+  it('corsia veloce non ancora acquisita: si vede, ma si decide dopo l’acquisizione', async () => {
     const unassigned: Partial<TicketDetail> = detail({
       type: 'SPECIAL',
       fastTrack: true,
@@ -931,7 +929,7 @@ describe('<TicketPage>', () => {
     expect(await within(section).findByText('Alfa Logistica')).toBeInTheDocument();
     expect(within(section).queryByRole('button')).not.toBeInTheDocument();
     expect(
-      screen.getByText('Prendi in carico la segnalazione dalla coda per poterla abbinare.'),
+      screen.getByText('Acquisisci la segnalazione dalla coda per poterla abbinare.'),
     ).toBeInTheDocument();
   });
 
@@ -1163,7 +1161,7 @@ describe('<TicketPage>', () => {
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent('Segnalazione inviata – stato «Nuova»');
     expect(items[0]).toHaveTextContent('Tutor Uno');
-    expect(items[1]).toHaveTextContent('Presa in carico – da «Nuova» a «In lavorazione»');
+    expect(items[1]).toHaveTextContent('Acquisizione – da «Nuova» a «In lavorazione»');
     expect(items[1]).toHaveTextContent('Nota: Chiamato il tutor');
     // il ruolo con cui l'autore ha agito (US-119); l'evento senza ruoli, il solo nome
     expect(items[1]).toHaveTextContent(/· Operatore Call Center \(Operatore\)$/);
@@ -1171,7 +1169,7 @@ describe('<TicketPage>', () => {
     await expectNoAxeViolations();
   });
 
-  it('Tutor: dettaglio e cronologia in sola lettura, senza ricerca né presa in carico', async () => {
+  it('Tutor: dettaglio e cronologia in sola lettura, senza ricerca né acquisizione', async () => {
     vi.mocked(fetchCurrentUser).mockResolvedValue({
       id: 'tutor1',
       username: 'tutor1',
@@ -1187,7 +1185,7 @@ describe('<TicketPage>', () => {
     expect(await screen.findByRole('region', { name: 'Cronologia' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Dati della segnalazione' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Mansioni compatibili' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Prendila in carico tu' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Acquisiscila tu' })).not.toBeInTheDocument();
     expect(fetchCompatibleJobSlots).not.toHaveBeenCalled();
     expect(screen.getByRole('link', { name: 'Torna alle segnalazioni' })).toHaveAttribute('href', '/');
     // il nome del beneficiario apre la sua scheda; il nome accessibile comincia con il testo visibile

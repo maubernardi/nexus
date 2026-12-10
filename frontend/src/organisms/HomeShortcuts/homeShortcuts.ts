@@ -20,7 +20,7 @@ import {
 
 import type { Role } from '@/config/auth/types';
 
-/** Numeri accanto ai pulsanti: segnalazioni e richieste da prendere in carico, beneficiari da anonimizzare. */
+/** Numeri accanto ai pulsanti: segnalazioni e richieste da acquisire, beneficiari da anonimizzare. */
 export type ShortcutCount = 'toTake' | 'openContactRequests' | 'toAnonymize';
 
 /** Testi in `home.shortcuts`. */
@@ -89,8 +89,8 @@ export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
   {
     role: 'CALL_CENTER',
     main: [
-      { to: '/?vista=da-prendere', label: 'queue', icon: ListOrdered, count: 'toTake' },
-      { to: '/?vista=in-carico', label: 'assignedToMe', icon: ClipboardList },
+      { to: '/?vista=da-acquisire', label: 'queue', icon: ListOrdered, count: 'toTake' },
+      { to: '/?vista=acquisite', label: 'assignedToMe', icon: ClipboardList },
       {
         to: '/richieste-contatto',
         label: 'contactRequests',

@@ -139,7 +139,7 @@ class FastTrackApproveIT {
                         .header(USER, "operatore.cc").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"version\": " + unassigned.getVersion() + "}"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Prendi in carico la segnalazione n. " + unassigned.getNumber()
+                .andExpect(jsonPath("$.message").value("Acquisisci la segnalazione n. " + unassigned.getNumber()
                         + " prima di decidere sulla corsia veloce"));
     }
 

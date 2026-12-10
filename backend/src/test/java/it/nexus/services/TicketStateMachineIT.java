@@ -62,7 +62,7 @@ class TicketStateMachineIT {
 
     @Test
     void transizioneRiuscita_statoNuovoECronologiaConAutoreENota() {
-        stateMachine.apply(ticket, TAKE, ticket.getVersion(), "Presa in carico");
+        stateMachine.apply(ticket, TAKE, ticket.getVersion(), "Acquisizione");
         em.flush();
         em.clear();
 
@@ -72,7 +72,7 @@ class TicketStateMachineIT {
                 .satisfies(row -> {
                     assertThat(row.getFromStatus()).isEqualTo(NUOVA);
                     assertThat(row.getToStatus()).isEqualTo(IN_LAVORAZIONE);
-                    assertThat(row.getNote()).isEqualTo("Presa in carico");
+                    assertThat(row.getNote()).isEqualTo("Acquisizione");
                     assertThat(row.getCreatedBy()).isEqualTo("operatore.cc");
                     assertThat(row.getCreatedAt()).isNotNull();
                 });
@@ -82,7 +82,7 @@ class TicketStateMachineIT {
                     assertThat(event.getAction()).isEqualTo("TEST_TAKE");
                     assertThat(event.getChanges())
                             .containsEntry("status", java.util.Map.of("before", "NUOVA", "after", "IN_LAVORAZIONE"));
-                    assertThat(event.getReason()).isEqualTo("Presa in carico");
+                    assertThat(event.getReason()).isEqualTo("Acquisizione");
                     assertThat(event.getCreatedBy()).isEqualTo("operatore.cc");
                 });
     }

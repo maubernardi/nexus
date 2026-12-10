@@ -82,7 +82,7 @@ export const LegacyWorkRedirect = () => {
 
 /**
  * Dettaglio della segnalazione per tutti i ruoli (US-305): dati, proposta e cronologia; per Call Center e ADMIN anche
- * la lavorazione (presa in carico da un collega, mansioni compatibili e abbinamento, US-405/601/602).
+ * la lavorazione (acquisita da un collega, mansioni compatibili e abbinamento, US-405/601/602).
  */
 export const TicketPage = () => {
   const { t } = useTranslation();
@@ -115,7 +115,7 @@ export const TicketPage = () => {
     return <p role="status">{t('common.loading')}</p>;
   }
   const d = ticket.data;
-  // dopo la presa in carico chiunque del Call Center (o l'ADMIN) può lavorarla, anche se è di un collega (US-405)
+  // dopo l'acquisizione chiunque del Call Center (o l'ADMIN) può lavorarla, anche se è di un collega (US-405)
   // anche una segnalazione riaperta (appuntamento fallito) si abbina di nuovo (US-802)
   const workable = d.status === 'IN_LAVORAZIONE' || d.status === 'RIAPERTO';
   // l'API omette i campi vuoti: senza operatore il campo manca del tutto
@@ -237,7 +237,7 @@ export const TicketPage = () => {
 
 /**
  * Corsia veloce di una segnalazione speciale (US-403): il Call Center vede la mansione e l'azienda dell'annuncio (dalla
- * gestione della bacheca, mai dai dati della segnalazione che arrivano anche al Tutor) e, presa in carico la
+ * gestione della bacheca, mai dai dati della segnalazione che arrivano anche al Tutor) e, acquisita la
  * segnalazione, approva: proposta all'azienda e annuncio archiviato.
  */
 const FastTrackSection = ({

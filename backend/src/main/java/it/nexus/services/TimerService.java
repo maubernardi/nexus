@@ -17,7 +17,7 @@ public interface TimerService {
     int sendDueReminders(Instant now);
 
     /**
-     * Riapre le proposte accettate con il timer scaduto: stato RIAPERTO in carico allo stesso operatore, timer azzerato,
+     * Riapre le proposte accettate con il timer scaduto: stato RIAPERTO, allo stesso operatore, timer azzerato,
      * mansione di nuovo libera; notifica al Tutor e all'operatore.
      *
      * @return numero di segnalazioni riaperte

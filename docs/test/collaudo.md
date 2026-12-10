@@ -2649,3 +2649,38 @@ segnalazione «Nuova» in GOL, Demo Nove (di `tutor1`) e Demo Undici (di `tutor2
 - [x] **T-59.6 Smartphone e tema scuro**
   1. Come `tutor1`, apri la scheda di Demo Uno con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** «Segnalazione collegata» e i pulsanti leggibili; la pagina non scorre di lato.
+
+## 60. L'acquisizione del Call Center (Sprint 24)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Il Call Center non
+«prende in carico» più: **acquisisce** le segnalazioni e le richieste di contatto (PO, 10/12); «presa in carico» resta
+solo del Tutor sul beneficiario. Cambiano solo le parole. Nei dati finti la coda ha una segnalazione «Nuova» di GOL con
+la mansione «Magazziniere»; `operatore.cc` ha già acquisito le altre e la richiesta di contatto per «Bar Pasticceria
+Demo Stella»; `tutor.operatore` è Tutor e Operatore.
+
+- [ ] **T-60.1 La coda e l'acquisizione (US-406)**
+  1. Entra come `operatore.cc`. **Atteso:** nella Home, in «Funzioni principali», «Coda delle segnalazioni» con
+     «1 da acquisire», «Segnalazioni acquisite da me» e «Richieste di contatto» con «1 da acquisire»; sotto, le viste
+     «Da acquisire», «Da approvare», «Acquisite da me» e «Tutte».
+  2. Nella vista «Da acquisire» premi «Acquisisci» sulla segnalazione «Nuova». **Atteso:** «Segnalazione n. …
+     acquisita.» con «Lavora la segnalazione n. …»; nella vista «Da acquisire» «Nessuna segnalazione da acquisire.».
+  3. Apri la vista «Acquisite da me». **Atteso:** c'è la segnalazione appena acquisita; la colonna dell'operatore, in
+     «Tutte», si chiama «Acquisita da».
+
+- [ ] **T-60.2 Il dettaglio e la cronologia (US-406)**
+  1. Come `operatore.cc`, premi «Lavora la segnalazione n. …» della segnalazione appena acquisita. **Atteso:** sotto
+     il titolo «Stato: In lavorazione · acquisita da te».
+  2. Guarda la cronologia. **Atteso:** l'evento «Acquisizione – da «Nuova» a «In lavorazione»» con il tuo nome.
+
+- [ ] **T-60.3 Una segnalazione acquisita da un collega (US-406)**
+  1. Entra come `tutor.operatore`, apri la vista «Tutte» e la segnalazione «In lavorazione» di POLIS. **Atteso:**
+     «acquisita da Operatore Call Center» e il pulsante «Acquisiscila tu».
+  2. Premi «Acquisiscila tu». **Atteso:** «Ora la segnalazione è acquisita da te e compare nelle tue lavorazioni.».
+
+- [ ] **T-60.4 Le richieste di contatto (US-406)**
+  1. Come `operatore.cc`, apri «Richieste di contatto». **Atteso:** in cima la richiesta per «Officina Meccanica Demo
+     del Ponte» con lo stato «Aperta»; poi quella per «Bar Pasticceria Demo Stella» con lo stato «Acquisita».
+  2. Premi «Acquisisci» sulla richiesta per l'officina. **Atteso:** «Hai acquisito la richiesta di contatto n. …»; il
+     numero accanto a «Richieste di contatto» sparisce.
+  3. Entra come `tutor1` e apri «Le mie richieste». **Atteso:** tutte e due le richieste con lo stato «Acquisita» e il
+     nome dell'operatore.

@@ -29,12 +29,12 @@ const SEARCH_SIZE = 10;
 
 type ContactRequestCloseFormProps = {
   request: ContactRequest;
-  /** Dopo la chiusura: la pagina mostra l'esito, perché il modulo sparisce (la richiesta non è più in carico). */
+  /** Dopo la chiusura: la pagina mostra l'esito, perché il modulo sparisce (la richiesta non è più acquisita). */
   onClosed: () => void;
 };
 
 /**
- * Chiusura della richiesta di contatto (US-512), per l'operatore che la ha in carico: esito finale e nota per il Tutor,
+ * Chiusura della richiesta di contatto (US-512), per l'operatore che l'ha acquisita: esito finale e nota per il Tutor,
  * obbligatori; l'azienda dell'anagrafica, cercata per nome e facoltativa. Prima della chiusura una conferma, con il
  * focus: la richiesta non si riapre.
  */

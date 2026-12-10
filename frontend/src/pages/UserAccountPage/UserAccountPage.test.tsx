@@ -60,14 +60,14 @@ describe('<UserAccountPage>', () => {
     vi.mocked(changeUserRoles).mockReset();
   });
 
-  it('disattivazione con l’avviso dei ticket in carico, poi torna all’elenco', async () => {
+  it('disattivazione con l’avviso dei ticket acquisiti, poi torna all’elenco', async () => {
     const user = userEvent.setup();
     const { router } = renderPage();
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Accesso e ruoli di Anna Verdi' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Ha 2 ticket in carico come operatore: torneranno in coda/)).toBeInTheDocument();
+    expect(screen.getByText(/Ha 2 ticket acquisiti come operatore: torneranno in coda/)).toBeInTheDocument();
     await expectNoAxeViolations();
 
     vi.mocked(setUserActive).mockResolvedValueOnce({ ...operator, active: false });
@@ -90,8 +90,8 @@ describe('<UserAccountPage>', () => {
     await user.click(within(roles).getByRole('checkbox', { name: 'Tutor territoriale' }));
     expect(screen.getByText(/Come Tutor segnala solo nei progetti assegnati/)).toBeInTheDocument();
     await user.click(within(roles).getByRole('checkbox', { name: 'Operatore Call Center' }));
-    // non lavora più la coda: i ticket in carico tornano liberi
-    expect(screen.getAllByText(/Ha 2 ticket in carico come operatore: torneranno in coda/)).toHaveLength(2);
+    // non lavora più la coda: i ticket acquisiti tornano liberi
+    expect(screen.getAllByText(/Ha 2 ticket acquisiti come operatore: torneranno in coda/)).toHaveLength(2);
     await expectNoAxeViolations();
 
     vi.mocked(changeUserRoles).mockRejectedValueOnce(

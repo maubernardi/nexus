@@ -77,17 +77,17 @@ describe('<HomeShortcuts> (US-1315)', () => {
     expect(link('I miei tutoraggi')).toHaveAttribute('href', '/tutoraggi');
   });
 
-  it('Operatore: i numeri da prendere in carico nel nome dei pulsanti', async () => {
+  it('Operatore: i numeri da acquisire nel nome dei pulsanti', async () => {
     render(['CALL_CENTER']);
 
     expect(
-      await screen.findByRole('link', { name: 'Coda delle segnalazioni (3 da prendere in carico)' }),
-    ).toHaveAttribute('href', '/?vista=da-prendere');
+      await screen.findByRole('link', { name: 'Coda delle segnalazioni (3 da acquisire)' }),
+    ).toHaveAttribute('href', '/?vista=da-acquisire');
     expect(fetchTickets).toHaveBeenCalledWith({ view: 'TO_TAKE' });
     expect(
-      await screen.findByRole('link', { name: 'Richieste di contatto (2 da prendere in carico)' }),
+      await screen.findByRole('link', { name: 'Richieste di contatto (2 da acquisire)' }),
     ).toHaveAttribute('href', '/richieste-contatto');
-    expect(link('Segnalazioni in carico a me')).toHaveAttribute('href', '/?vista=in-carico');
+    expect(link('Segnalazioni acquisite da me')).toHaveAttribute('href', '/?vista=acquisite');
     expect(link('Aziende')).toHaveAttribute('href', '/aziende');
     expect(link('Nuova azienda')).toHaveAttribute('href', '/aziende/nuova');
     expect(within(screen.getByRole('list', { name: 'Altre funzioni' })).getByRole('link')).toHaveTextContent(
@@ -96,7 +96,7 @@ describe('<HomeShortcuts> (US-1315)', () => {
     await expectNoAxeViolations();
   });
 
-  it('Operatore senza nulla da prendere in carico: nessun numero', async () => {
+  it('Operatore senza nulla da acquisire: nessun numero', async () => {
     vi.mocked(fetchTickets).mockResolvedValue([]);
     vi.mocked(fetchOpenContactRequestCount).mockResolvedValue(0);
     render(['CALL_CENTER']);

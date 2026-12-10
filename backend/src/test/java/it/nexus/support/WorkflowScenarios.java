@@ -130,7 +130,7 @@ public class WorkflowScenarios {
 
     /**
      * Segnalazione speciale candidata all'annuncio, in lavorazione con la corsia veloce (come la crea US-306);
-     * {@code operator} non nullo = già presa in carico.
+     * {@code operator} non nullo = già acquisita.
      */
     public Ticket specialTicket(AppUser tutor, Project project, BoardPost post, AppUser operator) {
         Ticket ticket = TestEntities.ticket(tutor, project, beneficiary(tutor, placeOf(post)),
@@ -145,8 +145,8 @@ public class WorkflowScenarios {
     }
 
     /**
-     * Segnalazione con l'appuntamento fissato (US-801) sulla mansione, che resta bloccata dalla segnalazione; in carico
-     * all'operatore indicato.
+     * Segnalazione con l'appuntamento fissato (US-801) sulla mansione, che resta bloccata dalla segnalazione; acquisita
+     * dall'operatore indicato.
      */
     public Ticket appointmentTicket(AppUser tutor, Project project, JobSlot slot, AppUser operator) {
         Ticket ticket = TestEntities.ticket(tutor, project, beneficiary(tutor, placeOf(slot)), slot.getJobCategory());

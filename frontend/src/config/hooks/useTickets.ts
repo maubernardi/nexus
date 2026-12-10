@@ -98,7 +98,7 @@ export const useTicketList = (query: TicketListQuery, enabled = true): UseQueryR
     placeholderData: keepPreviousData,
   });
 
-/** Presa in carico: in ogni caso (riuscita o conflitto) coda e lavorazioni vanno riallineate. */
+/** Acquisizione: in ogni caso (riuscita o conflitto) coda e lavorazioni vanno riallineate. */
 export const useTakeCharge = (): UseMutationResult<
   TicketListItem,
   unknown,
@@ -143,7 +143,7 @@ export const useMatchTicket = (): UseMutationResult<
   });
 };
 
-/** "Prendila in carico tu" (US-405): la segnalazione di un collega passa all'operatore corrente. */
+/** "Acquisiscila tu" (US-405): la segnalazione di un collega passa all'operatore corrente. */
 export const useTakeOver = (): UseMutationResult<TicketDetail, unknown, { id: string; version: number }> => {
   const queryClient = useQueryClient();
   return useMutation({

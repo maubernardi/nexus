@@ -11,8 +11,8 @@ import { ContactRequestsTable } from '@/organisms/ContactRequestsTable/ContactRe
 type Outcome = { kind: 'taken' | 'error'; message: string };
 
 /**
- * «Richieste di contatto» del Call Center (US-507): in cima quelle da prendere in carico, poi quelle in carico, dalla
- * più vecchia (l'ordine lo dà il server). Un operatore qualsiasi prende in carico una richiesta aperta; se un altro
+ * «Richieste di contatto» del Call Center (US-507): in cima quelle da acquisire, poi quelle acquisite, dalla
+ * più vecchia (l'ordine lo dà il server). Un operatore qualsiasi acquisisce una richiesta aperta; se un altro
  * l'ha già presa, l'avviso dice chi ce l'ha.
  */
 export const ContactRequestsPage = () => {
@@ -35,7 +35,7 @@ export const ContactRequestsPage = () => {
           setOutcome({ kind: 'taken', message: t('contactRequest.taken', { number: request.number }) }),
         onError: (error) => {
           const body = apiError(error);
-          // il server dice chi ce l'ha già: «… è già in carico a …»
+          // il server dice chi ce l'ha già: «… è già acquisita da …»
           setOutcome({
             kind: 'error',
             message:

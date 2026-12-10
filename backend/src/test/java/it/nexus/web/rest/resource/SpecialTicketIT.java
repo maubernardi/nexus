@@ -104,7 +104,7 @@ class SpecialTicketIT {
         String ticketId = JsonPath.read(body, "$.id");
         Long ticketNumber = ((Number) JsonPath.read(body, "$.number")).longValue();
 
-        // per il Call Center: in cima a "Da prendere in carico", con la corsia veloce e l'annuncio nel dettaglio
+        // per il Call Center: in cima a "Da acquisire", con la corsia veloce e l'annuncio nel dettaglio
         mockMvc.perform(get("/api/v1/tickets").param("view", "TO_TAKE").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$[0].id").value(ticketId))
                 .andExpect(jsonPath("$[0].fastTrack").value(true));

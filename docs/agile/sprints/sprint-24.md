@@ -13,7 +13,7 @@ presa in carico, il censimento e il Supervisore.
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-406 | «Acquisizione» per il Call Center | 2 | ✅ Ready | | |
+| US-406 | «Acquisizione» per il Call Center | 2 | 🔨 In corso | `rename-call-center-acquisition` | — |
 | US-1413 | La presa in carico in tutti i progetti | 5 | ✅ Ready | | |
 | US-1414 | Le segnalazioni partono dalla presa in carico | 5 | ✅ Ready | | |
 | US-208 | Censimento del beneficiario, con la presa in carico | 8 | ✅ Ready | | |

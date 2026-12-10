@@ -80,7 +80,7 @@ class SlotPerInternshipTypeIT {
         em.flush();
     }
 
-    /** Segnalazione presa in carico, pronta per l'abbinamento, del tipo indicato (null = tipo non indicato). */
+    /** Segnalazione acquisita, pronta per l'abbinamento, del tipo indicato (null = tipo non indicato). */
     private Ticket working(InternshipType type) {
         Ticket t = TestEntities.ticket(actors.tutor1(), project, scenarios.beneficiary(actors.tutor1(), place),
                 place.category());
