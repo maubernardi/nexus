@@ -28,13 +28,13 @@ zone o tipologie.
 - **THEN** l'elenco include le mansioni compatibili di ogni zona e il numero di risultati viene annunciato
 
 ### Requirement: Abbinamento e proposta
-Il sistema SHALL permettere a qualunque operatore del Call Center, o all'ADMIN, di abbinare una segnalazione presa in
-carico, con il tipo di tirocinio indicato, a una mansione compatibile, anche se è in carico a un collega. La mansione
-diventa assegnata alla segnalazione per quel tipo, la segnalazione passa in `PROPOSTA_AZIENDA`, l'assegnazione
-all'operatore non cambia e l'azione è registrata con il suo autore nell'audit, nella cronologia e nell'audit trail
-dell'azienda. Il sistema SHALL rispondere `409` con un messaggio chiaro, senza modificare nulla, se:
+Il sistema SHALL permettere a qualunque operatore del Call Center, o all'ADMIN, di abbinare una segnalazione acquisita,
+con il tipo di tirocinio indicato, a una mansione compatibile, anche se è acquisita da un collega. La mansione diventa
+assegnata alla segnalazione per quel tipo, la segnalazione passa in `PROPOSTA_AZIENDA`, l'assegnazione all'operatore non
+cambia e l'azione è registrata con il suo autore nell'audit, nella cronologia e nell'audit trail dell'azienda. Il
+sistema SHALL rispondere `409` con un messaggio chiaro, senza modificare nulla, se:
 - la mansione è appena stata assegnata a un'altra segnalazione dello stesso tipo, o è cambiata;
-- la segnalazione non è ancora stata presa in carico;
+- la segnalazione non è ancora stata acquisita;
 - la segnalazione non ha il tipo di tirocinio.
 
 #### Scenario: Proposta riuscita
@@ -59,16 +59,16 @@ dell'azienda. Il sistema SHALL rispondere `409` con un messaggio chiaro, senza m
 - **THEN** la risposta è `409` e l'interfaccia spiega che il tipo lo indica il Tutor
 
 #### Scenario: Segnalazione di un collega
-- **WHEN** un operatore abbina una segnalazione in carico a un collega
-- **THEN** l'abbinamento riesce, la segnalazione resta in carico al collega e l'audit indica l'operatore che ha agito
+- **WHEN** un operatore abbina una segnalazione acquisita da un collega
+- **THEN** l'abbinamento riesce, la segnalazione resta al collega e l'audit indica l'operatore che ha agito
 
 ### Requirement: Presa in carico di una segnalazione di un collega
-Il sistema SHALL permettere a un operatore di spostare su di sé una segnalazione in carico a un collega ("Prendila in
-carico tu"), partendo dalla versione vista, con un evento di audit che riporta l'operatore prima e dopo.
+Il sistema SHALL permettere a un operatore di spostare su di sé una segnalazione acquisita da un collega ("Acquisiscila
+tu"), partendo dalla versione vista, con un evento di audit che riporta l'operatore prima e dopo.
 
 #### Scenario: Collega assente
-- **WHEN** un operatore usa "Prendila in carico tu" su una segnalazione in carico a un collega
-- **THEN** la segnalazione è in carico a lui, compare nelle sue lavorazioni e l'audit registra `TAKE_OVER`
+- **WHEN** un operatore usa "Acquisiscila tu" su una segnalazione acquisita da un collega
+- **THEN** la segnalazione è acquisita da lui, compare nelle sue lavorazioni e l'audit registra `TAKE_OVER`
 
 ### Requirement: Dettagli di azienda e mansione durante l'abbinamento
 Per ogni mansione compatibile il sistema SHALL offrire "Dettagli", che apre un dialogo modale con la scheda
@@ -91,7 +91,7 @@ chiudersi con Esc o "Chiudi" riportando il focus su "Dettagli", e occupare l'int
   inviata finché non conferma
 
 ### Requirement: Esclusione di un'azienda
-Il Call Center e l'ADMIN SHALL poter escludere un'azienda per una segnalazione presa in carico, in lavorazione o
+Il Call Center e l'ADMIN SHALL poter escludere un'azienda per una segnalazione acquisita, in lavorazione o
 riaperta, indicando un motivo obbligatorio; l'azienda esclusa MUST NOT comparire più tra le mansioni compatibili della
 segnalazione. L'esclusione SHALL essere registrata nella cronologia (con il motivo) e nello storico dell'azienda, e le
 aziende escluse SHALL essere elencate nel dettaglio con motivo, autore e data.
@@ -106,7 +106,7 @@ aziende escluse SHALL essere elencate nel dettaglio con motivo, autore e data.
 - **THEN** il sistema chiede il motivo, oppure risponde `409`
 
 #### Scenario: Stato o ruolo non ammessi
-- **WHEN** la segnalazione non è presa in carico, o chi esclude è un Tutor
+- **WHEN** la segnalazione non è acquisita, o chi esclude è un Tutor
 - **THEN** la risposta è rispettivamente `409` e `403`
 
 ### Requirement: Rilascio della mansione per una sola segnalazione
@@ -120,7 +120,7 @@ mansione restano. Con il report di restituzione e la mansione non più disponibi
   rifiutata
 
 ### Requirement: Rimozione dell'esclusione di un'azienda
-Il Call Center e l'ADMIN SHALL poter togliere l'esclusione di un'azienda per una segnalazione presa in carico, in
+Il Call Center e l'ADMIN SHALL poter togliere l'esclusione di un'azienda per una segnalazione acquisita, in
 lavorazione o riaperta, indicando un motivo obbligatorio, anche quando l'esclusione è nata dal rifiuto della proposta.
 L'azienda SHALL tornare tra le mansioni compatibili della segnalazione e si SHALL poter escludere di nuovo.
 L'esclusione tolta MUST NOT sparire: il dettaglio SHALL elencarla tra le esclusioni tolte, con il motivo
@@ -145,7 +145,7 @@ rimozione con il motivo.
 - **THEN** il sistema chiede il motivo, oppure risponde `409`
 
 #### Scenario: Stato o ruolo non ammessi
-- **WHEN** la segnalazione non è presa in carico o non è in lavorazione né riaperta, oppure chi toglie l'esclusione è
+- **WHEN** la segnalazione non è acquisita o non è in lavorazione né riaperta, oppure chi toglie l'esclusione è
   un Tutor
 - **THEN** la risposta è rispettivamente `409` e `403`
 

@@ -14,12 +14,12 @@ per stato e progetto riportati nell'indirizzo, numero di risultati annunciato e 
 
 #### Scenario: Call Center
 - **WHEN** un operatore apre l'applicazione
-- **THEN** vede "Da prendere in carico" e può passare a "In carico a me" e a "Tutte", dove compare l'operatore che ha
-  in carico ciascuna segnalazione
+- **THEN** vede "Da acquisire" e può passare a "Acquisite da me" e a "Tutte", dove compare l'operatore che ha acquisito
+  ciascuna segnalazione
 
 #### Scenario: Vecchi indirizzi
 - **WHEN** si apre `/coda` o `/lavorazioni`
-- **THEN** si arriva rispettivamente alle viste "Da prendere in carico" e "In carico a me"
+- **THEN** si arriva rispettivamente alle viste "Da acquisire" e "Acquisite da me"
 
 ### Requirement: Segnalazioni del proprio progetto
 Il Tutor SHALL vedere, in sola lettura e complete, le segnalazioni dei progetti a cui è assegnato, anche dei colleghi, e
@@ -34,7 +34,7 @@ SHALL NOT vedere segnalazioni di altri progetti.
 - **THEN** non compare in nessuna sua vista
 
 #### Scenario: Vista di un altro ruolo
-- **WHEN** un Tutor chiede la vista "Da prendere in carico" all'API
+- **WHEN** un Tutor chiede la vista "Da acquisire" all'API
 - **THEN** la risposta è `400`
 
 ### Requirement: Comandi di creazione negli elenchi
@@ -54,12 +54,12 @@ Il Call Center e l'ADMIN SHALL avere nella Home la vista "Da approvare", con le 
 - **THEN** vede le segnalazioni con una nuova tipologia proposta, con l'indicazione "(nuova, da approvare)"
 
 ### Requirement: Riaperte in cima
-Nella vista "In carico a me" le segnalazioni `RIAPERTO` SHALL comparire per prime, con lo stato evidenziato in testo,
+Nella vista "Acquisite da me" le segnalazioni `RIAPERTO` SHALL comparire per prime, con lo stato evidenziato in testo,
 seguite dalle altre dalla più vecchia.
 
 #### Scenario: Riaperta in cima
 - **WHEN** una segnalazione dell'operatore viene riaperta
-- **THEN** compare in cima a "In carico a me" con lo stato "Riaperto" evidenziato
+- **THEN** compare in cima a "Acquisite da me" con lo stato "Riaperto" evidenziato
 
 ### Requirement: Scadenza nella Home del Tutor
 Nelle viste del Tutor ("Le mie segnalazioni" e "Del mio progetto") l'elenco SHALL mostrare la colonna "Scadenza" con
