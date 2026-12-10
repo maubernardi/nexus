@@ -9,6 +9,7 @@ import org.springframework.boot.test.context.TestComponent;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.Beneficiary;
 import it.nexus.domain.BoardPost;
+import it.nexus.domain.CareAgency;
 import it.nexus.domain.Company;
 import it.nexus.domain.InternshipType;
 import it.nexus.domain.JobCategory;
@@ -27,6 +28,7 @@ import it.nexus.domain.enumeration.TicketType;
 import it.nexus.repository.AppUserRepository;
 import it.nexus.repository.BeneficiaryRepository;
 import it.nexus.repository.BoardPostRepository;
+import it.nexus.repository.CareAgencyRepository;
 import it.nexus.repository.CompanyRepository;
 import it.nexus.repository.InternshipTypeRepository;
 import it.nexus.repository.JobCategoryRepository;
@@ -63,6 +65,7 @@ public class WorkflowScenarios {
     private final ProvinceRepository provinces;
     private final MunicipalityRepository municipalities;
     private final InternshipTypeRepository internshipTypes;
+    private final CareAgencyRepository careAgencies;
 
     /** Gli utenti della sicurezza mock (header {@code X-USER-ID}), con gli stessi id esterni della configurazione. */
     public record Actors(AppUser tutor1, AppUser tutor2, AppUser operator, AppUser admin) {
@@ -121,6 +124,12 @@ public class WorkflowScenarios {
         post.setStatus(BoardPostStatus.PUBLISHED);
         post.setPublishedAt(Instant.now());
         return boardPosts.saveAndFlush(post);
+    }
+
+    /** Un nuovo ente di presa in carico attivo: serve per prendere in carico un beneficiario (PO, 10/12; US-1413). */
+    public CareAgency careAgency() {
+        String code = "ENTE_" + SEQ.incrementAndGet();
+        return careAgencies.save(new CareAgency(code, "Ente di prova " + code));
     }
 
     /** Un nuovo beneficiario del Tutor, senza segnalazioni. */

@@ -35,6 +35,7 @@ const item = (overrides: Partial<TutoringItem> = {}): TutoringItem => ({
   startedAt: '2026-12-02',
   mine: true,
   meetingCount: 0,
+  diary: true,
   ...overrides,
 });
 
@@ -47,11 +48,11 @@ const pageOf = (tutorings: TutoringItem[], overrides: Partial<TutoringPage> = {}
   ...overrides,
 });
 
-const renderPage = (path = '/tutoraggi') =>
+const renderPage = (path = '/beneficiari-in-carico') =>
   renderRoutes({
     routes: [
       {
-        path: '/tutoraggi',
+        path: '/beneficiari-in-carico',
         element: (
           <main>
             <MyTutoringsPage />
@@ -69,7 +70,7 @@ describe('<MyTutoringsPage> (US-1408)', () => {
     vi.mocked(fetchCurrentUser).mockResolvedValue(tutor());
   });
 
-  it('i miei tutoraggi aperti: beneficiario, progetto e avvio; il nome apre la scheda', async () => {
+  it('i miei beneficiari in carico: beneficiario, progetto e avvio; il nome apre la scheda', async () => {
     vi.mocked(fetchTutorings).mockResolvedValue(
       pageOf([
         item(),
@@ -86,18 +87,18 @@ describe('<MyTutoringsPage> (US-1408)', () => {
     const user = userEvent.setup();
     renderPage();
 
-    const table = await screen.findByRole('table', { name: 'Tutoraggi aperti, in ordine di cognome' });
+    const table = await screen.findByRole('table', { name: 'Beneficiari in carico, in ordine di cognome' });
     expect(
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Beneficiario', 'Progetto', 'Avviato il', 'Ultimo incontro', 'Incontri']);
+    ).toEqual(['Beneficiario', 'Progetto', 'In carico dal', 'Ultimo incontro', 'Incontri']);
     expect(within(table).getAllByRole('row')[1]).toHaveTextContent('Bianchi AnnaGOL2 dicembre 2026Nessuno0');
     // ultimo incontro e numero di incontri dal diario (US-1404)
     expect(within(table).getAllByRole('row')[2]).toHaveTextContent('1 dicembre 20263');
-    expect(screen.getByRole('status')).toHaveTextContent('2 tutoraggi aperti');
+    expect(screen.getByRole('status')).toHaveTextContent('2 beneficiari in carico');
     expect(
-      screen.getByText('I tutoraggi aperti che segui. Apri il nome per la scheda del beneficiario.'),
+      screen.getByText('I beneficiari che hai in carico. Apri il nome per la scheda del beneficiario.'),
     ).toBeInTheDocument();
     // un solo progetto: niente filtro
     expect(screen.queryByRole('combobox', { name: 'Progetto' })).not.toBeInTheDocument();
@@ -106,6 +107,17 @@ describe('<MyTutoringsPage> (US-1408)', () => {
 
     await user.click(screen.getByRole('link', { name: 'Bianchi Anna' }));
     expect(await screen.findByText('Scheda del beneficiario')).toBeInTheDocument();
+  });
+
+  it('presa in carico senza il tutoraggio: «Senza diario», niente numero di incontri (US-1413)', async () => {
+    vi.mocked(fetchTutorings).mockResolvedValue(pageOf([item({ diary: false })]));
+    renderPage();
+
+    const table = await screen.findByRole('table', { name: 'Beneficiari in carico, in ordine di cognome' });
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent(
+      'Bianchi AnnaGOL2 dicembre 2026Senza diario—',
+    );
+    await expectNoAxeViolations();
   });
 
   it('il Coordinatore vede anche il Tutor di ogni tutoraggio', async () => {
@@ -117,7 +129,7 @@ describe('<MyTutoringsPage> (US-1408)', () => {
 
     expect(
       await screen.findByText(
-        'I tutoraggi aperti che segui e quelli dei Tutor dei progetti che coordini. Apri il nome per la scheda del beneficiario.',
+        'I beneficiari che hai in carico e quelli dei Tutor dei progetti che coordini. Apri il nome per la scheda del beneficiario.',
       ),
     ).toBeInTheDocument();
     const table = await screen.findByRole('table');
@@ -126,7 +138,7 @@ describe('<MyTutoringsPage> (US-1408)', () => {
         within(table)
           .getAllByRole('columnheader')
           .map((h) => h.textContent),
-      ).toEqual(['Beneficiario', 'Progetto', 'Tutor', 'Avviato il', 'Ultimo incontro', 'Incontri']),
+      ).toEqual(['Beneficiario', 'Progetto', 'Tutor', 'In carico dal', 'Ultimo incontro', 'Incontri']),
     );
     expect(within(table).getAllByRole('row')[2]).toHaveTextContent('Lucia Verdi');
   });
@@ -163,13 +175,17 @@ describe('<MyTutoringsPage> (US-1408)', () => {
   it('nessun tutoraggio aperto, o nessuno con la ricerca', async () => {
     vi.mocked(fetchTutorings).mockResolvedValue(pageOf([], { projects: [] }));
     const { unmount } = renderPage();
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Nessun tutoraggio aperto.'));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Nessun beneficiario in carico.'),
+    );
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     unmount();
 
-    renderPage('/tutoraggi?q=zeta');
+    renderPage('/beneficiari-in-carico?q=zeta');
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('Nessun tutoraggio corrisponde alla ricerca.'),
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Nessun beneficiario in carico corrisponde alla ricerca.',
+      ),
     );
   });
 
@@ -179,12 +195,12 @@ describe('<MyTutoringsPage> (US-1408)', () => {
     );
     vi.mocked(fetchTutorings).mockResolvedValue(pageOf(many, { total: 12, size: 10 }));
     const user = userEvent.setup();
-    renderPage('/tutoraggi?perPagina=10');
+    renderPage('/beneficiari-in-carico?perPagina=10');
 
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('12 tutoraggi aperti: dal 1 al 10'),
+      expect(screen.getByRole('status')).toHaveTextContent('12 beneficiari in carico: dal 1 al 10'),
     );
-    const pages = screen.getByRole('navigation', { name: 'Pagine dei tutoraggi' });
+    const pages = screen.getByRole('navigation', { name: 'Pagine dei beneficiari in carico' });
     await user.click(within(pages).getByRole('button', { name: /successiva/i }));
     await waitFor(() => expect(fetchTutorings).toHaveBeenLastCalledWith({ page: 1, size: 10 }));
   });
@@ -193,7 +209,7 @@ describe('<MyTutoringsPage> (US-1408)', () => {
     vi.mocked(fetchTutorings).mockRejectedValue(new Error('rete'));
     renderPage();
     expect(await screen.findByRole('alert', {}, { timeout: 3000 })).toHaveTextContent(
-      'Impossibile caricare i tutoraggi.',
+      'Impossibile caricare i beneficiari in carico.',
     );
     expect(screen.getByRole('button', { name: 'Riprova' })).toBeInTheDocument();
   });

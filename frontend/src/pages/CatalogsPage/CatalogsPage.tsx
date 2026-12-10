@@ -11,6 +11,7 @@ import {
   ProjectMeetingTypesSection,
 } from '@/organisms/DocumentCatalogSections/DocumentCatalogSections';
 import { MunicipalitiesSection } from '@/organisms/MunicipalitiesSection/MunicipalitiesSection';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /**
  * Cataloghi per l'ADMIN: progetti (US-102), zone e tipologie di mansione (US-106), tipi di tirocinio (US-108), formule di assunzione e
@@ -20,7 +21,10 @@ export const CatalogsPage = () => {
   const { t } = useTranslation();
   return (
     <div className="space-y-8">
-      <PageHeading>{t('pages.catalogs.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.catalogs.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('pages.catalogs.intro')}</p>
       <CatalogSection kind="projects" />
       <ProjectFeaturesSection />

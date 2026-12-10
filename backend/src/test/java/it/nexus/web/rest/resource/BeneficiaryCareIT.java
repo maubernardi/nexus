@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,11 +25,14 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Project;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.Tutoring;
 import it.nexus.mapper.TsidMapper;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.services.BeneficiaryRetentionService;
 import it.nexus.support.WorkflowScenarios;
 import it.nexus.support.TestFiscalCodes;
@@ -57,6 +61,7 @@ class BeneficiaryCareIT {
     @Autowired JdbcTemplate jdbc;
     @Autowired EntityManager em;
     @Autowired BeneficiaryRetentionService retention;
+    @Autowired TutoringRepository tutorings;
 
     private Actors actors;
     private Place place;
@@ -123,6 +128,21 @@ class BeneficiaryCareIT {
         // anche il Call Center, che vede il beneficiario, vede i dati
         mockMvc.perform(get(url()).header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$.caseManagerName").value("Lucia Prova"));
+    }
+
+    @Test
+    void presaInCarico_lEnteSiCambiaMaNonSiToglie() throws Exception {
+        update(CASE_MANAGER).andExpect(status().isOk());
+        tutorings.saveAndFlush(new Tutoring(beneficiary, scenarios.project("PIC", actors.tutor1()), actors.tutor1(),
+                LocalDate.now(TimeConfig.ZONE)));
+        String other = TsidMapper.toExternal(scenarios.careAgency().getId());
+
+        update("").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("careAgencyId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message")
+                        .value("L'ente non si può togliere mentre il beneficiario è preso in carico"));
+        update(", \"careAgencyId\": \"" + other + "\"").andExpect(status().isOk())
+                .andExpect(jsonPath("$.careAgency.id").value(other));
     }
 
     @Test

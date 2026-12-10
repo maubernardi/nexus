@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import type { TransferResult } from '@/config/api/ticketTransferApi';
 import { useCoordination } from '@/config/hooks/useTicketTransfer';
 import { TransferGroupForm } from '@/organisms/TransferGroupForm/TransferGroupForm';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /**
  * Coordinamento (US-112): il Tutor Coordinatore sposta le segnalazioni aperte dei progetti che coordina tra i Tutor
@@ -26,7 +27,10 @@ export const CoordinationPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('coordination.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('coordination.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('coordination.intro')}</p>
       {done && (
         <p

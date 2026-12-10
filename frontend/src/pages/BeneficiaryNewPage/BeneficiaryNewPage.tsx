@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import type { Beneficiary } from '@/config/api/beneficiaryApi';
 import { BeneficiaryForm } from '@/organisms/BeneficiaryForm/BeneficiaryForm';
 import { BENEFICIARY_PARAM } from '@/pages/TicketNewPage/TicketNewPage';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 export const BeneficiaryNewPage = () => {
   const { t } = useTranslation();
@@ -24,7 +25,10 @@ export const BeneficiaryNewPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.beneficiaryNew.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.beneficiaryNew.heading')}</PageHeading>
+      </div>
       {created ? (
         <section
           aria-labelledby="beneficiary-success"

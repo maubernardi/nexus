@@ -26,14 +26,14 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping(PathAPI.BASE_PATH_V1 + "/tutorings")
 @RequiredArgsConstructor
-@Tag(name = "Tutoraggio")
+@Tag(name = "Presa in carico")
 public class TutoringResource {
 
     private final TutoringService tutoringService;
 
     @GetMapping
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "I miei tutoraggi aperti e, per il Coordinatore, quelli dei suoi progetti (US-1408)")
+    @Operation(summary = "I miei beneficiari in carico e, per il Coordinatore, quelli dei suoi progetti (US-1408)")
     public ResponseEntity<TutoringPageDTO> mine(@RequestParam(required = false) String search,
             @RequestParam(required = false) String projectId,
             @RequestParam(defaultValue = "0") int page,
@@ -43,7 +43,7 @@ public class TutoringResource {
 
     @PostMapping("/{id}/close")
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Chiude il tutoraggio con l'esito: il suo Tutor o il Coordinatore del progetto (US-1405)")
+    @Operation(summary = "Chiude la presa in carico con l'esito: il suo Tutor o il Coordinatore del progetto (US-1405)")
     public ResponseEntity<Void> close(@PathVariable String id, @RequestBody @Valid TutoringCloseDTO dto) {
         tutoringService.close(id, dto);
         return ResponseEntity.noContent().build();
@@ -51,7 +51,7 @@ public class TutoringResource {
 
     @PostMapping
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Avvia il tutoraggio di un beneficiario, indicato con il codice fiscale (US-1403)")
+    @Operation(summary = "Prende in carico un beneficiario, indicato con il codice fiscale (US-1403, US-1413)")
     public ResponseEntity<TutoringStartedDTO> start(@RequestBody @Valid TutoringStartDTO dto) {
         TutoringStartedDTO started = tutoringService.start(dto);
         return ResponseEntity.created(URI.create(PathAPI.BASE_PATH_V1 + "/tutorings/" + started.id())).body(started);

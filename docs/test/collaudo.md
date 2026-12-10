@@ -2687,3 +2687,61 @@ Demo Stella»; `tutor.operatore` è Tutor e Operatore.
      numero accanto a «Richieste di contatto» sparisce.
   3. Entra come `tutor1` e apri «Le mie richieste». **Atteso:** tutte e due le richieste con lo stato «Acquisita» e il
      nome dell'operatore.
+
+## 61. La presa in carico in tutti i progetti (Sprint 24)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Il tutoraggio diventa la
+**presa in carico** del beneficiario, in tutti i progetti (PO, 09/12); il diario degli incontri resta solo nei progetti
+con il tutoraggio acceso, e l'ente che lo ha in carico è obbligatorio (PO, 10/12). Nei dati finti `tutor1` è in GOL, il
+tutoraggio è spento in tutti i progetti e nessun beneficiario ha l'ente; Demo Uno (di `tutor1`) ha una segnalazione
+«Nuova» in GOL.
+
+> Nota (10/12): dopo il primo collaudo del PO, la pagina si chiama «I miei beneficiari in carico» e conta «N beneficiari
+> in carico»; le pagine che si aprono dalla Home hanno «Torna alla Home»; accendendo il tutoraggio, le prese in carico
+> già aperte ricevono il diario («le funzionalità aggiunte valgono anche per il pregresso»).
+
+- [ ] **T-61.1 La presa in carico senza tutoraggio, con l'ente (US-1413)**
+  1. Entra come `tutor1`. **Atteso:** nella Home, in «Funzioni principali», il pulsante «I miei beneficiari in carico»;
+     la pagina ha sopra il titolo «Torna alla Home» e dice «Nessun beneficiario in carico.».
+  2. Apri «I miei beneficiari» e la scheda di «Demo Nove Beneficiaria». **Atteso:** la sezione «Presa in carico» con
+     «Non è preso in carico.» e il pulsante «Prendi in carico».
+  3. Premi «Prendi in carico». **Atteso:** la finestra «Prendi in carico Beneficiaria Demo Nove» con «Nel progetto GOL -
+     Garanzia Occupabilità dei Lavoratori.», la «Data di avvio» di oggi e «Ente che lo ha in carico», con sotto «Nella
+     scheda non c'è: serve per prenderlo in carico.».
+  4. Premi «Prendi in carico» nella finestra senza scegliere l'ente. **Atteso:** «Scegli l'ente che lo ha in carico».
+  5. Scegli «Comune di Firenze» e premi «Prendi in carico». **Atteso:** «Preso in carico: ora segui tu Beneficiaria Demo
+     Nove.», «Lo hai in carico tu, nel progetto GOL …, dal …» e «Chiudi la presa in carico»; nessun «Diario degli
+     incontri» né «Registra un incontro»; in «Informazioni riservate» «Ente che lo ha in carico» è «Comune di Firenze».
+
+- [ ] **T-61.2 L'ente non si toglie (US-1413)**
+  1. Nella scheda di Demo Nove premi «Modifica». **Atteso:** la parte con l'ente e il case manager si chiama «Ente e
+     case manager».
+  2. In «Ente che lo ha in carico» scegli «Seleziona…» e premi «Salva modifiche». **Atteso:** sul campo «L'ente non si
+     può togliere mentre il beneficiario è preso in carico»; nulla è salvato.
+
+- [ ] **T-61.3 I miei beneficiari in carico (US-1413)**
+  1. Apri «I miei beneficiari in carico» dalla Home. **Atteso:** «1 beneficiario in carico» con Demo Nove, GOL, la data
+     di oggi e, al posto dell'ultimo incontro, «Senza diario».
+  2. Premi «Torna alla Home». **Atteso:** la Home.
+
+- [ ] **T-61.4 Con il tutoraggio acceso, il diario (US-1413)**
+  1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» accendi «Tutoraggio con diario»
+     per GOL.
+  2. Entra come `tutor1`, apri la scheda di «Demo Uno Beneficiario», premi «Prendi in carico», scegli «Comune di
+     Firenze» e premi «Prendi in carico». **Atteso:** «Lo hai in carico tu …», il «Diario degli incontri» con «Registra
+     un incontro» e «Segnalazione collegata» con la sua segnalazione «(Nuova)».
+  3. Torna alla scheda di Demo Nove. **Atteso:** ora c'è il «Diario degli incontri» con «Registra un incontro»: il
+     tutoraggio acceso vale anche per le prese in carico già aperte.
+  4. Apri «I miei beneficiari in carico». **Atteso:** «2 beneficiari in carico»; per Demo Nove, al posto di «Senza
+     diario», «Nessuno» e 0 incontri.
+
+- [ ] **T-61.5 La chiusura e lo storico (US-1413)**
+  1. Nella scheda di Demo Nove premi «Chiudi la presa in carico», scegli «Concluso» e premi «Chiudi la presa in
+     carico». **Atteso:** «Presa in carico chiusa con l'esito «Concluso».», poi «Prese in carico precedenti» con GOL e
+     «Mostra gli incontri».
+
+- [ ] **T-61.6 «Torna alla Home» nelle sezioni**
+  1. Come `tutor1`, apri dalla Home «I miei beneficiari», «Bacheca», «Nuova segnalazione» e «Nuovo beneficiario».
+     **Atteso:** sopra il titolo di ognuna «Torna alla Home», che riporta alla Home.
+  2. Apri la scheda di un beneficiario. **Atteso:** in alto il suo ritorno («Torna ai miei beneficiari»), non «Torna
+     alla Home».

@@ -20,6 +20,7 @@ import { COMPANY_NAME_COLUMN } from '@/lib/companyColumns';
 import { parsePage, parsePageSize } from '@/lib/pageParams';
 import { cn } from '@/lib/utils';
 import { Pagination } from '@/molecules/Pagination/Pagination';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 // parametri dell'indirizzo, come nell'elenco del Call Center
 const SEARCH_PARAM = 'q';
@@ -132,7 +133,10 @@ export const TutorCompaniesPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.companies.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.companies.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('companyDirectory.intro')}</p>
 
       <form

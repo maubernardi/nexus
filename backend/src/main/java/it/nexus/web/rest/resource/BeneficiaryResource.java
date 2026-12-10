@@ -56,7 +56,7 @@ public class BeneficiaryResource {
 
     @GetMapping
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Beneficiari di cui il Tutor corrente è proprietario o ha un tutoraggio aperto")
+    @Operation(summary = "Beneficiari di cui il Tutor corrente è proprietario o ha una presa in carico aperta")
     public ResponseEntity<List<BeneficiarySummaryDTO>> listMine() {
         return ResponseEntity.ok(beneficiaryService.listMine());
     }
@@ -77,7 +77,7 @@ public class BeneficiaryResource {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole(@requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Modifica un beneficiario (Tutor del tutoraggio aperto o, senza, proprietario)")
+    @Operation(summary = "Modifica un beneficiario (Tutor della presa in carico aperta o, senza, proprietario)")
     public ResponseEntity<BeneficiaryDTO> update(@PathVariable String id, @RequestBody @Valid BeneficiaryFormDTO dto) {
         return ResponseEntity.ok(beneficiaryService.update(id, dto));
     }

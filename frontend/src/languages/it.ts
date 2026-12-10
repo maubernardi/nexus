@@ -40,6 +40,8 @@ export const it = {
     loadError: 'Impossibile caricare i dati. Controlla la connessione e riprova.',
     retry: 'Riprova',
     cancel: 'Annulla',
+    /** Sopra il titolo delle pagine che si aprono dalla Home e dal menu (PO, 10/12). */
+    backToHome: 'Torna alla Home',
   },
   form: {
     required: 'obbligatorio',
@@ -111,13 +113,13 @@ export const it = {
       education: 'Formazione e lingue',
       contacts: 'Contatti',
       confidential: 'Informazioni riservate',
-      care: 'Presa in carico',
+      care: 'Ente e case manager',
     },
     /** Beneficiari registrati prima del codice fiscale obbligatorio (US-207). */
     fiscalCodeMissing: 'Codice fiscale da inserire',
     fiscalCodeMissingEdit: 'Da inserire: usa «Modifica»',
     confidentialNote:
-      'Dati riservati: li vedono solo tu, i tutor dei progetti in cui lo segnali o lo segui in tutoraggio, il Call Center e l’amministrazione. Inserisci solo quanto necessario al tirocinio.',
+      'Dati riservati: li vedono solo tu, i tutor dei progetti in cui lo segnali o lo prendi in carico, il Call Center e l’amministrazione. Inserisci solo quanto necessario al tirocinio.',
     fields: {
       firstName: 'Nome',
       lastName: 'Cognome',
@@ -227,9 +229,9 @@ export const it = {
     chooseProjectFirst: 'Scegli prima il progetto',
     beneficiaryOption: '{{lastName}} {{firstName}} ({{birthYear}})',
     beneficiaryOptionOpen: '{{lastName}} {{firstName}} ({{birthYear}}) – segnalazione n. {{number}} aperta',
-    beneficiaryOptionTutoring: '{{lastName}} {{firstName}} ({{birthYear}}) – in tutoraggio con {{name}}',
+    beneficiaryOptionTutoring: '{{lastName}} {{firstName}} ({{birthYear}}) – in carico a {{name}}',
     beneficiaryOptionTutoringElsewhere:
-      '{{lastName}} {{firstName}} ({{birthYear}}) – in tutoraggio nel progetto {{project}}',
+      '{{lastName}} {{firstName}} ({{birthYear}}) – in carico nel progetto {{project}}',
     submit: 'Inserisci segnalazione',
     submitting: 'Inserimento in corso…',
     loading: 'Caricamento dei dati del modulo…',
@@ -244,7 +246,7 @@ export const it = {
         'Un beneficiario può avere una sola segnalazione aperta alla volta. Puoi registrare un nuovo beneficiario oppure attendere la conclusione dei percorsi in corso.',
       noneReportableHeading: 'Nessuno dei tuoi beneficiari si può segnalare ora',
       noneReportableText:
-        'Hanno già una segnalazione aperta o sono in tutoraggio con un altro Tutor. Puoi registrare un nuovo beneficiario.',
+        'Hanno già una segnalazione aperta o sono in carico a un altro Tutor. Puoi registrare un nuovo beneficiario.',
       projectsHeading: 'Nessun progetto assegnato',
       projectsText:
         'Non sei assegnato a nessun progetto attivo. Chiedi all’amministratore di assegnartene uno.',
@@ -1357,12 +1359,12 @@ export const it = {
       jobCategory: 'Tipologia',
       boardPost: 'Candidatura dalla bacheca',
       competenceSite: 'Sede di competenza',
-      tutoring: 'Tutoraggio collegato',
+      tutoring: 'Presa in carico collegata',
     },
-    /** Il tutoraggio collegato (US-1407): si apre nella scheda del beneficiario. */
+    /** La presa in carico collegata (US-1407, US-1413): si apre nella scheda del beneficiario. */
     tutoringOpen: 'Con {{name}}, dal {{from}}',
     tutoringClosed: 'Con {{name}}, dal {{from}} al {{to}} (chiuso)',
-    openTutoring: '{{line}}, apri il tutoraggio nella scheda del beneficiario',
+    openTutoring: '{{line}}, apri la presa in carico nella scheda del beneficiario',
     normal: 'Normale',
     boardPostTutor: 'Annuncio #{{number}}',
     beneficiaryLine: '{{lastName}} {{firstName}} ({{birthYear}})',
@@ -1549,7 +1551,7 @@ export const it = {
       newTicket: 'Nuova segnalazione',
       beneficiaries: 'I miei beneficiari',
       newBeneficiary: 'Nuovo beneficiario',
-      tutorings: 'I miei tutoraggi',
+      tutorings: 'I miei beneficiari in carico',
       board: 'Bacheca',
       companies: 'Aziende',
       myContactRequests: 'Le mie richieste di contatto',
@@ -1677,7 +1679,7 @@ export const it = {
     downloading: 'Download in corso…',
     uploadLabel: 'Carica il CV',
     replaceLabel: 'Sostituisci il CV',
-    hint: 'Solo PDF, al massimo 5 MB. Lo vedono il Call Center, l’ADMIN e i Tutor dei progetti delle sue segnalazioni e dei suoi tutoraggi.',
+    hint: 'Solo PDF, al massimo 5 MB. Lo vedono il Call Center, l’ADMIN e i Tutor dei progetti delle sue segnalazioni e delle sue prese in carico.',
     upload: 'Carica',
     replace: 'Sostituisci',
     uploading: 'Caricamento in corso…',
@@ -1705,7 +1707,7 @@ export const it = {
     projectFeatures: {
       heading: 'Funzionalità dei progetti',
       intro:
-        'Per ogni progetto, se fa segnalazioni e se segue i beneficiari con il tutoraggio e il diario degli incontri.',
+        'Per ogni progetto, se fa segnalazioni e se tiene il diario degli incontri dei beneficiari presi in carico (tutoraggio). La presa in carico c’è in tutti i progetti.',
       caption: 'Funzionalità accese per progetto',
       project: 'Progetto',
       referrals: 'Segnalazioni',
@@ -1716,7 +1718,7 @@ export const it = {
       action: 'Modifica le funzionalità',
       editHeading: 'Funzionalità di «{{name}}»',
       legend: 'Funzionalità accese',
-      hint: 'Spegnendo una funzionalità non se ne avviano di nuove: le segnalazioni e i tutoraggi già aperti proseguono fino alla fine.',
+      hint: 'Spegnendo una funzionalità non se ne avviano di nuove: le segnalazioni già aperte proseguono fino alla fine e le prese in carico già aperte tengono il loro diario.',
       saved: 'Funzionalità di «{{name}}» salvate.',
     },
     projectMeetingTypes: {
@@ -2033,30 +2035,34 @@ export const it = {
     error: 'Operazione non riuscita. Controlla la connessione e riprova.',
     adminHeading: 'Beneficiari',
     adminIntro:
-      'Tutti i beneficiari. Ogni notte quelli senza attività sulle segnalazioni o avvii di tutoraggio da 10 anni (o registrati da 10 anni, se non ne hanno) diventano «Da anonimizzare»: decidi tu o il loro Tutor se anonimizzarli o tenerne i dati. La sola modifica della scheda non conta come attività.',
+      'Tutti i beneficiari. Ogni notte quelli senza attività sulle segnalazioni o prese in carico da 10 anni (o registrati da 10 anni, se non ne hanno) diventano «Da anonimizzare»: decidi tu o il loro Tutor se anonimizzarli o tenerne i dati. La sola modifica della scheda non conta come attività.',
     adminCaption_one: 'Beneficiari: {{count}}',
     adminCaption_other: 'Beneficiari: {{count}}',
     tutor: 'Tutor',
     dueSince: 'Dal {{date}}',
     keptReason: 'Motivo: {{reason}}',
   },
-  /** Tutoraggio nella scheda del beneficiario (US-1403). */
+  /** Presa in carico nella scheda del beneficiario (US-1403, US-1413; fino al 09/12 «tutoraggio»). */
   tutoring: {
-    heading: 'Tutoraggio',
-    openMine: 'Lo segui tu, nel progetto {{project}}, dal {{date}}.',
-    openWith: 'In tutoraggio con {{name}}, nel progetto {{project}}, dal {{date}}.',
-    openElsewhere: 'In tutoraggio nel progetto {{project}}.',
+    heading: 'Presa in carico',
+    openMine: 'Lo hai in carico tu, nel progetto {{project}}, dal {{date}}.',
+    openWith: 'In carico a {{name}}, nel progetto {{project}}, dal {{date}}.',
+    openElsewhere: 'In carico nel progetto {{project}}.',
     ticketWith: 'Ha una segnalazione aperta con {{name}}, nel progetto {{project}}.',
     ticketElsewhere: 'Ha una segnalazione aperta nel progetto {{project}}.',
-    fiscalCodeNeeded: 'Per avviare il tutoraggio serve il codice fiscale.',
-    fiscalCodeNeededEdit: 'Per avviare il tutoraggio serve il codice fiscale: inseriscilo con «Modifica».',
-    notStarted: 'Non è in tutoraggio.',
-    start: 'Avvia il tutoraggio',
-    startFor: 'Avvia il tutoraggio di {{name}}',
-    startTitle: 'Avvia il tutoraggio di {{name}}',
+    fiscalCodeNeeded: 'Per prenderlo in carico serve il codice fiscale.',
+    fiscalCodeNeededEdit: 'Per prenderlo in carico serve il codice fiscale: inseriscilo con «Modifica».',
+    notStarted: 'Non è preso in carico.',
+    start: 'Prendi in carico',
+    startFor: 'Prendi in carico {{name}}',
+    startTitle: 'Prendi in carico {{name}}',
     startDescription:
-      'Da adesso lo segui tu: compare tra i tuoi beneficiari e, finché il tutoraggio è aperto, solo tu ne modifichi la scheda.',
-    project: 'Progetto del tutoraggio',
+      'Da adesso lo segui tu: compare tra i tuoi beneficiari e, finché la presa in carico è aperta, solo tu ne modifichi la scheda.',
+    project: 'Progetto della presa in carico',
+    /** L'ente che lo ha in carico, obbligatorio per la presa in carico (PO, 10/12): si sceglie qui se manca. */
+    careAgency: 'Ente che lo ha in carico',
+    careAgencyHint: 'Nella scheda non c’è: serve per prenderlo in carico.',
+    careAgencyRequired: 'Scegli l’ente che lo ha in carico',
     projectOnly: 'Nel progetto {{project}}.',
     projectRequired: 'Scegli il progetto',
     /** Date scelte da chi avvia o chiude (PO, 03/12). */
@@ -2067,30 +2073,30 @@ export const it = {
     closeDateRequired: 'Scrivi la data di chiusura',
     closeDateFuture: 'La data di chiusura non può essere futura',
     closeDateBeforeStart: 'La data di chiusura non può essere prima dell’avvio ({{date}})',
-    confirm: 'Avvia il tutoraggio',
-    started: 'Tutoraggio avviato: ora segui tu {{name}}.',
-    error: 'Il tutoraggio non è partito: riprova.',
+    confirm: 'Prendi in carico',
+    started: 'Preso in carico: ora segui tu {{name}}.',
+    error: 'La presa in carico non è partita: riprova.',
     /** Chiusura con l'esito (US-1405). */
-    close: 'Chiudi il tutoraggio',
-    closeFor: 'Chiudi il tutoraggio di {{name}}',
-    closeTitle: 'Chiudi il tutoraggio di {{name}}',
+    close: 'Chiudi la presa in carico',
+    closeFor: 'Chiudi la presa in carico di {{name}}',
+    closeTitle: 'Chiudi la presa in carico di {{name}}',
     closeDescription:
-      'Dopo la chiusura il diario non si modifica più e il beneficiario si può avviare a un nuovo tutoraggio.',
+      'Dopo la chiusura il diario non si modifica più e il beneficiario si può prendere in carico di nuovo.',
     outcome: 'Esito',
     outcomes: { CONCLUDED: 'Concluso', DROPPED_OUT: 'Abbandono', EMPLOYED: 'Inserito al lavoro' },
     outcomeRequired: 'Scegli l’esito',
-    closeConfirm: 'Chiudi il tutoraggio',
-    closed: 'Tutoraggio chiuso con l’esito «{{outcome}}».',
-    closeError: 'Il tutoraggio non è stato chiuso: riprova.',
-    /** Storico dei tutoraggi chiusi (US-1406). */
-    historyHeading: 'Tutoraggi precedenti',
+    closeConfirm: 'Chiudi la presa in carico',
+    closed: 'Presa in carico chiusa con l’esito «{{outcome}}».',
+    closeError: 'La presa in carico non è stata chiusa: riprova.',
+    /** Storico delle prese in carico chiuse (US-1406). */
+    historyHeading: 'Prese in carico precedenti',
     historyLine: 'Con {{tutor}}, dal {{from}} al {{to}}. Esito: {{outcome}}.',
     showMeetings: 'Mostra gli incontri',
     hideMeetings: 'Nascondi gli incontri',
-    showMeetingsFor: 'Mostra gli incontri del tutoraggio in {{project}} dal {{from}}',
-    hideMeetingsFor: 'Nascondi gli incontri del tutoraggio in {{project}} dal {{from}}',
-    historyDiary: 'Diario degli incontri del tutoraggio in {{project}} dal {{from}}',
-    /** Segnalazioni collegate al tutoraggio (US-1407). */
+    showMeetingsFor: 'Mostra gli incontri della presa in carico in {{project}} dal {{from}}',
+    hideMeetingsFor: 'Nascondi gli incontri della presa in carico in {{project}} dal {{from}}',
+    historyDiary: 'Diario degli incontri della presa in carico in {{project}} dal {{from}}',
+    /** Segnalazioni collegate alla presa in carico (US-1407). */
     linkedTickets_one: 'Segnalazione collegata',
     linkedTickets_other: 'Segnalazioni collegate',
     ticketLink: 'Segnalazione n. {{number}}',
@@ -2099,33 +2105,35 @@ export const it = {
     sendTicketFor: 'Inserisci una segnalazione per {{name}}',
   },
   /** Ricerca per codice fiscale esatto in «I miei beneficiari» (US-1403). */
-  /** «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor e, per il Coordinatore, dei suoi progetti. */
+  /** «I miei beneficiari in carico» (US-1408, US-1413): del Tutor e, per il Coordinatore, dei Tutor del progetto. */
   myTutorings: {
     search: 'Cerca per nome e cognome',
     searchSubmit: 'Cerca',
     projectFilter: 'Progetto',
     allProjects: 'Tutti i progetti',
     resetFilters: 'Azzera i filtri',
-    caption: 'Tutoraggi aperti, in ordine di cognome',
+    caption: 'Beneficiari in carico, in ordine di cognome',
     beneficiary: 'Beneficiario',
     project: 'Progetto',
     tutor: 'Tutor',
-    startedAt: 'Avviato il',
+    startedAt: 'In carico dal',
     /** US-1404: dal diario degli incontri. */
     lastMeeting: 'Ultimo incontro',
     meetingCount: 'Incontri',
     noMeeting: 'Nessuno',
-    count_one: '1 tutoraggio aperto',
-    count_other: '{{total}} tutoraggi aperti',
+    /** Presa in carico in un progetto senza il tutoraggio (US-1413): il diario non c'è. */
+    noDiary: 'Senza diario',
+    count_one: '1 beneficiario in carico',
+    count_other: '{{total}} beneficiari in carico',
     /** Più di una pagina: quanti sono in tutto e quali si vedono. */
-    countRange: '{{total}} tutoraggi aperti: dal {{from}} al {{to}}',
-    empty: 'Nessun tutoraggio aperto.',
-    emptyFiltered: 'Nessun tutoraggio corrisponde alla ricerca.',
-    pageSize: 'Tutoraggi per pagina',
-    pages: 'Pagine dei tutoraggi',
-    loadError: 'Impossibile caricare i tutoraggi. Controlla la connessione e riprova.',
+    countRange: '{{total}} beneficiari in carico: dal {{from}} al {{to}}',
+    empty: 'Nessun beneficiario in carico.',
+    emptyFiltered: 'Nessun beneficiario in carico corrisponde alla ricerca.',
+    pageSize: 'Beneficiari per pagina',
+    pages: 'Pagine dei beneficiari in carico',
+    loadError: 'Impossibile caricare i beneficiari in carico. Controlla la connessione e riprova.',
   },
-  /** Diario degli incontri del tutoraggio (US-1404). */
+  /** Diario degli incontri della presa in carico, nei progetti con il tutoraggio (US-1404, US-1413). */
   tutoringDiary: {
     heading: 'Diario degli incontri',
     add: 'Registra un incontro',
@@ -2134,11 +2142,11 @@ export const it = {
     correctFor: 'Correggi l’incontro del {{date}}',
     correctTitle: 'Correggi l’incontro del {{date}}',
     description:
-      'Data, tipologia e note di un incontro già fatto. Si corregge finché il tutoraggio è aperto.',
+      'Data, tipologia e note di un incontro già fatto. Si corregge finché la presa in carico è aperta.',
     listLabel: 'Incontri, dal più recente',
     meeting: '{{date}}: {{type}}',
     empty: 'Nessun incontro registrato.',
-    notesHidden: 'Le note le leggono solo il Tutor del tutoraggio e il Coordinatore del progetto.',
+    notesHidden: 'Le note le leggono solo il Tutor della presa in carico e il Coordinatore del progetto.',
     date: 'Data dell’incontro',
     type: 'Tipologia',
     typePlaceholder: 'Da scegliere',
@@ -2157,7 +2165,7 @@ export const it = {
   fiscalCodeLookup: {
     heading: 'Trova con il codice fiscale',
     intro:
-      'Un beneficiario seguito da altri si trova solo con il codice fiscale esatto: da qui ne avvii il tutoraggio.',
+      'Un beneficiario seguito da altri si trova solo con il codice fiscale esatto: da qui lo prendi in carico.',
     label: 'Codice fiscale',
     submit: 'Trova',
     required: 'Scrivi il codice fiscale',
@@ -2776,17 +2784,17 @@ export const it = {
       title: 'I miei beneficiari',
       heading: 'I miei beneficiari',
       intro:
-        'I beneficiari che hai registrato e quelli che segui in tutoraggio. Apri una scheda per vederne i dati o modificarli.',
+        'I beneficiari che hai registrato e quelli che hai in carico. Apri una scheda per vederne i dati o modificarli.',
     },
     beneficiary: {
       title: 'Beneficiario',
     },
     myTutorings: {
-      title: 'I miei tutoraggi',
-      heading: 'I miei tutoraggi',
-      intro: 'I tutoraggi aperti che segui. Apri il nome per la scheda del beneficiario.',
+      title: 'I miei beneficiari in carico',
+      heading: 'I miei beneficiari in carico',
+      intro: 'I beneficiari che hai in carico. Apri il nome per la scheda del beneficiario.',
       introCoordinator:
-        'I tutoraggi aperti che segui e quelli dei Tutor dei progetti che coordini. Apri il nome per la scheda del beneficiario.',
+        'I beneficiari che hai in carico e quelli dei Tutor dei progetti che coordini. Apri il nome per la scheda del beneficiario.',
     },
     beneficiaryEdit: {
       title: 'Modifica beneficiario',

@@ -45,7 +45,7 @@ const mario: Beneficiary = {
   editable: true,
   careAgencyLocked: false,
   caseManagerRequired: false,
-  tutoring: { startProjects: [], startable: false, closable: false, history: [] },
+  tutoring: { startProjects: [], startable: false, closable: false, history: [], careAgencyMissing: false },
 };
 
 const renderPage = (initialPath: InitialEntry = '/beneficiari/B1') =>
@@ -72,18 +72,27 @@ describe('<BeneficiaryPage>', () => {
     vi.mocked(fetchBeneficiary).mockResolvedValue({
       ...mario,
       tutoring: {
-        open: { projectName: 'GOL', tutorName: 'Tutor Uno', startedAt: '2026-12-02', mine: true },
+        open: {
+          projectName: 'GOL',
+          tutorName: 'Tutor Uno',
+          startedAt: '2026-12-02',
+          mine: true,
+          diary: true,
+        },
         startProjects: [{ id: 'P1', code: 'GOL', name: 'GOL' }],
         startable: false,
         closable: false,
         history: [],
+        careAgencyMissing: false,
       },
     });
     renderPage({ pathname: '/beneficiari/B1', state: { tutoringStarted: true } });
 
-    expect(await screen.findByText('Tutoraggio avviato: ora segui tu Mario Rossi.')).toHaveFocus();
-    expect(screen.getByRole('heading', { level: 2, name: 'Tutoraggio' })).toBeInTheDocument();
-    expect(screen.getByText('Lo segui tu, nel progetto GOL, dal 2 dicembre 2026.')).toBeInTheDocument();
+    expect(await screen.findByText('Preso in carico: ora segui tu Mario Rossi.')).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 2, name: 'Presa in carico' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Lo hai in carico tu, nel progetto GOL, dal 2 dicembre 2026.'),
+    ).toBeInTheDocument();
     await expectNoAxeViolations();
   });
 

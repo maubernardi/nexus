@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -14,6 +15,15 @@ import it.nexus.domain.Tutoring;
 
 @Repository
 public interface TutoringRepository extends JpaRepository<Tutoring, Long> {
+
+    /**
+     * Il tutoraggio acceso nel progetto vale anche per il pregresso (PO, 10/12): le prese in carico aperte senza diario
+     * lo ricevono. Restituisce quante.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query("update Tutoring t set t.withDiary = true where t.project.id = :projectId and t.closedAt is null "
+            + "and t.withDiary = false")
+    int giveDiaryToOpen(@Param("projectId") Long projectId);
 
     /** Tutoraggio aperto del beneficiario: al più uno ({@code uq_tutoring_open_beneficiary}). */
     Optional<Tutoring> findByBeneficiaryIdAndClosedAtIsNull(Long beneficiaryId);

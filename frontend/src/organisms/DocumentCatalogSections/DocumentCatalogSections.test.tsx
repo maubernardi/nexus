@@ -195,7 +195,7 @@ describe('cataloghi dei documenti (US-115)', () => {
     await user.click(within(table).getByRole('button', { name: 'Modifica le funzionalità GOL' }));
     expect(await screen.findByRole('heading', { name: 'Funzionalità di «GOL»' })).toHaveFocus();
     const group = screen.getByRole('group', { name: /^Funzionalità accese/ });
-    expect(group).toHaveAccessibleDescription(/le segnalazioni e i tutoraggi già aperti proseguono/);
+    expect(group).toHaveAccessibleDescription(/le prese in carico già aperte tengono il loro diario/);
     expect(within(group).getByRole('checkbox', { name: 'Segnalazioni' })).toBeChecked();
     const tutoring = within(group).getByRole('checkbox', { name: 'Tutoraggio con diario' });
     expect(tutoring).not.toBeChecked();

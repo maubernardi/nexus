@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import it.nexus.config.TimeConfig;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.Beneficiary;
+import it.nexus.domain.CareAgency;
 import it.nexus.domain.Project;
 import it.nexus.domain.Ticket;
 import it.nexus.domain.Tutoring;
@@ -35,6 +36,7 @@ import it.nexus.domain.enumeration.TicketStatus;
 import it.nexus.mapper.ReferenceMapper;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.BeneficiaryRepository;
+import it.nexus.repository.CareAgencyRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.TutoringMeetingRepository;
 import it.nexus.repository.TutoringRepository;
@@ -63,6 +65,7 @@ public class TutoringServiceImpl implements TutoringService {
     private final TutoringRepository tutoringRepository;
     private final TicketRepository ticketRepository;
     private final BeneficiaryRepository beneficiaryRepository;
+    private final CareAgencyRepository careAgencyRepository;
     private final TutoringMeetingRepository meetingRepository;
     private final UserProjectRepository userProjectRepository;
     private final TutoringRules tutoringRules;
@@ -81,17 +84,22 @@ public class TutoringServiceImpl implements TutoringService {
                 .filter(b -> b.getAnonymizedAt() == null)
                 .orElseThrow(() -> new NotFoundException("Nessun beneficiario ha questo codice fiscale"));
         tutoringRules.requireNoOpenTutoringOrTicket(beneficiary);
+        // l'ente che lo ha in carico serve per la presa in carico (PO, 10/12): se manca lo sceglie chi la avvia
+        CareAgency agency = beneficiary.getCareAgency() == null ? chosenCareAgency(dto.careAgencyId()) : null;
         LocalDate startDate = notFuture("startDate", dto.startDate(), "La data di avvio non può essere futura");
         Optional<LocalDate> previous = tutoringRepository
                 .findFirstByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDesc(beneficiary.getId())
                 .map(Tutoring::getClosedAt);
         if (previous.isPresent() && startDate.isBefore(previous.get())) {
-            throw new FieldValidationException("startDate", "La data di avvio non può essere prima della chiusura del "
-                    + "tutoraggio precedente (" + DATE.format(previous.get()) + ")");
+            throw new FieldValidationException("startDate", "La data di avvio non può essere prima della chiusura della "
+                    + "presa in carico precedente (" + DATE.format(previous.get()) + ")");
         }
 
         // il vincolo uq_tutoring_open_beneficiary copre due avvii nello stesso istante
         Tutoring tutoring = tutoringRepository.saveAndFlush(new Tutoring(beneficiary, project, me, startDate));
+        if (agency != null) {
+            beneficiary.setCareAgency(agency);
+        }
         // nuova attività: non è più da anonimizzare (US-1303, US-1403)
         beneficiary.clearAnonymizationDue();
         // la sua segnalazione aperta nello stesso progetto si collega da sola (US-1407, PO 02/12)
@@ -103,21 +111,35 @@ public class TutoringServiceImpl implements TutoringService {
         auditService.record(AuditEntityType.BENEFICIARY, beneficiary.getId(), "TUTORING_STARTED",
                 AuditChanges.of().value("project", null, project.getCode()).value("tutoring", null, tutoringId)
                         .value("startDate", null, startDate.toString())
-                        .value("ticketNumber", null, linked.map(Ticket::getNumber).orElse(null)),
+                        .value("ticketNumber", null, linked.map(Ticket::getNumber).orElse(null))
+                        .value("withDiary", null, tutoring.isWithDiary())
+                        // l'ente scelto adesso entra nella scheda: come nelle modifiche, solo che è cambiato (GDPR)
+                        .merge(agency == null ? AuditChanges.of() : AuditChanges.of().redacted("careAgency")),
                 null);
         return new TutoringStartedDTO(tutoringId, TsidMapper.toExternal(beneficiary.getId()));
+    }
+
+    /** L'ente scelto con la presa in carico: obbligatorio se la scheda non ce l'ha, e attivo (PO, 10/12). */
+    private CareAgency chosenCareAgency(String careAgencyId) {
+        if (careAgencyId == null || careAgencyId.isBlank()) {
+            throw new FieldValidationException("careAgencyId", "Scegli l'ente che lo ha in carico");
+        }
+        return Optional.ofNullable(TsidMapper.toInternal(careAgencyId))
+                .flatMap(careAgencyRepository::findById)
+                .filter(CareAgency::isActive)
+                .orElseThrow(() -> new FieldValidationException("careAgencyId", "Ente non valido"));
     }
 
     @Override
     public void close(String tutoringId, TutoringCloseDTO dto) {
         Tutoring tutoring = Optional.ofNullable(TsidMapper.toInternal(tutoringId))
                 .flatMap(tutoringRepository::findById)
-                .orElseThrow(() -> new NotFoundException("Tutoraggio non trovato"));
+                .orElseThrow(() -> new NotFoundException("Presa in carico non trovata"));
         if (!tutoringRules.canClose(tutoring)) {
-            throw new AccessDeniedException("Il tutoraggio lo chiude il suo Tutor o il Coordinatore del progetto");
+            throw new AccessDeniedException("La presa in carico la chiude il suo Tutor o il Coordinatore del progetto");
         }
         if (!tutoring.isOpen()) {
-            throw new ConflictException("Il tutoraggio è già chiuso");
+            throw new ConflictException("La presa in carico è già chiusa");
         }
         LocalDate closeDate = notFuture("closeDate", dto.closeDate(), "La data di chiusura non può essere futura");
         if (closeDate.isBefore(tutoring.getStartedAt())) {
@@ -147,7 +169,7 @@ public class TutoringServiceImpl implements TutoringService {
             throw new BadRequestException("Pagina non valida: %d", page);
         }
         if (!PAGE_SIZES.contains(size)) {
-            throw new BadRequestException("Tutoraggi per pagina: uno tra %s", PAGE_SIZES);
+            throw new BadRequestException("Prese in carico per pagina: uno tra %s", PAGE_SIZES);
         }
         AppUser me = currentAppUserService.getCurrentAppUser();
         Set<Long> coordinated = userProjectRepository.findCoordinatedBy(me.getId()).stream()
@@ -187,7 +209,8 @@ public class TutoringServiceImpl implements TutoringService {
         return new TutoringItemDTO(TsidMapper.toExternal(t.getId()), TsidMapper.toExternal(b.getId()),
                 b.getFirstName(), b.getLastName(), t.getProject().getName(),
                 tutor.getFirstName() + " " + tutor.getLastName(), t.getStartedAt(), tutor.getId().equals(me.getId()),
-                meetings == null ? null : meetings.getLastDate(), meetings == null ? 0 : meetings.getCount());
+                meetings == null ? null : meetings.getLastDate(), meetings == null ? 0 : meetings.getCount(),
+                t.isWithDiary());
     }
 
     /** Id interno del progetto del filtro: {@code null} senza filtro; un id non valido non è di nessun progetto. */
@@ -227,6 +250,6 @@ public class TutoringServiceImpl implements TutoringService {
         return Optional.ofNullable(id)
                 .flatMap(pid -> tutoringRules.startProjects(me).stream().filter(p -> p.getId().equals(pid)).findFirst())
                 .orElseThrow(() -> new FieldValidationException("projectId",
-                        "Scegli uno dei tuoi progetti con il tutoraggio"));
+                        "Scegli uno dei tuoi progetti attivi"));
     }
 }

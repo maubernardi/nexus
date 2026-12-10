@@ -12,6 +12,7 @@ import {
   useNotifications,
 } from '@/config/hooks/useNotifications';
 import { cn } from '@/lib/utils';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 const dateTime = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -35,7 +36,10 @@ export const NotificationsPage = () => {
   if (notifications.isError && !notifications.data) {
     return (
       <div className="space-y-4">
-        <PageHeading>{t('pages.notifications.heading')}</PageHeading>
+        <div className="space-y-2">
+          <HomeBackLink />
+          <PageHeading>{t('pages.notifications.heading')}</PageHeading>
+        </div>
         <div role="alert" className="space-y-3 rounded-md border-2 border-destructive bg-card p-4">
           <p className="font-medium text-destructive">{t('common.loadError')}</p>
           <Button variant="outline" onClick={() => void notifications.refetch()}>
@@ -52,7 +56,10 @@ export const NotificationsPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.notifications.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.notifications.heading')}</PageHeading>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-medium">{t('notifications.unread', { count: unread })}</p>
         {unread > 0 && (

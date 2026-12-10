@@ -27,6 +27,7 @@ const found = (overrides: Partial<BeneficiaryLookup> = {}): BeneficiaryLookup =>
     startable: true,
     closable: false,
     history: [],
+    careAgencyMissing: false,
   },
   ...overrides,
 });
@@ -110,11 +111,11 @@ describe('<FiscalCodeLookup> (US-1403)', () => {
       await screen.findByText('Beneficiario trovato: Beneficiario Demo Dieci, Anno di nascita 1992'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Apri la scheda/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'Tutoraggio' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Presa in carico' })).toBeInTheDocument();
     await expectNoAxeViolations();
 
-    await user.click(screen.getByRole('button', { name: 'Avvia il tutoraggio di Beneficiario Demo Dieci' }));
-    await user.click(await screen.findByRole('button', { name: 'Avvia il tutoraggio' }));
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico Beneficiario Demo Dieci' }));
+    await user.click(await screen.findByRole('button', { name: 'Prendi in carico' }));
 
     expect(startTutoring).toHaveBeenCalledWith({ fiscalCode: CODE, projectId: 'P1', startDate: todayIso() });
     expect(await screen.findByText('Scheda aperta')).toBeInTheDocument();

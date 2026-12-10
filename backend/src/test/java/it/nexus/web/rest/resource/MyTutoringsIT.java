@@ -201,10 +201,8 @@ class MyTutoringsIT {
         mockMvc.perform(get("/api/v1/me").header(USER, "tutor1")).andExpect(jsonPath("$.tutoring").value(true));
         mockMvc.perform(get("/api/v1/me").header(USER, "operatore.cc")).andExpect(jsonPath("$.tutoring").value(false));
 
-        // tutoraggio spento nel progetto: niente pagina, finché non ha tutoraggi aperti
+        // la presa in carico c'è in tutti i progetti (US-1413): la pagina anche con il tutoraggio spento
         withTutoring(gol, false);
-        mockMvc.perform(get("/api/v1/me").header(USER, "tutor1")).andExpect(jsonPath("$.tutoring").value(false));
-        tutoring(actors.tutor1(), gol, "Anna", "Bianchi");
         mockMvc.perform(get("/api/v1/me").header(USER, "tutor1")).andExpect(jsonPath("$.tutoring").value(true));
     }
 }

@@ -7,6 +7,7 @@ import { PageHeading } from '@/atoms/PageHeading/PageHeading';
 import { Button } from '@/components/ui/button';
 import { useMyContactRequests } from '@/config/hooks/useContactRequests';
 import { ContactRequestsTable } from '@/organisms/ContactRequestsTable/ContactRequestsTable';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /** Stato di navigazione dopo un invio: il numero della richiesta appena nata. */
 export type ContactRequestSentState = { sent?: number };
@@ -28,14 +29,17 @@ export const MyContactRequestsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeading>{t('pages.myContactRequests.heading')}</PageHeading>
-        <Button asChild size="lg">
-          <Link to="/richieste/nuova">
-            <Plus aria-hidden="true" />
-            {t('contactRequest.newRequest')}
-          </Link>
-        </Button>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <PageHeading>{t('pages.myContactRequests.heading')}</PageHeading>
+          <Button asChild size="lg">
+            <Link to="/richieste/nuova">
+              <Plus aria-hidden="true" />
+              {t('contactRequest.newRequest')}
+            </Link>
+          </Button>
+        </div>
       </div>
       <p className="text-muted-foreground">{t('pages.myContactRequests.intro')}</p>
 

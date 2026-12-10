@@ -11,6 +11,6 @@ export type CurrentUser = {
   roles: Role[];
   /** Tutor che coordina almeno un progetto (US-112). */
   coordinator?: boolean;
-  /** Tutor in un progetto con il tutoraggio o con un tutoraggio aperto: vede «I miei tutoraggi» (US-1408). */
+  /** Tutor con un progetto attivo o con prese in carico aperte: vede «I miei beneficiari in carico» (US-1413). */
   tutoring?: boolean;
 };

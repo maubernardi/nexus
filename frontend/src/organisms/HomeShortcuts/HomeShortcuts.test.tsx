@@ -40,8 +40,8 @@ describe('<HomeShortcuts> (US-1315)', () => {
     expect(link('I miei beneficiari')).toHaveAttribute('href', '/beneficiari');
     expect(link('Nuovo beneficiario')).toHaveAttribute('href', '/beneficiari/nuovo');
     expect(link('Bacheca')).toHaveAttribute('href', '/bacheca');
-    // senza progetti con il tutoraggio, niente «I miei tutoraggi» (US-1408)
-    expect(screen.queryByRole('link', { name: 'I miei tutoraggi' })).not.toBeInTheDocument();
+    // senza progetti con il tutoraggio, niente «I miei beneficiari in carico» (US-1408)
+    expect(screen.queryByRole('link', { name: 'I miei beneficiari in carico' })).not.toBeInTheDocument();
     const more = screen.getByRole('list', { name: 'Altre funzioni' });
     expect(
       within(more)
@@ -60,7 +60,7 @@ describe('<HomeShortcuts> (US-1315)', () => {
     expect(link('Coordinamento')).toHaveAttribute('href', '/coordinamento');
   });
 
-  it('Tutor con il tutoraggio: «I miei tutoraggi» tra i pulsanti grandi, prima della Bacheca (US-1408)', () => {
+  it('Tutor: «I miei beneficiari in carico» tra i pulsanti grandi, prima della Bacheca (US-1413)', () => {
     render(['TUTOR'], false, true);
     const main = screen.getAllByRole('list')[0];
     expect(
@@ -71,10 +71,10 @@ describe('<HomeShortcuts> (US-1315)', () => {
       'Nuova segnalazione',
       'I miei beneficiari',
       'Nuovo beneficiario',
-      'I miei tutoraggi',
+      'I miei beneficiari in carico',
       'Bacheca',
     ]);
-    expect(link('I miei tutoraggi')).toHaveAttribute('href', '/tutoraggi');
+    expect(link('I miei beneficiari in carico')).toHaveAttribute('href', '/beneficiari-in-carico');
   });
 
   it('Operatore: i numeri da acquisire nel nome dei pulsanti', async () => {

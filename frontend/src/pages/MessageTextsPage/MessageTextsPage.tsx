@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import type { MessageText } from '@/config/api/messageTextApi';
 import { useMessageTexts } from '@/config/hooks/useMessageTexts';
 import { MessageTextPartForm } from '@/organisms/MessageTextPartForm/MessageTextPartForm';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /**
  * Testi dei messaggi (US-1204, PO 22/11): per ogni notifica il testo nell'app, la parte distintiva dell'oggetto e il
@@ -17,7 +18,10 @@ export const MessageTextsPage = () => {
   if (texts.isError && !texts.data) {
     return (
       <div className="space-y-4">
-        <PageHeading>{t('pages.messageTexts.heading')}</PageHeading>
+        <div className="space-y-2">
+          <HomeBackLink />
+          <PageHeading>{t('pages.messageTexts.heading')}</PageHeading>
+        </div>
         <div role="alert" className="space-y-3 rounded-md border-2 border-destructive bg-card p-4">
           <p className="font-medium text-destructive">{t('common.loadError')}</p>
           <Button variant="outline" onClick={() => void texts.refetch()}>
@@ -35,7 +39,10 @@ export const MessageTextsPage = () => {
 
   return (
     <div className="space-y-8">
-      <PageHeading>{t('pages.messageTexts.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.messageTexts.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('pages.messageTexts.intro')}</p>
       {!texts.data ? (
         <p role="status">{t('messageTexts.loading')}</p>

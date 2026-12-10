@@ -24,6 +24,7 @@ import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorS
 import { FormField } from '@/molecules/FormField/FormField';
 import { InternshipsToCloseNotice } from '@/molecules/InternshipsToCloseNotice/InternshipsToCloseNotice';
 import { TutorBoardPostCard } from '@/molecules/TutorBoardPostCard/TutorBoardPostCard';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /**
  * Candidatura di un beneficiario del Tutor a un annuncio della bacheca (US-306): nasce una segnalazione speciale con la
@@ -45,7 +46,10 @@ export const CandidaturePage = () => {
     const notFound = apiError(post.error)?.status === 404;
     return (
       <div className="space-y-4">
-        <PageHeading>{t(notFound ? 'candidature.notFound' : 'board.loadError')}</PageHeading>
+        <div className="space-y-2">
+          <HomeBackLink />
+          <PageHeading>{t(notFound ? 'candidature.notFound' : 'board.loadError')}</PageHeading>
+        </div>
         {notFound && <p>{t('candidature.notFoundText')}</p>}
         <Button asChild size="lg" variant="outline">
           <Link to="/bacheca">{t('candidature.back')}</Link>
@@ -60,7 +64,10 @@ export const CandidaturePage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('candidature.heading', { number: p.number })}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('candidature.heading', { number: p.number })}</PageHeading>
+      </div>
       {created ? (
         <section
           aria-labelledby="candidature-success"

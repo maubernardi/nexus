@@ -145,7 +145,7 @@ describe('<CandidaturePage>', () => {
     vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
       {
         ...beneficiary('B1', 'Rossi'),
-        blockingTutoring: { projectName: 'GOL', tutorName: 'Lucia Bianchi', mine: false },
+        blockingTutoring: { projectName: 'GOL', tutorName: 'Lucia Bianchi', mine: false, diary: true },
       },
       beneficiary('B2', 'Verdi'),
     ]);
@@ -153,7 +153,7 @@ describe('<CandidaturePage>', () => {
     renderPage();
 
     expect(
-      await screen.findByRole('option', { name: /Rossi Mario \(1998\) – in tutoraggio con Lucia Bianchi/ }),
+      await screen.findByRole('option', { name: /Rossi Mario \(1998\) – in carico a Lucia Bianchi/ }),
     ).toBeDisabled();
     expect(screen.getByRole('combobox', { name: /Beneficiario/ })).toHaveValue('B2');
   });

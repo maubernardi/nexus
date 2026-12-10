@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { PageHeading } from '@/atoms/PageHeading/PageHeading';
 import { useCreateCompany } from '@/config/hooks/useCompanies';
 import { CompanyForm } from '@/organisms/CompanyForm/CompanyForm';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 export const CompanyNewPage = () => {
   const { t } = useTranslation();
@@ -12,7 +13,10 @@ export const CompanyNewPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.companyNew.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.companyNew.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('pages.companyNew.intro')}</p>
       <CompanyForm
         submitLabel={t('company.create')}

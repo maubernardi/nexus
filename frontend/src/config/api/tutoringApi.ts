@@ -9,6 +9,8 @@ export type TutoringStart = {
   projectId: string;
   /** Giorno di avvio (ISO), scelto da chi avvia (PO, 03/12). */
   startDate: string;
+  /** Ente che lo ha in carico, solo se la scheda non ce l’ha: obbligatorio per la presa in carico (PO, 10/12). */
+  careAgencyId?: string;
 };
 
 export type TutoringStarted = { id: string; beneficiaryId: string };
@@ -31,6 +33,8 @@ export type TutoringItem = {
   /** Data ISO dell'ultimo incontro (US-1404); assente senza incontri. */
   lastMeetingDate?: string;
   meetingCount: number;
+  /** La presa in carico ha il diario degli incontri (US-1413); senza, ultimo incontro e numero non ci sono. */
+  diary: boolean;
 };
 
 /** Una pagina di «I miei tutoraggi», «page» da 0; «projects»: i progetti per il filtro. */

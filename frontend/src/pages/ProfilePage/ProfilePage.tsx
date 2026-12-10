@@ -17,6 +17,7 @@ import {
 } from '@/config/hooks/useMyEmail';
 import { FormField } from '@/molecules/FormField/FormField';
 import { AccessLogTable } from '@/organisms/AccessLogTable/AccessLogTable';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 const time = new Intl.DateTimeFormat('it-IT', {
   hour: '2-digit',
@@ -57,7 +58,10 @@ export const ProfilePage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('profile.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('profile.heading')}</PageHeading>
+      </div>
 
       <section
         aria-labelledby="profile-account"

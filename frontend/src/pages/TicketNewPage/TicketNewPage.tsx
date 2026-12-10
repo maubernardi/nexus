@@ -9,6 +9,7 @@ import type { Ticket } from '@/config/api/ticketApi';
 import { useInternshipsToClose } from '@/config/hooks/useTickets';
 import { InternshipsToCloseNotice } from '@/molecules/InternshipsToCloseNotice/InternshipsToCloseNotice';
 import { TicketForm } from '@/organisms/TicketForm/TicketForm';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /** Parametro con cui altre pagine preselezionano il beneficiario (es. dopo la registrazione). */
 export const BENEFICIARY_PARAM = 'beneficiario';
@@ -33,7 +34,10 @@ export const TicketNewPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.ticketNew.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.ticketNew.heading')}</PageHeading>
+      </div>
       {created ? (
         <section
           aria-labelledby="ticket-success"

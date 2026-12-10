@@ -7,6 +7,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { useTutorBoard } from '@/config/hooks/useBoardPosts';
 import { useJobCategories, useZones } from '@/config/hooks/useReferenceData';
 import { TutorBoardPostCard } from '@/molecules/TutorBoardPostCard/TutorBoardPostCard';
+import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 // filtri nell'indirizzo: Indietro e link condivisi li mantengono
 const ZONE_PARAM = 'zona';
@@ -34,7 +35,10 @@ export const TutorBoardPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeading>{t('pages.board.heading')}</PageHeading>
+      <div className="space-y-2">
+        <HomeBackLink />
+        <PageHeading>{t('pages.board.heading')}</PageHeading>
+      </div>
       <p className="text-muted-foreground">{t('board.tutor.intro')}</p>
 
       <fieldset className="space-y-3 rounded-xl border border-border bg-card p-4">

@@ -48,6 +48,7 @@ import it.nexus.repository.InternshipTypeRepository;
 import it.nexus.repository.MeetingTypeRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.ProjectVariableRepository;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.services.AuditService;
 import it.nexus.services.DocumentCatalogService;
 import it.nexus.services.DocumentTemplateService;
@@ -74,6 +75,7 @@ public class DocumentCatalogServiceImpl implements DocumentCatalogService {
     private final ProjectVariableRepository variables;
     private final DocumentTemplateService documentTemplates;
     private final MeetingTypeRepository meetingTypes;
+    private final TutoringRepository tutorings;
 
     @Override
     @Transactional(readOnly = true)
@@ -128,13 +130,18 @@ public class DocumentCatalogServiceImpl implements DocumentCatalogService {
     @Override
     public ProjectFeaturesDTO setProjectFeatures(String projectId, ProjectFeaturesFormDTO form) {
         Project project = find(projects, projectId, "Progetto non trovato");
-        // spegnere non chiude nulla: le segnalazioni e i tutoraggi aperti proseguono fino alla fine (US-1401)
+        // spegnere non chiude nulla: le segnalazioni e le prese in carico aperte, con il loro diario, proseguono fino
+        // alla fine (US-1401); accendere il tutoraggio dà il diario anche alle prese in carico già aperte (PO, 10/12)
+        boolean tutoringOn = !project.isTutoringEnabled() && form.tutoring();
         AuditChanges changes = AuditChanges.of()
                 .value("referrals", project.isReferralsEnabled(), form.referrals())
                 .value("tutoring", project.isTutoringEnabled(), form.tutoring());
         project.setReferralsEnabled(form.referrals());
         project.setTutoringEnabled(form.tutoring());
         Project saved = projects.saveAndFlush(project);
+        if (tutoringOn) {
+            changes.value("openTutoringsWithDiary", null, tutorings.giveDiaryToOpen(saved.getId()));
+        }
         if (!changes.asMap().isEmpty()) {
             auditService.record(AuditEntityType.PROJECT, saved.getId(), "UPDATE", changes, null);
         }

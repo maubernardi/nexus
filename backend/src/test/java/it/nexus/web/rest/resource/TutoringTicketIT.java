@@ -114,8 +114,9 @@ class TutoringTicketIT {
     private String start(String user, Beneficiary beneficiary, Project project) throws Exception {
         String body = mockMvc.perform(post("/api/v1/tutorings").header(USER, user)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\"}".formatted(
-                                beneficiary.getFiscalCode(), id(project.getId()), TODAY)))
+                        .content(("{\"fiscalCode\": \"%s\", \"projectId\": \"%s\", \"startDate\": \"%s\", "
+                                + "\"careAgencyId\": \"%s\"}").formatted(beneficiary.getFiscalCode(),
+                                        id(project.getId()), TODAY, id(scenarios.careAgency().getId()))))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.id");
     }
@@ -200,7 +201,7 @@ class TutoringTicketIT {
         // tutor2 è anche in GOL: l'avviso dice il Tutor (Q21), anche per una segnalazione in un altro progetto
         submit("tutor2", b, polis).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("beneficiaryId"))
-                .andExpect(jsonPath("$.fieldErrors[0].message").value("In tutoraggio con Mario Rossi"));
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("In carico a Mario Rossi"));
         assertThat(tickets.findFirstByBeneficiaryIdAndStatusNot(b.getId(), TicketStatus.CLOSED)).isEmpty();
         // nell'elenco del proprietario il beneficiario risulta in tutoraggio con un altro Tutor
         mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor2")).andExpect(status().isOk())
@@ -217,7 +218,7 @@ class TutoringTicketIT {
 
         // tutor1 non è in POLIS: solo il progetto (Q21)
         submit("tutor1", b, gol).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].message").value("In tutoraggio nel progetto " + polis.getName()));
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("In carico nel progetto " + polis.getName()));
         mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor1")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == '%s')].blockingTutoring.projectName".formatted(id(b.getId())))
                         .value(polis.getName()))

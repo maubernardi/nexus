@@ -60,10 +60,10 @@ public class TutoringRules {
         Map<Long, List<TutoringTicketDTO>> tickets = withHistory ? linkedTickets(beneficiary, viewer) : Map.of();
         TutoringNoticeDTO open = openTutoring
                 .map(t -> notice(viewer, t.getProject(), t.getTutor(), t.getStartedAt(), diaryId(viewer, t),
-                        withHistory ? tickets.getOrDefault(t.getId(), List.of()) : null))
+                        withHistory ? tickets.getOrDefault(t.getId(), List.of()) : null, t.isWithDiary()))
                 .orElse(null);
         TutoringNoticeDTO openTicket = blockingTicket(beneficiary, viewer.me())
-                .map(t -> notice(viewer, t.getProject(), t.getTutor(), null, null, null))
+                .map(t -> notice(viewer, t.getProject(), t.getTutor(), null, null, null, false))
                 .orElse(null);
         List<Project> projects = startProjects(viewer.me());
         boolean startable = !projects.isEmpty() && open == null && openTicket == null
@@ -74,7 +74,7 @@ public class TutoringRules {
                 .map(t -> TsidMapper.toExternal(t.getProject().getId()))
                 .orElse(null);
         return new BeneficiaryTutoringDTO(open, openTicket, projects.stream().map(referenceMapper::toDto).toList(),
-                startable, closable, history, ticketProjectId);
+                startable, closable, history, ticketProjectId, beneficiary.getCareAgency() == null);
     }
 
     /**
@@ -111,8 +111,8 @@ public class TutoringRules {
         Viewer viewer = viewer();
         openTutoring(beneficiary).filter(t -> !t.getTutor().getId().equals(viewer.me().getId())).ifPresent(t -> {
             throw new FieldValidationException("beneficiaryId", viewer.shares(t.getProject())
-                    ? "In tutoraggio con " + name(t.getTutor())
-                    : "In tutoraggio nel progetto " + t.getProject().getName());
+                    ? "In carico a " + name(t.getTutor())
+                    : "In carico nel progetto " + t.getProject().getName());
         });
     }
 
@@ -139,7 +139,7 @@ public class TutoringRules {
         return tutoringRepository.findByBeneficiaryIdInAndClosedAtIsNull(beneficiaryIds).stream()
                 .filter(t -> !t.getTutor().getId().equals(viewer.me().getId()))
                 .collect(Collectors.toMap(t -> t.getBeneficiary().getId(),
-                        t -> notice(viewer, t.getProject(), t.getTutor(), null, null, null)));
+                        t -> notice(viewer, t.getProject(), t.getTutor(), null, null, null, false)));
     }
 
     /**
@@ -153,7 +153,7 @@ public class TutoringRules {
                 .stream()
                 .map(t -> new TutoringHistoryDTO(tutor ? TsidMapper.toExternal(t.getId()) : null,
                         t.getProject().getName(), name(t.getTutor()), t.getStartedAt(), t.getClosedAt(),
-                        t.getOutcome(), tickets.getOrDefault(t.getId(), List.of())))
+                        t.getOutcome(), tickets.getOrDefault(t.getId(), List.of()), t.isWithDiary()))
                 .toList();
     }
 
@@ -169,14 +169,17 @@ public class TutoringRules {
                         .orElse(false);
     }
 
-    /** Progetti attivi del Tutor con il tutoraggio acceso, per nome; vuoto per chi non è Tutor. */
+    /**
+     * Progetti attivi del Tutor, per nome: la presa in carico c'è in tutti, con o senza il tutoraggio (US-1413, PO
+     * 09/12); vuoto per chi non è Tutor.
+     */
     public List<Project> startProjects(AppUser me) {
         if (!me.hasRole(Role.TUTOR)) {
             return List.of();
         }
         return userProjectRepository.findByUserIdWithProject(me.getId()).stream()
                 .map(UserProject::getProject)
-                .filter(p -> p.isActive() && p.isTutoringEnabled())
+                .filter(Project::isActive)
                 .sorted(Comparator.comparing(Project::getName))
                 .toList();
     }
@@ -191,10 +194,10 @@ public class TutoringRules {
         if (open.isPresent()) {
             Tutoring t = open.get();
             throw new ConflictException(t.getTutor().getId().equals(viewer.me().getId())
-                    ? "Lo segui già tu in tutoraggio"
+                    ? "Lo hai già in carico tu"
                     : viewer.shares(t.getProject())
-                            ? "In tutoraggio con " + name(t.getTutor())
-                            : "In tutoraggio nel progetto " + t.getProject().getName());
+                            ? "In carico a " + name(t.getTutor())
+                            : "In carico nel progetto " + t.getProject().getName());
         }
         Optional<Ticket> ticket = blockingTicket(beneficiary, viewer.me());
         if (ticket.isPresent()) {
@@ -216,11 +219,11 @@ public class TutoringRules {
     }
 
     private static TutoringNoticeDTO notice(Viewer viewer, Project project, AppUser tutor, LocalDate startedAt,
-            String id, List<TutoringTicketDTO> tickets) {
+            String id, List<TutoringTicketDTO> tickets, boolean diary) {
         boolean mine = tutor.getId().equals(viewer.me().getId());
         boolean shared = mine || viewer.shares(project);
         return new TutoringNoticeDTO(project.getName(), shared ? name(tutor) : null, shared ? startedAt : null, mine,
-                id, tickets);
+                id, tickets, diary);
     }
 
     /**
