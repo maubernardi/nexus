@@ -50,10 +50,11 @@ const fieldId = (field: keyof TicketFormValues): string => `ticket-${field}`;
 
 type TicketFormProps = {
   onSuccess: (ticket: Ticket) => void;
-  /** Beneficiario da preselezionare (es. appena registrato); ignorato se non è tra quelli del Tutor. */
+  /**
+   * Beneficiario da preselezionare (es. dalla scheda); ignorato se non si segnala. Il progetto è quello della sua
+   * presa in carico (US-1414).
+   */
   initialBeneficiaryId?: string | null;
-  /** Progetto da preselezionare (dal tutoraggio aperto, US-1407); ignorato se non è tra quelli con le segnalazioni. */
-  initialProjectId?: string | null;
 };
 
 /** Riquadro informativo al posto del modulo quando mancano i presupposti per compilarlo. */
@@ -67,11 +68,7 @@ const Notice = ({ id, heading, children }: { id: string; heading: string; childr
 );
 
 /** Segnalazione normale di un beneficiario del Tutor (US-301). Carica i dati di scelta prima di mostrare il modulo. */
-export const TicketForm = ({
-  onSuccess,
-  initialBeneficiaryId = null,
-  initialProjectId = null,
-}: TicketFormProps) => {
+export const TicketForm = ({ onSuccess, initialBeneficiaryId = null }: TicketFormProps) => {
   const { t } = useTranslation();
   const beneficiaries = useReportableBeneficiaries();
   const projects = useMyProjects();
@@ -107,9 +104,13 @@ export const TicketForm = ({
       </Notice>
     );
   }
-  // tutti con la segnalazione aperta, oppure anche in tutoraggio con un altro Tutor (Q21)
-  const noneReportable = noneReportableNotice(beneficiaries.data);
-  if (noneReportable) {
+  // solo i progetti con le segnalazioni accese (US-1401)
+  const referralProjects = projects.data.filter((p) => p.referrals);
+  // nessuno si segnala: segnalazione aperta, da prendere in carico o in carico ad altri (Q21, US-1414)
+  const noneReportable = noneReportableNotice(beneficiaries.data, (id) =>
+    referralProjects.some((p) => p.id === id),
+  );
+  if (projects.data.length > 0 && referralProjects.length > 0 && noneReportable) {
     return (
       <Notice id="ticket-all-open" heading={t(noneReportable.heading)}>
         <p>{t(noneReportable.text)}</p>
@@ -126,8 +127,6 @@ export const TicketForm = ({
       </Notice>
     );
   }
-  // solo i progetti con le segnalazioni accese (US-1401)
-  const referralProjects = projects.data.filter((p) => p.referrals);
   if (referralProjects.length === 0) {
     return (
       <Notice id="ticket-no-referral-projects" heading={t('ticket.empty.referralProjectsHeading')}>
@@ -142,7 +141,6 @@ export const TicketForm = ({
       projects={referralProjects}
       categories={categories.data}
       initialBeneficiaryId={initialBeneficiaryId}
-      initialProjectId={initialProjectId}
       onSuccess={onSuccess}
     />
   );
@@ -153,7 +151,6 @@ type TicketFormFieldsProps = {
   projects: ReferenceItem[];
   categories: ReferenceItem[];
   initialBeneficiaryId: string | null;
-  initialProjectId: string | null;
   onSuccess: (ticket: Ticket) => void;
 };
 
@@ -162,14 +159,15 @@ const TicketFormFields = ({
   projects,
   categories,
   initialBeneficiaryId,
-  initialProjectId,
   onSuccess,
 }: TicketFormFieldsProps) => {
   const { t } = useTranslation();
   const submitTicket = useSubmitTicket();
   const [genericError, setGenericError] = useState(false);
 
-  const available = beneficiaries.filter(isReportable);
+  // si segnala solo chi è in carico al Tutor, in un progetto con le segnalazioni accese (US-1414)
+  const projectAllowed = (id: string): boolean => projects.some((p) => p.id === id);
+  const available = beneficiaries.filter((b) => isReportable(b, projectAllowed));
   // scelta obbligata già fatta: un solo progetto, oppure il beneficiario appena registrato
   const onlyOption = (items: { id: string }[]): string => (items.length === 1 ? items[0].id : '');
   const {
@@ -184,9 +182,8 @@ const TicketFormFields = ({
       beneficiaryId: available.some((b) => b.id === initialBeneficiaryId)
         ? (initialBeneficiaryId ?? '')
         : onlyOption(available),
-      projectId: projects.some((p) => p.id === initialProjectId)
-        ? (initialProjectId ?? '')
-        : onlyOption(projects),
+      // il progetto è quello della presa in carico del beneficiario scelto (US-1414, PO 10/12)
+      projectId: '',
       jobCategoryId: '',
       newCategory: false,
       jobFreeText: '',
@@ -210,7 +207,14 @@ const TicketFormFields = ({
     jobFreeText: t('ticket.fields.jobFreeText'),
   };
   const newCategory = useWatch({ control, name: 'newCategory' });
-  // sedi di competenza del progetto scelto (US-308): il campo c'è solo se il progetto ne ha
+  // il progetto viene dalla presa in carico del beneficiario scelto (US-1414)
+  const beneficiaryId = useWatch({ control, name: 'beneficiaryId' });
+  const chosen = available.find((b) => b.id === beneficiaryId);
+  const projectOfCharge = chosen?.inChargeProject;
+  useEffect(() => {
+    setValue('projectId', projectOfCharge?.id ?? '');
+  }, [projectOfCharge, setValue]);
+  // sedi di competenza del progetto (US-308): il campo c'è solo se il progetto ne ha
   const projectId = useWatch({ control, name: 'projectId' });
   const sites = useProjectCompetenceSites(projectId);
   const siteOptions = projectId === '' ? [] : (sites.data ?? []);
@@ -283,31 +287,24 @@ const TicketFormFields = ({
             <NativeSelect {...p} {...register('beneficiaryId', { required })}>
               <option value="">{t('form.select')}</option>
               {beneficiaries.map((b) => (
-                <option key={b.id} value={b.id} disabled={!isReportable(b)}>
-                  {t(...beneficiaryOption(b))}
+                <option key={b.id} value={b.id} disabled={!isReportable(b, projectAllowed)}>
+                  {t(...beneficiaryOption(b, projectAllowed))}
                 </option>
               ))}
             </NativeSelect>
           )}
         </FormField>
-        <FormField
-          id={fieldId('projectId')}
-          label={labels.projectId}
-          hint={t('ticket.hints.project')}
-          required
-          error={errors.projectId?.message}
-        >
-          {(p) => (
-            <NativeSelect {...p} {...register('projectId', { required })}>
-              <option value="">{t('form.select')}</option>
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </NativeSelect>
+        <div id={fieldId('projectId')} className="space-y-1">
+          <p className="text-sm font-medium">{labels.projectId}</p>
+          <p>
+            {projectOfCharge
+              ? t('ticket.projectOfCharge', { project: projectOfCharge.name })
+              : t('ticket.projectChooseBeneficiary')}
+          </p>
+          {errors.projectId?.message && (
+            <p className="text-sm font-medium text-destructive">{errors.projectId.message}</p>
           )}
-        </FormField>
+        </div>
         {siteOptions.length > 0 && (
           <FormField
             id={fieldId('competenceSiteId')}
@@ -344,12 +341,14 @@ const TicketFormFields = ({
             <NativeSelect
               {...p}
               disabled={projectId === '' || !types.data}
-              // senza progetto il menu è spento e basta l'errore del progetto: nessun collegamento a un campo spento
+              // senza beneficiario (e quindi senza progetto) il menu è spento e basta l'errore del beneficiario
               {...register('internshipTypeId', {
                 validate: (v, values) => values.projectId === '' || v !== '' || t('form.errors.required'),
               })}
             >
-              <option value="">{t(projectId === '' ? 'ticket.chooseProjectFirst' : 'form.select')}</option>
+              <option value="">
+                {t(projectId === '' ? 'ticket.chooseBeneficiaryFirst' : 'form.select')}
+              </option>
               {typeOptions.map((type) => (
                 <option key={type.id} value={type.id}>
                   {type.name}

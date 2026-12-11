@@ -257,7 +257,8 @@ class SlotPerInternshipTypeIT {
 
     @Test
     void creazione_tipoObbligatorioAmmessoDalProgetto_inclusioneConIlCaseManager() throws Exception {
-        String beneficiary = TsidMapper.toExternal(scenarios.beneficiary(actors.tutor1(), place).getId());
+        String beneficiary = TsidMapper.toExternal(
+                scenarios.beneficiaryInCharge(actors.tutor1(), place, project).getId());
         String json = """
                 {"beneficiaryId": "%s", "projectId": "%s", "jobCategoryId": "%s", "internshipTypeId": %s}""";
         String category = TsidMapper.toExternal(place.category().getId());

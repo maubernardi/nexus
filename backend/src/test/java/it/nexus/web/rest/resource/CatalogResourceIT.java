@@ -365,7 +365,9 @@ class CatalogResourceIT {
                 .andExpect(jsonPath("$[*].name", not(hasItem(name))));
         mockMvc.perform(get("/api/v1/reference/projects").header(USER, "operatore.cc"))
                 .andExpect(jsonPath("$[*].name", not(hasItem(name))));
-        Beneficiary beneficiary = scenarios.beneficiary(actors.tutor1(), place);
+        // in carico a tutor1 nel progetto disattivato: lì non nasce più nessuna segnalazione (US-1414)
+        Beneficiary beneficiary = scenarios.beneficiaryInCharge(actors.tutor1(), place,
+                em.find(Project.class, TsidMapper.toInternal(id)));
         mockMvc.perform(post("/api/v1/tickets").header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"beneficiaryId": "%s", "projectId": "%s", "jobCategoryId": "%s", "internshipTypeId": "0RSRFD8XW8G36"}

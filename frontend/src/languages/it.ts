@@ -170,10 +170,10 @@ export const it = {
     submitting: 'Registrazione in corso…',
     success: {
       heading: 'Beneficiario registrato',
-      text: '{{name}} è stato registrato ed è pronto per essere segnalato.',
+      text: '{{name}} è stato registrato. Per inserire una segnalazione prendilo prima in carico dalla sua scheda.',
       another: 'Registra un altro beneficiario',
       home: 'Torna alla Home',
-      report: 'Inserisci segnalazione',
+      open: 'Apri la scheda',
     },
     new: 'Nuovo beneficiario',
     search: 'Cerca per nome o cognome',
@@ -187,6 +187,12 @@ export const it = {
     openTicket: 'Segnalazione aperta',
     ticketNumber: 'n. {{number}}',
     noTicket: 'Nessuna',
+    /** US-1414: la scheda la modifica solo chi ha in carico il beneficiario. */
+    inChargeColumn: 'Presa in carico',
+    inChargeMine: 'In carico a te in {{project}}',
+    inChargeOf: 'In carico a {{name}}',
+    inChargeElsewhere: 'In carico nel progetto {{project}}',
+    notInCharge: 'Non in carico',
     owner: 'Inserito da {{name}}',
     edit: 'Modifica',
     save: 'Salva modifiche',
@@ -218,20 +224,26 @@ export const it = {
       jobFreeText:
         'La approverà il Call Center, che può correggerne il nome o scegliere una tipologia già esistente. Fino ad allora la segnalazione resta in attesa.',
       beneficiary:
-        'Solo i beneficiari che hai registrato. Chi ha già una segnalazione aperta non è selezionabile: ne è ammessa una alla volta.',
-      project: 'Solo i progetti a cui sei assegnato.',
+        'Solo i beneficiari che hai in carico. Chi ha già una segnalazione aperta non è selezionabile: ne è ammessa una alla volta.',
       competenceSite:
-        'Il luogo dei documenti di fine tirocinio. Dopo l’invio la correggono l’amministrazione e il Coordinatore del progetto; tu la scegli di nuovo se correggi il progetto, prima della proposta all’azienda.',
+        'Il luogo dei documenti di fine tirocinio. Dopo l’invio la correggono l’amministrazione e il Coordinatore del progetto.',
       internshipType:
         'Solo i tipi ammessi dal progetto. «Di inclusione» richiede l’ente e il case manager nella scheda del beneficiario. Si può cambiare fino all’avvio del tirocinio.',
       jobCategory: 'Il tipo di lavoro che il beneficiario desidera svolgere.',
     },
-    chooseProjectFirst: 'Scegli prima il progetto',
+    chooseBeneficiaryFirst: 'Scegli prima il beneficiario',
     beneficiaryOption: '{{lastName}} {{firstName}} ({{birthYear}})',
     beneficiaryOptionOpen: '{{lastName}} {{firstName}} ({{birthYear}}) – segnalazione n. {{number}} aperta',
     beneficiaryOptionTutoring: '{{lastName}} {{firstName}} ({{birthYear}}) – in carico a {{name}}',
     beneficiaryOptionTutoringElsewhere:
       '{{lastName}} {{firstName}} ({{birthYear}}) – in carico nel progetto {{project}}',
+    /** US-1414: si segnala solo chi è in carico al Tutor, nel progetto della presa in carico. */
+    beneficiaryOptionNotInCharge: '{{lastName}} {{firstName}} ({{birthYear}}) – da prendere in carico',
+    beneficiaryOptionOtherProject:
+      '{{lastName}} {{firstName}} ({{birthYear}}) – in carico a te nel progetto {{project}}',
+    /** Il progetto della segnalazione è quello della presa in carico (US-1414, PO 10/12). */
+    projectOfCharge: 'Il progetto della presa in carico: {{project}}.',
+    projectChooseBeneficiary: 'È quello della presa in carico: scegli prima il beneficiario.',
     submit: 'Inserisci segnalazione',
     submitting: 'Inserimento in corso…',
     loading: 'Caricamento dei dati del modulo…',
@@ -246,7 +258,7 @@ export const it = {
         'Un beneficiario può avere una sola segnalazione aperta alla volta. Puoi registrare un nuovo beneficiario oppure attendere la conclusione dei percorsi in corso.',
       noneReportableHeading: 'Nessuno dei tuoi beneficiari si può segnalare ora',
       noneReportableText:
-        'Hanno già una segnalazione aperta o sono in carico a un altro Tutor. Puoi registrare un nuovo beneficiario.',
+        'Si segnalano solo i beneficiari che hai in carico, senza una segnalazione aperta. Prendi in carico un beneficiario dalla sua scheda, oppure registrane uno nuovo.',
       projectsHeading: 'Nessun progetto assegnato',
       projectsText:
         'Non sei assegnato a nessun progetto attivo. Chiedi all’amministratore di assegnartene uno.',
@@ -1316,6 +1328,9 @@ export const it = {
       hint: 'Puoi correggerli fino alla proposta all’azienda. La correzione resta nella cronologia.',
       hintReopened:
         'La segnalazione è riaperta: puoi correggere la mansione per le nuove proposte, il progetto resta {{project}}. La correzione resta nella cronologia.',
+      /** US-1414: il progetto è quello della presa in carico e non si cambia. */
+      hintJob:
+        'Puoi correggere la mansione fino alla proposta all’azienda. Il progetto è quello della presa in carico, {{project}}, e non si cambia. La correzione resta nella cronologia.',
       projectHint:
         'Solo i progetti a cui sei assegnato. Se lo cambi, scegli la sede di competenza e il tipo di tirocinio del progetto nuovo.',
       jobFreeTextHint:
@@ -2324,7 +2339,7 @@ export const it = {
     tickets: {
       heading: 'Segnalazioni di {{name}}',
       intro:
-        'Le segnalazioni aperte, per progetto. Spostale su un altro Tutor attivo dello stesso progetto: con ogni segnalazione passa anche il beneficiario, con tirocinio e documenti. Le segnalazioni chiuse restano nello storico.',
+        'Le segnalazioni aperte, per progetto. Spostale su un altro Tutor attivo dello stesso progetto: con ogni segnalazione passano anche il beneficiario e la sua presa in carico, con tirocinio e documenti. Le segnalazioni chiuse restano nello storico.',
       edit: 'Segnalazioni',
       editFor: 'Segnalazioni di {{name}}',
       none: 'Nessuna segnalazione aperta.',
@@ -2427,10 +2442,9 @@ export const it = {
   candidature: {
     heading: 'Candidatura all’annuncio #{{number}}',
     intro:
-      'Candida un tuo beneficiario a questo annuncio: nasce una segnalazione speciale, che il Call Center trova in cima alla coda con la corsia veloce. Finché il Call Center non decide, l’annuncio resta bloccato.',
+      'Candida un beneficiario che hai in carico a questo annuncio: nasce una segnalazione speciale, che il Call Center trova in cima alla coda con la corsia veloce. Finché il Call Center non decide, l’annuncio resta bloccato.',
     formHeading: 'La tua candidatura',
-    beneficiaryHint: 'Solo i tuoi beneficiari senza una segnalazione aperta.',
-    projectHint: 'L’annuncio è aperto a tutti: scegli il progetto della segnalazione.',
+    beneficiaryHint: 'Solo i beneficiari che hai in carico, senza una segnalazione aperta.',
     projectFixed: 'Progetto della segnalazione: {{project}} (l’annuncio è riservato a questo progetto).',
     submit: 'Invia la candidatura',
     submitting: 'Invio in corso…',

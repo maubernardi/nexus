@@ -13,8 +13,6 @@ import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /** Parametro con cui altre pagine preselezionano il beneficiario (es. dopo la registrazione). */
 export const BENEFICIARY_PARAM = 'beneficiario';
-/** Parametro del progetto: dal tutoraggio aperto la segnalazione nasce nel suo progetto (US-1407). */
-export const PROJECT_PARAM = 'progetto';
 
 export const TicketNewPage = () => {
   const { t } = useTranslation();
@@ -89,7 +87,6 @@ export const TicketNewPage = () => {
             key={formKey}
             // dopo "Inserisci un'altra segnalazione" il beneficiario non va ripreso dall'indirizzo
             initialBeneficiaryId={formKey === 0 ? searchParams.get(BENEFICIARY_PARAM) : null}
-            initialProjectId={formKey === 0 ? searchParams.get(PROJECT_PARAM) : null}
             onSuccess={setCreated}
           />
         </>

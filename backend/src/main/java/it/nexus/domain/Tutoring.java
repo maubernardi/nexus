@@ -75,6 +75,14 @@ public class Tutoring extends AbstractTsidEntity {
         return closedAt == null;
     }
 
+    /**
+     * La presa in carico passa a un altro Tutor con la sua segnalazione (US-111, US-1414); con il diario la chiusura e
+     * la riapertura sul nuovo Tutor arrivano con US-1409.
+     */
+    public void transferTo(AppUser newTutor) {
+        this.tutor = newTutor;
+    }
+
     /** Chiusura con l'esito (US-1405): il diario diventa di sola lettura e il beneficiario si può riavviare. */
     public void close(LocalDate on, TutoringOutcome result) {
         this.closedAt = on;

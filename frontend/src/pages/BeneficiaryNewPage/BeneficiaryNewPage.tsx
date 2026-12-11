@@ -7,7 +7,6 @@ import { PageHeading } from '@/atoms/PageHeading/PageHeading';
 import { Button } from '@/components/ui/button';
 import type { Beneficiary } from '@/config/api/beneficiaryApi';
 import { BeneficiaryForm } from '@/organisms/BeneficiaryForm/BeneficiaryForm';
-import { BENEFICIARY_PARAM } from '@/pages/TicketNewPage/TicketNewPage';
 import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 export const BeneficiaryNewPage = () => {
@@ -46,8 +45,9 @@ export const BeneficiaryNewPage = () => {
           <p>{t('beneficiary.success.text', { name: `${created.firstName} ${created.lastName}` })}</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link to={`/segnalazioni/nuova?${BENEFICIARY_PARAM}=${encodeURIComponent(created.id)}`}>
-                {t('beneficiary.success.report')}
+              {/* si segnala solo chi è in carico (US-1414): la presa in carico si avvia dalla scheda */}
+              <Link to={`/beneficiari/${encodeURIComponent(created.id)}`}>
+                {t('beneficiary.success.open')}
               </Link>
             </Button>
             <Button

@@ -94,9 +94,12 @@ class TicketRequestCorrectionIT {
         return TsidMapper.toExternal(internal);
     }
 
-    /** Segnalazione normale del tutor1 su GOL (Firenze), con la tipologia del luogo o con il testo libero. */
+    /**
+     * Segnalazione normale del tutor1 su GOL (Firenze), con la tipologia del luogo o con il testo libero: nasce dalla
+     * presa in carico in GOL (US-1414).
+     */
     private String submit(String freeText) throws Exception {
-        String beneficiary = id(scenarios.beneficiary(actors.tutor1(), place).getId());
+        String beneficiary = id(scenarios.beneficiaryInCharge(actors.tutor1(), place, gol).getId());
         String job = freeText == null
                 ? "\"jobCategoryId\": \"%s\"".formatted(id(place.category().getId()))
                 : "\"jobFreeText\": \"%s\"".formatted(freeText);
@@ -138,32 +141,27 @@ class TicketRequestCorrectionIT {
     }
 
     @Test
-    void progettoSedeEMansione_conAuditEStorico() throws Exception {
+    void mansione_conAuditEStorico_ilProgettoNonSiCorregge() throws Exception {
         String ticketId = submit(null);
         mockMvc.perform(get("/api/v1/tickets/" + ticketId).header(USER, "tutor1"))
                 .andExpect(jsonPath("$.canCorrectRequest").value(true))
-                .andExpect(jsonPath("$.canCorrectProject").value(true));
+                .andExpect(jsonPath("$.canCorrectProject").value(false));
 
         Map<String, Object> form = correction(ticketId);
-        form.put("projectId", id(polis.getId()));
-        form.put("competenceSiteId", id(prato.getId()));
         form.put("jobCategoryId", id(cameriere.getId()));
         correct("tutor1", ticketId, form).andExpect(status().isOk())
-                .andExpect(jsonPath("$.project.id").value(id(polis.getId())))
-                .andExpect(jsonPath("$.competenceSite.id").value(id(prato.getId())))
+                .andExpect(jsonPath("$.project.id").value(id(gol.getId())))
+                .andExpect(jsonPath("$.competenceSite.id").value(id(firenze.getId())))
                 .andExpect(jsonPath("$.requestedJobCategory.id").value(id(cameriere.getId())))
-                .andExpect(jsonPath("$.internshipType.id").value("0RSRFD8XW8G36"))
                 .andExpect(jsonPath("$.status").value("NUOVA"));
 
         mockMvc.perform(get("/api/v1/tickets/" + ticketId + "/history").header(USER, "tutor1"))
                 .andExpect(jsonPath("$[?(@.action == 'REQUEST_CORRECTED')].detail").value(
-                        "Progetto: %s → %s; Mansione: %s → %s; Sede di competenza: %s → %s".formatted(gol.getName(),
-                                polis.getName(), place.category().getName(), cameriere.getName(), firenze.getName(),
-                                prato.getName())));
+                        "Mansione: %s → %s".formatted(place.category().getName(), cameriere.getName())));
         em.flush();
         assertThat(jdbc.queryForList("SELECT changes::text FROM audit_event WHERE entity_type = 'TICKET' AND "
                 + "entity_id = ? AND action = 'REQUEST_CORRECTED'", String.class, TsidMapper.toInternal(ticketId)))
-                .singleElement().asString().contains(gol.getName(), polis.getName(), cameriere.getName());
+                .singleElement().asString().contains(cameriere.getName());
     }
 
     @Test
@@ -177,26 +175,16 @@ class TicketRequestCorrectionIT {
     }
 
     @Test
-    void progettoNuovo_sedeETipoValidiPerLui() throws Exception {
+    void progetto_eQuelloDellaPresaInCarico_nonSiCambia() throws Exception {
         String ticketId = submit(null);
+        // un altro progetto del Tutor (PO, 10/12: il progetto non si cambia, US-1414)
         Map<String, Object> form = correction(ticketId);
         form.put("projectId", id(polis.getId()));
-        // la sede di GOL non è di POLIS
-        correct("tutor1", ticketId, form).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("competenceSiteId"));
-        form.remove("competenceSiteId");
-        correct("tutor1", ticketId, form).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].message").value("Scegli la sede di competenza"));
-
-        // POLIS ammette solo il curriculare: l'extracurriculare della segnalazione non vale più
-        polis.getAllowedInternshipTypes().add(scenarios.curricular());
-        em.flush();
         form.put("competenceSiteId", id(prato.getId()));
         correct("tutor1", ticketId, form).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("internshipTypeId"));
-        form.put("internshipTypeId", TsidMapper.toExternal(scenarios.curricular().getId()));
-        correct("tutor1", ticketId, form).andExpect(status().isOk())
-                .andExpect(jsonPath("$.internshipType.id").value(TsidMapper.toExternal(scenarios.curricular().getId())));
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value(
+                        "Il progetto è quello della presa in carico e non si cambia: " + gol.getName()));
 
         // un progetto che il Tutor non ha
         Project other = scenarios.project("CALTRO", actors.tutor2());
@@ -204,6 +192,7 @@ class TicketRequestCorrectionIT {
         again.put("projectId", id(other.getId()));
         correct("tutor1", ticketId, again).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
+        assertThat(ticket(ticketId).getProject().getId()).isEqualTo(gol.getId());
     }
 
     @Test
@@ -218,14 +207,12 @@ class TicketRequestCorrectionIT {
         form.put("jobCategoryId", id(cameriere.getId()));
         correct("tutor1", ticketId, form).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Mansione non valida"));
-        // la tipologia già scelta, disattivata nel frattempo, non blocca la correzione del progetto
+        // la tipologia già scelta, disattivata nel frattempo, non blocca le altre correzioni
         place.category().setActive(false);
         em.flush();
         form.put("jobCategoryId", id(place.category().getId()));
-        form.put("projectId", id(polis.getId()));
-        form.put("competenceSiteId", id(prato.getId()));
         correct("tutor1", ticketId, form).andExpect(status().isOk())
-                .andExpect(jsonPath("$.project.id").value(id(polis.getId())));
+                .andExpect(jsonPath("$.requestedJobCategory.id").value(id(place.category().getId())));
     }
 
     @Test
@@ -286,8 +273,7 @@ class TicketRequestCorrectionIT {
         correct("tutor1", ticketId, form).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"))
                 .andExpect(jsonPath("$.fieldErrors[0].message").value(
-                        "Nella segnalazione riaperta si corregge solo la mansione: il progetto resta "
-                                + gol.getName()));
+                        "Il progetto è quello della presa in carico e non si cambia: " + gol.getName()));
 
         form = correction(ticketId);
         form.put("jobCategoryId", id(cameriere.getId()));
@@ -305,21 +291,12 @@ class TicketRequestCorrectionIT {
     }
 
     @Test
-    void progettoConLeSegnalazioniSpente_nonSiSceglie_quelleApertoProseguono() throws Exception {
+    void progettoConLeSegnalazioniSpente_quelleAperteProseguono() throws Exception {
         String ticketId = submit(null);
-        polis.setReferralsEnabled(false);
         gol.setReferralsEnabled(false);
         em.flush();
-        // verso un progetto con le segnalazioni spente no (US-1401)
+        // la segnalazione già aperta su GOL prosegue: la mansione si corregge ancora (US-1401)
         Map<String, Object> form = correction(ticketId);
-        form.put("projectId", id(polis.getId()));
-        form.put("competenceSiteId", id(prato.getId()));
-        correct("tutor1", ticketId, form).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"))
-                .andExpect(jsonPath("$.fieldErrors[0].message")
-                        .value("Nel progetto %s le segnalazioni non sono attive".formatted(polis.getName())));
-        // la segnalazione già aperta su GOL prosegue: la mansione si corregge ancora
-        form = correction(ticketId);
         form.put("jobCategoryId", id(cameriere.getId()));
         correct("tutor1", ticketId, form).andExpect(status().isOk())
                 .andExpect(jsonPath("$.project.id").value(id(gol.getId())))

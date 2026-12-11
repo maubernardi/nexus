@@ -45,13 +45,23 @@ const post = (overrides: Partial<TutorBoardPost> = {}): TutorBoardPost => ({
   ...overrides,
 });
 
-const beneficiary = (id: string, lastName: string, openTicketNumber?: number): BeneficiarySummary => ({
+const IN_GOL = { id: 'PR1', code: 'GOL', name: 'GOL' };
+const IN_POLIS = { id: 'PR2', code: 'POLIS', name: 'POLIS' };
+
+// in carico al Tutor in GOL, salvo indicazione (US-1414): si candida solo chi è in carico
+const beneficiary = (
+  id: string,
+  lastName: string,
+  openTicketNumber?: number,
+  inChargeProject: typeof IN_GOL | null = IN_GOL,
+): BeneficiarySummary => ({
   id,
   firstName: 'Mario',
   lastName,
   birthYear: 1998,
   residenceZoneName: 'Firenze Nord',
   ...(openTicketNumber ? { openTicketNumber } : {}),
+  ...(inChargeProject ? { inChargeProject } : {}),
 });
 
 const created: Ticket = {
@@ -158,21 +168,47 @@ describe('<CandidaturePage>', () => {
     expect(screen.getByRole('combobox', { name: /Beneficiario/ })).toHaveValue('B2');
   });
 
-  it('annuncio aperto a tutti: il progetto si sceglie ed è obbligatorio', async () => {
+  it('annuncio aperto a tutti: il progetto è quello della presa in carico (US-1414)', async () => {
     const user = userEvent.setup();
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      beneficiary('B1', 'Rossi', undefined, IN_GOL),
+      beneficiary('B2', 'Verdi', undefined, IN_POLIS),
+    ]);
     vi.mocked(fetchTutorBoardPost).mockResolvedValue(post());
     vi.mocked(submitSpecialTicket).mockResolvedValue(created);
     renderPage();
 
-    const project = await screen.findByRole('combobox', { name: /Progetto/ });
-    await user.click(screen.getByRole('button', { name: 'Invia la candidatura' }));
-    expect(await screen.findByRole('link', { name: 'Progetto: Campo obbligatorio' })).toBeInTheDocument();
-    expect(submitSpecialTicket).not.toHaveBeenCalled();
+    const chosen = await screen.findByRole('combobox', { name: /Beneficiario/ });
+    expect(
+      screen.getByText('È quello della presa in carico: scegli prima il beneficiario.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: /Progetto/ })).not.toBeInTheDocument();
+    await user.selectOptions(chosen, 'B2');
+    expect(screen.getByText('Il progetto della presa in carico: POLIS.')).toBeInTheDocument();
+    await expectNoAxeViolations();
 
-    await user.selectOptions(project, 'POLIS');
     await user.click(screen.getByRole('button', { name: 'Invia la candidatura' }));
     await screen.findByRole('heading', { name: 'Candidatura inviata: segnalazione n. 41' });
     expect(vi.mocked(submitSpecialTicket).mock.calls[0][0]).toMatchObject({ projectId: 'PR2' });
+  });
+
+  it('annuncio riservato: chi non è in carico o è in carico in un altro progetto non si sceglie (US-1414)', async () => {
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      beneficiary('B1', 'Rossi', undefined, null),
+      beneficiary('B2', 'Verdi', undefined, IN_POLIS),
+      beneficiary('B3', 'Bianchi', undefined, IN_GOL),
+    ]);
+    vi.mocked(fetchTutorBoardPost).mockResolvedValue(post({ project: GOL }));
+    renderPage();
+
+    expect(
+      await screen.findByRole('option', { name: 'Rossi Mario (1998) – da prendere in carico' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('option', { name: 'Verdi Mario (1998) – in carico a te nel progetto POLIS' }),
+    ).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: /Beneficiario/ })).toHaveValue('B3');
+    await expectNoAxeViolations();
   });
 
   it('annuncio appena bloccato da un altro Tutor: il motivo del server con il focus', async () => {

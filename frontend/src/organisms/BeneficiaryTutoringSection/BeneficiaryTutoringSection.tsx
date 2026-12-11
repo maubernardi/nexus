@@ -20,7 +20,7 @@ import { useActiveCareAgencies } from '@/config/hooks/useReferenceData';
 import { useCloseTutoring, useStartTutoring } from '@/config/hooks/useTutoring';
 import { formatIsoDate, formatIsoDateLong, todayIso } from '@/lib/isoDate';
 import { TutoringDiary } from '@/organisms/TutoringDiary/TutoringDiary';
-import { BENEFICIARY_PARAM, PROJECT_PARAM } from '@/pages/TicketNewPage/TicketNewPage';
+import { BENEFICIARY_PARAM } from '@/pages/TicketNewPage/TicketNewPage';
 
 type BeneficiaryTutoringSectionProps = {
   /** Il beneficiario, per inviare la segnalazione dal tutoraggio aperto (US-1407); solo nella scheda. */
@@ -138,10 +138,8 @@ export const BeneficiaryTutoringSection = ({
       {diary && beneficiaryId && tutoring.ticketProjectId && (
         <Button asChild size="lg" variant="outline" className="mr-3">
           <Link
-            to={`/segnalazioni/nuova?${new URLSearchParams({
-              [BENEFICIARY_PARAM]: beneficiaryId,
-              [PROJECT_PARAM]: tutoring.ticketProjectId,
-            }).toString()}`}
+            // il progetto è quello della presa in carico (US-1414): basta il beneficiario
+            to={`/segnalazioni/nuova?${new URLSearchParams({ [BENEFICIARY_PARAM]: beneficiaryId }).toString()}`}
             aria-label={t('tutoring.sendTicketFor', { name })}
           >
             {t('tutoring.sendTicket')}

@@ -92,7 +92,7 @@ class SpecialTicketIT {
 
     @Test
     void candidatura_segnalazioneSpecialeInCimaAllaCodaConCronologiaEAudit() throws Exception {
-        Beneficiary mario = scenarios.beneficiary(actors.tutor2(), place);
+        Beneficiary mario = scenarios.beneficiaryInCharge(actors.tutor2(), place, polis);
         String body = candidate("tutor2", forAll, mario, polis)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.type").value("SPECIAL"))
@@ -134,14 +134,19 @@ class SpecialTicketIT {
 
     @Test
     void annuncioRiservato_valeIlSuoProgetto() throws Exception {
-        candidate("tutor2", forGol, scenarios.beneficiary(actors.tutor2(), place), null)
+        // in carico in un altro progetto: l'annuncio riservato non vale per lui (US-1414)
+        candidate("tutor2", forGol, scenarios.beneficiaryInCharge(actors.tutor2(), place, polis), null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("beneficiaryId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message", containsString("è riservato al progetto")));
+        candidate("tutor2", forGol, scenarios.beneficiaryInCharge(actors.tutor2(), place, gol), null)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.project.code").value(gol.getCode()));
     }
 
     @Test
     void progettoSenzaSegnalazioni_candidaturaRifiutata() throws Exception {
-        Beneficiary mario = scenarios.beneficiary(actors.tutor2(), place);
+        Beneficiary mario = scenarios.beneficiaryInCharge(actors.tutor2(), place, polis);
         polis.setReferralsEnabled(false);
         em.flush();
         // annuncio riservato a un progetto con le segnalazioni spente (US-1401)
@@ -150,18 +155,19 @@ class SpecialTicketIT {
                 .andExpect(jsonPath("$.message").value(
                         "L'annuncio #%d è del progetto %s, dove le segnalazioni non sono attive"
                                 .formatted(forPolis.getNumber(), polis.getName())));
-        // annuncio aperto a tutti: il progetto scelto deve avere le segnalazioni accese
+        // annuncio aperto a tutti: il progetto della presa in carico deve avere le segnalazioni accese
         candidate("tutor2", forAll, mario, polis)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
-        candidate("tutor2", forAll, mario, gol).andExpect(status().isCreated());
+        candidate("tutor2", forAll, scenarios.beneficiaryInCharge(actors.tutor2(), place, gol), gol)
+                .andExpect(status().isCreated());
     }
 
     @Test
     void unaSolaCandidaturaPerAnnuncio() throws Exception {
-        candidate("tutor1", forAll, scenarios.beneficiary(actors.tutor1(), place), gol)
+        candidate("tutor1", forAll, scenarios.beneficiaryInCharge(actors.tutor1(), place, gol), gol)
                 .andExpect(status().isCreated());
-        candidate("tutor2", forAll, scenarios.beneficiary(actors.tutor2(), place), gol)
+        candidate("tutor2", forAll, scenarios.beneficiaryInCharge(actors.tutor2(), place, gol), gol)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("L'annuncio #" + forAll.getNumber()
                         + " ha già una candidatura in valutazione"));
@@ -170,7 +176,7 @@ class SpecialTicketIT {
     @Test
     void beneficiarioNonValido_400() throws Exception {
         // con una segnalazione aperta
-        Beneficiary busy = scenarios.beneficiary(actors.tutor1(), place);
+        Beneficiary busy = scenarios.beneficiaryInCharge(actors.tutor1(), place, gol);
         candidate("tutor1", forGol, busy, null).andExpect(status().isCreated());
         candidate("tutor1", forAll, busy, gol)
                 .andExpect(status().isBadRequest())
@@ -180,11 +186,14 @@ class SpecialTicketIT {
         candidate("tutor1", forAll, scenarios.beneficiary(actors.tutor2(), place), gol)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("beneficiaryId"));
-        // annuncio per tutti: il progetto va scelto tra quelli del Tutor
-        candidate("tutor1", forAll, scenarios.beneficiary(actors.tutor1(), place), null)
+        // registrato da lui ma non in carico: prima la presa in carico (US-1414)
+        candidate("tutor1", forAll, scenarios.beneficiary(actors.tutor1(), place), gol)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
-        candidate("tutor1", forAll, scenarios.beneficiary(actors.tutor1(), place), polis)
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("beneficiaryId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message")
+                        .value("Prima prendilo in carico, poi inserisci la segnalazione"));
+        // annuncio per tutti: il progetto è quello della presa in carico, non un altro
+        candidate("tutor1", forAll, scenarios.beneficiaryInCharge(actors.tutor1(), place, gol), polis)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
     }

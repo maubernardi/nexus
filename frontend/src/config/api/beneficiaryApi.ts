@@ -93,6 +93,8 @@ export type BeneficiarySummary = {
   fiscalCodeMissing?: boolean;
   /** Solo nell'elenco del Tutor: in tutoraggio con un altro Tutor, non si segnala (US-1407, Q21). */
   blockingTutoring?: TutoringNotice;
+  /** Solo nell'elenco del Tutor: il progetto in cui lo ha in carico; la segnalazione nasce lì (US-1414). */
+  inChargeProject?: ReferenceItem;
 };
 
 /**

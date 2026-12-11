@@ -34,6 +34,7 @@ public interface BeneficiaryMapper {
     @Mapping(target = "residenceZoneName", source = "residenceZone.name")
     @Mapping(target = "openTicketNumber", ignore = true)
     @Mapping(target = "blockingTutoring", ignore = true)
+    @Mapping(target = "inChargeProject", ignore = true)
     @Mapping(target = "fiscalCodeMissing",
             expression = "java(beneficiary.getFiscalCode() == null && beneficiary.getAnonymizedAt() == null)")
     BeneficiarySummaryDTO toSummary(Beneficiary beneficiary);

@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,11 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jayway.jsonpath.JsonPath;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
+import it.nexus.domain.Beneficiary;
 import it.nexus.domain.JobCategory;
 import it.nexus.domain.Project;
 import it.nexus.domain.TestEntities;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.Zone;
 import it.nexus.domain.enumeration.AuditEntityType;
@@ -39,6 +44,7 @@ import it.nexus.repository.BeneficiaryRepository;
 import it.nexus.repository.JobCategoryRepository;
 import it.nexus.repository.ProjectRepository;
 import it.nexus.repository.TicketRepository;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 
@@ -59,11 +65,13 @@ class TicketNewCategoryIT {
     @Autowired ZoneRepository zones;
     @Autowired JobCategoryRepository categories;
     @Autowired BeneficiaryRepository beneficiaries;
+    @Autowired TutoringRepository tutorings;
     @Autowired TicketRepository tickets;
     @Autowired AuditEventRepository audit;
 
     private AppUser tutor;
     private Zone zone;
+    private Project project;
     private String projectId;
     private String catalogId;
 
@@ -71,7 +79,7 @@ class TicketNewCategoryIT {
     void setUp() {
         tutor = users.save(TestEntities.user("tutor1", Role.TUTOR, "00000000-0000-4000-8000-000000000001"));
         users.save(TestEntities.user("operatore.cc", Role.CALL_CENTER, "00000000-0000-4000-8000-000000000003"));
-        Project project = projects.save(TestEntities.project("PNEWCAT"));
+        project = projects.save(TestEntities.project("PNEWCAT"));
         userProjects.save(new UserProject(tutor, project));
         projectId = TsidMapper.toExternal(project.getId());
         zone = zones.save(TestEntities.zone("ZNEWCAT"));
@@ -80,8 +88,11 @@ class TicketNewCategoryIT {
         catalogId = TsidMapper.toExternal(categories.saveAndFlush(magazziniere).getId());
     }
 
+    /** Un beneficiario in carico al Tutor nel progetto: la segnalazione nasce da lì (US-1414). */
     private String beneficiary() {
-        return TsidMapper.toExternal(beneficiaries.save(TestEntities.beneficiary(tutor, zone)).getId());
+        Beneficiary beneficiary = beneficiaries.save(TestEntities.beneficiary(tutor, zone));
+        tutorings.save(new Tutoring(beneficiary, project, tutor, LocalDate.now(TimeConfig.ZONE)));
+        return TsidMapper.toExternal(beneficiary.getId());
     }
 
     private ResultActions submit(String category, String freeText) throws Exception {
