@@ -13,7 +13,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | E2 | Anagrafica beneficiari | Il Tutor registra e mantiene i dati dei tirocinanti, nel rispetto della minimizzazione GDPR. | 9 | 39 |
 | E3 | Segnalazioni (fase 1) | Il Tutor segnala un beneficiario per un percorso di tirocinio e ne segue lo stato. | 9 | 34 |
 | E4 | Coda Call Center e fast-track (fase 3) | Il Call Center lavora le segnalazioni in ordine FIFO, con priorità alle segnalazioni speciali. | 6 | 19 |
-| E5 | Aziende e mansioni | Il Call Center mantiene il database delle aziende ospitanti e delle mansioni offerte. | 15 | 54 |
+| E5 | Aziende e mansioni | Il Call Center mantiene il database delle aziende ospitanti e delle mansioni offerte. | 16 | 59 |
 | E6 | Abbinamento (fase 4) | Il Call Center abbina il beneficiario a una mansione libera e la blocca. | 6 | 28 |
 | E7 | Proposta e timer (fase 5) | Il Tutor valuta la proposta; i tempi di risposta sono presidiati da un timer di 7 giorni lavorativi. | 5 | 15 |
 | E8 | Appuntamento e rilancio (fase 6) | Il Tutor registra l'esito dell'appuntamento; se fallisce, la mansione può essere rilanciata in bacheca. | 4 | 12 |
@@ -137,6 +137,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-513](#us-513) | E5 | Elenco delle aziende a pagine | Must | 3 | R4 | 🎉 Done (Sprint 17) |
 | [US-514](#us-514) | E5 | Affidabilità e interesse al progetto dell'azienda | Must | 5 | R4 | 🎉 Done (Sprint 18) |
 | [US-515](#us-515) | E5 | Azienda «nave scuola» | Must | 5 | R4 | 🎉 Done (Sprint 18) |
+| [US-516](#us-516) | E5 | Partita IVA dal Registro Imprese | Must | 5 | — | ✅ Ready |
 | [US-601](#us-601) | E6 | Ricerca mansioni compatibili | Must | 5 | R1 | 🎉 Done (Sprint 2) |
 | [US-602](#us-602) | E6 | Abbinamento e proposta | Must | 5 | R1 | 🎉 Done (Sprint 2) |
 | [US-603](#us-603) | E6 | Esclusione di un'azienda | Should | 2 | R2 | 🎉 Done (Sprint 5) |
@@ -1159,6 +1160,36 @@ Criteri di accettazione:
 - Il Tutor vede il simbolo nella sua lista delle aziende, con US-511 (PO, 26/11).
 
 Dipendenze: US-1101, US-1204, US-513
+
+#### US-516
+**Partita IVA dal Registro Imprese** · Must · 5 punti · — · ✅ Ready
+
+Come **PO** voglio che NEXUS trovi nel Registro Imprese la partita IVA delle aziende arrivate dal database attuale, che
+non ce l'hanno, per non doverle cercare una per una (PO, 11/12; [analisi, §6.1](../analisi/database-attuale.md)).
+
+Criteri di accettazione:
+- **La fonte** è il portale gratuito dei dati ad elevato valore delle imprese (InfoCamere per le Camere di Commercio,
+  <https://hvdataset.infocamere.it>, licenza CC BY 4.0): ragione sociale, forma giuridica, codice fiscale e sede legale
+  delle società, che il PO scarica in file CSV (il portale ha un CAPTCHA). Ci sono solo le società, non le ditte
+  individuali. Per una società il codice fiscale è la partita IVA, salvo un cambio di provincia del domicilio fiscale.
+- **Due dati nuovi nell'azienda da completare** (US-508): la partita IVA e il nome trovati nel Registro Imprese (PO,
+  11/12).
+- **Abbinamento esatto: la partita IVA si trascrive in automatico** (PO, 11/12). Esatto vuol dire: stesso nome, a meno
+  di maiuscole, accenti, punteggiatura e forma giuridica abbreviata o per esteso; stesso comune della sede legale; una
+  sola società così nel Registro; partita IVA che nessun'altra azienda di NEXUS ha già (proposta del team). La
+  trascrizione entra nell'audit come fatta «dal Registro Imprese» (EN-2).
+- **Altrimenti si valuta a mano** (PO, 11/12): NEXUS propone la società più simile dello stesso comune, con partita IVA
+  e nome. Nella scheda dell'azienda «Usa questa partita IVA» la trascrive e «Non è lei» toglie la proposta;
+  nell'elenco delle aziende il filtro «Da valutare» (proposta del team). Valutano operatori del Call Center e ADMIN,
+  come per la modifica dell'azienda.
+- Il nome dell'azienda in NEXUS non cambia: quello del Registro serve per il confronto (proposta del team).
+- Accanto ai dati del Registro c'è la fonte, come chiede la licenza: «Fonte: Registro Imprese, dati ad elevato valore
+  (CC BY 4.0)».
+- **L'importazione** si lancia sul server con i file del PO, come quella del database attuale (US-1309): i dati non
+  entrano nel repository, i log non hanno nomi e alla fine c'è un resoconto (trascritte, da valutare, senza proposta).
+  Si può ripetere con file nuovi; una partita IVA già inserita non si tocca. Prima si prova in locale sui file veri.
+
+Dipendenze: US-508, US-1309
 
 ### E6 — Abbinamento (fase 4)
 
