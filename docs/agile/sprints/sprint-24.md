@@ -15,7 +15,7 @@ presa in carico, il censimento e il Supervisore.
 |---|---|---|---|---|---|
 | US-406 | «Acquisizione» per il Call Center | 2 | 🎉 Done | `rename-call-center-acquisition` | [#274](https://github.com/maubernardi/nexus/pull/274) |
 | US-1413 | La presa in carico in tutti i progetti | 5 | 🎉 Done | `add-taking-charge-all-projects` | [#276](https://github.com/maubernardi/nexus/pull/276) |
-| US-1414 | Le segnalazioni partono dalla presa in carico | 5 | 🔨 In corso | `add-tickets-from-taking-charge` | — |
+| US-1414 | Le segnalazioni partono dalla presa in carico | 5 | 🎉 Done | `add-tickets-from-taking-charge` | [#278](https://github.com/maubernardi/nexus/pull/278) |
 | US-208 | Censimento del beneficiario, con la presa in carico | 8 | ✅ Ready | | |
 | US-209 | Dati obbligatori quando servono | 3 | ✅ Ready | | |
 
@@ -79,3 +79,4 @@ beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in
 | Inizio (10/12) | 23 |
 | US-406 Done: collaudo T-60.1 … T-60.4 sul PC (10/12), unita con la #274 (`fecc443`, nessuna migrazione); deploy quando lo chiedi | 21 |
 | US-1413 Done: collaudo T-61.1 … T-61.6 sul PC (10/12), dopo gli appunti del PO («I miei beneficiari in carico», «Torna alla Home», il diario anche per le prese in carico già aperte), unita con la #276 (`2ececd9`, V69); deploy quando lo chiedi | 16 |
+| US-1414 Done: collaudo T-62.1 … T-62.5 sul PC (11/12), unita con la #278 (`85edfce`, V70); decisioni del PO del 10/12: il codice fiscale mancante si chiede in «Prendi in carico» con US-208, l'anonimizzazione resta a chi ha registrato e all'ADMIN; deploy quando lo chiedi | 11 |

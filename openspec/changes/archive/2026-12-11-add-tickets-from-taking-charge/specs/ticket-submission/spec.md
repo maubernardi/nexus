@@ -91,6 +91,11 @@ nello storico della segnalazione.
 - **THEN** la correzione non si salva e il campo del progetto dice «Il progetto è quello della presa in carico e non si
   cambia: GOL»
 
+#### Scenario: Sede non del progetto
+- **WHEN** il Tutor manda la correzione con un altro suo progetto e una sede di quel progetto
+- **THEN** la correzione non si salva e il campo indicato è il progetto: sede e tipo di tirocinio restano quelli della
+  segnalazione
+
 #### Scenario: Mansione
 - **WHEN** il Tutor corregge la mansione di una sua segnalazione nuova
 - **THEN** la segnalazione resta nel suo progetto con la mansione nuova, e lo storico mostra la correzione con prima e
@@ -128,6 +133,10 @@ fine.
 #### Scenario: Candidatura dalla bacheca
 - **WHEN** il Tutor candida un beneficiario a un annuncio riservato a un progetto con le segnalazioni spente
 - **THEN** la candidatura non si salva
+
+#### Scenario: Correzione del progetto
+- **WHEN** il Tutor prova a spostare una sua segnalazione nuova su un altro progetto, anche con le segnalazioni spente
+- **THEN** la correzione non si salva e il campo del progetto dice che il progetto è quello della presa in carico
 
 #### Scenario: Segnalazioni aperte
 - **WHEN** l'ADMIN spegne le segnalazioni di un progetto che ha segnalazioni in lavorazione

@@ -33,8 +33,8 @@
 
 ## 4. Prove e verifiche
 
-- [ ] 4.1 Prova in Chrome in locale (A26)
+- [x] 4.1 Prova in Chrome in locale (A26)
 - [x] 4.2 Collaudo T-62 in `docs/test/collaudo.md`, con i nomi dello schermo (A57)
 - [x] 4.3 `./mvnw verify`; `pnpm lint`, `format:check`, `test --run`, `build`
-- [ ] 4.4 All'archiviazione: aggiornare il Purpose di `ticket-submission` e `tutoring` (la segnalazione nasce dalla
+- [x] 4.4 All'archiviazione: aggiornare il Purpose di `ticket-submission` e `tutoring` (la segnalazione nasce dalla
       presa in carico)
