@@ -205,8 +205,8 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1410](#us-1410) | E14 | Il ruolo Supervisore | Must | 3 | R5 | ✅ Ready |
 | [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | ✅ Ready |
 | [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | ✅ Ready |
-| [US-1413](#us-1413) | E14 | La presa in carico in tutti i progetti | Must | 5 | R5 | 🔨 In corso |
-| [US-1414](#us-1414) | E14 | Le segnalazioni partono dalla presa in carico | Must | 5 | R5 | ✅ Ready |
+| [US-1413](#us-1413) | E14 | La presa in carico in tutti i progetti | Must | 5 | R5 | 🎉 Done (Sprint 24) |
+| [US-1414](#us-1414) | E14 | Le segnalazioni partono dalla presa in carico | Must | 5 | R5 | 🔨 In corso |
 
 ## Dettaglio per epica
 
@@ -2563,7 +2563,7 @@ Criteri di accettazione:
 Dipendenze: US-1411
 
 #### US-1413
-**La presa in carico in tutti i progetti** · Must · 5 punti · R5 · 🔨 In corso
+**La presa in carico in tutti i progetti** · Must · 5 punti · R5 · 🎉 Done (Sprint 24)
 
 Come **Tutor** voglio prendere in carico un beneficiario in un mio progetto, con o senza tutoraggio, perché la presa in
 carico è la base del diario e delle segnalazioni (PO, 09/12: «deve avere priorità su tutto»).
@@ -2598,11 +2598,13 @@ Criteri di accettazione:
   - le parole nuove nella scheda, nella pagina «I miei beneficiari in carico» (`/beneficiari-in-carico`, `/tutoraggi`
     porta lì), nella Home, nei messaggi e nelle spec; nel codice, nelle API e nel database resta `tutoring`;
   - «Torna alla Home» nelle pagine che si aprono dalla Home e dal menu.
+- Collaudo T-61.1 … T-61.6 sul PC del PO il 10/12, dopo gli appunti del primo collaudo; unita con la PR #276
+  (`2ececd9`).
 
 Dipendenze: US-1403 … US-1408, US-406
 
 #### US-1414
-**Le segnalazioni partono dalla presa in carico** · Must · 5 punti · R5 · ✅ Ready
+**Le segnalazioni partono dalla presa in carico** · Must · 5 punti · R5 · 🔨 In corso
 
 Come **Tutor** voglio inserire la segnalazione di un beneficiario che ho in carico, perché ogni segnalazione nasca da
 una presa in carico (PO, 09/12).
