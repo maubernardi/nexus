@@ -37,17 +37,19 @@ essere dedotto dalla presenza di almeno un tipo di patente.
 - **THEN** il beneficiario risulta in possesso di patente
 
 ### Requirement: Consultazione dei beneficiari
-Un Tutor SHALL poter elencare solo i beneficiari di cui è proprietario e quelli di cui ha un tutoraggio aperto, con
-ricerca per nome e cognome, zona di residenza e numero dell'eventuale segnalazione aperta, e aprirne la scheda. Il
-dettaglio di un beneficiario, con i dati completi, SHALL essere visibile solo al Tutor proprietario, al Tutor del
-tutoraggio aperto, ai Tutor dei progetti in cui il beneficiario ha segnalazioni o tutoraggi, al Call Center e all'ADMIN;
-negli altri casi il sistema MUST rispondere 404 senza rivelare l'esistenza del beneficiario. Il controllo SHALL essere
-nelle API.
+Un Tutor SHALL poter elencare solo i beneficiari che ha registrato e quelli che ha in carico, con ricerca per nome e
+cognome, zona di residenza e numero dell'eventuale segnalazione aperta, e aprirne la scheda. I beneficiari che ha
+registrato ma non ha in carico SHALL restare nell'elenco in sola lettura (PO, 10/12): chi registra dà la visibilità, non
+diritti. Per ognuno l'elenco SHALL dire il progetto in cui il Tutor lo ha in carico, se lo ha. Il dettaglio di un
+beneficiario, con i dati completi, SHALL essere visibile solo al Tutor che lo ha registrato, al Tutor della presa in
+carico aperta, ai Tutor dei progetti in cui il beneficiario ha segnalazioni o prese in carico, al Call Center e
+all'ADMIN; negli altri casi il sistema MUST rispondere 404 senza rivelare l'esistenza del beneficiario. Il controllo
+SHALL essere nelle API.
 
 #### Scenario: Elenco del Tutor
 - **WHEN** un Tutor richiede l'elenco dei beneficiari
-- **THEN** riceve solo i beneficiari di cui è proprietario e quelli di cui ha un tutoraggio aperto, non quelli dei
-  colleghi, neppure dello stesso progetto
+- **THEN** riceve solo i beneficiari che ha registrato e quelli che ha in carico, con il progetto della presa in carico,
+  non quelli dei colleghi, neppure dello stesso progetto
 
 #### Scenario: Ricerca
 - **WHEN** il Tutor cerca "verdi lucia" in "I miei beneficiari"
@@ -62,8 +64,12 @@ nelle API.
 - **THEN** il sistema risponde 404
 
 #### Scenario: Tutor del tutoraggio
-- **WHEN** un Tutor avvia il tutoraggio di un beneficiario di un collega di un altro progetto
+- **WHEN** un Tutor prende in carico il beneficiario registrato da un collega di un altro progetto
 - **THEN** il beneficiario compare nel suo elenco e ne vede la scheda completa
+
+#### Scenario: Registrato ma non in carico
+- **WHEN** il Tutor apre la scheda di un beneficiario che ha registrato e che non ha in carico
+- **THEN** vede i dati completi, senza "Modifica"
 
 ### Requirement: Modulo accessibile di registrazione
 Il modulo di registrazione SHALL associare a ogni campo un'etichetta visibile, indicare in testo i campi obbligatori,
@@ -76,16 +82,18 @@ da tastiera e senza scroll orizzontale a 320 px.
 - **THEN** il focus si sposta sul riepilogo degli errori, che contiene un collegamento al campo Cognome, e il campo è marcato come non valido
 
 ### Requirement: Modifica del beneficiario
-Il sistema SHALL consentire la modifica dei dati di un beneficiario, CV compreso, solo al Tutor del tutoraggio aperto
-oppure, senza tutoraggio aperto, al Tutor proprietario (Q14), con le stesse regole della registrazione; SHALL registrare
-nell'audit autore, istante e i soli nomi dei campi cambiati, senza valori.
+Il sistema SHALL consentire la modifica dei dati di un beneficiario, CV compreso, solo al Tutor che lo ha in carico
+(US-1414, PO 10/12), con le stesse regole della registrazione; chi lo ha registrato MUST NOT modificarlo se non lo ha in
+carico. Un beneficiario anonimizzato MUST NOT essere modificato, e la risposta SHALL dirlo prima di ogni altro
+controllo. Il sistema SHALL registrare nell'audit autore, istante e i soli nomi dei campi cambiati, senza valori.
 
 #### Scenario: Modifica del proprietario
-- **WHEN** il proprietario cambia nome e iscrizione L. 68/99
-- **THEN** i dati sono aggiornati e l'audit contiene un evento `UPDATE` con i campi `firstName` e `hasLaw68`, senza valori
+- **WHEN** il Tutor che ha in carico il beneficiario ne cambia nome e iscrizione L. 68/99
+- **THEN** i dati sono aggiornati e l'audit contiene un evento `UPDATE` con i campi `firstName` e `hasLaw68`, senza
+  valori
 
 #### Scenario: Nessuna modifica
-- **WHEN** il proprietario salva senza cambiare nulla
+- **WHEN** il Tutor che ha in carico il beneficiario salva senza cambiare nulla
 - **THEN** non si aggiunge alcun evento di audit
 
 #### Scenario: Non proprietario
@@ -93,8 +101,13 @@ nell'audit autore, istante e i soli nomi dei campi cambiati, senza valori.
 - **THEN** la risposta è `403`; per un Tutor che non lo vede è `404`
 
 #### Scenario: Tutoraggio aperto di un collega
-- **WHEN** il proprietario prova a modificare un suo beneficiario in tutoraggio con un collega
-- **THEN** la risposta è `403` e la scheda non mostra «Modifica»; la modifica è del Tutor del tutoraggio
+- **WHEN** il Tutor che ha registrato il beneficiario prova a modificarlo mentre è in carico a un collega
+- **THEN** la risposta è `403` e la scheda non mostra «Modifica»; la modifica è del Tutor della presa in carico
+
+#### Scenario: Registrato ma non in carico
+- **WHEN** il Tutor che ha registrato il beneficiario prova a modificarlo senza averlo in carico
+- **THEN** la risposta è `403` con «Solo il Tutor che ha in carico il beneficiario ne modifica la scheda», e la scheda
+  non mostra «Modifica»
 
 ### Requirement: Conservazione e anonimizzazione
 Il sistema SHALL segnare ogni notte «Da anonimizzare» i beneficiari senza attività da più del periodo di conservazione,
@@ -149,14 +162,14 @@ registrato nell'audit senza valori personali. Un beneficiario anonimizzato MUST 
 - **THEN** la richiesta è rifiutata
 
 ### Requirement: Curriculum del beneficiario
-Il Tutor proprietario SHALL poter caricare, sostituire e togliere il CV del beneficiario. Il CV MUST essere un PDF,
-riconosciuto dal contenuto, di al massimo 5 MB. Il CV SHALL potersi scaricare solo da chi vede il beneficiario
-(proprietario, Tutor dei progetti delle sue segnalazioni, Call Center, ADMIN), sempre come allegato. L'anonimizzazione
-MUST cancellare il CV; un beneficiario anonimizzato MUST NOT avere un CV. Ogni caricamento, sostituzione e rimozione
-SHALL essere registrato nell'audit senza il nome del file.
+Il Tutor che ha in carico il beneficiario SHALL poter caricare, sostituire e togliere il suo CV (US-1414). Il CV MUST
+essere un PDF, riconosciuto dal contenuto, di al massimo 5 MB. Il CV SHALL potersi scaricare solo da chi vede il
+beneficiario (chi lo ha registrato, il Tutor della presa in carico, i Tutor dei progetti delle sue segnalazioni, Call
+Center, ADMIN), sempre come allegato. L'anonimizzazione MUST cancellare il CV; un beneficiario anonimizzato MUST NOT
+avere un CV. Ogni caricamento, sostituzione e rimozione SHALL essere registrato nell'audit senza il nome del file.
 
 #### Scenario: Caricamento
-- **WHEN** il Tutor proprietario carica un PDF di 300 KB
+- **WHEN** il Tutor che ha in carico il beneficiario carica un PDF di 300 KB
 - **THEN** la scheda mostra nome e dimensione del CV e chi vede il beneficiario può scaricarlo
 
 #### Scenario: File non valido
@@ -172,7 +185,7 @@ SHALL essere registrato nell'audit senza il nome del file.
 - **THEN** il CV è cancellato e non se ne può caricare un altro
 
 ### Requirement: Contatti e presa in carico
-Il Tutor proprietario SHALL poter indicare per il beneficiario, nella sezione «Ente e case manager» della scheda, tutti
+Il Tutor che ha in carico il beneficiario SHALL poter indicare, nella sezione «Ente e case manager» della scheda, tutti
 facoltativi: mail e telefono, l'ente che lo ha in carico (dal catalogo degli enti attivi) e il case manager (nome, sede
 operativa, telefono, mail). L'ente MUST NOT cambiare mentre il beneficiario ha un tirocinio aperto, cioè una
 segnalazione non in FORM_RESTITUZIONE con la scheda del tirocinio. Mentre il beneficiario è preso in carico l'ente MUST

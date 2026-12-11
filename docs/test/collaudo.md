@@ -2759,7 +2759,10 @@ produzione): `tutor1` ha in carico in GOL Demo Uno, Demo Due, Demo Tre, Demo Sei
 segnalazione aperta, e ha registrato Demo Nove, non in carico; `tutor2` ha registrato Demo Dieci e Demo Undici, non in
 carico.
 
-- [ ] **T-62.1 Si segnala solo chi è in carico (US-1414)**
+> Nota (11/12): T-62.1 … T-62.5 riuscite dal PO sul suo PC, con il collaudo della PR #278 (`7dc096d`). Unita con la
+> #278 (`85edfce`, V70); in produzione con il prossimo deploy.
+
+- [x] **T-62.1 Si segnala solo chi è in carico (US-1414)**
   1. Entra come `tutor1` e apri «I miei beneficiari in carico». **Atteso:** «5 beneficiari in carico»: Demo Uno, Demo
      Due, Demo Tre, Demo Sei e Demo Otto, in GOL.
   2. Apri «Nuova segnalazione». **Atteso:** al posto del modulo «Nessuno dei tuoi beneficiari si può segnalare ora», con
@@ -2772,7 +2775,7 @@ carico.
      **Atteso:** «Lo hai in carico tu, nel progetto GOL - Garanzia Occupabilità dei Lavoratori, …», il pulsante
      «Modifica» e il pulsante «Inserisci una segnalazione».
 
-- [ ] **T-62.2 Il progetto è quello della presa in carico (US-1414)**
+- [x] **T-62.2 Il progetto è quello della presa in carico (US-1414)**
   1. Premi «Inserisci una segnalazione». **Atteso:** in «Beneficiario» «Demo Nove Beneficiaria (1980)»; sotto
      «Progetto», al posto del menu, «Il progetto della presa in carico: GOL - Garanzia Occupabilità dei Lavoratori.»;
      nell'elenco gli altri con «segnalazione n. … aperta», non selezionabili.
@@ -2783,12 +2786,12 @@ carico.
      all'azienda. Il progetto è quello della presa in carico, GOL - Garanzia Occupabilità dei Lavoratori, e non si
      cambia.», senza il campo «Progetto»; premi «Annulla».
 
-- [ ] **T-62.3 Dopo il censimento, la scheda (US-1414)**
+- [x] **T-62.3 Dopo il censimento, la scheda (US-1414)**
   1. Apri «Nuovo beneficiario», compila i campi obbligatori e premi «Registra beneficiario». **Atteso:** «Beneficiario
      registrato» con «… è stato registrato. Per inserire una segnalazione prendilo prima in carico dalla sua scheda.» e
      il pulsante «Apri la scheda», che apre la sua scheda con «Prendi in carico».
 
-- [ ] **T-62.4 La candidatura dalla bacheca (US-1414)**
+- [x] **T-62.4 La candidatura dalla bacheca (US-1414)**
   1. Entra come `tutor2`. Apri la scheda di «Demo Dieci Beneficiario» e prendilo in carico nel progetto «GOL - Garanzia
      Occupabilità dei Lavoratori» con «Comune di Firenze»; poi apri la scheda di «Demo Undici Beneficiaria» e prendila
      in carico nel progetto «POLIS - Progetto di inclusione sociale» con «Comune di Firenze».
@@ -2799,7 +2802,7 @@ carico.
   3. Scegli «Firenze» e «Extracurriculare» e premi «Invia la candidatura». **Atteso:** «Candidatura inviata:
      segnalazione n. …».
 
-- [ ] **T-62.5 Lo spostamento sposta anche la presa in carico (US-111, US-1414)**
+- [x] **T-62.5 Lo spostamento sposta anche la presa in carico (US-111, US-1414)**
   1. Entra come `admin`, apri «Utenti» e premi «Segnalazioni» su `tutor1`. **Atteso:** sotto il testo «… con ogni
      segnalazione passano anche il beneficiario e la sua presa in carico, con tirocinio e documenti.».
   2. Lascia selezionata solo la segnalazione di Demo Nove, scegli `tutor2` come «Tutor che le riceve» e sposta.

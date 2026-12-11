@@ -206,7 +206,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | ✅ Ready |
 | [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | ✅ Ready |
 | [US-1413](#us-1413) | E14 | La presa in carico in tutti i progetti | Must | 5 | R5 | 🎉 Done (Sprint 24) |
-| [US-1414](#us-1414) | E14 | Le segnalazioni partono dalla presa in carico | Must | 5 | R5 | 🔨 In corso |
+| [US-1414](#us-1414) | E14 | Le segnalazioni partono dalla presa in carico | Must | 5 | R5 | 🎉 Done (Sprint 24) |
 
 ## Dettaglio per epica
 
@@ -2604,7 +2604,7 @@ Criteri di accettazione:
 Dipendenze: US-1403 … US-1408, US-406
 
 #### US-1414
-**Le segnalazioni partono dalla presa in carico** · Must · 5 punti · R5 · 🔨 In corso
+**Le segnalazioni partono dalla presa in carico** · Must · 5 punti · R5 · 🎉 Done (Sprint 24)
 
 Come **Tutor** voglio inserire la segnalazione di un beneficiario che ho in carico, perché ogni segnalazione nasca da
 una presa in carico (PO, 09/12).
@@ -2639,5 +2639,6 @@ Criteri di accettazione:
     «Presa in carico»; dopo il censimento «Apri la scheda» al posto di «Inserisci segnalazione»;
   - lo spostamento tra Tutor (US-111) sposta la presa in carico collegata alla segnalazione;
   - migrazione V70 (solo dati) per le segnalazioni aperte di oggi; lo stesso per i dati finti del seed.
+- Collaudo T-62.1 … T-62.5 sul PC del PO l'11/12; unita con la PR #278 (`85edfce`).
 
 Dipendenze: US-1413, US-1407, US-111
