@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
@@ -8,6 +9,7 @@ import { RetentionBadge } from '@/atoms/RetentionBadge/RetentionBadge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import type { BeneficiarySummary } from '@/config/api/beneficiaryApi';
 import { useMyBeneficiaries } from '@/config/hooks/useBeneficiaries';
 import { cn } from '@/lib/utils';
 import { FiscalCodeLookup } from '@/organisms/FiscalCodeLookup/FiscalCodeLookup';
@@ -25,9 +27,22 @@ const normalize = (value: string): string =>
     .toLocaleLowerCase('it');
 
 /**
- * I miei beneficiari (US-202): elenco del Tutor proprietario, con quelli che segue in tutoraggio (US-1403), e ricerca
- * per nome. Quelli da anonimizzare sono evidenziati, si filtrano e il Tutor decide se anonimizzarli o tenerne i dati
- * (US-1303). Un beneficiario di altri si trova solo con il codice fiscale esatto (US-1403).
+ * Chi lo ha in carico (US-1414): la scheda la modifica solo il Tutor della presa in carico, gli altri la leggono. Il
+ * nome del Tutor solo a chi è dello stesso progetto, agli altri il progetto (Q15).
+ */
+const inChargeText = (b: BeneficiarySummary, t: TFunction): string => {
+  if (b.inChargeProject) return t('beneficiary.inChargeMine', { project: b.inChargeProject.name });
+  if (b.blockingTutoring?.tutorName)
+    return t('beneficiary.inChargeOf', { name: b.blockingTutoring.tutorName });
+  if (b.blockingTutoring)
+    return t('beneficiary.inChargeElsewhere', { project: b.blockingTutoring.projectName });
+  return t('beneficiary.notInCharge');
+};
+
+/**
+ * I miei beneficiari (US-202): elenco del Tutor, con quelli che ha registrato e quelli che ha in carico (US-1403,
+ * US-1414), e ricerca per nome. Quelli da anonimizzare sono evidenziati, si filtrano e il Tutor decide se anonimizzarli
+ * o tenerne i dati (US-1303). Un beneficiario di altri si trova solo con il codice fiscale esatto (US-1403).
  */
 export const BeneficiariesPage = () => {
   const { t } = useTranslation();
@@ -177,6 +192,9 @@ export const BeneficiariesPage = () => {
                   {t('beneficiary.fields.residenceZone')}
                 </th>
                 <th scope="col" className={th}>
+                  {t('beneficiary.inChargeColumn')}
+                </th>
+                <th scope="col" className={th}>
                   {t('beneficiary.openTicket')}
                 </th>
                 <th scope="col" className={th}>
@@ -206,6 +224,7 @@ export const BeneficiariesPage = () => {
                   </th>
                   <td className={`${td} tabular-nums`}>{b.birthYear}</td>
                   <td className={td}>{b.residenceZoneName}</td>
+                  <td className={td}>{inChargeText(b, t)}</td>
                   <td className={`${td} tabular-nums`}>
                     {b.openTicketNumber
                       ? t('beneficiary.ticketNumber', { number: b.openTicketNumber })

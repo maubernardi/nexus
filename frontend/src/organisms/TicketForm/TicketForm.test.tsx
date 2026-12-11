@@ -31,12 +31,14 @@ vi.mock('@/config/api/referenceApi', () => ({
 }));
 vi.mock('@/config/api/ticketApi', () => ({ submitTicket: vi.fn() }));
 
+// in carico al Tutor (US-1414): Mario in GOL, Giulia in POLIS
 const MARIO: BeneficiarySummary = {
   id: 'C1',
   firstName: 'Mario',
   lastName: 'Rossi',
   birthYear: 1998,
   residenceZoneName: 'Nord',
+  inChargeProject: { id: 'P1', code: 'GOL', name: 'GOL' },
 };
 const GIULIA: BeneficiarySummary = {
   id: 'C2',
@@ -44,6 +46,7 @@ const GIULIA: BeneficiarySummary = {
   lastName: 'Verdi',
   birthYear: 2001,
   residenceZoneName: 'Sud',
+  inChargeProject: { id: 'P2', code: 'POLIS', name: 'POLIS' },
 };
 const GOL = { id: 'P1', code: 'GOL', name: 'GOL', referrals: true, tutoring: false };
 const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS', referrals: true, tutoring: false };
@@ -70,8 +73,8 @@ describe('<TicketForm>', () => {
     vi.mocked(submitTicket).mockResolvedValue({ status: 'IN_ATTESA_APPROVAZIONE' } as Ticket);
     renderForm();
 
-    await user.selectOptions(await screen.findByLabelText(/^Beneficiario/), 'C1');
-    await user.selectOptions(screen.getByLabelText(/^Progetto/), 'P2');
+    // Giulia è in carico in POLIS: la segnalazione nasce lì
+    await user.selectOptions(await screen.findByLabelText(/^Beneficiario/), 'C2');
     await user.click(screen.getByLabelText('La mansione non è nell’elenco: la descrivo io'));
     expect(screen.queryByLabelText(/^Mansione richiesta/)).not.toBeInTheDocument();
     await expectNoAxeViolations();
@@ -85,7 +88,7 @@ describe('<TicketForm>', () => {
     await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
     await waitFor(() =>
       expect(vi.mocked(submitTicket).mock.calls[0][0]).toEqual({
-        beneficiaryId: 'C1',
+        beneficiaryId: 'C2',
         projectId: 'P2',
         jobCategoryId: null,
         jobFreeText: 'Tecnico del suono',
@@ -95,7 +98,7 @@ describe('<TicketForm>', () => {
     );
   });
 
-  it('senza scelte mostra il riepilogo con tre errori e vi sposta il focus', async () => {
+  it('senza scelte mostra il riepilogo con due errori e vi sposta il focus', async () => {
     const user = userEvent.setup();
     renderForm();
 
@@ -103,10 +106,11 @@ describe('<TicketForm>', () => {
 
     const summary = await screen.findByRole('alert');
     await waitFor(() => expect(summary).toHaveFocus());
-    expect(summary).toHaveTextContent('Correggi 3 errori');
-    expect(screen.getByRole('link', { name: 'Progetto: Campo obbligatorio' })).toHaveAttribute(
+    // il progetto viene dal beneficiario (US-1414): basta l'errore del beneficiario
+    expect(summary).toHaveTextContent('Correggi 2 errori');
+    expect(screen.getByRole('link', { name: 'Beneficiario: Campo obbligatorio' })).toHaveAttribute(
       'href',
-      '#ticket-projectId',
+      '#ticket-beneficiaryId',
     );
     expect(screen.getByLabelText(/^Beneficiario/)).toHaveAttribute('aria-invalid', 'true');
     expect(submitTicket).not.toHaveBeenCalled();
@@ -123,7 +127,7 @@ describe('<TicketForm>', () => {
 
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('C1');
     expect(screen.getByRole('option', { name: 'Rossi Mario (1998)' })).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Progetto/)).toHaveValue('P1');
+    expect(screen.getByText('Il progetto della presa in carico: GOL.')).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/^Mansione richiesta/), 'J1');
     // GOL ha due sedi di competenza (US-308): la sede è obbligatoria
     await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
@@ -159,22 +163,23 @@ describe('<TicketForm>', () => {
         data: {
           status: 400,
           message: 'Dati non validi',
-          fieldErrors: [{ field: 'projectId', message: 'Progetto non valido o non assegnato' }],
+          fieldErrors: [
+            { field: 'projectId', message: 'Nel progetto POLIS le segnalazioni non sono attive' },
+          ],
         },
       }),
     );
     const user = userEvent.setup();
     renderForm({ initialBeneficiaryId: 'C2' });
-    await user.selectOptions(await screen.findByLabelText(/^Progetto/), 'P2');
-    await user.selectOptions(screen.getByLabelText(/^Mansione richiesta/), 'J1');
+    await user.selectOptions(await screen.findByLabelText(/^Mansione richiesta/), 'J1');
     await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
 
     expect(
-      await screen.findByRole('link', { name: 'Progetto: Progetto non valido o non assegnato' }),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Progetto/)).toHaveAccessibleDescription(
-      /Progetto non valido o non assegnato/,
-    );
+      await screen.findByRole('link', {
+        name: 'Progetto: Nel progetto POLIS le segnalazioni non sono attive',
+      }),
+    ).toHaveAttribute('href', '#ticket-projectId');
+    expect(screen.getByText('Nel progetto POLIS le segnalazioni non sono attive')).toBeInTheDocument();
   });
 
   it('senza beneficiari spiega cosa fare e rimanda alla registrazione', async () => {
@@ -257,15 +262,33 @@ describe('<TicketForm>', () => {
     expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
   });
 
-  it('dal tutoraggio aperto: beneficiario e progetto già scelti (US-1407)', async () => {
-    const { unmount } = renderForm({ initialBeneficiaryId: 'C2', initialProjectId: 'P2' });
-    expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('C2');
-    expect(screen.getByLabelText(/^Progetto/)).toHaveValue('P2');
-    unmount();
+  it('il progetto è quello della presa in carico; chi non è in carico non si sceglie (US-1414)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      MARIO,
+      GIULIA,
+      { ...MARIO, id: 'C3', firstName: 'Anna', inChargeProject: undefined },
+      { ...MARIO, id: 'C4', firstName: 'Luca', inChargeProject: { id: 'P9', code: 'ALTRO', name: 'ALTRO' } },
+    ]);
+    renderForm({ initialBeneficiaryId: 'C3' });
 
-    // un progetto che non è tra quelli con le segnalazioni non si preseleziona
-    renderForm({ initialBeneficiaryId: 'C2', initialProjectId: 'P9' });
-    expect(await screen.findByLabelText(/^Progetto/)).toHaveValue('');
+    // da prendere in carico: la preselezione non vale
+    expect(
+      await screen.findByRole('option', { name: 'Rossi Anna (1998) – da prendere in carico' }),
+    ).toBeDisabled();
+    // in carico in un progetto dove non segnala
+    expect(
+      screen.getByRole('option', { name: 'Rossi Luca (1998) – in carico a te nel progetto ALTRO' }),
+    ).toBeDisabled();
+    expect(screen.getByLabelText(/^Beneficiario/)).toHaveValue('');
+    expect(
+      screen.getByText('È quello della presa in carico: scegli prima il beneficiario.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: /^Progetto/ })).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText(/^Beneficiario/), 'C2');
+    expect(screen.getByText('Il progetto della presa in carico: POLIS.')).toBeInTheDocument();
+    await expectNoAxeViolations();
   });
 
   it('senza progetti assegnati lo spiega', async () => {
@@ -276,14 +299,16 @@ describe('<TicketForm>', () => {
     expect(screen.queryByRole('button', { name: 'Inserisci segnalazione' })).not.toBeInTheDocument();
   });
 
-  it('solo i progetti con le segnalazioni accese (US-1401)', async () => {
+  it('solo nei progetti con le segnalazioni accese (US-1401)', async () => {
     vi.mocked(fetchMyProjects).mockResolvedValue([GOL, { ...POLIS, referrals: false, tutoring: true }]);
     renderForm();
 
-    // un solo progetto con le segnalazioni: è già scelto e POLIS non c'è
-    const project = await screen.findByRole('combobox', { name: /^Progetto/ });
-    expect(project).toHaveValue('P1');
-    expect(screen.queryByRole('option', { name: 'POLIS' })).not.toBeInTheDocument();
+    // Giulia è in carico in POLIS, senza segnalazioni: resta Mario, già scelto, in GOL
+    expect(
+      await screen.findByRole('option', { name: 'Verdi Giulia (2001) – in carico a te nel progetto POLIS' }),
+    ).toBeDisabled();
+    expect(screen.getByLabelText(/^Beneficiario/)).toHaveValue('C1');
+    expect(screen.getByText('Il progetto della presa in carico: GOL.')).toBeInTheDocument();
   });
 
   it('nessun progetto con le segnalazioni accese: lo spiega (US-1401)', async () => {
@@ -298,7 +323,7 @@ describe('<TicketForm>', () => {
     await expectNoAxeViolations();
   });
 
-  it('tipo di tirocinio: spento senza progetto, poi i tipi del progetto, obbligatorio (US-605)', async () => {
+  it('tipo di tirocinio: spento senza beneficiario, poi i tipi del progetto, obbligatorio (US-605)', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchProjectInternshipTypes).mockImplementation(async (projectId: string) =>
       projectId === 'P1'
@@ -312,8 +337,9 @@ describe('<TicketForm>', () => {
 
     const type = await screen.findByRole('combobox', { name: /^Tipo di tirocinio/ });
     expect(type).toBeDisabled();
-    expect(type).toHaveDisplayValue('Scegli prima il progetto');
-    await user.selectOptions(screen.getByRole('combobox', { name: /^Progetto/ }), 'P1');
+    expect(type).toHaveDisplayValue('Scegli prima il beneficiario');
+    // Mario è in carico in GOL
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Beneficiario/ }), 'C1');
     await waitFor(() => expect(type).toBeEnabled());
     expect(Array.from((type as HTMLSelectElement).options).map((o) => o.textContent)).toEqual([
       'Seleziona…',

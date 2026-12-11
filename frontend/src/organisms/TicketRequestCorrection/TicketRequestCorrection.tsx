@@ -290,7 +290,12 @@ const CorrectionFields = ({
     >
       <p className="text-sm text-muted-foreground">
         {onlyJob
-          ? t('work.requestCorrection.hintReopened', { project: ticket.project.name })
+          ? t(
+              ticket.status === 'RIAPERTO'
+                ? 'work.requestCorrection.hintReopened'
+                : 'work.requestCorrection.hintJob',
+              { project: ticket.project.name },
+            )
           : t('work.requestCorrection.hint')}
       </p>
       {submitCount > 0 && <ErrorSummary ref={summaryRef} errors={summary} />}

@@ -33,6 +33,7 @@ import it.nexus.domain.Notification;
 import it.nexus.domain.Project;
 import it.nexus.domain.TestEntities;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.domain.enumeration.NotificationType;
@@ -148,6 +149,26 @@ class TicketTransferIT {
                 .containsExactly(NotificationType.TICKET_TRANSFERRED, NotificationType.TICKET_TRANSFERRED);
         // il vecchio Tutor, ancora assegnato a GOL, la vede in sola lettura come le altre del progetto
         mockMvc.perform(get("/api/v1/tickets/" + id(a)).header(USER, "tutor1")).andExpect(status().isOk());
+    }
+
+    @Test
+    void spostamento_conLaPresaInCaricoCollegata() throws Exception {
+        Ticket a = ticket(actors.tutor1(), gol, "A");
+        Tutoring tutoring = scenarios.inCharge(a.getBeneficiary(), actors.tutor1(), gol);
+        a.setTutoring(tutoring);
+        tickets.saveAndFlush(a);
+
+        transfer("admin", actors.tutor2(), a).andExpect(status().isOk());
+
+        // la presa in carico da cui nasce la segnalazione passa con lei (PO, 10/12; US-1414)
+        assertThat(tutoring.getTutor().getId()).isEqualTo(actors.tutor2().getId());
+        assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
+                a.getBeneficiary().getId()))
+                .anySatisfy(e -> assertThat(e.getChanges()).containsKey("tutoringTutorId"));
+        // il nuovo Tutor ne modifica la scheda, il vecchio no
+        mockMvc.perform(get("/api/v1/beneficiaries/" + TsidMapper.toExternal(a.getBeneficiary().getId()))
+                        .header(USER, "tutor2"))
+                .andExpect(jsonPath("$.editable").value(true));
     }
 
     @Test

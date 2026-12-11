@@ -19,7 +19,12 @@ import {
 } from '@/config/hooks/useReferenceData';
 import { useInternshipsToClose, useSubmitSpecialTicket } from '@/config/hooks/useTickets';
 import { useErrorSummaryFocus } from '@/hooks/useErrorSummaryFocus';
-import { beneficiaryOption, isReportable, noneReportableNotice } from '@/lib/reportableBeneficiaries';
+import {
+  beneficiaryOption,
+  isReportable,
+  noneReportableNotice,
+  type ProjectAllowed,
+} from '@/lib/reportableBeneficiaries';
 import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorSummary';
 import { FormField } from '@/molecules/FormField/FormField';
 import { InternshipsToCloseNotice } from '@/molecules/InternshipsToCloseNotice/InternshipsToCloseNotice';
@@ -186,18 +191,6 @@ const CandidatureForm = ({
       </Notice>
     );
   }
-  // tutti con la segnalazione aperta, oppure anche in tutoraggio con un altro Tutor (US-1407, Q21)
-  const noneReportable = noneReportableNotice(beneficiaries.data);
-  if (noneReportable) {
-    return (
-      <Notice id="candidature-all-open" heading={t(noneReportable.heading)}>
-        <p>{t(noneReportable.text)}</p>
-        <Button asChild size="lg">
-          <Link to="/beneficiari/nuovo">{t('ticket.empty.beneficiariesAction')}</Link>
-        </Button>
-      </Notice>
-    );
-  }
   if (!p.project && projects.data?.length === 0) {
     return (
       <Notice id="candidature-no-projects" heading={t('ticket.empty.projectsHeading')}>
@@ -211,6 +204,19 @@ const CandidatureForm = ({
     return (
       <Notice id="candidature-no-referral-projects" heading={t('ticket.empty.referralProjectsHeading')}>
         <p>{t('ticket.empty.referralProjectsText')}</p>
+      </Notice>
+    );
+  }
+  // nessuno si segnala: segnalazione aperta, da prendere in carico, in carico ad altri o in un altro progetto
+  // (US-1407, Q21, US-1414)
+  const noneReportable = noneReportableNotice(beneficiaries.data, projectAllowedFor(p, referralProjects));
+  if (noneReportable) {
+    return (
+      <Notice id="candidature-all-open" heading={t(noneReportable.heading)}>
+        <p>{t(noneReportable.text)}</p>
+        <Button asChild size="lg">
+          <Link to="/beneficiari/nuovo">{t('ticket.empty.beneficiariesAction')}</Link>
+        </Button>
       </Notice>
     );
   }
@@ -231,12 +237,19 @@ type CandidatureFieldsProps = {
   onSuccess: (t: Ticket) => void;
 };
 
+/** Dove nasce la candidatura: l'annuncio riservato vale solo nel suo progetto, gli altri nei progetti con le segnalazioni. */
+const projectAllowedFor =
+  (post: TutorBoardPost, referralProjects: { id: string }[]): ProjectAllowed =>
+  (id) =>
+    post.project ? post.project.id === id : referralProjects.some((project) => project.id === id);
+
 const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: CandidatureFieldsProps) => {
   const { t } = useTranslation();
   const submit = useSubmitSpecialTicket();
   const [refused, setRefused] = useState<string | null>(null);
   const refusedRef = useRef<HTMLParagraphElement>(null);
-  const available = beneficiaries.filter(isReportable);
+  const projectAllowed = projectAllowedFor(p, projects);
+  const available = beneficiaries.filter((b) => isReportable(b, projectAllowed));
   const onlyOption = (items: { id: string }[]): string => (items.length === 1 ? items[0].id : '');
   const {
     register,
@@ -248,7 +261,7 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
   } = useForm<Values>({
     defaultValues: {
       beneficiaryId: onlyOption(available),
-      projectId: onlyOption(projects),
+      projectId: '',
       competenceSiteId: '',
       internshipTypeId: '',
     },
@@ -257,9 +270,11 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
     shouldFocusError: false,
   });
   const { summaryRef, requestSummaryFocus } = useErrorSummaryFocus(submitCount, errors);
-  // sedi di competenza del progetto della segnalazione (US-308): quello dell'annuncio o quello scelto
-  const chosenProject = useWatch({ control, name: 'projectId' });
-  const projectId = p.project?.id ?? chosenProject;
+  // il progetto della segnalazione è quello della presa in carico del beneficiario scelto (US-1414); per un annuncio
+  // riservato coincide con il suo. Da lì le sedi di competenza (US-308) e i tipi di tirocinio
+  const beneficiaryId = useWatch({ control, name: 'beneficiaryId' });
+  const projectOfCharge = available.find((b) => b.id === beneficiaryId)?.inChargeProject;
+  const projectId = p.project?.id ?? projectOfCharge?.id ?? '';
   const sites = useProjectCompetenceSites(projectId);
   const siteOptions = projectId === '' ? [] : (sites.data ?? []);
   const onlySiteId = siteOptions.length === 1 ? siteOptions[0].id : '';
@@ -297,7 +312,7 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
         await submit.mutateAsync({
           boardPostId: p.id,
           beneficiaryId: v.beneficiaryId,
-          projectId: p.project ? null : v.projectId,
+          projectId: p.project ? null : (projectOfCharge?.id ?? null),
           competenceSiteId: siteOptions.length > 0 ? v.competenceSiteId : null,
           internshipTypeId: v.internshipTypeId,
         }),
@@ -347,8 +362,8 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
               <NativeSelect {...f} {...register('beneficiaryId', { required })}>
                 <option value="">{t('form.select')}</option>
                 {beneficiaries.map((b) => (
-                  <option key={b.id} value={b.id} disabled={!isReportable(b)}>
-                    {t(...beneficiaryOption(b))}
+                  <option key={b.id} value={b.id} disabled={!isReportable(b, projectAllowed)}>
+                    {t(...beneficiaryOption(b, projectAllowed))}
                   </option>
                 ))}
               </NativeSelect>
@@ -357,24 +372,17 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
           {p.project ? (
             <p>{t('candidature.projectFixed', { project: p.project.name })}</p>
           ) : (
-            <FormField
-              id={fieldId('projectId')}
-              label={labels.projectId}
-              hint={t('candidature.projectHint')}
-              required
-              error={errors.projectId?.message}
-            >
-              {(f) => (
-                <NativeSelect {...f} {...register('projectId', { required })}>
-                  <option value="">{t('form.select')}</option>
-                  {projects.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+            <div id={fieldId('projectId')} className="space-y-1">
+              <p className="text-sm font-medium">{labels.projectId}</p>
+              <p>
+                {projectOfCharge
+                  ? t('ticket.projectOfCharge', { project: projectOfCharge.name })
+                  : t('ticket.projectChooseBeneficiary')}
+              </p>
+              {errors.projectId?.message && (
+                <p className="text-sm font-medium text-destructive">{errors.projectId.message}</p>
               )}
-            </FormField>
+            </div>
           )}
           {siteOptions.length > 0 && (
             <FormField
@@ -412,12 +420,14 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
               <NativeSelect
                 {...f}
                 disabled={projectId === '' || !types.data}
-                // senza progetto il menu è spento e basta l'errore del progetto
+                // senza beneficiario (e quindi senza progetto) il menu è spento e basta l'errore del beneficiario
                 {...register('internshipTypeId', {
                   validate: (v) => projectId === '' || v !== '' || t('form.errors.required'),
                 })}
               >
-                <option value="">{t(projectId === '' ? 'ticket.chooseProjectFirst' : 'form.select')}</option>
+                <option value="">
+                  {t(projectId === '' ? 'ticket.chooseBeneficiaryFirst' : 'form.select')}
+                </option>
                 {typeOptions.map((type) => (
                   <option key={type.id} value={type.id}>
                     {type.name}

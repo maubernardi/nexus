@@ -226,11 +226,21 @@ class TutoringTicketIT {
                         .isEmpty());
     }
 
+    /** Chiude oggi la presa in carico con l'esito «Concluso». */
+    private void close(String user, String tutoringId) throws Exception {
+        mockMvc.perform(post("/api/v1/tutorings/" + tutoringId + "/close").header(USER, user)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"outcome\": \"CONCLUDED\", \"closeDate\": \"%s\"}".formatted(TODAY)))
+                .andExpect(status().is2xxSuccessful());
+    }
+
     @Test
-    void allAvvio_laSuaSegnalazioneApertaNelloStessoProgetto_siCollegaDaSola() throws Exception {
+    void allaRipresaInCarico_laSuaSegnalazioneApertaNelloStessoProgetto_siCollegaDaSola() throws Exception {
         Beneficiary b = beneficiaryOf(actors.tutor1());
+        String first = start("tutor1", b, gol);
         String ticketId = submitted("tutor1", b, gol);
-        assertThat(ticket(ticketId).getTutoring()).isNull();
+        assertThat(ticket(ticketId).getTutoring().getId()).isEqualTo(TsidMapper.toInternal(first));
+        close("tutor1", first);
 
         String tutoringId = start("tutor1", b, gol);
 
@@ -244,16 +254,18 @@ class TutoringTicketIT {
     }
 
     @Test
-    void allAvvio_unaSegnalazioneInUnAltroProgetto_nonSiCollega() throws Exception {
+    void allaRipresaInCarico_unaSegnalazioneInUnAltroProgetto_nonSiCollega() throws Exception {
         Beneficiary b = beneficiaryOf(actors.tutor2());
+        String first = start("tutor2", b, polis);
         String ticketId = submitted("tutor2", b, polis);
+        close("tutor2", first);
 
         start("tutor2", b, gol);
 
-        assertThat(ticket(ticketId).getTutoring()).isNull();
+        assertThat(ticket(ticketId).getTutoring().getId()).isEqualTo(TsidMapper.toInternal(first));
         scheda("tutor2", b).andExpect(status().isOk())
                 .andExpect(jsonPath("$.tutoring.open.tickets", hasSize(0)))
-                // c'è già una segnalazione aperta: niente invio dal tutoraggio
+                // c'è già una segnalazione aperta: niente invio dalla presa in carico
                 .andExpect(jsonPath("$.tutoring.ticketProjectId").doesNotExist());
     }
 
@@ -263,10 +275,7 @@ class TutoringTicketIT {
         String tutoringId = start("tutor1", b, gol);
         String ticketId = submitted("tutor1", b, gol);
 
-        mockMvc.perform(post("/api/v1/tutorings/" + tutoringId + "/close").header(USER, "tutor1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"outcome\": \"CONCLUDED\", \"closeDate\": \"%s\"}".formatted(TODAY)))
-                .andExpect(status().is2xxSuccessful());
+        close("tutor1", tutoringId);
 
         assertThat(ticket(ticketId).getTutoring().getId()).isEqualTo(TsidMapper.toInternal(tutoringId));
         scheda("tutor1", b).andExpect(status().isOk())
@@ -279,27 +288,21 @@ class TutoringTicketIT {
     }
 
     @Test
-    void correggendoIlProgetto_ilCollegamentoSegueIlProgetto() throws Exception {
+    void ilProgettoNonSiCorregge_ilCollegamentoResta() throws Exception {
         Beneficiary b = beneficiaryOf(actors.tutor2());
         String tutoringId = start("tutor2", b, gol);
         String ticketId = submitted("tutor2", b, gol);
 
-        correctProject(ticketId, polis);
-        assertThat(ticket(ticketId).getTutoring()).isNull();
-
-        correctProject(ticketId, gol);
-        assertThat(ticket(ticketId).getTutoring().getId()).isEqualTo(TsidMapper.toInternal(tutoringId));
-    }
-
-    private void correctProject(String ticketId, Project project) throws Exception {
         String body = ticketDetail("tutor2", ticketId).andReturn().getResponse().getContentAsString();
         long version = ((Number) JsonPath.read(body, "$.version")).longValue();
         mockMvc.perform(put("/api/v1/tickets/" + ticketId + "/request").header(USER, "tutor2")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"version\": %d, \"projectId\": \"%s\", \"jobCategoryId\": \"%s\", "
-                                .formatted(version, id(project.getId()), id(place.category().getId()))
+                                .formatted(version, id(polis.getId()), id(place.category().getId()))
                                 + "\"internshipTypeId\": \"%s\"}".formatted(INTERNSHIP_TYPE)))
-                .andExpect(status().isOk());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
+        assertThat(ticket(ticketId).getTutoring().getId()).isEqualTo(TsidMapper.toInternal(tutoringId));
     }
 
     /** Il valore dopo di un campo dell'evento, come testo. */

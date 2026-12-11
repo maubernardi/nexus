@@ -190,7 +190,7 @@ class InternshipEndRemindersIT {
         LocalDate yesterday = LocalDate.now(TimeConfig.ZONE).minusDays(1);
         Internship internship = running(yesterday);
         Ticket ticket = internship.getTicket();
-        Beneficiary other = scenarios.beneficiary(actors.tutor1(), place);
+        Beneficiary other = scenarios.beneficiaryInCharge(actors.tutor1(), place, project);
 
         mockMvc.perform(get("/api/v1/tickets/internships-to-close").header(USER, "tutor1"))
                 .andExpect(status().isOk())
@@ -220,7 +220,8 @@ class InternshipEndRemindersIT {
 
         mockMvc.perform(get("/api/v1/tickets/internships-to-close").header(USER, "tutor1"))
                 .andExpect(jsonPath("$", hasSize(0)));
-        submit("tutor1", scenarios.beneficiary(actors.tutor1(), place)).andExpect(status().isCreated());
+        submit("tutor1", scenarios.beneficiaryInCharge(actors.tutor1(), place, project))
+                .andExpect(status().isCreated());
     }
 
     @Test

@@ -38,6 +38,7 @@ describe('<BeneficiariesPage>', () => {
         birthYear: 1998,
         residenceZoneName: 'Novoli',
         openTicketNumber: 12,
+        inChargeProject: { id: 'P1', code: 'GOL', name: 'GOL' },
       },
       {
         id: 'B2',
@@ -62,6 +63,9 @@ describe('<BeneficiariesPage>', () => {
     expect(screen.getByRole('status')).toHaveTextContent('2 beneficiari');
     expect(screen.getByRole('cell', { name: 'n. 12' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Nessuna' })).toBeInTheDocument();
+    // chi lo ha in carico (US-1414): la registrata e non in carico si legge soltanto
+    expect(screen.getByRole('cell', { name: 'In carico a te in GOL' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Non in carico' })).toBeInTheDocument();
     // da completare: solo chi non ha il codice fiscale (US-207)
     expect(screen.getAllByText('Codice fiscale da inserire')).toHaveLength(1);
     expect(screen.getByRole('rowheader', { name: /^Verdi Lucía/ })).toHaveTextContent(

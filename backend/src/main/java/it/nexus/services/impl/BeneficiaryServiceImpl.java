@@ -39,12 +39,14 @@ import it.nexus.domain.dto.BeneficiaryLanguageDTO;
 import it.nexus.domain.dto.BeneficiaryLookupDTO;
 import it.nexus.domain.dto.BeneficiarySummaryDTO;
 import it.nexus.domain.dto.FiscalCodeLookupDTO;
+import it.nexus.domain.dto.ReferenceItemDTO;
 import it.nexus.domain.dto.TutoringNoticeDTO;
 import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.domain.enumeration.LanguageLevel;
 import it.nexus.domain.enumeration.LicenseType;
 import it.nexus.domain.enumeration.TicketStatus;
 import it.nexus.mapper.BeneficiaryMapper;
+import it.nexus.mapper.ReferenceMapper;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.BeneficiaryRepository;
 import it.nexus.repository.CareAgencyRepository;
@@ -95,6 +97,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     private final TutoringRepository tutoringRepository;
     private final TutoringRules tutoringRules;
     private final BeneficiaryVisibility beneficiaryVisibility;
+    private final ReferenceMapper referenceMapper;
 
     @Override
     public BeneficiaryDTO register(BeneficiaryFormDTO dto) {
@@ -114,13 +117,12 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     @Override
     public BeneficiaryDTO update(String id, BeneficiaryFormDTO dto) {
         Beneficiary beneficiary = findVisible(id);
-        if (!canEdit(beneficiary)) {
-            throw new AccessDeniedException(
-                    "Solo il Tutor della presa in carico o, senza presa in carico, il proprietario può modificare il "
-                            + "beneficiario");
-        }
+        // anonimizzato: non lo modifica più nessuno, lo si dice prima dei diritti
         if (beneficiary.getAnonymizedAt() != null) {
             throw new BadRequestException("Il beneficiario è anonimizzato: i suoi dati non si modificano più");
+        }
+        if (!canEdit(beneficiary)) {
+            throw new AccessDeniedException("Solo il Tutor che ha in carico il beneficiario ne modifica la scheda");
         }
         // la sola modifica della scheda non conta come attività e non toglie il segno (US-1314)
         Zone zone = beneficiary.getResidenceZone().getId().equals(TsidMapper.toInternal(dto.residenceZoneId()))
@@ -159,9 +161,13 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         // in tutoraggio con un altro Tutor: non si segnala (US-1407, Q21)
         Map<Long, TutoringNoticeDTO> blocking = tutoringRules
                 .blockingTutorings(mine.stream().map(Beneficiary::getId).toList());
+        // in carico al Tutor: la segnalazione nasce nel progetto della presa in carico (US-1414)
+        Map<Long, ReferenceItemDTO> inCharge = tutoringRepository.findByTutorIdAndClosedAtIsNull(me.getId()).stream()
+                .collect(Collectors.toMap(t -> t.getBeneficiary().getId(), t -> referenceMapper.toDto(t.getProject()),
+                        (a, b) -> a));
         return mine.stream()
                 .map(b -> mapper.toSummary(b).withOpenTicketNumber(openTickets.get(b.getId()))
-                        .withBlockingTutoring(blocking.get(b.getId())))
+                        .withBlockingTutoring(blocking.get(b.getId())).withInChargeProject(inCharge.get(b.getId())))
                 .toList();
     }
 
@@ -377,19 +383,18 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         return beneficiaryVisibility.canSee(beneficiary);
     }
 
-    private boolean isOwner(Beneficiary beneficiary) {
-        return beneficiary.getOwnerTutor().getId().equals(currentAppUserService.getCurrentAppUser().getId());
-    }
-
     private boolean isTutoringTutor(Beneficiary beneficiary) {
         return openTutoring(beneficiary)
                 .map(t -> t.getTutor().getId().equals(currentAppUserService.getCurrentAppUser().getId()))
                 .orElse(false);
     }
 
-    /** Chi modifica la scheda (Q14): il Tutor del tutoraggio aperto; senza tutoraggio aperto, il proprietario. */
+    /**
+     * Chi modifica la scheda: solo il Tutor che ha in carico il beneficiario (Q14, US-1414). Chi l'ha registrato la
+     * vede ancora, in sola lettura, e può prenderlo in carico se è libero (PO, 10/12).
+     */
     private boolean canEdit(Beneficiary beneficiary) {
-        return openTutoring(beneficiary).isPresent() ? isTutoringTutor(beneficiary) : isOwner(beneficiary);
+        return isTutoringTutor(beneficiary);
     }
 
     private Optional<Tutoring> openTutoring(Beneficiary beneficiary) {

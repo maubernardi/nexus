@@ -18,6 +18,7 @@ import it.nexus.domain.AppUser;
 import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Project;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.ReferenceItemDTO;
@@ -138,9 +139,19 @@ public class TicketTransferServiceImpl implements TicketTransferService {
         tickets.sort(Comparator.comparing(Ticket::getNumber));
         for (Ticket ticket : tickets) {
             String previous = TsidMapper.toExternal(ticket.getTutor().getId());
+            Long previousTutor = ticket.getTutor().getId();
             ticket.setTutor(target);
             auditService.record(AuditEntityType.TICKET, ticket.getId(), ACTION,
                     AuditChanges.of().value("tutorId", previous, targetId), null);
+            // la presa in carico da cui nasce la segnalazione va con lei (US-1414); con il diario, US-1409
+            Tutoring tutoring = ticket.getTutoring();
+            if (tutoring != null && tutoring.isOpen() && tutoring.getTutor().getId().equals(previousTutor)) {
+                tutoring.transferTo(target);
+                auditService.record(AuditEntityType.BENEFICIARY, ticket.getBeneficiary().getId(), ACTION,
+                        AuditChanges.of().value("tutoring", null, TsidMapper.toExternal(tutoring.getId()))
+                                .value("tutoringTutorId", previous, targetId),
+                        null);
+            }
             // il beneficiario segue la segnalazione aperta (decisione del PO, 06/11); le chiuse restano nello storico
             Beneficiary beneficiary = ticket.getBeneficiary();
             if (!beneficiary.getOwnerTutor().getId().equals(target.getId())) {

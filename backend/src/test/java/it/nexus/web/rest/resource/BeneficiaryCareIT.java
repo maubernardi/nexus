@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
-import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,14 +24,11 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.TestcontainersConfiguration;
-import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Project;
 import it.nexus.domain.Ticket;
-import it.nexus.domain.Tutoring;
 import it.nexus.mapper.TsidMapper;
-import it.nexus.repository.TutoringRepository;
 import it.nexus.services.BeneficiaryRetentionService;
 import it.nexus.support.WorkflowScenarios;
 import it.nexus.support.TestFiscalCodes;
@@ -61,7 +57,6 @@ class BeneficiaryCareIT {
     @Autowired JdbcTemplate jdbc;
     @Autowired EntityManager em;
     @Autowired BeneficiaryRetentionService retention;
-    @Autowired TutoringRepository tutorings;
 
     private Actors actors;
     private Place place;
@@ -78,6 +73,8 @@ class BeneficiaryCareIT {
         ticket = scenarios.appointmentTicket(actors.tutor1(), project, scenarios.freeSlot(place, "Aiuto cuoco"),
                 actors.operator());
         beneficiary = ticket.getBeneficiary();
+        // la scheda la modifica chi ha in carico il beneficiario (US-1414)
+        scenarios.inCharge(beneficiary, actors.tutor1(), project);
     }
 
     private String url() {
@@ -133,8 +130,7 @@ class BeneficiaryCareIT {
     @Test
     void presaInCarico_lEnteSiCambiaMaNonSiToglie() throws Exception {
         update(CASE_MANAGER).andExpect(status().isOk());
-        tutorings.saveAndFlush(new Tutoring(beneficiary, scenarios.project("PIC", actors.tutor1()), actors.tutor1(),
-                LocalDate.now(TimeConfig.ZONE)));
+        // in carico a tutor1 dall'impostazione del test
         String other = TsidMapper.toExternal(scenarios.careAgency().getId());
 
         update("").andExpect(status().isBadRequest())
@@ -189,11 +185,14 @@ class BeneficiaryCareIT {
 
     @Test
     void altroTipo_nessunVincolo() throws Exception {
+        // l'ente c'è: il beneficiario è in carico (US-1413)
+        String agency = ", \"careAgencyId\": \"" + COMUNE + "\"";
+        update(agency).andExpect(status().isOk());
         saveInternship("EXTRACURRICULARE", null).andExpect(status().isOk());
         mockMvc.perform(get(url()).header(USER, "tutor1"))
                 .andExpect(jsonPath("$.careAgencyLocked").value(true))
                 .andExpect(jsonPath("$.caseManagerRequired").value(false));
-        update("").andExpect(status().isOk());
+        update(agency).andExpect(status().isOk());
     }
 
     @Test
@@ -206,6 +205,8 @@ class BeneficiaryCareIT {
         jdbc.update("UPDATE beneficiary SET created_at = ?, updated_at = ? WHERE id = ?", old, old, beneficiary.getId());
         jdbc.update("UPDATE ticket SET status = 'FORM_RESTITUZIONE', updated_at = ? WHERE id = ?", old, ticket.getId());
         jdbc.update("UPDATE internship SET updated_at = ? WHERE ticket_id = ?", old, ticket.getId());
+        // e la presa in carico (US-1414): anche lei è attività
+        jdbc.update("UPDATE tutoring SET created_at = ? WHERE beneficiary_id = ?", old, beneficiary.getId());
         em.clear();
         retention.review(Instant.now());
         mockMvc.perform(post(url() + "/anonymize").header(USER, "tutor1")).andExpect(status().isNoContent());

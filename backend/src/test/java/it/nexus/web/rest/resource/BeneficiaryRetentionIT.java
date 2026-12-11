@@ -132,14 +132,25 @@ class BeneficiaryRetentionIT {
         return """
                 {"firstName": "Mario", "lastName": "Rossi", "fiscalCode": "%s", "birthYear": 1995, "gender": "M",
                  "nationality": "IT", "citizenship": "IT", "residenceZoneId": "%s",
-                 "licenseTypes": [], "hasVehicle": false, "hasLaw68": false, "languages": []}
-                """.formatted(TestFiscalCodes.next(), TsidMapper.toExternal(place.zone().getId()));
+                 "licenseTypes": [], "hasVehicle": false, "hasLaw68": false, "languages": [],
+                 "careAgencyId": "%s"}
+                """.formatted(TestFiscalCodes.next(), TsidMapper.toExternal(place.zone().getId()),
+                TsidMapper.toExternal(scenarios.careAgency().getId()));
     }
 
     @Test
     void modificaDellaScheda_nonContaComeAttivita() throws Exception {
         Beneficiary old = inactive();
         Beneficiary edited = inactive();
+        // la scheda la modifica chi l'ha in carico (US-1414): presa in carico registrata più di 10 anni fa
+        java.sql.Timestamp longAgo = java.sql.Timestamp.from(OLD);
+        long tutoringId = 915606978083600400L;
+        for (Beneficiary b : List.of(old, edited)) {
+            jdbc.update("INSERT INTO tutoring (id, beneficiary_id, project_id, tutor_id, with_diary, started_at, "
+                    + "created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, false, ?, ?, 'test', ?, "
+                    + "'test')", tutoringId++, b.getId(), gol.getId(), actors.tutor1().getId(), longAgo, longAgo,
+                    longAgo);
+        }
         retention.review(Instant.now());
 
         // segnato: la modifica non toglie il segno, né la notte dopo

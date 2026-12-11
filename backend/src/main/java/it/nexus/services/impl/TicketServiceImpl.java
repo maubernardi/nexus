@@ -202,10 +202,11 @@ public class TicketServiceImpl implements TicketService {
             throw new FieldValidationException("beneficiaryId",
                     "Il beneficiario ha già una segnalazione aperta (n. %d)".formatted(open.getNumber()));
         });
-        Project project = referralProject(assignedProject(dto.projectId(), me));
+        // la segnalazione nasce dalla presa in carico, nel suo progetto, e vi resta collegata (US-1414, PO 09/12)
+        Tutoring inCharge = tutoringRules.inChargeOf(beneficiary, me).orElseThrow();
+        Project project = chargeProject(inCharge, dto.projectId(), me);
         Ticket ticket = new Ticket(me, project, beneficiary, TicketType.NORMAL);
-        // dal tutoraggio aperto del Tutor nello stesso progetto nasce collegata (US-1407)
-        ticket.setTutoring(tutoringRules.linkable(beneficiary, project, me).orElse(null));
+        ticket.setTutoring(inCharge);
         ticket.setCompetenceSite(competenceSite(project, dto.competenceSiteId()));
         ticket.setInternshipType(internshipType(dto.internshipTypeId(), project, beneficiary));
         // esattamente una delle due è garantito da @JobChoice sul DTO
@@ -245,10 +246,16 @@ public class TicketServiceImpl implements TicketService {
             throw new ConflictException("L'annuncio #%d è del progetto %s, dove le segnalazioni non sono attive",
                     post.getNumber(), post.getProject().getName());
         }
-        Project project = post.getProject() != null ? post.getProject()
-                : referralProject(assignedProject(dto.projectId(), me));
+        // anche la candidatura nasce dalla presa in carico, nel suo progetto (US-1414)
+        Tutoring inCharge = tutoringRules.inChargeOf(beneficiary, me).orElseThrow();
+        if (post.getProject() != null && !post.getProject().equals(inCharge.getProject())) {
+            throw new FieldValidationException("beneficiaryId",
+                    "L'annuncio #%d è riservato al progetto %s: il beneficiario è in carico nel progetto %s".formatted(
+                            post.getNumber(), post.getProject().getName(), inCharge.getProject().getName()));
+        }
+        Project project = chargeProject(inCharge, dto.projectId(), me);
         Ticket ticket = new Ticket(me, project, beneficiary, TicketType.SPECIAL);
-        ticket.setTutoring(tutoringRules.linkable(beneficiary, project, me).orElse(null));
+        ticket.setTutoring(inCharge);
         ticket.setCompetenceSite(competenceSite(project, dto.competenceSiteId()));
         ticket.setInternshipType(internshipType(dto.internshipTypeId(), project, beneficiary));
         ticket.setFastTrack(true);
@@ -287,51 +294,10 @@ public class TicketServiceImpl implements TicketService {
         AuditChanges changes = AuditChanges.of();
         boolean changed = false;
         Project projectBefore = ticket.getProject();
-        if (!canCorrectProject(ticket)) {
-            // riaperta: si corregge la mansione per le nuove proposte, il progetto resta (PO, 28/11)
-            if (!projectBefore.getId().equals(TsidMapper.toInternal(dto.projectId().strip()))) {
-                throw new FieldValidationException("projectId",
-                        "Nella segnalazione riaperta si corregge solo la mansione: il progetto resta %s"
-                                .formatted(projectBefore.getName()));
-            }
-        } else {
-            Project project = assignedProject(dto.projectId(), me);
-            if (!project.equals(projectBefore)) {
-                // il progetto di partenza può avere le segnalazioni spente: quelle aperte proseguono (US-1401)
-                referralProject(project);
-                // con il progetto nuovo, sede e tipo devono valere per lui (US-308, US-605)
-                CompetenceSite siteBefore = ticket.getCompetenceSite();
-                CompetenceSite site = competenceSite(project, dto.competenceSiteId());
-                InternshipType typeBefore = ticket.getInternshipType();
-                InternshipType type = internshipTypeRules.choose(dto.internshipTypeId(), typeBefore, project,
-                        ticket.getBeneficiary());
-                if (type == null) {
-                    throw new FieldValidationException(InternshipTypeRules.FIELD, "Scegli il tipo di tirocinio");
-                }
-                if (!InternshipTypeRules.allowedFor(project, type)) {
-                    throw new FieldValidationException(InternshipTypeRules.FIELD,
-                            "Il tipo «%s» non è ammesso dal progetto %s".formatted(type.getName(),
-                                    project.getName()));
-                }
-                ticket.setProject(project);
-                ticket.setCompetenceSite(site);
-                ticket.setInternshipType(type);
-                changes.value("project", projectBefore.getName(), project.getName());
-                // il collegamento vale nello stesso progetto (fk_ticket_tutoring): si ricalcola (US-1407)
-                Tutoring tutoringBefore = ticket.getTutoring();
-                ticket.setTutoring(tutoringRules.linkable(ticket.getBeneficiary(), project, me).orElse(null));
-                changes.value("tutoringId", external(tutoringBefore), external(ticket.getTutoring()));
-                if (!Objects.equals(siteBefore, site)) {
-                    changes.value("competenceSite", siteBefore == null ? null : siteBefore.getName(),
-                            site == null ? null : site.getName());
-                }
-                if (!type.equals(typeBefore)) {
-                    changes.value("internshipType", typeBefore == null ? null : typeBefore.getName(),
-                            type.getName());
-                    internshipRepository.findByTicketId(ticket.getId()).ifPresent(i -> i.setInternshipType(type));
-                }
-                changed = true;
-            }
+        // il progetto è quello della presa in carico e non si cambia (PO, 10/12; US-1414)
+        if (!projectBefore.getId().equals(TsidMapper.toInternal(dto.projectId().strip()))) {
+            throw new FieldValidationException("projectId",
+                    "Il progetto è quello della presa in carico e non si cambia: " + projectBefore.getName());
         }
         if (ticket.getRequestedJobCategory() != null) {
             if (isBlank(dto.jobCategoryId())) {
@@ -1198,7 +1164,8 @@ public class TicketServiceImpl implements TicketService {
                 canChangeInternshipType(t, me)
                         ? internshipTypeRules.choosable(t.getProject(), t.getInternshipType()) : List.of(),
                 canCorrectRequest(t, me),
-                canCorrectRequest(t, me) && canCorrectProject(t),
+                // il progetto non si corregge: è quello della presa in carico (US-1414)
+                false,
                 t.getStatus() == TicketStatus.APPUNTAMENTO ? appointmentNote(t) : null,
                 t.getStatus() == TicketStatus.APPUNTAMENTO && t.getTutor().getId().equals(me.getId()),
                 tutoring(t.getTutoring()));
@@ -1227,11 +1194,6 @@ public class TicketServiceImpl implements TicketService {
                 && (BEFORE_PROPOSAL.contains(t.getStatus()) || t.getStatus() == TicketStatus.RIAPERTO);
     }
 
-    /** Il progetto si corregge solo prima della proposta; nella riaperta resta (PO, 28/11). */
-    private static boolean canCorrectProject(Ticket t) {
-        return BEFORE_PROPOSAL.contains(t.getStatus());
-    }
-
     /** Il Tutor della segnalazione, fino all'avvio del tirocinio (US-605). */
     private static boolean canChangeInternshipType(Ticket t, AppUser me) {
         return t.getTutor().getId().equals(me.getId())
@@ -1254,9 +1216,23 @@ public class TicketServiceImpl implements TicketService {
     }
 
     /**
-     * Il beneficiario a cui il Tutor invia la segnalazione: suo, o di cui segue il tutoraggio aperto (Q14, US-1407); in
-     * tutoraggio con un altro Tutor non si segnala (Q21). Inesistente e altrui danno lo stesso errore: non si rivela
-     * l'esistenza dei beneficiari degli altri tutor.
+     * Il progetto della segnalazione: quello della presa in carico, e non un altro (PO, 10/12). Il Tutor deve esserci
+     * ancora assegnato e le segnalazioni devono essere accese (US-1401).
+     */
+    private Project chargeProject(Tutoring inCharge, String projectId, AppUser me) {
+        Project project = inCharge.getProject();
+        if (projectId != null && !projectId.isBlank()
+                && !project.getId().equals(TsidMapper.toInternal(projectId.strip()))) {
+            throw new FieldValidationException("projectId",
+                    "La segnalazione è nel progetto della presa in carico: " + project.getName());
+        }
+        return referralProject(assignedProject(TsidMapper.toExternal(project.getId()), me));
+    }
+
+    /**
+     * Il beneficiario a cui il Tutor inserisce la segnalazione: solo uno che ha in carico (US-1414, PO 09/12). Chi l'ha
+     * registrato ma non l'ha in carico sa perché (in carico a un altro Tutor, Q21, oppure da prendere in carico);
+     * inesistente e altrui danno lo stesso errore: non si rivela l'esistenza dei beneficiari degli altri tutor.
      */
     private Beneficiary reportableBeneficiary(String beneficiaryId, AppUser me) {
         Beneficiary beneficiary = Optional.ofNullable(TsidMapper.toInternal(beneficiaryId))
@@ -1267,6 +1243,10 @@ public class TicketServiceImpl implements TicketService {
             throw new FieldValidationException("beneficiaryId", "Il beneficiario è anonimizzato: non si segnala più");
         }
         tutoringRules.requireNoOtherTutoring(beneficiary);
+        if (!tutoringRules.tutors(beneficiary, me)) {
+            throw new FieldValidationException("beneficiaryId",
+                    "Prima prendilo in carico, poi inserisci la segnalazione");
+        }
         // nuova attività: non è più da anonimizzare (US-1303)
         beneficiary.clearAnonymizationDue();
         return beneficiary;

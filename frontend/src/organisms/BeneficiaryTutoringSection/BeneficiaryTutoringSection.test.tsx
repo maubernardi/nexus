@@ -476,7 +476,7 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
     });
   });
 
-  it('dal tutoraggio aperto «Inserisci una segnalazione» nel suo progetto, con il beneficiario', async () => {
+  it('dalla presa in carico aperta «Inserisci una segnalazione», con il beneficiario (US-1414)', async () => {
     render(
       {
         open: {
@@ -499,7 +499,7 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
 
     expect(screen.getByRole('link', { name: 'Inserisci una segnalazione per Mario Rossi' })).toHaveAttribute(
       'href',
-      '/segnalazioni/nuova?beneficiario=B1&progetto=P1',
+      '/segnalazioni/nuova?beneficiario=B1',
     );
     expect(screen.queryByText('Segnalazione collegata')).not.toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Diario degli incontri' })).toBeInTheDocument();

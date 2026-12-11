@@ -1,23 +1,34 @@
 import type { BeneficiarySummary } from '@/config/api/beneficiaryApi';
 
+/** Il progetto in cui la segnalazione può nascere: uno con le segnalazioni accese (e, per un annuncio riservato, il suo). */
+export type ProjectAllowed = (projectId: string) => boolean;
+
+const anyProject: ProjectAllowed = () => true;
+
 /**
- * Non si segnala chi ha già una segnalazione aperta, né chi è in tutoraggio con un altro Tutor (US-1407, Q21): resta
- * nell'elenco, così si capisce perché manca, ma non si sceglie.
+ * Si segnala solo un beneficiario che il Tutor ha in carico, nel progetto della presa in carico (US-1414, PO 09/12);
+ * non chi ha già una segnalazione aperta, né chi è in carico a un altro Tutor (US-1407, Q21). Gli altri restano
+ * nell'elenco, così si capisce perché mancano, ma non si scelgono.
  */
-export const isReportable = (b: BeneficiarySummary): boolean => !(b.openTicketNumber ?? b.blockingTutoring);
+export const isReportable = (b: BeneficiarySummary, projectAllowed: ProjectAllowed = anyProject): boolean =>
+  !b.openTicketNumber && !b.blockingTutoring && !!b.inChargeProject && projectAllowed(b.inChargeProject.id);
 
 type OptionKey =
   | 'ticket.beneficiaryOption'
   | 'ticket.beneficiaryOptionOpen'
   | 'ticket.beneficiaryOptionTutoring'
-  | 'ticket.beneficiaryOptionTutoringElsewhere';
+  | 'ticket.beneficiaryOptionTutoringElsewhere'
+  | 'ticket.beneficiaryOptionNotInCharge'
+  | 'ticket.beneficiaryOptionOtherProject';
 
 /**
- * Il testo dell'opzione del beneficiario: con la segnalazione aperta o il tutoraggio di un altro Tutor dice perché non
- * si sceglie; il nome del Tutor solo a chi è dello stesso progetto, agli altri il progetto.
+ * Il testo dell'opzione del beneficiario: dice perché non si sceglie (segnalazione aperta, in carico a un altro Tutor,
+ * da prendere in carico, in carico in un progetto dove qui non si segnala); il nome del Tutor solo a chi è dello
+ * stesso progetto, agli altri il progetto.
  */
 export const beneficiaryOption = (
   b: BeneficiarySummary,
+  projectAllowed: ProjectAllowed = anyProject,
 ): [
   OptionKey,
   {
@@ -40,17 +51,25 @@ export const beneficiaryOption = (
       { ...values, project: b.blockingTutoring.projectName },
     ];
   }
+  if (!b.inChargeProject) return ['ticket.beneficiaryOptionNotInCharge', values];
+  if (!projectAllowed(b.inChargeProject.id)) {
+    return ['ticket.beneficiaryOptionOtherProject', { ...values, project: b.inChargeProject.name }];
+  }
   return ['ticket.beneficiaryOption', values];
 };
 
-/** L'avviso al posto del modulo quando nessuno si segnala: tutti con la segnalazione aperta, o anche in tutoraggio. */
+/**
+ * L'avviso al posto del modulo quando nessuno si segnala: tutti con la segnalazione aperta, oppure anche da prendere in
+ * carico o in carico ad altri.
+ */
 export const noneReportableNotice = (
   beneficiaries: BeneficiarySummary[],
+  projectAllowed: ProjectAllowed = anyProject,
 ): {
   heading: 'ticket.empty.allOpenHeading' | 'ticket.empty.noneReportableHeading';
   text: 'ticket.empty.allOpenText' | 'ticket.empty.noneReportableText';
 } | null => {
-  if (!beneficiaries.every((b) => !isReportable(b))) return null;
+  if (!beneficiaries.every((b) => !isReportable(b, projectAllowed))) return null;
   return beneficiaries.every((b) => b.openTicketNumber)
     ? { heading: 'ticket.empty.allOpenHeading', text: 'ticket.empty.allOpenText' }
     : { heading: 'ticket.empty.noneReportableHeading', text: 'ticket.empty.noneReportableText' };
