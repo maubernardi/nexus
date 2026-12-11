@@ -111,6 +111,11 @@ NEXUS vuole una partita IVA di 11 cifre, unica, per ogni azienda (US-501). Strad
 - **b)** si importano solo le aziende a cui qualcuno aggiunge la partita IVA prima del passaggio;
 - **c)** si cerca la partita IVA nel registro delle imprese, con un servizio a pagamento o a mano.
 
+Aggiornamento dell'11/12: per le società c'è un servizio gratuito, il portale dei dati ad elevato valore delle imprese
+(<https://hvdataset.infocamere.it>, licenza CC BY 4.0), che dà ragione sociale, codice fiscale e sede legale, ma non
+le ditte individuali. Su 13.799 aziende, 3.338 hanno la forma societaria nel nome (1.624 con chiamate dal 2021). Il PO
+ha deciso di usarlo con US-516: abbinamento esatto trascritto in automatico, gli altri valutati a mano.
+
 ### 6.2 Quali aziende
 Tutte (13.799), solo quelle con il nome (12.212), oppure solo quelle vive: per esempio con l'ultima chiamata dal 2021
 (5.694) o dal 2023 (2.497).
