@@ -66,8 +66,9 @@ public class TutoringRules {
                 .map(t -> notice(viewer, t.getProject(), t.getTutor(), null, null, null, false))
                 .orElse(null);
         List<Project> projects = startProjects(viewer.me());
+        // senza codice fiscale si prende in carico lo stesso: il codice si scrive nella finestra (US-208)
         boolean startable = !projects.isEmpty() && open == null && openTicket == null
-                && beneficiary.getFiscalCode() != null && beneficiary.getAnonymizedAt() == null;
+                && beneficiary.getAnonymizedAt() == null;
         boolean closable = openTutoring.map(this::canClose).orElse(false);
         List<TutoringHistoryDTO> history = withHistory ? history(beneficiary, viewer, tickets) : List.of();
         String ticketProjectId = openTutoring.filter(t -> withHistory && canSendTicket(t, viewer))

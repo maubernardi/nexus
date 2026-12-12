@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import type { BeneficiarySummary } from '@/config/api/beneficiaryApi';
 import { useMyBeneficiaries } from '@/config/hooks/useBeneficiaries';
+import { useCurrentUser } from '@/config/hooks/useCurrentUser';
 import { cn } from '@/lib/utils';
 import { FiscalCodeLookup } from '@/organisms/FiscalCodeLookup/FiscalCodeLookup';
 import { RetentionDecision } from '@/organisms/RetentionDecision/RetentionDecision';
@@ -50,6 +51,8 @@ export const BeneficiariesPage = () => {
   const search = searchParams.get(SEARCH_PARAM) ?? '';
   const onlyToAnonymize = searchParams.get(TO_ANONYMIZE_PARAM) === '1';
   const beneficiaries = useMyBeneficiaries();
+  // il censimento prende in carico: serve un progetto attivo (US-208)
+  const canCensus = useCurrentUser().data?.tutoring === true;
   const [done, setDone] = useState<string | null>(null);
   const doneRef = useRef<HTMLParagraphElement>(null);
   const toAnonymize = (beneficiaries.data ?? []).filter((b) => b.retention === 'TO_ANONYMIZE').length;
@@ -98,12 +101,14 @@ export const BeneficiariesPage = () => {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground">{t('pages.beneficiaries.intro')}</p>
-        <Button asChild size="lg">
-          <Link to="/beneficiari/nuovo">
-            <Plus aria-hidden="true" />
-            {t('beneficiary.new')}
-          </Link>
-        </Button>
+        {canCensus && (
+          <Button asChild size="lg">
+            <Link to="/beneficiari/nuovo">
+              <Plus aria-hidden="true" />
+              {t('beneficiary.new')}
+            </Link>
+          </Button>
+        )}
       </div>
 
       <FiscalCodeLookup />
@@ -223,7 +228,7 @@ export const BeneficiariesPage = () => {
                     )}
                   </th>
                   <td className={`${td} tabular-nums`}>{b.birthYear}</td>
-                  <td className={td}>{b.residenceZoneName}</td>
+                  <td className={td}>{b.residenceZoneName ?? t('beneficiary.notSpecifiedFem')}</td>
                   <td className={td}>{inChargeText(b, t)}</td>
                   <td className={`${td} tabular-nums`}>
                     {b.openTicketNumber

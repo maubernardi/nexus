@@ -95,17 +95,17 @@ class BeneficiaryRetentionIT {
         Beneficiary beneficiary = scenarios.beneficiary(actors.tutor1(), place);
         beneficiary.setConstraints("Solo mattina");
         beneficiary.setFiscalCode(TestFiscalCodes.next());
+        // nascita e residenza nella scheda del beneficiario (US-208)
+        beneficiary.setBirthDate(LocalDate.of(1995, 1, 1));
+        beneficiary.setBirthPlace("Firenze");
+        beneficiary.setResidenceMunicipality(scenarios.municipality("Firenze", "FI"));
+        beneficiary.setResidenceStreet("Via Roma");
+        beneficiary.setResidenceStreetNumber("1");
         beneficiaries.saveAndFlush(beneficiary);
         Ticket ticket = TestEntities.ticket(actors.tutor1(), gol, beneficiary, place.category());
         ticket.setStatus(TicketStatus.CLOSED);
         tickets.saveAndFlush(ticket);
         Internship internship = new Internship(ticket);
-        internship.setFiscalCode("RSSMRA95A01D612X");
-        internship.setBirthDate(LocalDate.of(1995, 1, 1));
-        internship.setBirthPlace("Firenze");
-        internship.setResidenceMunicipality(scenarios.municipality("Firenze", "FI"));
-        internship.setResidenceStreet("Via Roma");
-        internship.setResidenceStreetNumber("1");
         internship.setNotes("Note del Tutor");
         internships.saveAndFlush(internship);
         age("beneficiary", beneficiary.getId(), OLD);
@@ -299,15 +299,15 @@ class BeneficiaryRetentionIT {
         assertThat(anonymized.getConstraints()).isNull();
         // il codice fiscale si cancella (US-207)
         assertThat(anonymized.getFiscalCode()).isNull();
+        // nascita e residenza si cancellano, l'anno resta (US-208)
+        assertThat(anonymized.getBirthDate()).isNull();
+        assertThat(anonymized.getBirthPlace()).isNull();
+        assertThat(anonymized.getResidenceMunicipality()).isNull();
+        assertThat(anonymized.getResidenceStreet()).isNull();
+        assertThat(anonymized.getResidenceStreetNumber()).isNull();
         assertThat(anonymized.getBirthYear()).isEqualTo(1995);
         assertThat(anonymized.getRetention()).isEqualTo(RetentionStatus.ANONYMIZED);
         Internship internship = internships.findByBeneficiaryId(old.getId()).getFirst();
-        assertThat(internship.getFiscalCode()).isNull();
-        assertThat(internship.getBirthDate()).isNull();
-        assertThat(internship.getBirthPlace()).isNull();
-        assertThat(internship.getResidenceMunicipality()).isNull();
-        assertThat(internship.getResidenceStreet()).isNull();
-        assertThat(internship.getResidenceStreetNumber()).isNull();
         assertThat(internship.getNotes()).isNull();
         // le note degli incontri si cancellano; data e tipologia restano
         assertThat(jdbc.queryForObject("SELECT notes FROM tutoring_meeting WHERE id = 915606978083600312",

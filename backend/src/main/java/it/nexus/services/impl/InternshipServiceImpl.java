@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.domain.AppUser;
+import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Company;
 import it.nexus.domain.CompanyAtecoCode;
 import it.nexus.domain.Internship;
@@ -151,10 +152,6 @@ public class InternshipServiceImpl implements InternshipService {
         CompanyAtecoCode ateco = atecoCode(dto.atecoCodeId(), company(ticket));
         Municipality siteMunicipality = municipalityService.forAddress(dto.siteMunicipalityId(),
                 internship.getSiteMunicipality(), "siteMunicipalityId");
-        Municipality residenceMunicipality = municipalityService.forAddress(dto.residenceMunicipalityId(),
-                internship.getResidenceMunicipality(), "residenceMunicipalityId");
-        String residenceStreet = blankToNull(dto.residenceStreet());
-        String residenceStreetNumber = blankToNull(dto.residenceStreetNumber());
         if (dto.startDate() != null && dto.expectedEndDate() != null
                 && dto.expectedEndDate().isBefore(dto.startDate())) {
             throw new FieldValidationException("expectedEndDate", "La fine prevista non può precedere l'inizio");
@@ -162,11 +159,6 @@ public class InternshipServiceImpl implements InternshipService {
         checkSuspensions(dto);
         checkTrainingProjects(dto);
         checkSchedule(dto);
-        String fiscalCode = blankToNull(dto.fiscalCode());
-        fiscalCode = fiscalCode == null ? null : fiscalCode.toUpperCase(Locale.ROOT);
-        if (fiscalCode != null && dto.birthDate() != null && !FiscalCodes.matchesBirthDate(fiscalCode, dto.birthDate())) {
-            throw new FieldValidationException("fiscalCode", "Il codice fiscale non corrisponde alla data di nascita");
-        }
         List<CompanyTutorDTO> tutors = dto.companyTutors().stream()
                 .map(t -> new CompanyTutorDTO(t.fullName().strip(), blankToNull(t.role()),
                         blankToNull(t.contact())))
@@ -192,7 +184,8 @@ public class InternshipServiceImpl implements InternshipService {
         }
         checkExtensions(dto, extensionsUnchanged);
 
-        // dati del tirocinio con i valori; dati personali (beneficiario, tutor aziendali, note) solo come "cambiato"
+        // dati del tirocinio con i valori; dati personali (tutor aziendali, note) solo come "cambiato"; quelli del
+        // beneficiario sono nella sua scheda (US-208)
         AuditChanges changes = AuditChanges.of()
                 .value("internshipType", code(internship.getInternshipType()), code(type))
                 .value("startDate", text(internship.getStartDate()), text(dto.startDate()))
@@ -219,13 +212,6 @@ public class InternshipServiceImpl implements InternshipService {
                 .redactedIfChanged("trainingProjectDetails", projectDetails(trainingProjects(internship),
                         extensions(internship)), projectDetails(projects, extensions))
                 .redactedIfChanged("companyTutors", tutors(internship), tutors)
-                .redactedIfChanged("fiscalCode", internship.getFiscalCode(), fiscalCode)
-                .redactedIfChanged("birthDate", internship.getBirthDate(), dto.birthDate())
-                .redactedIfChanged("birthPlace", internship.getBirthPlace(), blankToNull(dto.birthPlace()))
-                // la residenza è una voce sola, cambiata se cambia una delle sue parti (US-1007)
-                .redactedIfChanged("residence", residence(internship.getResidenceMunicipality(),
-                        internship.getResidenceStreet(), internship.getResidenceStreetNumber()),
-                        residence(residenceMunicipality, residenceStreet, residenceStreetNumber))
                 .redactedIfChanged("notes", internship.getNotes(), blankToNull(dto.notes()));
 
         internship.setInternshipType(type);
@@ -239,12 +225,6 @@ public class InternshipServiceImpl implements InternshipService {
         internship.setSite(blankToNull(dto.site()));
         internship.setSiteMunicipality(siteMunicipality);
         internship.setAtecoCode(ateco);
-        internship.setFiscalCode(fiscalCode);
-        internship.setBirthDate(dto.birthDate());
-        internship.setBirthPlace(blankToNull(dto.birthPlace()));
-        internship.setResidenceMunicipality(residenceMunicipality);
-        internship.setResidenceStreet(residenceStreet);
-        internship.setResidenceStreetNumber(residenceStreetNumber);
         internship.setNotes(blankToNull(dto.notes()));
         internship.setAgreementNumber(agreementNumber);
         internship.setAgreementDate(dto.agreementDate());
@@ -280,7 +260,8 @@ public class InternshipServiceImpl implements InternshipService {
     public void requireCompleteForStart(Ticket ticket) {
         Internship internship = internshipRepository.findByTicketId(ticket.getId())
                 .orElseGet(() -> new Internship(ticket));
-        List<String> missing = missingForStart(internship, legalRepresentative(company(ticket)));
+        List<String> missing = missingForStart(internship, ticket.getBeneficiary(),
+                legalRepresentative(company(ticket)));
         if (!missing.isEmpty()) {
             throw new ConflictException("Per avviare il tirocinio la scheda deve essere completa; mancano: %s",
                     missing.stream().map(START_LABELS::get).collect(Collectors.joining(", ")));
@@ -575,6 +556,7 @@ public class InternshipServiceImpl implements InternshipService {
         Company company = company(ticket);
         String companyId = company == null ? null : TsidMapper.toExternal(company.getId());
         LegalRepresentativeDTO rep = legalRepresentative(company);
+        Beneficiary person = ticket.getBeneficiary();
         List<AtecoCodeDTO> codes = companyId == null ? List.of() : companyLegalDataService.atecoCodes(companyId);
         List<ScheduleDayDTO> schedule = schedule(i);
         InternshipHours.Slots slots = new InternshipHours.Slots(i.getFirstSlotStart(), i.getFirstSlotEnd(),
@@ -614,17 +596,16 @@ public class InternshipServiceImpl implements InternshipService {
                 internshipTypeRules.choosable(ticket.getProject(), i.getInternshipType()), i.getStartDate(), i.getExpectedEndDate(),
                 i.getSite(), MunicipalityMapper.toDto(i.getSiteMunicipality()),
                 i.getAtecoCode() == null ? null : TsidMapper.toExternal(i.getAtecoCode().getId()), tutors(i),
-                // campo ancora vuoto: si propone il codice della scheda del beneficiario (US-207)
-                i.getFiscalCode() != null ? i.getFiscalCode() : ticket.getBeneficiary().getFiscalCode(),
-                i.getBirthDate(), i.getBirthPlace(),
-                MunicipalityMapper.toDto(i.getResidenceMunicipality()), i.getResidenceStreet(),
-                i.getResidenceStreetNumber(), suspensions(i), i.getNotes(),
+                // dati della persona dalla scheda del beneficiario, in sola lettura (US-208)
+                person.getFiscalCode(), person.getBirthDate(), person.getBirthPlace(),
+                MunicipalityMapper.toDto(person.getResidenceMunicipality()), person.getResidenceStreet(),
+                person.getResidenceStreetNumber(), suspensions(i), i.getNotes(),
                 ticket.getJobSlot() == null ? null : ticket.getJobSlot().getTitle(),
                 i.getAgreementNumber(), i.getAgreementDate(), i.getAgreementSignedDate(), projects,
                 extensionDtos, i.currentEndDate(), ticket.getStatus() == TicketStatus.IN_TIROCINIO,
                 i.getFirstSlotStart(), i.getFirstSlotEnd(), i.getSecondSlotStart(), i.getSecondSlotEnd(),
                 i.isExcludeHolidays(), schedule, InternshipHours.weeklyMinutes(slots, days), total,
-                missingForStart(i, rep), InternshipTypeRules.inclusionMissing(ticket.getBeneficiary()));
+                missingForStart(i, person, rep), InternshipTypeRules.inclusionMissing(ticket.getBeneficiary()));
     }
 
     private LegalRepresentativeDTO legalRepresentative(Company company) {
@@ -634,9 +615,10 @@ public class InternshipServiceImpl implements InternshipService {
 
     /**
      * Dati che mancano per l'avvio, nell'ordine della pagina. Il legale rappresentante può mancare del tutto (lo
-     * inserisce il Tutor) o essere incompleto (lo completa il Call Center).
+     * inserisce il Tutor) o essere incompleto (lo completa il Call Center). Codice fiscale, nascita e residenza sono
+     * quelli della scheda del beneficiario (US-208).
      */
-    private static List<String> missingForStart(Internship i, LegalRepresentativeDTO rep) {
+    private static List<String> missingForStart(Internship i, Beneficiary person, LegalRepresentativeDTO rep) {
         List<String> missing = new ArrayList<>();
         if (i.getInternshipType() == null) {
             missing.add("internshipType");
@@ -666,17 +648,17 @@ public class InternshipServiceImpl implements InternshipService {
         if (i.getTrainingProjects().isEmpty()) {
             missing.add("trainingProjects");
         }
-        if (i.getFiscalCode() == null) {
+        if (person.getFiscalCode() == null) {
             missing.add("fiscalCode");
         }
-        if (i.getBirthDate() == null) {
+        if (person.getBirthDate() == null) {
             missing.add("birthDate");
         }
-        if (i.getBirthPlace() == null) {
+        if (person.getBirthPlace() == null) {
             missing.add("birthPlace");
         }
-        if (i.getResidenceMunicipality() == null || i.getResidenceStreet() == null
-                || i.getResidenceStreetNumber() == null) {
+        if (person.getResidenceMunicipality() == null || person.getResidenceStreet() == null
+                || person.getResidenceStreetNumber() == null) {
             missing.add("residence");
         }
         if (rep == null) {
@@ -686,11 +668,6 @@ public class InternshipServiceImpl implements InternshipService {
             missing.add("legalRepresentativeData");
         }
         return missing;
-    }
-
-    /** Le parti della residenza da confrontare per l'audit: il comune per id, non per istanza. */
-    private static List<Object> residence(Municipality municipality, String street, String number) {
-        return Arrays.asList(municipality == null ? null : municipality.getId(), street, number);
     }
 
     private static List<ScheduleDayDTO> schedule(Internship i) {

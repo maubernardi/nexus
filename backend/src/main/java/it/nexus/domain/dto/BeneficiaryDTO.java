@@ -1,6 +1,7 @@
 package it.nexus.domain.dto;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import it.nexus.domain.enumeration.EducationLevel;
@@ -22,12 +23,13 @@ public record BeneficiaryDTO(
         Gender gender,
         String nationality,
         String citizenship,
+        /* zona, patente, mezzo proprio e L. 68/99: assenti se non indicati (US-208) */
         ReferenceItemDTO residenceZone,
-        boolean hasDrivingLicense,
+        Boolean hasDrivingLicense,
         List<LicenseType> licenseTypes,
-        boolean hasVehicle,
+        Boolean hasVehicle,
         TransportMode transportMode,
-        boolean hasLaw68,
+        Boolean hasLaw68,
         EducationLevel educationLevel,
         String constraints,
         List<BeneficiaryLanguageDTO> languages,
@@ -45,6 +47,12 @@ public record BeneficiaryDTO(
         String caseManagerOffice,
         String caseManagerPhone,
         String caseManagerEmail,
+        /* nascita e residenza (US-208), assenti se non indicate */
+        LocalDate birthDate,
+        String birthPlace,
+        MunicipalityDTO residenceMunicipality,
+        String residenceStreet,
+        String residenceStreetNumber,
         /** Ha un tirocinio aperto: l'ente non si cambia. */
         boolean careAgencyLocked,
         /** Ha un tirocinio di inclusione aperto: nome, mail e telefono del case manager non si svuotano. */

@@ -130,7 +130,7 @@ export const BeneficiariesAdminPage = () => {
                     </Link>
                   </th>
                   <td className={`${td} tabular-nums`}>{b.birthYear}</td>
-                  <td className={td}>{b.residenceZoneName}</td>
+                  <td className={td}>{b.residenceZoneName ?? t('beneficiary.notSpecifiedFem')}</td>
                   <td className={td}>{b.ownerTutorName}</td>
                   <td className={`${td} space-y-2`}>
                     <RetentionBadge status={b.retention} />

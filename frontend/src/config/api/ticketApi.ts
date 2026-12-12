@@ -136,7 +136,8 @@ export type TicketDetail = {
   fastTrack: boolean;
   version: number;
   beneficiary: BeneficiarySummary;
-  beneficiaryZone: ReferenceItem;
+  /** Facoltativa dal censimento (US-208): assente se non indicata. */
+  beneficiaryZone?: ReferenceItem;
   project: ReferenceItem;
   requestedJobCategory: ReferenceItem | null;
   requestedJobFreeText: string | null;

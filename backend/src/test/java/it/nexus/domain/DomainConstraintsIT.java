@@ -1109,11 +1109,12 @@ class DomainConstraintsIT {
             assertViolates("ck_internship_schedule_day_minutes", () -> internships.saveAndFlush(i));
         }
 
+        // colonne della persona vuote dal censimento (US-208, V71): restano per la release precedente, con i vincoli
         @Test
         void numeroCivicoVuoto() {
-            Internship i = internship();
-            i.setResidenceStreetNumber("  ");
-            assertViolates("ck_internship_residence_street_number", () -> internships.saveAndFlush(i));
+            Long id = internships.saveAndFlush(internship()).getId();
+            assertViolates("ck_internship_residence_street_number", () -> jdbc.update(
+                    "UPDATE internship SET residence_street_number = '  ' WHERE id = ?", id));
         }
 
         @ParameterizedTest
@@ -1143,9 +1144,9 @@ class DomainConstraintsIT {
 
         @Test
         void codiceFiscaleFuoriFormato() {
-            Internship i = internship();
-            i.setFiscalCode("rssmra85t10a562s");
-            assertViolates("ck_internship_fiscal_code", () -> internships.saveAndFlush(i));
+            Long id = internships.saveAndFlush(internship()).getId();
+            assertViolates("ck_internship_fiscal_code", () -> jdbc.update(
+                    "UPDATE internship SET fiscal_code = 'rssmra85t10a562s' WHERE id = ?", id));
         }
 
         @Test
@@ -1347,8 +1348,17 @@ class DomainConstraintsIT {
         @Test
         void patenteDichiarataSenzaTipi() {
             Graph g = fixtures.graph();
-            g.beneficiary().setHasDrivingLicense(true);
-            assertViolates("ck_beneficiary_driving_license", () -> beneficiaries.saveAndFlush(g.beneficiary()));
+            assertViolates("ck_beneficiary_driving_license", () -> jdbc.update(
+                    "UPDATE beneficiary SET has_driving_license = true, license_types = '{}' WHERE id = ?",
+                    g.beneficiary().getId()));
+        }
+
+        @Test
+        void patenteNonIndicataConITipi() {
+            Graph g = fixtures.graph();
+            assertViolates("ck_beneficiary_driving_license", () -> jdbc.update(
+                    "UPDATE beneficiary SET has_driving_license = NULL, license_types = '{B}' WHERE id = ?",
+                    g.beneficiary().getId()));
         }
 
         @Test
@@ -1356,7 +1366,48 @@ class DomainConstraintsIT {
             Graph g = fixtures.graph();
             g.beneficiary().setLicenseTypes(LicenseType.B, LicenseType.CQC);
             beneficiaries.saveAndFlush(g.beneficiary());
-            assertThat(g.beneficiary().isHasDrivingLicense()).isTrue();
+            assertThat(g.beneficiary().getHasDrivingLicense()).isTrue();
+        }
+
+        /** Al censimento zona, patente, mezzo proprio e L. 68/99 possono mancare (US-208, PO 11/12). */
+        @Test
+        void datiDelCallCenterNonIndicati() {
+            Graph g = fixtures.graph();
+            g.beneficiary().setResidenceZone(null);
+            g.beneficiary().clearDrivingLicense();
+            g.beneficiary().setHasVehicle(null);
+            g.beneficiary().setHasLaw68(null);
+            beneficiaries.saveAndFlush(g.beneficiary());
+            assertThat(jdbc.queryForObject("SELECT residence_zone_id IS NULL AND has_driving_license IS NULL"
+                    + " AND has_vehicle IS NULL AND has_law68 IS NULL FROM beneficiary WHERE id = ?", Boolean.class,
+                    g.beneficiary().getId())).isTrue();
+        }
+
+        @Test
+        void annoDiversoDallaDataDiNascita() {
+            Graph g = fixtures.graph();
+            assertViolates("ck_beneficiary_birth_year_date", () -> jdbc.update(
+                    "UPDATE beneficiary SET birth_date = DATE '1985-12-10', birth_year = 1990 WHERE id = ?",
+                    g.beneficiary().getId()));
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+            "birth_place, ck_beneficiary_birth_place",
+            "residence_street, ck_beneficiary_residence_street",
+            "residence_street_number, ck_beneficiary_residence_street_number",
+        })
+        void testoVuoto(String column, String constraint) {
+            Graph g = fixtures.graph();
+            assertViolates(constraint, () -> jdbc.update(
+                    "UPDATE beneficiary SET " + column + " = '  ' WHERE id = ?", g.beneficiary().getId()));
+        }
+
+        @Test
+        void comuneDellaResidenzaInesistente() {
+            Graph g = fixtures.graph();
+            assertViolates("fk_beneficiary_residence_municipality", () -> jdbc.update(
+                    "UPDATE beneficiary SET residence_municipality_id = 1 WHERE id = ?", g.beneficiary().getId()));
         }
 
         @Test

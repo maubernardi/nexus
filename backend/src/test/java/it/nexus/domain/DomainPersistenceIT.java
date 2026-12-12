@@ -127,7 +127,7 @@ class DomainPersistenceIT {
         Beneficiary reloaded = beneficiaries.findById(id).orElseThrow();
 
         assertThat(reloaded.getLicenseTypes()).containsExactly(LicenseType.B, LicenseType.CQC);
-        assertThat(reloaded.isHasDrivingLicense()).isTrue();
+        assertThat(reloaded.getHasDrivingLicense()).isTrue();
         assertThat(reloaded.getLanguages()).extracting(BeneficiaryLanguage::getLanguage).containsExactlyInAnyOrder("it", "en");
     }
 

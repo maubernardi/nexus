@@ -16,6 +16,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDate;
 import java.time.Year;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -57,12 +60,13 @@ import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 import it.nexus.support.TestFiscalCodes;
+import it.nexus.support.WorkflowScenarios;
 
 @SpringBootTest
 @Transactional
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, WorkflowScenarios.class})
 class BeneficiaryResourceIT {
 
     private static final String USER = MockHeaderAuthenticationFilter.HEADER;
@@ -78,9 +82,12 @@ class BeneficiaryResourceIT {
     @Autowired BeneficiaryRepository beneficiaries;
     @Autowired TutoringRepository tutorings;
     @Autowired TicketRepository tickets;
+    @Autowired WorkflowScenarios scenarios;
 
     private String zoneId;
     private String inactiveZoneId;
+    /** Progetto attivo di ogni Tutor, per la presa in carico del censimento (US-208). */
+    private final Map<String, String> censusProjects = new HashMap<>();
     /** L'ente che lo ha in carico: con la presa in carico aperta non si toglie (US-1413). */
     private static final String COMUNE = TsidMapper.toExternal(893700000000000351L);
 
@@ -93,6 +100,13 @@ class BeneficiaryResourceIT {
         Zone inactive = TestEntities.zone("ZCHIUSA");
         inactive.setActive(false);
         inactiveZoneId = TsidMapper.toExternal(zones.saveAndFlush(inactive).getId());
+        for (String tutor : List.of("tutor1", "tutor2")) {
+            Project project = TestEntities.project("QCENS_" + tutor.toUpperCase(Locale.ROOT));
+            project.setTutoringEnabled(true);
+            projects.save(project);
+            userProjects.save(new UserProject(users.findByUsername(tutor).orElseThrow(), project));
+            censusProjects.put(tutor, TsidMapper.toExternal(project.getId()));
+        }
     }
 
     /** Modulo valido, con un codice fiscale nuovo a ogni chiamata (US-207: un codice, un beneficiario). */
@@ -107,12 +121,14 @@ class BeneficiaryResourceIT {
                  "licenseTypes": ["B", "CQC"], "hasVehicle": true, "transportMode": "AUTO_PROPRIA",
                  "hasLaw68": false, "educationLevel": "DIPLOMA", "constraints": "  ",
                  "languages": [{"language": "it", "level": "MADRELINGUA"}, {"language": "en", "level": "B1"}],
-                 "careAgencyId": "%s" %s}
-                """.formatted(fiscalCode, zoneId, COMUNE, overrides);
+                 "careAgencyId": "%s", "projectId": "@PROJECT@", "startDate": "%s" %s}
+                """.formatted(fiscalCode, zoneId, COMUNE, LocalDate.now(TimeConfig.ZONE), overrides);
     }
 
+    /** Censimento (US-208): la presa in carico nel progetto attivo di chi censisce. */
     private ResultActions register(String user, String json) throws Exception {
-        return mockMvc.perform(post("/api/v1/beneficiaries").header(USER, user).contentType(MediaType.APPLICATION_JSON).content(json));
+        return mockMvc.perform(post("/api/v1/beneficiaries").header(USER, user).contentType(MediaType.APPLICATION_JSON)
+                .content(json.replace("@PROJECT@", censusProjects.getOrDefault(user, ""))));
     }
 
     @Test
@@ -190,7 +206,6 @@ class BeneficiaryResourceIT {
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Questo codice fiscale è già registrato per un"
                         + " altro beneficiario: lo trovi con «Trova con il codice fiscale» in «I miei beneficiari»"));
         // in modifica lo stesso beneficiario tiene il suo codice
-        inCharge("tutor1", id);
         update("tutor1", id, body(code, "").replace("Mario", "Marco")).andExpect(status().isOk());
     }
 
@@ -261,8 +276,7 @@ class BeneficiaryResourceIT {
         String id = JsonPath.read(register("tutor1", body("")).andReturn().getResponse().getContentAsString(), "$.id");
 
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
-                TsidMapper.toInternal(id)))
-                .singleElement()
+                TsidMapper.toInternal(id)).getFirst())
                 .satisfies(event -> {
                     assertThat(event.getAction()).isEqualTo("CREATE");
                     assertThat(event.getCreatedBy()).isEqualTo("tutor1");
@@ -283,9 +297,8 @@ class BeneficiaryResourceIT {
 
     private String registered(String user) throws Exception {
         cf = TestFiscalCodes.next();
-        String id = JsonPath.read(register(user, body(cf, "")).andReturn().getResponse().getContentAsString(), "$.id");
-        inCharge(user, id);
-        return id;
+        // il censimento lo prende già in carico (US-208): ne modifica la scheda
+        return JsonPath.read(register(user, body(cf, "")).andReturn().getResponse().getContentAsString(), "$.id");
     }
 
     private int projectSeq;
@@ -302,7 +315,8 @@ class BeneficiaryResourceIT {
     @Test
     void modificaDelProprietario_campiELingueAggiornati() throws Exception {
         String id = registered("tutor1");
-        String changed = body(cf, "").replace("Mario", "Luigi").replace("[\"B\", \"CQC\"]", "[]")
+        String changed = body(cf, "").replace("Mario", "Luigi")
+                .replace("[\"B\", \"CQC\"]", "[], \"hasDrivingLicense\": false")
                 .replace("{\"language\": \"en\", \"level\": \"B1\"}", "{\"language\": \"fr\", \"level\": \"A2\"}")
                 .replace("\"MADRELINGUA\"", "\"C2\"");
 
@@ -327,9 +341,9 @@ class BeneficiaryResourceIT {
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
                 TsidMapper.toInternal(id)))
                 .extracting(e -> e.getAction())
-                .containsExactly("CREATE", "UPDATE");
+                .containsExactly("CREATE", "TUTORING_STARTED", "UPDATE");
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
-                TsidMapper.toInternal(id)).get(1).getChanges())
+                TsidMapper.toInternal(id)).get(2).getChanges())
                 .containsOnlyKeys("firstName", "hasLaw68")
                 .containsEntry("firstName", Map.of("redacted", true));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_event WHERE changes::text LIKE '%Luigi%'", Long.class))
@@ -376,6 +390,106 @@ class BeneficiaryResourceIT {
                 .andExpect(jsonPath("$.ownerTutorName").isString());
         // "I miei beneficiari" resta solo del proprietario
         mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor2")).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void censimento_apreLaPresaInCarico_auditCreateETutoringStarted() throws Exception {
+        String id = JsonPath.read(register("tutor1", body("")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.editable").value(true))
+                // la conferma del censimento dice in quale progetto è in carico
+                .andExpect(jsonPath("$.tutoring.open.mine").value(true))
+                .andExpect(jsonPath("$.tutoring.open.projectName").value("Progetto QCENS_TUTOR1"))
+                .andReturn().getResponse().getContentAsString(), "$.id");
+
+        Tutoring tutoring = tutorings.findByBeneficiaryIdAndClosedAtIsNull(TsidMapper.toInternal(id)).orElseThrow();
+        assertThat(tutoring.getTutor().getUsername()).isEqualTo("tutor1");
+        assertThat(TsidMapper.toExternal(tutoring.getProject().getId())).isEqualTo(censusProjects.get("tutor1"));
+        assertThat(tutoring.getStartedAt()).isEqualTo(LocalDate.now(TimeConfig.ZONE));
+        assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
+                TsidMapper.toInternal(id))).extracting(e -> e.getAction()).containsExactly("CREATE", "TUTORING_STARTED");
+    }
+
+    @Test
+    void censimento_progettoDataEdEnteObbligatori_nienteSalvato() throws Exception {
+        String code = TestFiscalCodes.next();
+        String today = LocalDate.now(TimeConfig.ZONE).toString();
+        register("tutor1", body(code, "").replace("\"projectId\": \"@PROJECT@\", ", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
+        // il progetto di un altro Tutor
+        register("tutor1", body(code, "").replace("@PROJECT@", censusProjects.get("tutor2")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
+        register("tutor1", body(code, "").replace(today, LocalDate.now(TimeConfig.ZONE).plusDays(1).toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("startDate"));
+        register("tutor1", body(code, "").replace("\"careAgencyId\": \"" + COMUNE + "\", ", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("careAgencyId"));
+        assertThat(beneficiaries.existsByFiscalCode(code)).isFalse();
+    }
+
+    /** Zona, patente, mezzo proprio e L. 68/99 facoltativi (PO, 11/12): l'API li omette. */
+    @Test
+    void censimento_datiDelCallCenterFacoltativi() throws Exception {
+        String minimal = """
+                {"firstName": "Anna", "lastName": "Verdi", "fiscalCode": "%s", "birthYear": 1990, "gender": "F",
+                 "careAgencyId": "%s", "projectId": "@PROJECT@", "startDate": "%s"}
+                """.formatted(TestFiscalCodes.next(), COMUNE, LocalDate.now(TimeConfig.ZONE));
+        String id = JsonPath.read(register("tutor1", minimal).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.residenceZone").doesNotExist())
+                .andExpect(jsonPath("$.hasDrivingLicense").doesNotExist())
+                .andExpect(jsonPath("$.hasVehicle").doesNotExist())
+                .andExpect(jsonPath("$.hasLaw68").doesNotExist())
+                .andReturn().getResponse().getContentAsString(), "$.id");
+        mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor1"))
+                .andExpect(jsonPath("$[0].residenceZoneName").doesNotExist());
+
+        // «nessuna patente» si distingue da «non indicata»; «sì» senza tipi no
+        String noLicense = minimal.replace("\"gender\": \"F\",", "\"gender\": \"F\", \"hasDrivingLicense\": false,");
+        update("tutor1", id, noLicense).andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasDrivingLicense").value(false));
+        update("tutor1", id, noLicense.replace("\"hasDrivingLicense\": false", "\"hasDrivingLicense\": true"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("licenseTypes"));
+    }
+
+    @Test
+    void nascitaEResidenza_annoDallaData_codiceCoerente_residenzaUnaVoce() throws Exception {
+        // i codici di prova sono di nati il 01/01/1980
+        String code = TestFiscalCodes.next();
+        String firenze = TsidMapper.toExternal(scenarios.municipality("Firenze", "FI").getId());
+        String person = (", \"birthDate\": \"1980-01-01\", \"birthPlace\": \" Firenze \", "
+                + "\"residenceMunicipalityId\": \"%s\", \"residenceStreet\": \"Via Dante\", "
+                + "\"residenceStreetNumber\": \"2\"").formatted(firenze);
+        String id = JsonPath.read(register("tutor1", body(code, person)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.birthYear").value(1980))
+                .andExpect(jsonPath("$.birthDate").value("1980-01-01"))
+                .andExpect(jsonPath("$.birthPlace").value("Firenze"))
+                .andExpect(jsonPath("$.residenceMunicipality.name").value("Firenze"))
+                .andExpect(jsonPath("$.residenceStreet").value("Via Dante"))
+                .andExpect(jsonPath("$.residenceStreetNumber").value("2"))
+                .andReturn().getResponse().getContentAsString(), "$.id");
+
+        update("tutor1", id, body(code, person.replace("1980-01-01", "1980-01-02")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"))
+                .andExpect(jsonPath("$.fieldErrors[0].message")
+                        .value("Il codice fiscale non corrisponde alla data di nascita"));
+        update("tutor1", id, body(code, person.replace("1980-01-01",
+                        LocalDate.now(TimeConfig.ZONE).plusDays(1).toString())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("birthDate"));
+        update("tutor1", id, body(code, person.replace(firenze, "0ABCDEFGHJKMN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("residenceMunicipalityId"));
+
+        // solo il numero civico cambia: la residenza risulta cambiata, senza valori
+        update("tutor1", id, body(code, person.replace("\"2\"", "\"2/A\""))).andExpect(status().isOk());
+        assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
+                TsidMapper.toInternal(id)).getLast().getChanges())
+                .containsOnlyKeys("residence")
+                .containsEntry("residence", Map.of("redacted", true));
     }
 
     /** Segnalazione del beneficiario nel progetto QSHARE, a cui sono assegnati il proprietario e il collega. */

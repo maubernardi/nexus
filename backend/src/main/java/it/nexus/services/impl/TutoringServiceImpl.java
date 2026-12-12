@@ -42,6 +42,7 @@ import it.nexus.repository.TutoringMeetingRepository;
 import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.services.AuditService;
+import it.nexus.services.BeneficiaryVisibility;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.TutoringRules;
 import it.nexus.services.TutoringService;
@@ -72,17 +73,16 @@ public class TutoringServiceImpl implements TutoringService {
     private final CurrentAppUserService currentAppUserService;
     private final ReferenceMapper referenceMapper;
     private final AuditService auditService;
+    private final BeneficiaryVisibility beneficiaryVisibility;
     private final Clock clock;
 
     @Override
     public TutoringStartedDTO start(TutoringStartDTO dto) {
         AppUser me = currentAppUserService.getCurrentAppUser();
         Project project = myTutoringProject(me, dto.projectId());
-        // un anonimizzato non ha più il codice fiscale: non si trova e non si avvia
         String code = dto.fiscalCode().strip().toUpperCase(Locale.ROOT);
-        Beneficiary beneficiary = beneficiaryRepository.findByFiscalCode(code)
-                .filter(b -> b.getAnonymizedAt() == null)
-                .orElseThrow(() -> new NotFoundException("Nessun beneficiario ha questo codice fiscale"));
+        Beneficiary beneficiary = dto.beneficiaryId() == null || dto.beneficiaryId().isBlank() ? byFiscalCode(code)
+                : byIdWithFiscalCode(dto.beneficiaryId(), code);
         tutoringRules.requireNoOpenTutoringOrTicket(beneficiary);
         // l'ente che lo ha in carico serve per la presa in carico (PO, 10/12): se manca lo sceglie chi la avvia
         CareAgency agency = beneficiary.getCareAgency() == null ? chosenCareAgency(dto.careAgencyId()) : null;
@@ -95,14 +95,56 @@ public class TutoringServiceImpl implements TutoringService {
                     + "presa in carico precedente (" + DATE.format(previous.get()) + ")");
         }
 
-        // il vincolo uq_tutoring_open_beneficiary copre due avvii nello stesso istante
-        Tutoring tutoring = tutoringRepository.saveAndFlush(new Tutoring(beneficiary, project, me, startDate));
+        // il codice scritto nella finestra entra nella scheda (US-208): come nelle modifiche, solo che è cambiato (GDPR)
+        AuditChanges profile = AuditChanges.of();
+        if (beneficiary.getFiscalCode() == null) {
+            beneficiary.setFiscalCode(code);
+            profile.redacted("fiscalCode");
+        }
         if (agency != null) {
             beneficiary.setCareAgency(agency);
+            profile.redacted("careAgency");
         }
+        return open(beneficiary, project, me, startDate, profile);
+    }
+
+    @Override
+    public void startAtCensus(Beneficiary beneficiary, String projectId, LocalDate startDate) {
+        // il beneficiario è appena nato: niente prese in carico, segnalazioni o chiusure precedenti
+        open(beneficiary, censusProject(projectId), currentAppUserService.getCurrentAppUser(),
+                censusStartDate(startDate), AuditChanges.of());
+    }
+
+    @Override
+    public void checkCensus(String projectId, LocalDate startDate) {
+        censusProject(projectId);
+        censusStartDate(startDate);
+    }
+
+    private Project censusProject(String projectId) {
+        if (projectId == null || projectId.isBlank()) {
+            throw new FieldValidationException("projectId", "Scegli il progetto");
+        }
+        return myTutoringProject(currentAppUserService.getCurrentAppUser(), projectId);
+    }
+
+    private LocalDate censusStartDate(LocalDate startDate) {
+        if (startDate == null) {
+            throw new FieldValidationException("startDate", "Scrivi la data di avvio");
+        }
+        return notFuture("startDate", startDate, "La data di avvio non può essere futura");
+    }
+
+    /**
+     * Apre la presa in carico: il vincolo uq_tutoring_open_beneficiary copre due avvii nello stesso istante. La
+     * segnalazione aperta del Tutor nello stesso progetto si collega da sola (US-1407, PO 02/12). {@code profile}: i
+     * dati entrati nella scheda con la presa in carico, solo come cambiati.
+     */
+    private TutoringStartedDTO open(Beneficiary beneficiary, Project project, AppUser me, LocalDate startDate,
+            AuditChanges profile) {
+        Tutoring tutoring = tutoringRepository.saveAndFlush(new Tutoring(beneficiary, project, me, startDate));
         // nuova attività: non è più da anonimizzare (US-1303, US-1403)
         beneficiary.clearAnonymizationDue();
-        // la sua segnalazione aperta nello stesso progetto si collega da sola (US-1407, PO 02/12)
         Optional<Ticket> linked = ticketRepository
                 .findFirstByBeneficiaryIdAndStatusNot(beneficiary.getId(), TicketStatus.CLOSED)
                 .filter(t -> t.getTutor().getId().equals(me.getId()) && t.getProject().getId().equals(project.getId()));
@@ -113,10 +155,37 @@ public class TutoringServiceImpl implements TutoringService {
                         .value("startDate", null, startDate.toString())
                         .value("ticketNumber", null, linked.map(Ticket::getNumber).orElse(null))
                         .value("withDiary", null, tutoring.isWithDiary())
-                        // l'ente scelto adesso entra nella scheda: come nelle modifiche, solo che è cambiato (GDPR)
-                        .merge(agency == null ? AuditChanges.of() : AuditChanges.of().redacted("careAgency")),
+                        .merge(profile),
                 null);
         return new TutoringStartedDTO(tutoringId, TsidMapper.toExternal(beneficiary.getId()));
+    }
+
+    /** Dalla ricerca per codice fiscale: un anonimizzato non ha più il codice, non si trova e non si avvia. */
+    private Beneficiary byFiscalCode(String code) {
+        return beneficiaryRepository.findByFiscalCode(code)
+                .filter(b -> b.getAnonymizedAt() == null)
+                .orElseThrow(() -> new NotFoundException("Nessun beneficiario ha questo codice fiscale"));
+    }
+
+    /**
+     * Dalla scheda del beneficiario (US-208). Con il codice nella scheda, quello scritto deve essere lo stesso: chi lo
+     * conosce può prenderlo in carico anche se non ne vede la scheda, come dalla ricerca. Senza il codice, la scheda
+     * deve essere visibile e il codice libero: entra nella scheda con la presa in carico.
+     */
+    private Beneficiary byIdWithFiscalCode(String beneficiaryId, String code) {
+        Beneficiary beneficiary = Optional.ofNullable(TsidMapper.toInternal(beneficiaryId))
+                .flatMap(beneficiaryRepository::findById)
+                .filter(b -> b.getAnonymizedAt() == null)
+                .filter(b -> b.getFiscalCode() != null || beneficiaryVisibility.canSee(b))
+                .orElseThrow(() -> new NotFoundException("Beneficiario non trovato"));
+        if (beneficiary.getFiscalCode() != null && !beneficiary.getFiscalCode().equals(code)) {
+            throw new FieldValidationException("fiscalCode", "Non è il codice fiscale del beneficiario");
+        }
+        if (beneficiary.getFiscalCode() == null && beneficiaryRepository.existsByFiscalCode(code)) {
+            throw new FieldValidationException("fiscalCode", "Questo codice fiscale è già registrato per un altro"
+                    + " beneficiario: lo trovi con «Trova con il codice fiscale» in «I miei beneficiari»");
+        }
+        return beneficiary;
     }
 
     /** L'ente scelto con la presa in carico: obbligatorio se la scheda non ce l'ha, e attivo (PO, 10/12). */

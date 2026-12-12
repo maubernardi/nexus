@@ -31,15 +31,16 @@ describe('<HomeShortcuts> (US-1315)', () => {
     vi.mocked(fetchToAnonymizeCount).mockResolvedValue(4);
   });
 
-  it('Tutor: tre pulsanti grandi, «Nuovo beneficiario» e i collegamenti piccoli, senza gruppi', async () => {
+  it('Tutor senza progetti attivi: tre pulsanti grandi e i collegamenti piccoli, senza gruppi', async () => {
     render(['TUTOR']);
 
     expect(screen.getByRole('heading', { level: 2, name: 'Funzioni principali' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
     expect(link('Nuova segnalazione')).toHaveAttribute('href', '/segnalazioni/nuova');
     expect(link('I miei beneficiari')).toHaveAttribute('href', '/beneficiari');
-    expect(link('Nuovo beneficiario')).toHaveAttribute('href', '/beneficiari/nuovo');
     expect(link('Bacheca')).toHaveAttribute('href', '/bacheca');
+    // il censimento prende in carico in un progetto attivo (US-208): senza, non si propone
+    expect(screen.queryByRole('link', { name: 'Censisci un beneficiario' })).not.toBeInTheDocument();
     // senza progetti con il tutoraggio, niente «I miei beneficiari in carico» (US-1408)
     expect(screen.queryByRole('link', { name: 'I miei beneficiari in carico' })).not.toBeInTheDocument();
     const more = screen.getByRole('list', { name: 'Altre funzioni' });
@@ -60,7 +61,7 @@ describe('<HomeShortcuts> (US-1315)', () => {
     expect(link('Coordinamento')).toHaveAttribute('href', '/coordinamento');
   });
 
-  it('Tutor: «I miei beneficiari in carico» tra i pulsanti grandi, prima della Bacheca (US-1413)', () => {
+  it('Tutor con un progetto attivo: «Censisci un beneficiario» e «I miei beneficiari in carico» (US-1413, US-208)', () => {
     render(['TUTOR'], false, true);
     const main = screen.getAllByRole('list')[0];
     expect(
@@ -70,11 +71,12 @@ describe('<HomeShortcuts> (US-1315)', () => {
     ).toEqual([
       'Nuova segnalazione',
       'I miei beneficiari',
-      'Nuovo beneficiario',
+      'Censisci un beneficiario',
       'I miei beneficiari in carico',
       'Bacheca',
     ]);
     expect(link('I miei beneficiari in carico')).toHaveAttribute('href', '/beneficiari-in-carico');
+    expect(link('Censisci un beneficiario')).toHaveAttribute('href', '/beneficiari/nuovo');
   });
 
   it('Operatore: i numeri da acquisire nel nome dei pulsanti', async () => {

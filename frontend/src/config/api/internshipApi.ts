@@ -69,6 +69,7 @@ export type Internship = {
   siteMunicipality?: Municipality | null;
   atecoCodeId?: string | null;
   companyTutors: CompanyTutor[];
+  /** Dati della persona per i documenti, in sola lettura dalla scheda del beneficiario (US-208). */
   fiscalCode?: string | null;
   birthDate?: string | null;
   birthPlace?: string | null;
@@ -138,12 +139,6 @@ export type InternshipForm = {
   siteMunicipalityId: string | null;
   atecoCodeId: string | null;
   companyTutors: { fullName: string; role: string | null; contact: string | null }[];
-  fiscalCode: string | null;
-  birthDate: string | null;
-  birthPlace: string | null;
-  residenceMunicipalityId: string | null;
-  residenceStreet: string | null;
-  residenceStreetNumber: string | null;
   suspensions: Suspension[];
   notes: string | null;
   agreementNumber: string | null;

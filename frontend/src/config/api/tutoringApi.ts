@@ -11,6 +11,11 @@ export type TutoringStart = {
   startDate: string;
   /** Ente che lo ha in carico, solo se la scheda non ce l’ha: obbligatorio per la presa in carico (PO, 10/12). */
   careAgencyId?: string;
+  /**
+   * Dalla scheda del beneficiario (US-208): se la scheda non ha il codice fiscale, quello scritto nella finestra entra
+   * nella scheda; altrimenti deve essere il suo.
+   */
+  beneficiaryId?: string;
 };
 
 export type TutoringStarted = { id: string; beneficiaryId: string };

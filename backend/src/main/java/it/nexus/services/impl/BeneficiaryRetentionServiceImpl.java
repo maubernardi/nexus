@@ -85,7 +85,8 @@ public class BeneficiaryRetentionServiceImpl implements BeneficiaryRetentionServ
         return beneficiaryRepository.findAllByOrderByLastNameAscFirstNameAsc().stream()
                 .filter(b -> !onlyToAnonymize || b.getRetention() == RetentionStatus.TO_ANONYMIZE)
                 .map(b -> new BeneficiaryRetentionItemDTO(TsidMapper.toExternal(b.getId()), b.getFirstName(),
-                        b.getLastName(), b.getBirthYear(), b.getResidenceZone().getName(),
+                        b.getLastName(), b.getBirthYear(),
+                        b.getResidenceZone() == null ? null : b.getResidenceZone().getName(),
                         b.getOwnerTutor().getFirstName() + " " + b.getOwnerTutor().getLastName(), b.getRetention(),
                         b.getAnonymizationDueSince(), b.getKeptReason()))
                 .toList();

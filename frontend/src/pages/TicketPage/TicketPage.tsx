@@ -1205,7 +1205,7 @@ const TicketData = ({ ticket: d, manage }: { ticket: TicketDetail; manage: boole
           </Link>
         </dd>
         <dt className="font-medium">{t('work.fields.zone')}</dt>
-        <dd>{d.beneficiaryZone.name}</dd>
+        <dd>{d.beneficiaryZone?.name ?? t('beneficiary.notSpecifiedFem')}</dd>
         <dt className="font-medium">{t('work.fields.project')}</dt>
         <dd>{d.project.name}</dd>
         <dt className="font-medium">{t('work.fields.competenceSite')}</dt>
@@ -1281,7 +1281,7 @@ const CompatibleSection = ({ ticket: d, onOutcome }: CompatibleSectionProps) => 
   const { t } = useTranslation();
   const zones = useZones();
   const categories = useJobCategories();
-  const [zoneId, setZoneId] = useState(d.beneficiaryZone.id);
+  const [zoneId, setZoneId] = useState(d.beneficiaryZone?.id ?? ALL);
   const [jobCategoryId, setJobCategoryId] = useState(d.requestedJobCategory?.id ?? ALL);
   const compatible = useCompatibleJobSlots(
     d.id,
@@ -1335,7 +1335,7 @@ const CompatibleSection = ({ ticket: d, onOutcome }: CompatibleSectionProps) => 
             </label>
             <NativeSelect id="work-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)}>
               <option value={ALL}>{t('work.allZones')}</option>
-              {(zones.data ?? [d.beneficiaryZone]).map((z) => (
+              {(zones.data ?? (d.beneficiaryZone ? [d.beneficiaryZone] : [])).map((z) => (
                 <option key={z.id} value={z.id}>
                   {z.name}
                 </option>

@@ -154,7 +154,9 @@ export const TicketsTable = ({
                 {item.beneficiary.lastName} {item.beneficiary.firstName}
               </td>
               {columns.zone && (
-                <td className={`${td} whitespace-nowrap`}>{item.beneficiary.residenceZoneName}</td>
+                <td className={`${td} whitespace-nowrap`}>
+                  {item.beneficiary.residenceZoneName ?? t('beneficiary.notSpecifiedFem')}
+                </td>
               )}
               <td className={td}>{item.project.name}</td>
               <td className={td}>

@@ -73,29 +73,9 @@ public class Internship extends AbstractTsidEntity {
     @JoinColumn(name = "ateco_code_id")
     private CompanyAtecoCode atecoCode;
 
-    @Column(name = "fiscal_code", length = 16)
-    private String fiscalCode;
-
-    @Column(name = "birth_date")
-    private LocalDate birthDate;
-
-    @Column(name = "birth_place", length = 200)
-    private String birthPlace;
-
-    /** Residenza del beneficiario (US-1007): versione del comune, via e numero civico. */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "residence_municipality_id")
-    private Municipality residenceMunicipality;
-
-    /**
-     * Via della residenza. La colonna è quella della residenza in testo libero di prima: i testi già inseriti restano
-     * qui e la migrazione resta solo additiva (A16).
-     */
-    @Column(name = "residence", length = 300)
-    private String residenceStreet;
-
-    @Column(name = "residence_street_number", length = 20)
-    private String residenceStreetNumber;
+    // codice fiscale, nascita e residenza del beneficiario stanno nella sua scheda (US-208): le colonne fiscal_code,
+    // birth_date, birth_place, residence_municipality_id, residence e residence_street_number restano vuote per la
+    // release precedente (A16, V71) e si tolgono dopo il passaggio in produzione
 
     @Column(name = "notes", length = 2000)
     private String notes;
@@ -220,8 +200,8 @@ public class Internship extends AbstractTsidEntity {
 
     /**
      * Appuntamento non andato a buon fine (D7): i dati del tirocinio riguardavano quell'azienda e si azzerano, convenzione
-     * e progetti formativi compresi (US-1008); restano quelli del beneficiario e il tipo, che è della segnalazione
-     * (US-605).
+     * e progetti formativi compresi (US-1008); resta il tipo, che è della segnalazione (US-605). I dati del beneficiario
+     * sono nella sua scheda (US-208).
      */
     public void clearCompanyData() {
         startDate = null;
@@ -246,14 +226,8 @@ public class Internship extends AbstractTsidEntity {
         extensions.clear();
     }
 
-    /** Anonimizzazione del beneficiario (US-1303): via i suoi dati identificativi e le note. */
+    /** Anonimizzazione del beneficiario (US-1303): via le note; i dati identificativi sono nella sua scheda (US-208). */
     public void anonymize() {
-        fiscalCode = null;
-        birthDate = null;
-        birthPlace = null;
-        residenceMunicipality = null;
-        residenceStreet = null;
-        residenceStreetNumber = null;
         notes = null;
     }
 }

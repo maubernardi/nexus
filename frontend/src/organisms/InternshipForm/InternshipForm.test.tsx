@@ -1,10 +1,10 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Internship } from '@/config/api/internshipApi';
-import { searchMunicipalities, type Municipality } from '@/config/api/municipalityApi';
+import type { Municipality } from '@/config/api/municipalityApi';
 import { InternshipForm } from '@/organisms/InternshipForm/InternshipForm';
 import { expectNoAxeViolations } from '@/tests/axe';
 import { renderWithProviders } from '@/tests/renderWithProviders';
@@ -61,6 +61,7 @@ const renderForm = (internship: Internship = empty) => {
     <main>
       <h1>Scheda del tirocinio</h1>
       <InternshipForm
+        beneficiaryId="b1"
         internship={internship}
         onSubmit={onSubmit}
         onSuccess={onSuccess}
@@ -116,7 +117,6 @@ describe('<InternshipForm>', () => {
     await user.click(screen.getByRole('button', { name: 'Aggiungi periodo' }));
     await user.type(screen.getByLabelText(/^Periodo 1: dal/), '2026-12-22');
     await user.type(screen.getByLabelText(/^Periodo 1: al/), '2027-01-06');
-    await user.type(screen.getByLabelText(/^Codice fiscale/), 'rssmra85t10a562s');
     await expectNoAxeViolations();
     await user.click(screen.getByRole('button', { name: 'Salva la scheda' }));
 
@@ -129,12 +129,6 @@ describe('<InternshipForm>', () => {
       siteMunicipalityId: null,
       atecoCodeId: 'A1',
       companyTutors: [{ fullName: 'Anna Verdi', role: 'Responsabile di sala', contact: null }],
-      fiscalCode: 'RSSMRA85T10A562S',
-      birthDate: null,
-      birthPlace: null,
-      residenceMunicipalityId: null,
-      residenceStreet: null,
-      residenceStreetNumber: null,
       suspensions: [{ from: '2026-12-22', to: '2027-01-06' }],
       notes: null,
       agreementNumber: null,
@@ -282,8 +276,6 @@ describe('<InternshipForm>', () => {
     const { onSubmit, onConflict } = renderForm({
       ...empty,
       version: 1,
-      fiscalCode: 'RSSMRA85T10A562S',
-      birthDate: '1985-12-11',
       suspensions: [{ from: '2026-12-22', to: '2027-01-06' }],
     });
     onSubmit
@@ -294,9 +286,7 @@ describe('<InternshipForm>', () => {
       )
       .mockRejectedValueOnce(
         error(400, {
-          fieldErrors: [
-            { field: 'fiscalCode', message: 'Il codice fiscale non corrisponde alla data di nascita' },
-          ],
+          fieldErrors: [{ field: 'notes', message: 'Massimo 2000 caratteri' }],
         }),
       )
       .mockRejectedValueOnce(error(409, { message: 'La scheda è stata modificata nel frattempo' }));
@@ -307,11 +297,7 @@ describe('<InternshipForm>', () => {
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Salva la scheda' }));
-    expect(
-      await screen.findByRole('link', {
-        name: 'Codice fiscale: Il codice fiscale non corrisponde alla data di nascita',
-      }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Note: Massimo 2000 caratteri' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Salva la scheda' }));
     await waitFor(() =>
@@ -355,44 +341,47 @@ describe('<InternshipForm>', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   });
 
-  it('sede e residenza con il comune dall’elenco (US-1007)', async () => {
+  it('sede con il comune dall’elenco (US-1007)', async () => {
     const firenze = municipality('M1', 'Firenze', 'FI');
-    vi.mocked(searchMunicipalities).mockResolvedValue([municipality('M2', 'Sesto Fiorentino', 'FI')]);
-    const { onSubmit } = renderForm({
-      ...empty,
-      version: 3,
-      site: 'Via Roma 1',
-      siteMunicipality: firenze,
-      residenceStreet: 'Via Dante, Firenze',
-    });
+    const { onSubmit } = renderForm({ ...empty, version: 3, site: 'Via Roma 1', siteMunicipality: firenze });
     const user = userEvent.setup();
     expect(screen.getByRole('combobox', { name: /^Comune della sede del tirocinio/ })).toHaveValue(
       'Firenze (FI)',
     );
-    // la residenza scritta prima come testo libero resta nella via, il comune è da scegliere
-    expect(screen.getByLabelText(/^Via di residenza/)).toHaveValue('Via Dante, Firenze');
-    const residence = screen.getByRole('combobox', { name: /^Comune di residenza/ });
-    expect(residence).toHaveValue('');
-
-    await user.type(residence, 'sesto');
-    await screen.findByRole('option', { name: 'Sesto Fiorentino (FI)' });
-    await user.keyboard('{ArrowDown}{Enter}');
-    expect(residence).toHaveValue('Sesto Fiorentino (FI)');
-    await user.clear(screen.getByLabelText(/^Via di residenza/));
-    await user.type(screen.getByLabelText(/^Via di residenza/), 'Via Gramsci');
-    await user.type(screen.getByLabelText(/^Numero civico/), '12');
-    await expectNoAxeViolations();
     await user.click(screen.getByRole('button', { name: 'Salva la scheda' }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
       site: 'Via Roma 1',
       siteMunicipalityId: 'M1',
-      residenceMunicipalityId: 'M2',
-      residenceStreet: 'Via Gramsci',
-      residenceStreetNumber: '12',
       version: 3,
     });
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('residenceMunicipalityId');
+  });
+
+  it('dati della persona in sola lettura, dalla scheda del beneficiario (US-208)', async () => {
+    renderForm({
+      ...empty,
+      fiscalCode: 'RSSMRA85T10A562S',
+      birthDate: '1985-12-10',
+      residenceMunicipality: municipality('M2', 'Sesto Fiorentino', 'FI'),
+      residenceStreet: 'Via Gramsci',
+      residenceStreetNumber: '12',
+    });
+
+    const section = screen.getByRole('region', { name: 'Dati del beneficiario per i documenti' });
+    expect(within(section).getByText('RSSMRA85T10A562S')).toBeInTheDocument();
+    expect(within(section).getByText('10/12/1985')).toBeInTheDocument();
+    expect(within(section).getByText('Via Gramsci 12, Sesto Fiorentino (FI)')).toBeInTheDocument();
+    // senza luogo di nascita: «Non indicato»
+    expect(within(section).getByText('Non indicato')).toBeInTheDocument();
+    expect(within(section).queryByRole('textbox')).not.toBeInTheDocument();
+    expect(
+      within(section).getByRole('link', {
+        name: 'Completa o correggi i dati nella scheda del beneficiario',
+      }),
+    ).toHaveAttribute('href', '/beneficiari/b1');
+    await expectNoAxeViolations();
   });
 
   it('l’errore del server sul comune va sul suo campo', async () => {

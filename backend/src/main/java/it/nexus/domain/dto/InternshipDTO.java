@@ -23,6 +23,7 @@ public record InternshipDTO(
         MunicipalityDTO siteMunicipality,
         String atecoCodeId,
         List<CompanyTutorDTO> companyTutors,
+        /* codice fiscale, nascita e residenza dalla scheda del beneficiario, in sola lettura (US-208) */
         String fiscalCode,
         LocalDate birthDate,
         String birthPlace,

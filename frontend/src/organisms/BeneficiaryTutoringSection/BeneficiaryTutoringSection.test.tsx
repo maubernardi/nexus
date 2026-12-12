@@ -26,7 +26,7 @@ const GOL = { id: 'P1', code: 'GOL', name: 'GOL' };
 const POLIS = { id: 'P2', code: 'POLIS', name: 'POLIS' };
 const CODE = 'RSSMRA95A01D612X';
 
-type Options = { fiscalCode?: string; editable?: boolean; beneficiaryId?: string };
+type Options = { fiscalCode?: string; beneficiaryId?: string };
 
 /** Senza «careAgencyMissing» l'ente c'è già nella scheda. */
 const render = (
@@ -41,7 +41,6 @@ const render = (
         beneficiaryId={options.beneficiaryId}
         name="Mario Rossi"
         fiscalCode={options.fiscalCode}
-        editable={options.editable}
         tutoring={tutoring}
       />
     </main>,
@@ -146,15 +145,61 @@ describe('<BeneficiaryTutoringSection> (US-1403)', () => {
     expect(screen.getByText('Ha una segnalazione aperta nel progetto POLIS.')).toBeInTheDocument();
   });
 
-  it('senza codice fiscale: serve il codice, da inserire con «Modifica»', () => {
+  it('scheda senza codice fiscale: si scrive nella finestra ed entra nella scheda (US-208)', async () => {
+    vi.mocked(startTutoring).mockResolvedValue({ id: 'TU1', beneficiaryId: 'B1' });
+    const user = userEvent.setup();
     render(
-      { startProjects: [GOL], startable: false, closable: false, history: [] },
-      { fiscalCode: undefined, editable: true },
+      { startProjects: [GOL], startable: true, closable: false, history: [] },
+      { fiscalCode: undefined, beneficiaryId: 'B1' },
     );
-    expect(
-      screen.getByText('Per prenderlo in carico serve il codice fiscale: inseriscilo con «Modifica».'),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('Non è preso in carico.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico Mario Rossi' }));
+    await screen.findByRole('dialog', { name: 'Prendi in carico Mario Rossi' });
+    const code = screen.getByRole('textbox', { name: 'Codice fiscale' });
+    expect(code).toHaveAccessibleDescription(
+      'La scheda non ha il codice fiscale: scrivilo qui, entra nella scheda con la presa in carico.',
+    );
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Scrivi il codice fiscale');
+    expect(code).toHaveAttribute('aria-invalid', 'true');
+    await user.type(code, 'RSSMRA85T10A562T');
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Codice fiscale non valido: controlla i 16 caratteri',
+    );
+    expect(startTutoring).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+
+    await user.clear(code);
+    await user.type(code, 'rssmra85t10a562s ');
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
+    expect(startTutoring).toHaveBeenCalledWith({
+      fiscalCode: 'RSSMRA85T10A562S',
+      beneficiaryId: 'B1',
+      projectId: 'P1',
+      startDate: todayIso(),
+    });
+  });
+
+  it('dalla scheda con il codice fiscale: si manda anche il beneficiario (US-208)', async () => {
+    vi.mocked(startTutoring).mockResolvedValue({ id: 'TU1', beneficiaryId: 'B1' });
+    const user = userEvent.setup();
+    render(
+      { startProjects: [GOL], startable: true, closable: false, history: [] },
+      { fiscalCode: CODE, beneficiaryId: 'B1' },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico Mario Rossi' }));
+    await screen.findByRole('dialog', { name: 'Prendi in carico Mario Rossi' });
+    expect(screen.queryByRole('textbox', { name: 'Codice fiscale' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Prendi in carico' }));
+    expect(startTutoring).toHaveBeenCalledWith({
+      fiscalCode: CODE,
+      beneficiaryId: 'B1',
+      projectId: 'P1',
+      startDate: todayIso(),
+    });
   });
 
   it('senza progetti con il tutoraggio e senza tutoraggio: nessuna sezione', () => {

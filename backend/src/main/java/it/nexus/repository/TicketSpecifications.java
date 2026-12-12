@@ -18,7 +18,8 @@ public final class TicketSpecifications {
     public static Specification<Ticket> fetchListData() {
         return (root, query, cb) -> {
             if (query != null && Ticket.class.equals(query.getResultType())) {
-                root.fetch("beneficiary").fetch("residenceZone");
+                // la zona del beneficiario può mancare (US-208): con il join interno la segnalazione sparirebbe
+                root.fetch("beneficiary").fetch("residenceZone", JoinType.LEFT);
                 root.fetch("project");
                 root.fetch("tutor");
                 root.fetch("requestedJobCategory", JoinType.LEFT);

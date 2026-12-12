@@ -32,6 +32,7 @@ import com.jayway.jsonpath.JsonPath;
 
 import it.nexus.TestcontainersConfiguration;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
+import it.nexus.domain.Beneficiary;
 import it.nexus.domain.ClosureReport;
 import it.nexus.domain.CompanyAtecoCode;
 import it.nexus.domain.CompanyLegalRepresentative;
@@ -146,19 +147,24 @@ class InternshipDocumentIT {
                 {"internshipTypeId": "%s", "startDate": "2026-12-01", "expectedEndDate": "2027-05-31",
                  "site": "Via Roma 1", "siteMunicipalityId": "%s", "atecoCodeId": "%s",
                  "companyTutors": [{"fullName": "Anna Verdi", "role": "Responsabile di sala", "contact": "055 123456"}],
-                 "fiscalCode": "RSSMRA85T10A562S", "birthDate": "1985-12-10", "birthPlace": "Firenze",
-                 "residenceMunicipalityId": "%s", "residenceStreet": "Via Gramsci", "residenceStreetNumber": "12",
                  "suspensions": [{"from": "2026-12-22", "to": "2027-01-06"}], "trainingProjects": [], "extensions": [],
                  "agreementNumber": "2026/145", "agreementDate": "2026-11-20", "agreementSignedDate": "2026-11-25",
                  "firstSlotStart": "09:00", "firstSlotEnd": "13:00", "secondSlotStart": "14:00", "secondSlotEnd": "18:00",
                  "excludeHolidays": true,
                  "schedule": [{"dayOfWeek": 1, "firstSlot": true, "secondSlot": false},
                               {"dayOfWeek": 3, "firstSlot": true, "secondSlot": true, "minutes": 360}],
-                 "version": null}""".formatted(typeId, TsidMapper.toExternal(sesto.getId()), atecoId,
-                TsidMapper.toExternal(sesto.getId()));
+                 "version": null}""".formatted(typeId, TsidMapper.toExternal(sesto.getId()), atecoId);
+        // codice fiscale, nascita e residenza nella scheda del beneficiario (US-208)
+        Beneficiary person = em.find(Beneficiary.class, ticket.getBeneficiary().getId());
+        person.setFiscalCode(complete ? "RSSMRA85T10A562S" : null);
+        person.setBirthDate(LocalDate.of(1985, 12, 10));
+        person.setBirthPlace("Firenze");
+        person.setResidenceMunicipality(sesto);
+        person.setResidenceStreet("Via Gramsci");
+        person.setResidenceStreetNumber("12");
+        em.flush();
         if (!complete) {
-            json = json.replace("\"fiscalCode\": \"RSSMRA85T10A562S\", ", "")
-                    .replace("[{\"fullName\": \"Anna Verdi\", \"role\": \"Responsabile di sala\", "
+            json = json.replace("[{\"fullName\": \"Anna Verdi\", \"role\": \"Responsabile di sala\", "
                             + "\"contact\": \"055 123456\"}]", "[]");
         }
         String body = mockMvc.perform(put(internshipPath).header(USER, "tutor1")
@@ -355,8 +361,6 @@ class InternshipDocumentIT {
                 {"internshipTypeId": "%s", "startDate": "2026-12-01", "expectedEndDate": "2027-05-31",
                  "site": "Via Roma 1", "siteMunicipalityId": "%s", "atecoCodeId": "%s",
                  "companyTutors": [{"fullName": "Anna Verdi", "role": "Responsabile di sala", "contact": "055 123456"}],
-                 "fiscalCode": "RSSMRA85T10A562S", "birthDate": "1985-12-10", "birthPlace": "Firenze",
-                 "residenceMunicipalityId": "%s", "residenceStreet": "Via Gramsci", "residenceStreetNumber": "12",
                  "suspensions": [],
                  "agreementNumber": "2026/145", "agreementDate": "2026-11-20", "agreementSignedDate": "2026-11-25",
                  "trainingProjects": [
@@ -371,7 +375,7 @@ class InternshipDocumentIT {
                  "schedule": [{"dayOfWeek": 1, "firstSlot": true, "secondSlot": false},
                               {"dayOfWeek": 3, "firstSlot": true, "secondSlot": true, "minutes": 360}],
                  "version": %d}""".formatted(typeId("EXTRACURRICULARE"), TsidMapper.toExternal(sesto.getId()), atecoId,
-                TsidMapper.toExternal(sesto.getId()), version);
+                version);
         mockMvc.perform(put(internshipPath).header(USER, "tutor1").contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());

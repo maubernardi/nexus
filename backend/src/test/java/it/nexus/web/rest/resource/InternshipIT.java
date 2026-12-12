@@ -124,11 +124,9 @@ class InternshipIT {
                 "site": "Via Roma 1", "siteMunicipalityId": "%s",
                 "schedule": [{"dayOfWeek": 1, "firstSlot": true, "secondSlot": false}],
                 "companyTutors": [{"fullName": "Anna Verdi", "contact": "055 123456"}, {"fullName": "Luca Neri"}],
-                "fiscalCode": "rssmra85t10a562s", "birthDate": "1985-12-10", "birthPlace": "Firenze",
-                "residenceMunicipalityId": "%s", "residenceStreet": "Via Dante", "residenceStreetNumber": "2",
                 "suspensions": [{"from": "2026-12-22", "to": "2027-01-06"}, {"from": "2026-12-08", "to": "2026-12-08"}],
                 "notes": "Turni concordati", "version": %s
-                """.formatted(typeId, id(firenze), id(firenze), version));
+                """.formatted(typeId, id(firenze), version));
     }
 
     private static String id(Municipality m) {
@@ -178,17 +176,34 @@ class InternshipIT {
     }
 
     @Test
-    void codiceFiscale_propostoDallaSchedaDelBeneficiario_finchéIlCampoÈVuoto() throws Exception {
-        // la scheda del tirocinio è vuota: propone il codice del beneficiario (US-207)
+    void datiDellaPersona_dallaSchedaDelBeneficiario_inSolaLettura() throws Exception {
+        // codice fiscale, nascita e residenza sono nella scheda del beneficiario (US-208)
         String code = TestFiscalCodes.next();
         Beneficiary beneficiary = ticket.getBeneficiary();
         beneficiary.setFiscalCode(code);
+        beneficiary.setBirthDate(LocalDate.of(1985, 12, 10));
+        beneficiary.setBirthPlace("Firenze");
+        beneficiary.setResidenceMunicipality(firenze);
+        beneficiary.setResidenceStreet("Via Dante");
+        beneficiary.setResidenceStreetNumber("2");
         beneficiaries.saveAndFlush(beneficiary);
-        mockMvc.perform(get(base).header(USER, "tutor1")).andExpect(jsonPath("$.fiscalCode").value(code));
+        mockMvc.perform(get(base).header(USER, "tutor1"))
+                .andExpect(jsonPath("$.fiscalCode").value(code))
+                .andExpect(jsonPath("$.birthDate").value("1985-12-10"))
+                .andExpect(jsonPath("$.birthPlace").value("Firenze"))
+                .andExpect(jsonPath("$.residenceMunicipality.id").value(id(firenze)))
+                .andExpect(jsonPath("$.residenceStreet").value("Via Dante"))
+                .andExpect(jsonPath("$.residenceStreetNumber").value("2"))
+                .andExpect(jsonPath("$.missingForStart", not(hasItem("fiscalCode"))))
+                .andExpect(jsonPath("$.missingForStart", not(hasItem("residence"))));
 
-        // salvato un altro codice nella scheda del tirocinio, vale quello
-        save("tutor1", form("\"fiscalCode\": \"rssmra85t10a562s\", \"version\": null")).andExpect(status().isOk());
-        mockMvc.perform(get(base).header(USER, "tutor1")).andExpect(jsonPath("$.fiscalCode").value("RSSMRA85T10A562S"));
+        // il modulo del tirocinio non li cambia, e non finiscono nel suo audit
+        save("tutor1", form("\"fiscalCode\": \"rssmra85t10a562s\", \"birthPlace\": \"Roma\", \"notes\": \"Nota\","
+                + " \"version\": null"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fiscalCode").value(code))
+                .andExpect(jsonPath("$.birthPlace").value("Firenze"));
+        assertThat(ticketAudit().getLast().getChanges()).containsOnlyKeys("notes");
     }
 
     @Test
@@ -224,7 +239,6 @@ class InternshipIT {
     void salvataggioCompleto_righeFiglie_versione_auditSenzaDatiPersonali() throws Exception {
         save("tutor1", full(null))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fiscalCode").value("RSSMRA85T10A562S"))
                 .andExpect(jsonPath("$.companyTutors[1].fullName").value("Luca Neri"))
                 .andExpect(jsonPath("$.companyTutors[1].contact").doesNotExist())
                 // sospensioni in ordine di data
@@ -233,8 +247,7 @@ class InternshipIT {
         // dati del tirocinio con i valori, dati personali solo come "cambiato"
         Map<String, Object> changes = ticketAudit().getLast().getChanges();
         assertThat(changes)
-                .containsEntry("fiscalCode", Map.of("redacted", true))
-                .containsEntry("residence", Map.of("redacted", true))
+                .doesNotContainKeys("fiscalCode", "residence")
                 .containsEntry("companyTutors", Map.of("redacted", true))
                 .containsEntry("notes", Map.of("redacted", true));
         assertThat(changes.get("schedule")).extracting("after").isEqualTo(List.of("1 F1"));
@@ -281,12 +294,6 @@ class InternshipIT {
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("suspensions[0].from"));
         save("tutor1", form("\"suspensions\": [{\"from\": \"2027-01-06\", \"to\": \"2027-01-05\"}], \"version\": null"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("suspensions[0].to"));
-        save("tutor1", form("\"fiscalCode\": \"RSSMRA85T10A562S\", \"birthDate\": \"1985-12-11\", \"version\": null"))
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"))
-                .andExpect(jsonPath("$.fieldErrors[0].message")
-                        .value("Il codice fiscale non corrisponde alla data di nascita"));
-        save("tutor1", form("\"fiscalCode\": \"RSSMRA85T10A562T\", \"version\": null"))
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"));
 
         // ATECO di un'altra azienda e tipo disattivato
         Company other = scenarios.place().company();
@@ -736,23 +743,14 @@ class InternshipIT {
     }
 
     @Test
-    void sedeEResidenzaConIlComune_auditEVersioniDelComune() throws Exception {
+    void sedeConIlComune_auditEVersioniDelComune() throws Exception {
         save("tutor1", full(null))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.site").value("Via Roma 1"))
                 .andExpect(jsonPath("$.siteMunicipality.name").value("Firenze"))
-                .andExpect(jsonPath("$.siteMunicipality.provinceAbbreviation").value("FI"))
-                .andExpect(jsonPath("$.residenceMunicipality.id").value(id(firenze)))
-                .andExpect(jsonPath("$.residenceStreet").value("Via Dante"))
-                .andExpect(jsonPath("$.residenceStreetNumber").value("2"));
+                .andExpect(jsonPath("$.siteMunicipality.provinceAbbreviation").value("FI"));
         Map<String, Object> created = ticketAudit().getLast().getChanges();
         assertThat(created.get("siteMunicipality")).extracting("after").isEqualTo("Firenze (FI)");
-        assertThat(created).containsEntry("residence", Map.of("redacted", true));
-
-        // solo il numero civico cambia: la residenza risulta cambiata, senza valori
-        save("tutor1", full(version()).replace("\"residenceStreetNumber\": \"2\"", "\"residenceStreetNumber\": \"2/A\""))
-                .andExpect(status().isOk());
-        assertThat(ticketAudit().getLast().getChanges()).containsOnlyKeys("residence");
 
         // la versione salvata resta anche se nel frattempo è stata chiusa
         firenze.close(LocalDate.of(2026, 6, 1));
@@ -768,10 +766,6 @@ class InternshipIT {
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("siteMunicipalityId"))
                 .andExpect(jsonPath("$.fieldErrors[0].message")
                         .value("Il comune Prato non è più valido: sceglilo di nuovo dall'elenco"));
-        save("tutor1", full(version()).replace("\"residenceMunicipalityId\": \"" + id(firenze),
-                        "\"residenceMunicipalityId\": \"0ABCDEFGHJKMN"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("residenceMunicipalityId"));
     }
 
     @Test
@@ -803,7 +797,7 @@ class InternshipIT {
     }
 
     @Test
-    void appuntamentoFallito_restanoSoloIDatiDelBeneficiario() throws Exception {
+    void appuntamentoFallito_siAzzeranoIDatiDelTirocinio() throws Exception {
         save("tutor1", withAgreementAndProjects(full(null), TWO_PROJECTS)).andExpect(status().isOk());
         // anche una proroga con il suo progetto (US-1012), scritta direttamente: dal modulo serve il tirocinio avviato
         Internship withExtension = internships.findByTicketId(ticket.getId()).orElseThrow();
@@ -824,11 +818,6 @@ class InternshipIT {
         em.clear();
 
         Internship left = internships.findByTicketId(ticket.getId()).orElseThrow();
-        assertThat(left.getFiscalCode()).isEqualTo("RSSMRA85T10A562S");
-        assertThat(left.getBirthPlace()).isEqualTo("Firenze");
-        assertThat(left.getResidenceStreet()).isEqualTo("Via Dante");
-        assertThat(left.getResidenceStreetNumber()).isEqualTo("2");
-        assertThat(left.getResidenceMunicipality().getId()).isEqualTo(firenze.getId());
         assertThat(left.getSiteMunicipality()).isNull();
         // il tipo è della segnalazione e resta (US-605)
         assertThat(left.getInternshipType()).isNotNull();

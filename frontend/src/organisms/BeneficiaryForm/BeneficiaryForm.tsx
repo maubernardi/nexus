@@ -1,15 +1,22 @@
 import { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { Controller, useFieldArray, useForm, type FieldErrors, type FieldPath } from 'react-hook-form';
+import {
+  Controller,
+  useFieldArray,
+  useForm,
+  useWatch,
+  type FieldErrors,
+  type FieldPath,
+} from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import type { Beneficiary, BeneficiaryCreate } from '@/config/api/beneficiaryApi';
 import { apiError, toFormPath } from '@/config/api/errors';
+import type { ReferenceItem } from '@/config/api/referenceApi';
 import { useCreateBeneficiary } from '@/config/hooks/useBeneficiaries';
 import { useActiveCareAgencies, useZones } from '@/config/hooks/useReferenceData';
 import { useErrorSummaryFocus } from '@/hooks/useErrorSummaryFocus';
@@ -26,25 +33,45 @@ import {
   type TransportMode,
 } from '@/lib/domainValues';
 import { isValidFiscalCode, normalizeFiscalCode } from '@/lib/fiscalCode';
+import { todayIso } from '@/lib/isoDate';
 import { countryOptions, languageOptions } from '@/lib/isoNames';
+import { cn } from '@/lib/utils';
 import { CheckboxGroup } from '@/molecules/CheckboxGroup/CheckboxGroup';
 import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorSummary';
 import { FormField } from '@/molecules/FormField/FormField';
+import { MunicipalityField } from '@/molecules/MunicipalityField/MunicipalityField';
+import {
+  isUnchosen,
+  toMunicipalityValue,
+  type MunicipalityValue,
+} from '@/molecules/MunicipalityField/municipalityValue';
+import { RadioGroup } from '@/molecules/RadioGroup/RadioGroup';
+
+/** Dato facoltativo a tre valori (US-208): «Sì», «No» o «Non indicato» (vuoto). */
+type TriState = '' | 'true' | 'false';
+/** Patente: «Sì» con i tipi, «Nessuna» o «Non indicato» (vuoto). */
+type DrivingLicense = '' | 'YES' | 'NONE';
 
 export type BeneficiaryFormValues = {
   firstName: string;
   lastName: string;
   fiscalCode: string;
   birthYear: string;
+  birthDate: string;
+  birthPlace: string;
+  residenceMunicipality: MunicipalityValue;
+  residenceStreet: string;
+  residenceStreetNumber: string;
   gender: Gender | '';
   nationality: string;
   citizenship: string;
   residenceZoneId: string;
+  drivingLicense: DrivingLicense;
   licenseTypes: LicenseType[];
-  hasVehicle: boolean;
+  hasVehicle: TriState;
   transportMode: TransportMode | '';
   educationLevel: EducationLevel | '';
-  hasLaw68: boolean;
+  hasLaw68: TriState;
   constraints: string;
   languages: { language: string; level: LanguageLevel | '' }[];
   email: string;
@@ -54,6 +81,9 @@ export type BeneficiaryFormValues = {
   caseManagerOffice: string;
   caseManagerPhone: string;
   caseManagerEmail: string;
+  /** Presa in carico del censimento (US-208). */
+  projectId: string;
+  startDate: string;
 };
 
 const EMPTY: BeneficiaryFormValues = {
@@ -61,15 +91,21 @@ const EMPTY: BeneficiaryFormValues = {
   lastName: '',
   fiscalCode: '',
   birthYear: '',
+  birthDate: '',
+  birthPlace: '',
+  residenceMunicipality: { text: '' },
+  residenceStreet: '',
+  residenceStreetNumber: '',
   gender: '',
   nationality: '',
   citizenship: '',
   residenceZoneId: '',
+  drivingLicense: '',
   licenseTypes: [],
-  hasVehicle: false,
+  hasVehicle: '',
   transportMode: '',
   educationLevel: '',
-  hasLaw68: false,
+  hasLaw68: '',
   constraints: '',
   languages: [],
   email: '',
@@ -79,6 +115,8 @@ const EMPTY: BeneficiaryFormValues = {
   caseManagerOffice: '',
   caseManagerPhone: '',
   caseManagerEmail: '',
+  projectId: '',
+  startDate: '',
 };
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -87,19 +125,33 @@ const orNull = (value: string): string | null => value.trim() || null;
 
 const fieldId = (path: string): string => `beneficiary-${path.replace(/\./g, '-')}`;
 
+const toBoolean = (value: TriState): boolean | null => (value === '' ? null : value === 'true');
+const fromBoolean = (value?: boolean): TriState => (value === undefined ? '' : value ? 'true' : 'false');
+/** Data di nascita completa (aaaa-mm-gg): l'anno si prende da lì. */
+const birthDateYear = (value: string): string | undefined =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.slice(0, 4) : undefined;
+
+/** Il server parla dell'id del comune e del possesso della patente, il modulo dei loro campi. */
+const SERVER_FIELDS: Record<string, FieldPath<BeneficiaryFormValues>> = {
+  residenceMunicipalityId: 'residenceMunicipality',
+  hasDrivingLicense: 'drivingLicense',
+  licenseTypes: 'drivingLicense',
+};
+
 const toPayload = (v: BeneficiaryFormValues): BeneficiaryCreate => ({
   firstName: v.firstName.trim(),
   lastName: v.lastName.trim(),
   fiscalCode: normalizeFiscalCode(v.fiscalCode),
-  birthYear: Number(v.birthYear),
+  birthYear: Number(birthDateYear(v.birthDate) ?? v.birthYear),
   gender: v.gender as Gender,
   nationality: v.nationality || null,
   citizenship: v.citizenship || null,
-  residenceZoneId: v.residenceZoneId,
-  licenseTypes: v.licenseTypes,
-  hasVehicle: v.hasVehicle,
+  residenceZoneId: v.residenceZoneId || null,
+  hasDrivingLicense: v.drivingLicense === '' ? null : v.drivingLicense === 'YES',
+  licenseTypes: v.drivingLicense === 'YES' ? v.licenseTypes : [],
+  hasVehicle: toBoolean(v.hasVehicle),
   transportMode: v.transportMode || null,
-  hasLaw68: v.hasLaw68,
+  hasLaw68: toBoolean(v.hasLaw68),
   educationLevel: v.educationLevel || null,
   constraints: v.constraints.trim() || null,
   languages: v.languages.map((l) => ({ language: l.language, level: l.level as LanguageLevel })),
@@ -110,6 +162,13 @@ const toPayload = (v: BeneficiaryFormValues): BeneficiaryCreate => ({
   caseManagerOffice: orNull(v.caseManagerOffice),
   caseManagerPhone: orNull(v.caseManagerPhone),
   caseManagerEmail: orNull(v.caseManagerEmail),
+  birthDate: v.birthDate || null,
+  birthPlace: orNull(v.birthPlace),
+  residenceMunicipalityId: v.residenceMunicipality.municipality?.id ?? null,
+  residenceStreet: orNull(v.residenceStreet),
+  residenceStreetNumber: orNull(v.residenceStreetNumber),
+  projectId: v.projectId || null,
+  startDate: v.startDate || null,
 });
 
 const toValues = (b: Beneficiary): BeneficiaryFormValues => ({
@@ -117,15 +176,26 @@ const toValues = (b: Beneficiary): BeneficiaryFormValues => ({
   lastName: b.lastName,
   fiscalCode: b.fiscalCode ?? '',
   birthYear: String(b.birthYear),
+  birthDate: b.birthDate ?? '',
+  birthPlace: b.birthPlace ?? '',
+  residenceMunicipality: toMunicipalityValue(b.residenceMunicipality),
+  residenceStreet: b.residenceStreet ?? '',
+  residenceStreetNumber: b.residenceStreetNumber ?? '',
   gender: b.gender,
   nationality: b.nationality ?? '',
   citizenship: b.citizenship ?? '',
-  residenceZoneId: b.residenceZone.id,
+  residenceZoneId: b.residenceZone?.id ?? '',
+  drivingLicense:
+    b.licenseTypes.length > 0 || b.hasDrivingLicense === true
+      ? 'YES'
+      : b.hasDrivingLicense === false
+        ? 'NONE'
+        : '',
   licenseTypes: b.licenseTypes,
-  hasVehicle: b.hasVehicle,
+  hasVehicle: fromBoolean(b.hasVehicle),
   transportMode: b.transportMode ?? '',
   educationLevel: b.educationLevel ?? '',
-  hasLaw68: b.hasLaw68,
+  hasLaw68: fromBoolean(b.hasLaw68),
   constraints: b.constraints ?? '',
   languages: b.languages.map((l) => ({ language: l.language, level: l.level })),
   email: b.email ?? '',
@@ -135,11 +205,22 @@ const toValues = (b: Beneficiary): BeneficiaryFormValues => ({
   caseManagerOffice: b.caseManagerOffice ?? '',
   caseManagerPhone: b.caseManagerPhone ?? '',
   caseManagerEmail: b.caseManagerEmail ?? '',
+  projectId: '',
+  startDate: '',
 });
 
+/** Censimento (US-208): il codice fiscale già scritto e i progetti in cui il Tutor può prendere in carico. */
+export type BeneficiaryCensus = {
+  fiscalCode: string;
+  projects: ReferenceItem[];
+  onChangeFiscalCode: () => void;
+};
+
 type BeneficiaryFormProps = {
-  /** In modifica (US-203): dati di partenza; assente in registrazione. */
+  /** In modifica (US-203): dati di partenza; assente nel censimento. */
   beneficiary?: Beneficiary;
+  /** Nel censimento (US-208): codice fiscale in sola lettura e sezione «Presa in carico». */
+  census?: BeneficiaryCensus;
   submitLabel?: string;
   submittingLabel?: string;
   /** Salvataggio; per default registra un nuovo beneficiario. */
@@ -148,11 +229,12 @@ type BeneficiaryFormProps = {
 };
 
 /**
- * Registrazione (US-201) e modifica (US-203) di un beneficiario: quattro sezioni, errori sui campi e riepilogo
- * focalizzato all'invio.
+ * Censimento (US-201, US-208) e modifica (US-203) di un beneficiario: sezioni con errori sui campi e riepilogo
+ * focalizzato all'invio. Nel censimento il codice fiscale è quello già cercato e il beneficiario nasce in carico.
  */
 export const BeneficiaryForm = ({
   beneficiary,
+  census,
   submitLabel,
   submittingLabel,
   onSubmit,
@@ -181,6 +263,8 @@ export const BeneficiaryForm = ({
   const countries = useMemo(() => countryOptions(), []);
   const languages = useMemo(() => languageOptions(), []);
   const currentYear = new Date().getFullYear();
+  const today = todayIso();
+  const singleProject = census?.projects.length === 1 ? census.projects[0] : undefined;
 
   const {
     register,
@@ -189,13 +273,23 @@ export const BeneficiaryForm = ({
     setError,
     formState: { errors, isSubmitting, submitCount },
   } = useForm<BeneficiaryFormValues>({
-    defaultValues: beneficiary ? toValues(beneficiary) : EMPTY,
+    defaultValues: beneficiary
+      ? toValues(beneficiary)
+      : {
+          ...EMPTY,
+          fiscalCode: census?.fiscalCode ?? '',
+          projectId: singleProject?.id ?? '',
+          startDate: today,
+        },
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     // il focus va al riepilogo degli errori (non al primo campo): lo gestisce useErrorSummaryFocus
     shouldFocusError: false,
   });
   const languageRows = useFieldArray({ control, name: 'languages' });
+  const birthDate = useWatch({ control, name: 'birthDate' });
+  const drivingLicense = useWatch({ control, name: 'drivingLicense' });
+  const yearFromDate = birthDateYear(birthDate);
 
   const { summaryRef, requestSummaryFocus } = useErrorSummaryFocus(submitCount, errors);
 
@@ -206,14 +300,22 @@ export const BeneficiaryForm = ({
     firstName: t('beneficiary.fields.firstName'),
     lastName: t('beneficiary.fields.lastName'),
     fiscalCode: t('beneficiary.fields.fiscalCode'),
+    birthDate: t('beneficiary.fields.birthDate'),
     birthYear: t('beneficiary.fields.birthYear'),
     gender: t('beneficiary.fields.gender'),
     nationality: t('beneficiary.fields.nationality'),
     citizenship: t('beneficiary.fields.citizenship'),
     residenceZoneId: t('beneficiary.fields.residenceZone'),
+    birthPlace: t('beneficiary.fields.birthPlace'),
+    residenceMunicipality: t('beneficiary.fields.residenceMunicipality'),
+    residenceStreet: t('beneficiary.fields.residenceStreet'),
+    residenceStreetNumber: t('beneficiary.fields.residenceStreetNumber'),
+    drivingLicense: t('beneficiary.fields.drivingLicense'),
+    hasVehicle: t('beneficiary.fields.hasVehicle'),
     transportMode: t('beneficiary.fields.transportMode'),
     educationLevel: t('beneficiary.fields.educationLevel'),
     languages: t('beneficiary.fields.languages'),
+    hasLaw68: t('beneficiary.fields.hasLaw68'),
     constraints: t('beneficiary.fields.constraints'),
     email: t('beneficiary.fields.email'),
     phone: t('beneficiary.fields.phone'),
@@ -222,7 +324,15 @@ export const BeneficiaryForm = ({
     caseManagerOffice: t('beneficiary.fields.caseManagerOffice'),
     caseManagerPhone: t('beneficiary.fields.caseManagerPhone'),
     caseManagerEmail: t('beneficiary.fields.caseManagerEmail'),
+    projectId: t('beneficiary.fields.project'),
+    startDate: t('beneficiary.fields.startDate'),
   };
+
+  const triStateOptions = [
+    { value: 'true', label: t('beneficiary.yes') },
+    { value: 'false', label: t('beneficiary.no') },
+    { value: '', label: t('beneficiary.notSpecified') },
+  ];
 
   const summary: SummaryError[] = [];
   const collect = (errs: FieldErrors<BeneficiaryFormValues>): void => {
@@ -275,7 +385,7 @@ export const BeneficiaryForm = ({
       const fieldErrors = apiError(error)?.fieldErrors ?? [];
       if (fieldErrors.length > 0) {
         fieldErrors.forEach((fe) =>
-          setError(toFormPath(fe.field) as FieldPath<BeneficiaryFormValues>, {
+          setError(SERVER_FIELDS[fe.field] ?? (toFormPath(fe.field) as FieldPath<BeneficiaryFormValues>), {
             type: 'server',
             message: fe.message,
           }),
@@ -341,42 +451,30 @@ export const BeneficiaryForm = ({
             id={fieldId('fiscalCode')}
             label={labels.fiscalCode}
             required
-            hint={t('beneficiary.fields.fiscalCodeHint')}
+            hint={census ? undefined : t('beneficiary.fields.fiscalCodeHint')}
             error={errorOf('fiscalCode')}
           >
             {(p) => (
-              <Input
-                {...p}
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={20}
-                className="max-w-64 uppercase"
-                {...register('fiscalCode', {
-                  required,
-                  validate: (value) => isValidFiscalCode(value) || t('beneficiary.errors.fiscalCode'),
-                })}
-              />
-            )}
-          </FormField>
-          <FormField
-            id={fieldId('birthYear')}
-            label={labels.birthYear}
-            required
-            hint={t('beneficiary.fields.birthYearHint')}
-            error={errorOf('birthYear')}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                inputMode="numeric"
-                maxLength={4}
-                {...register('birthYear', {
-                  required,
-                  validate: (v) =>
-                    (/^\d{4}$/.test(v) && Number(v) >= 1900 && Number(v) <= currentYear) ||
-                    t('form.errors.birthYear', { year: currentYear }),
-                })}
-              />
+              <div className="flex flex-wrap items-center gap-3">
+                {/* nel censimento è il codice già cercato (US-208): si cambia ripartendo dalla ricerca */}
+                <Input
+                  {...p}
+                  readOnly={census !== undefined}
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={20}
+                  className={cn('max-w-64 uppercase', census && 'bg-muted')}
+                  {...register('fiscalCode', {
+                    required,
+                    validate: (value) => isValidFiscalCode(value) || t('beneficiary.errors.fiscalCode'),
+                  })}
+                />
+                {census && (
+                  <Button type="button" variant="outline" onClick={census.onChangeFiscalCode}>
+                    {t('beneficiary.census.changeFiscalCode')}
+                  </Button>
+                )}
+              </div>
             )}
           </FormField>
           <FormField id={fieldId('gender')} label={labels.gender} required error={errorOf('gender')}>
@@ -415,15 +513,140 @@ export const BeneficiaryForm = ({
               </NativeSelect>
             )}
           </FormField>
+        </div>
+      </section>
+
+      <section aria-labelledby="beneficiary-section-birth" className="space-y-4">
+        <h2 id="beneficiary-section-birth" className="text-lg font-semibold text-primary">
+          {t('beneficiary.sections.birthAndResidence')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('beneficiary.fields.birthAndResidenceNote')}</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <FormField id={fieldId('birthDate')} label={labels.birthDate} error={errorOf('birthDate')}>
+            {(p) => (
+              <Input
+                {...p}
+                type="date"
+                min="1900-01-01"
+                max={today}
+                className="max-w-48"
+                {...register('birthDate', {
+                  validate: (v) =>
+                    !v || (v >= '1900-01-01' && v < today) || t('beneficiary.errors.birthDate'),
+                })}
+              />
+            )}
+          </FormField>
+          {yearFromDate ? (
+            // con la data di nascita l'anno si prende da lì (US-208)
+            <p id={fieldId('birthYear')} tabIndex={-1} className="self-end py-2 text-sm">
+              {t('beneficiary.fields.birthYearFromDate', { year: yearFromDate })}
+            </p>
+          ) : (
+            <FormField
+              id={fieldId('birthYear')}
+              label={labels.birthYear}
+              required
+              hint={t('beneficiary.fields.birthYearHint')}
+              error={errorOf('birthYear')}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="numeric"
+                  maxLength={4}
+                  className="max-w-32"
+                  {...register('birthYear', {
+                    validate: (v, values) =>
+                      birthDateYear(values.birthDate) !== undefined ||
+                      (/^\d{4}$/.test(v) && Number(v) >= 1900 && Number(v) <= currentYear) ||
+                      t(v.trim() === '' ? 'form.errors.required' : 'form.errors.birthYear', {
+                        year: currentYear,
+                      }),
+                  })}
+                />
+              )}
+            </FormField>
+          )}
+          <FormField
+            id={fieldId('birthPlace')}
+            label={labels.birthPlace}
+            hint={t('beneficiary.fields.birthPlaceHint')}
+            error={errorOf('birthPlace')}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                autoComplete="off"
+                {...register('birthPlace', {
+                  maxLength: { value: 200, message: t('form.errors.maxLength', { max: 200 }) },
+                })}
+              />
+            )}
+          </FormField>
+          <FormField
+            id={fieldId('residenceMunicipality')}
+            label={labels.residenceMunicipality}
+            hint={t('municipalityField.hint')}
+            error={errorOf('residenceMunicipality')}
+          >
+            {(p) => (
+              <Controller
+                control={control}
+                name="residenceMunicipality"
+                rules={{ validate: (v) => !isUnchosen(v) || t('municipalityField.choose') }}
+                render={({ field }) => (
+                  <MunicipalityField
+                    {...p}
+                    ref={field.ref}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
+              />
+            )}
+          </FormField>
+          <FormField
+            id={fieldId('residenceStreet')}
+            label={labels.residenceStreet}
+            error={errorOf('residenceStreet')}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                autoComplete="off"
+                {...register('residenceStreet', {
+                  maxLength: { value: 300, message: t('form.errors.maxLength', { max: 300 }) },
+                })}
+              />
+            )}
+          </FormField>
+          <FormField
+            id={fieldId('residenceStreetNumber')}
+            label={labels.residenceStreetNumber}
+            hint={t('beneficiary.fields.residenceStreetNumberHint')}
+            error={errorOf('residenceStreetNumber')}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                autoComplete="off"
+                className="max-w-32"
+                {...register('residenceStreetNumber', {
+                  maxLength: { value: 20, message: t('form.errors.maxLength', { max: 20 }) },
+                })}
+              />
+            )}
+          </FormField>
           <FormField
             id={fieldId('residenceZoneId')}
             label={labels.residenceZoneId}
-            required
             error={errorOf('residenceZoneId')}
           >
             {(p) => (
-              <NativeSelect {...p} disabled={zones.isPending} {...register('residenceZoneId', { required })}>
-                <option value="">{t('form.select')}</option>
+              <NativeSelect {...p} disabled={zones.isPending} {...register('residenceZoneId')}>
+                <option value="">{t('beneficiary.fields.zoneNotSpecified')}</option>
                 {zoneOptions.map((z) => (
                   <option key={z.id} value={z.id}>
                     {z.name}
@@ -475,24 +698,63 @@ export const BeneficiaryForm = ({
         </h2>
         <Controller
           control={control}
-          name="licenseTypes"
+          name="drivingLicense"
+          rules={{
+            validate: (v, values) =>
+              v !== 'YES' || values.licenseTypes.length > 0 || t('beneficiary.errors.licenseTypes'),
+          }}
           render={({ field }) => (
-            <CheckboxGroup
-              legend={t('beneficiary.fields.licenseTypes')}
-              hint={t('beneficiary.fields.licenseTypesHint')}
-              options={LICENSE_TYPES.map((l) => ({ value: l, label: l }))}
+            <RadioGroup
+              ref={field.ref}
+              id={fieldId('drivingLicense')}
+              name="drivingLicense"
+              legend={labels.drivingLicense}
+              options={[
+                { value: 'YES', label: t('beneficiary.fields.drivingLicenseYes') },
+                { value: 'NONE', label: t('beneficiary.fields.drivingLicenseNone') },
+                { value: '', label: t('beneficiary.fields.drivingLicenseNotSpecified') },
+              ]}
               value={field.value}
-              onChange={(value) => field.onChange(value as LicenseType[])}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              error={errorOf('drivingLicense')}
             />
           )}
         />
+        {drivingLicense === 'YES' && (
+          <Controller
+            control={control}
+            name="licenseTypes"
+            // scegliendo un tipo si ricontrolla «Patente», che porta l'errore
+            rules={{ deps: ['drivingLicense'] }}
+            render={({ field }) => (
+              <CheckboxGroup
+                legend={t('beneficiary.fields.licenseTypes')}
+                hint={t('beneficiary.fields.licenseTypesHint')}
+                options={LICENSE_TYPES.map((l) => ({ value: l, label: l }))}
+                value={field.value}
+                onChange={(value) => field.onChange(value as LicenseType[])}
+              />
+            )}
+          />
+        )}
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex min-h-11 items-center gap-3">
-            <Checkbox id={fieldId('hasVehicle')} {...register('hasVehicle')} />
-            <label htmlFor={fieldId('hasVehicle')} className="text-sm font-medium">
-              {t('beneficiary.fields.hasVehicle')}
-            </label>
-          </div>
+          <Controller
+            control={control}
+            name="hasVehicle"
+            render={({ field }) => (
+              <RadioGroup
+                ref={field.ref}
+                id={fieldId('hasVehicle')}
+                name="hasVehicle"
+                legend={labels.hasVehicle}
+                options={triStateOptions}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
           <FormField
             id={fieldId('transportMode')}
             label={labels.transportMode}
@@ -619,12 +881,22 @@ export const BeneficiaryForm = ({
           {t('beneficiary.sections.confidential')}
         </h2>
         <p className="text-sm text-muted-foreground">{t('beneficiary.confidentialNote')}</p>
-        <div className="flex min-h-11 items-center gap-3">
-          <Checkbox id={fieldId('hasLaw68')} {...register('hasLaw68')} />
-          <label htmlFor={fieldId('hasLaw68')} className="text-sm font-medium">
-            {t('beneficiary.fields.hasLaw68')}
-          </label>
-        </div>
+        <Controller
+          control={control}
+          name="hasLaw68"
+          render={({ field }) => (
+            <RadioGroup
+              ref={field.ref}
+              id={fieldId('hasLaw68')}
+              name="hasLaw68"
+              legend={labels.hasLaw68}
+              options={triStateOptions}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
         <FormField
           id={fieldId('constraints')}
           label={labels.constraints}
@@ -654,12 +926,21 @@ export const BeneficiaryForm = ({
             <FormField
               id={fieldId('careAgencyId')}
               label={labels.careAgencyId}
-              hint={t('beneficiary.fields.careAgencyHint')}
+              required={census !== undefined}
+              hint={t(
+                census ? 'beneficiary.fields.careAgencyCensusHint' : 'beneficiary.fields.careAgencyHint',
+              )}
               error={errorOf('careAgencyId')}
               className="max-w-md"
             >
               {(p) => (
-                <NativeSelect {...p} {...register('careAgencyId')}>
+                <NativeSelect
+                  {...p}
+                  {...register('careAgencyId', {
+                    // nel censimento si prende in carico: l'ente serve (PO, 10/12)
+                    validate: (v) => census === undefined || v !== '' || t('tutoring.careAgencyRequired'),
+                  })}
+                >
                   <option value="">{t('form.select')}</option>
                   {careAgencyOptions.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -751,6 +1032,59 @@ export const BeneficiaryForm = ({
           </div>
         </fieldset>
       </section>
+
+      {census && (
+        <section aria-labelledby="beneficiary-section-taking" className="space-y-4">
+          <h2 id="beneficiary-section-taking" className="text-lg font-semibold text-primary">
+            {t('beneficiary.sections.taking')}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t('beneficiary.census.takingNote')}</p>
+          {singleProject ? (
+            <p id={fieldId('projectId')} tabIndex={-1} className="font-medium">
+              {t('beneficiary.fields.projectOnly', { project: singleProject.name })}
+            </p>
+          ) : (
+            <Controller
+              control={control}
+              name="projectId"
+              rules={{ required: { value: true, message: t('tutoring.projectRequired') } }}
+              render={({ field }) => (
+                <RadioGroup
+                  ref={field.ref}
+                  id={fieldId('projectId')}
+                  name="projectId"
+                  legend={labels.projectId}
+                  options={census.projects.map((pr) => ({ value: pr.id, label: pr.name }))}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={errorOf('projectId')}
+                />
+              )}
+            />
+          )}
+          <FormField
+            id={fieldId('startDate')}
+            label={labels.startDate}
+            required
+            hint={t('beneficiary.fields.startDateHint')}
+            error={errorOf('startDate')}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                type="date"
+                max={today}
+                className="max-w-48"
+                {...register('startDate', {
+                  required: { value: true, message: t('tutoring.startDateRequired') },
+                  validate: (v) => v <= today || t('tutoring.startDateFuture'),
+                })}
+              />
+            )}
+          </FormField>
+        </section>
+      )}
 
       <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isSubmitting}>
         {isSubmitting

@@ -14,13 +14,15 @@ import it.nexus.domain.dto.BeneficiarySummaryDTO;
 import it.nexus.domain.dto.BeneficiaryTutoringDTO;
 import it.nexus.domain.enumeration.LicenseType;
 
-@Mapper(uses = ReferenceMapper.class, imports = TsidMapper.class)
+@Mapper(uses = ReferenceMapper.class, imports = {TsidMapper.class, MunicipalityMapper.class})
 public interface BeneficiaryMapper {
 
     @Mapping(target = "id", expression = "java(TsidMapper.toExternal(beneficiary.getId()))")
     @Mapping(target = "hasDrivingLicense", source = "beneficiary.hasDrivingLicense")
     @Mapping(target = "hasVehicle", source = "beneficiary.hasVehicle")
     @Mapping(target = "hasLaw68", source = "beneficiary.hasLaw68")
+    @Mapping(target = "residenceMunicipality",
+            expression = "java(MunicipalityMapper.toDto(beneficiary.getResidenceMunicipality()))")
     @Mapping(target = "ownerTutorName",
             expression = "java(beneficiary.getOwnerTutor().getFirstName() + \" \" + beneficiary.getOwnerTutor().getLastName())")
     @Mapping(target = "cvFileName",

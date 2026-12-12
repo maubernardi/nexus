@@ -2,6 +2,7 @@ package it.nexus.web.rest.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -197,6 +198,25 @@ class TicketResourceIT {
         em.clear();
 
         submit("tutor1", beneficiaryId, projectId, categoryId).andExpect(status().isCreated());
+    }
+
+    /** La zona può mancare fino a US-209 (PO, 11/12): la segnalazione resta negli elenchi, senza zona. */
+    @Test
+    void beneficiarioSenzaZona_segnalazioneNegliElenchiESenzaZonaNelDettaglio() throws Exception {
+        Beneficiary first = beneficiaries.findById(TsidMapper.toInternal(beneficiaryId)).orElseThrow();
+        first.setResidenceZone(null);
+        beneficiaries.saveAndFlush(first);
+        String id = JsonPath.read(submit("tutor1", beneficiaryId, projectId, categoryId).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(), "$.id");
+        em.flush();
+        em.clear();
+
+        mockMvc.perform(get("/api/v1/tickets").header(USER, "operatore.cc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$..id", hasItem(id)));
+        mockMvc.perform(get("/api/v1/tickets/" + id).header(USER, "operatore.cc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.beneficiaryZone").doesNotExist());
     }
 
     @Test
