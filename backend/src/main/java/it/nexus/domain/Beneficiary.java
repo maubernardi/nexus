@@ -2,6 +2,7 @@ package it.nexus.domain;
 
 import java.io.Serial;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -71,28 +72,32 @@ public class Beneficiary extends AbstractTsidEntity {
     @Column(name = "citizenship", length = 2)
     private String citizenship;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "residence_zone_id", nullable = false)
+    /** Zona di residenza; {@code null} = non indicata (facoltativa al censimento, US-208). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "residence_zone_id")
     private Zone residenceZone;
 
-    @Column(name = "has_driving_license", nullable = false)
-    private boolean hasDrivingLicense;
+    /** Patente: {@code null} = non indicata; coerente con {@code licenseTypes} (vincolo del database). */
+    @Setter(AccessLevel.NONE)
+    @Column(name = "has_driving_license")
+    private Boolean hasDrivingLicense;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "license_types", nullable = false, length = 5)
     private LicenseType[] licenseTypes = new LicenseType[0];
 
-    @Column(name = "has_vehicle", nullable = false)
-    private boolean hasVehicle;
+    /** Mezzo proprio; {@code null} = non indicato (US-208). */
+    @Column(name = "has_vehicle")
+    private Boolean hasVehicle;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "transport_mode", length = 20)
     private TransportMode transportMode;
 
-    /** Iscrizione al collocamento mirato (L. 68/99): dato di categoria particolare. */
-    @Column(name = "has_law68", nullable = false)
-    private boolean hasLaw68;
+    /** Iscrizione al collocamento mirato (L. 68/99): dato di categoria particolare; {@code null} = non indicata. */
+    @Column(name = "has_law68")
+    private Boolean hasLaw68;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "education_level", length = 30)
@@ -139,6 +144,25 @@ public class Beneficiary extends AbstractTsidEntity {
     @Column(name = "fiscal_code", length = 16)
     private String fiscalCode;
 
+    /** Data di nascita (US-208, prima nella scheda del tirocinio): con la data, l'anno di nascita è quello della data. */
+    @Setter(AccessLevel.NONE)
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @Column(name = "birth_place", length = 200)
+    private String birthPlace;
+
+    /** Residenza (US-208, prima nella scheda del tirocinio): versione del comune, via e numero civico. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "residence_municipality_id")
+    private Municipality residenceMunicipality;
+
+    @Column(name = "residence_street", length = 300)
+    private String residenceStreet;
+
+    @Column(name = "residence_street_number", length = 20)
+    private String residenceStreetNumber;
+
     @Column(name = "anonymized_at")
     private Instant anonymizedAt;
 
@@ -178,8 +202,9 @@ public class Beneficiary extends AbstractTsidEntity {
     }
 
     /**
-     * Anonimizzazione (decisione del PO, 07/11): di nome e cognome restano le iniziali; si cancellano vincoli e CV.
-     * Restano anno di nascita, genere, cittadinanza, zona, titolo di studio, patente e lingue, per le statistiche.
+     * Anonimizzazione (decisione del PO, 07/11): di nome e cognome restano le iniziali; si cancellano vincoli e CV, e i
+     * dati identificativi: codice fiscale, data e luogo di nascita, residenza (US-208). Restano anno di nascita, genere,
+     * cittadinanza, zona, titolo di studio, patente e lingue, per le statistiche.
      */
     public void anonymize(Instant now) {
         firstName = initial(firstName);
@@ -187,6 +212,11 @@ public class Beneficiary extends AbstractTsidEntity {
         constraints = null;
         cvFile = null;
         fiscalCode = null;
+        birthDate = null;
+        birthPlace = null;
+        residenceMunicipality = null;
+        residenceStreet = null;
+        residenceStreetNumber = null;
         email = null;
         phone = null;
         careAgency = null;
@@ -207,6 +237,23 @@ public class Beneficiary extends AbstractTsidEntity {
     public void setLicenseTypes(LicenseType... licenseTypes) {
         this.licenseTypes = licenseTypes == null ? new LicenseType[0] : licenseTypes.clone();
         this.hasDrivingLicense = this.licenseTypes.length > 0;
+    }
+
+    /**
+     * Patente non indicata (US-208): nessun tipo. Con la patente indicata si usa {@link #setLicenseTypes}, che ne deduce
+     * il possesso dai tipi.
+     */
+    public void clearDrivingLicense() {
+        this.licenseTypes = new LicenseType[0];
+        this.hasDrivingLicense = null;
+    }
+
+    /** Data di nascita: l'anno di nascita diventa quello della data (US-208, vincolo del database). */
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
+        if (birthDate != null) {
+            this.birthYear = birthDate.getYear();
+        }
     }
 
     public LicenseType[] getLicenseTypes() {

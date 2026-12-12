@@ -38,10 +38,11 @@ const START_TARGETS: Record<StartRequirement, string> = {
   schedule: 'internship-days',
   agreement: 'internship-section-agreement',
   trainingProjects: 'internship-section-trainingProjects',
-  fiscalCode: 'internship-fiscalCode',
-  birthDate: 'internship-birthDate',
-  birthPlace: 'internship-birthPlace',
-  residence: 'internship-residenceMunicipality',
+  // i dati della persona si completano nella scheda del beneficiario (US-208): si va al collegamento
+  fiscalCode: 'internship-beneficiary-link',
+  birthDate: 'internship-beneficiary-link',
+  birthPlace: 'internship-beneficiary-link',
+  residence: 'internship-beneficiary-link',
   legalRepresentative: 'internship-company',
   legalRepresentativeData: 'internship-company',
 };
@@ -129,6 +130,7 @@ export const InternshipPage = () => {
           // nuova versione = valori aggiornati nel modulo
           key={data.version ?? 'new'}
           internship={data}
+          beneficiaryId={b.id}
           onSubmit={(payload) => save.mutateAsync({ ticketId: id, payload })}
           onSuccess={() => setOutcome({ text: t('internship.saved') })}
           onConflict={(reason) => setOutcome({ text: t('internship.conflict', { reason }), error: true })}

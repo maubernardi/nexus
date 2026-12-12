@@ -27,6 +27,7 @@ import it.nexus.domain.Beneficiary;
 import it.nexus.domain.BeneficiaryLanguage;
 import it.nexus.domain.CareAgency;
 import it.nexus.domain.Internship;
+import it.nexus.domain.Municipality;
 import it.nexus.domain.StoredFile;
 import it.nexus.domain.StoredFileContent;
 import it.nexus.domain.Ticket;
@@ -62,7 +63,10 @@ import it.nexus.services.BeneficiaryService;
 import it.nexus.services.BeneficiaryVisibility;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.DownloadedFile;
+import it.nexus.services.MunicipalityService;
 import it.nexus.services.TutoringRules;
+import it.nexus.services.TutoringService;
+import it.nexus.validation.FiscalCodes;
 import it.nexus.web.errors.BadRequestException;
 import it.nexus.web.errors.FieldValidationException;
 import it.nexus.web.errors.NotFoundException;
@@ -98,19 +102,33 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     private final TutoringRules tutoringRules;
     private final BeneficiaryVisibility beneficiaryVisibility;
     private final ReferenceMapper referenceMapper;
+    private final MunicipalityService municipalityService;
+    private final TutoringService tutoringService;
 
     @Override
     public BeneficiaryDTO register(BeneficiaryFormDTO dto) {
-        Zone zone = activeZone(dto.residenceZoneId());
+        Zone zone = zone(dto.residenceZoneId(), null);
         requireDistinctLanguages(dto);
         requireUniqueFiscalCode(dto, null);
+        requireBirthData(dto);
+        // l'ente serve per la presa in carico, che nasce con il censimento (PO, 10/12; US-208)
+        if (dto.careAgencyId() == null || dto.careAgencyId().isBlank()) {
+            throw new FieldValidationException("careAgencyId", "Scegli l'ente che lo ha in carico");
+        }
+        CareAgency agency = careAgency(dto.careAgencyId(), null);
+        Municipality residence = municipalityService.forAddress(dto.residenceMunicipalityId(), null,
+                "residenceMunicipalityId");
+        // progetto e data prima di salvare: l'errore arriva sul campo senza scrivere nulla
+        tutoringService.checkCensus(dto.projectId(), dto.startDate());
 
         Beneficiary beneficiary = new Beneficiary(currentAppUserService.getCurrentAppUser());
-        apply(beneficiary, dto, zone, careAgency(dto.careAgencyId(), null));
+        apply(beneficiary, dto, zone, agency, residence);
 
-        Beneficiary saved = beneficiaryRepository.save(beneficiary);
+        Beneficiary saved = beneficiaryRepository.saveAndFlush(beneficiary);
         // dati personali: nell'audit solo l'azione, mai i valori (GDPR)
         auditService.record(AuditEntityType.BENEFICIARY, saved.getId(), "CREATE", AuditChanges.none(), null);
+        // il censimento è anche la presa in carico (US-208): nella stessa transazione, o nessuno dei due
+        tutoringService.startAtCensus(saved, dto.projectId(), dto.startDate());
         return toDto(saved, true);
     }
 
@@ -125,17 +143,18 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
             throw new AccessDeniedException("Solo il Tutor che ha in carico il beneficiario ne modifica la scheda");
         }
         // la sola modifica della scheda non conta come attività e non toglie il segno (US-1314)
-        Zone zone = beneficiary.getResidenceZone().getId().equals(TsidMapper.toInternal(dto.residenceZoneId()))
-                // la zona già assegnata resta valida anche se nel frattempo è stata disattivata
-                ? beneficiary.getResidenceZone()
-                : activeZone(dto.residenceZoneId());
+        Zone zone = zone(dto.residenceZoneId(), beneficiary.getResidenceZone());
         requireDistinctLanguages(dto);
         requireUniqueFiscalCode(dto, beneficiary.getId());
+        requireBirthData(dto);
         CareAgency agency = careAgency(dto.careAgencyId(), beneficiary.getCareAgency());
         requireCareRules(beneficiary, dto, agency);
+        // la versione del comune già scelta resta valida anche se nel frattempo il comune è cambiato (US-1007)
+        Municipality residence = municipalityService.forAddress(dto.residenceMunicipalityId(),
+                beneficiary.getResidenceMunicipality(), "residenceMunicipalityId");
 
         Map<String, Object> before = snapshot(beneficiary);
-        apply(beneficiary, dto, zone, agency);
+        apply(beneficiary, dto, zone, agency, residence);
         Map<String, Object> after = snapshot(beneficiary);
         // dati personali: nell'audit solo quali campi sono cambiati, mai i valori (GDPR)
         AuditChanges changes = AuditChanges.of();
@@ -422,6 +441,41 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         }
     }
 
+    /**
+     * Anno o data di nascita (US-208): senza la data l'anno è obbligatorio; con la data l'anno è quello della data, dal
+     * 1900, e il codice fiscale deve corrispondere alla data.
+     */
+    private static void requireBirthData(BeneficiaryFormDTO dto) {
+        if (dto.birthDate() == null) {
+            if (dto.birthYear() == null) {
+                throw new FieldValidationException("birthYear", "Scrivi l'anno di nascita");
+            }
+            return;
+        }
+        if (dto.birthDate().getYear() < 1900) {
+            throw new FieldValidationException("birthDate", "La data di nascita non può essere prima del 1900");
+        }
+        if (!FiscalCodes.matchesBirthDate(fiscalCode(dto), dto.birthDate())) {
+            throw new FieldValidationException("fiscalCode", "Il codice fiscale non corrisponde alla data di nascita");
+        }
+    }
+
+    /**
+     * Patente (US-208): con almeno un tipo il beneficiario ce l'ha; senza tipi «nessuna» o «non indicata». «Sì» senza
+     * tipi non si accetta: il possesso si deduce dai tipi.
+     */
+    private static void applyDrivingLicense(Beneficiary beneficiary, BeneficiaryFormDTO dto) {
+        if (!dto.licenseTypes().isEmpty()) {
+            beneficiary.setLicenseTypes(dto.licenseTypes().stream().sorted().toArray(LicenseType[]::new));
+        } else if (Boolean.TRUE.equals(dto.hasDrivingLicense())) {
+            throw new FieldValidationException("licenseTypes", "Scegli almeno un tipo di patente");
+        } else if (Boolean.FALSE.equals(dto.hasDrivingLicense())) {
+            beneficiary.setLicenseTypes();
+        } else {
+            beneficiary.clearDrivingLicense();
+        }
+    }
+
     private static void requireDistinctLanguages(BeneficiaryFormDTO dto) {
         Set<String> seen = new HashSet<>();
         for (BeneficiaryLanguageDTO language : dto.languages()) {
@@ -431,16 +485,27 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         }
     }
 
-    private static void apply(Beneficiary beneficiary, BeneficiaryFormDTO dto, Zone zone, CareAgency agency) {
+    private static void apply(Beneficiary beneficiary, BeneficiaryFormDTO dto, Zone zone, CareAgency agency,
+            Municipality residence) {
         beneficiary.setFirstName(dto.firstName().strip());
         beneficiary.setLastName(dto.lastName().strip());
         beneficiary.setFiscalCode(fiscalCode(dto));
-        beneficiary.setBirthYear(dto.birthYear());
+        // con la data, l'anno è quello della data (vincolo ck_beneficiary_birth_year_date)
+        if (dto.birthDate() == null) {
+            beneficiary.setBirthDate(null);
+            beneficiary.setBirthYear(dto.birthYear());
+        } else {
+            beneficiary.setBirthDate(dto.birthDate());
+        }
+        beneficiary.setBirthPlace(blankToNull(dto.birthPlace()));
+        beneficiary.setResidenceMunicipality(residence);
+        beneficiary.setResidenceStreet(blankToNull(dto.residenceStreet()));
+        beneficiary.setResidenceStreetNumber(blankToNull(dto.residenceStreetNumber()));
         beneficiary.setGender(dto.gender());
         beneficiary.setNationality(dto.nationality());
         beneficiary.setCitizenship(dto.citizenship());
         beneficiary.setResidenceZone(zone);
-        beneficiary.setLicenseTypes(dto.licenseTypes().stream().sorted().toArray(LicenseType[]::new));
+        applyDrivingLicense(beneficiary, dto);
         beneficiary.setHasVehicle(dto.hasVehicle());
         beneficiary.setTransportMode(dto.transportMode());
         beneficiary.setHasLaw68(dto.hasLaw68());
@@ -475,14 +540,21 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         values.put("lastName", b.getLastName());
         values.put("fiscalCode", b.getFiscalCode());
         values.put("birthYear", b.getBirthYear());
+        values.put("birthDate", b.getBirthDate());
+        values.put("birthPlace", b.getBirthPlace());
+        // la residenza è una voce sola, cambiata se cambia una delle sue parti (US-1007); il comune per id
+        values.put("residence", Arrays.asList(
+                b.getResidenceMunicipality() == null ? null : b.getResidenceMunicipality().getId(),
+                b.getResidenceStreet(), b.getResidenceStreetNumber()));
         values.put("gender", b.getGender());
         values.put("nationality", b.getNationality());
         values.put("citizenship", b.getCitizenship());
-        values.put("residenceZone", b.getResidenceZone().getId());
+        values.put("residenceZone", b.getResidenceZone() == null ? null : b.getResidenceZone().getId());
+        values.put("hasDrivingLicense", b.getHasDrivingLicense());
         values.put("licenseTypes", List.of(b.getLicenseTypes()));
-        values.put("hasVehicle", b.isHasVehicle());
+        values.put("hasVehicle", b.getHasVehicle());
         values.put("transportMode", b.getTransportMode());
-        values.put("hasLaw68", b.isHasLaw68());
+        values.put("hasLaw68", b.getHasLaw68());
         values.put("educationLevel", b.getEducationLevel());
         values.put("constraints", b.getConstraints());
         values.put("languages", b.getLanguages().stream()
@@ -497,10 +569,17 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         return values;
     }
 
-    private Zone activeZone(String zoneId) {
+    /**
+     * Zona attiva, oppure quella già assegnata anche se nel frattempo disattivata; vuota = non indicata (US-208).
+     */
+    private Zone zone(String zoneId, Zone current) {
+        if (zoneId == null || zoneId.isBlank()) {
+            return null;
+        }
         return Optional.ofNullable(TsidMapper.toInternal(zoneId))
                 .flatMap(zoneRepository::findById)
-                .filter(Zone::isActive)
+                // per id: la zona già assegnata arriva spesso come proxy di Hibernate (relazione LAZY)
+                .filter(z -> z.isActive() || current != null && z.getId().equals(current.getId()))
                 .orElseThrow(() -> new FieldValidationException("residenceZoneId", "Zona non valida"));
     }
 

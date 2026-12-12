@@ -77,7 +77,13 @@ const renderForm = (internship: Internship) => {
   renderWithProviders(
     <main>
       <h1>Scheda del tirocinio</h1>
-      <InternshipForm internship={internship} onSubmit={onSubmit} onSuccess={vi.fn()} onConflict={vi.fn()} />
+      <InternshipForm
+        beneficiaryId="b1"
+        internship={internship}
+        onSubmit={onSubmit}
+        onSuccess={vi.fn()}
+        onConflict={vi.fn()}
+      />
     </main>,
   );
   return { onSubmit };

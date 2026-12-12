@@ -20,5 +20,10 @@ public record TutoringStartDTO(
          * Ente che lo ha in carico, obbligatorio per la presa in carico (PO, 10/12): serve solo se la scheda non ce
          * l'ha, e allora va nella scheda; altrimenti si ignora (si cambia con «Modifica»).
          */
-        String careAgencyId) {
+        String careAgencyId,
+        /**
+         * Dalla scheda del beneficiario (US-208): con il codice nella scheda, il codice scritto deve essere quello; senza,
+         * il codice entra nella scheda. Assente dalla ricerca per codice fiscale.
+         */
+        String beneficiaryId) {
 }

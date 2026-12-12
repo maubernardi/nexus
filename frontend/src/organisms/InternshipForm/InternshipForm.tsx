@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Controller, useFieldArray, useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorS
 import { FormField } from '@/molecules/FormField/FormField';
 import { MunicipalityField } from '@/molecules/MunicipalityField/MunicipalityField';
 import {
+  addressLine,
   isUnchosen,
   toMunicipalityValue,
   type MunicipalityValue,
@@ -53,12 +55,6 @@ type Values = {
   siteMunicipality: MunicipalityValue;
   atecoCodeId: string;
   companyTutors: { fullName: string; role: string; contact: string }[];
-  fiscalCode: string;
-  birthDate: string;
-  birthPlace: string;
-  residenceMunicipality: MunicipalityValue;
-  residenceStreet: string;
-  residenceStreetNumber: string;
   suspensions: { from: string; to: string }[];
   notes: string;
   /** Convenzione e progetti formativi (US-1008). */
@@ -121,12 +117,6 @@ const toValues = (i: Internship): Values => ({
     role: c.role ?? '',
     contact: c.contact ?? '',
   })),
-  fiscalCode: i.fiscalCode ?? '',
-  birthDate: i.birthDate ?? '',
-  birthPlace: i.birthPlace ?? '',
-  residenceMunicipality: toMunicipalityValue(i.residenceMunicipality ?? undefined),
-  residenceStreet: i.residenceStreet ?? '',
-  residenceStreetNumber: i.residenceStreetNumber ?? '',
   suspensions: i.suspensions.map((s) => ({ from: s.from, to: s.to })),
   notes: i.notes ?? '',
   agreementNumber: i.agreementNumber ?? '',
@@ -169,12 +159,6 @@ const toPayload = (v: Values, version: number | null): InternshipPayload => ({
     role: c.role.trim() || null,
     contact: c.contact.trim() || null,
   })),
-  fiscalCode: v.fiscalCode.trim().toUpperCase() || null,
-  birthDate: v.birthDate || null,
-  birthPlace: v.birthPlace.trim() || null,
-  residenceMunicipalityId: v.residenceMunicipality.municipality?.id ?? null,
-  residenceStreet: v.residenceStreet.trim() || null,
-  residenceStreetNumber: v.residenceStreetNumber.trim() || null,
   suspensions: v.suspensions.map((s) => ({ from: s.from, to: s.to })),
   notes: v.notes.trim() || null,
   agreementNumber: v.agreementNumber.trim() || null,
@@ -209,7 +193,7 @@ const toPayload = (v: Values, version: number | null): InternshipPayload => ({
  */
 const toFieldPath = (field: string, payload: InternshipPayload): FieldPath<Values> => {
   // il server parla dell'id del comune, il modulo del campo del comune (US-1007)
-  if (field === 'siteMunicipalityId' || field === 'residenceMunicipalityId') {
+  if (field === 'siteMunicipalityId') {
     return field.replace(/Id$/, '') as FieldPath<Values>;
   }
   const match = /^schedule(?:\[(\d+)\](\.minutes)?)?/.exec(field);
@@ -229,6 +213,8 @@ type InclusionItem = (typeof INCLUSION_ITEMS)[number];
 
 type InternshipFormProps = {
   internship: Internship;
+  /** Il beneficiario della segnalazione: i suoi dati per i documenti si completano nella sua scheda (US-208). */
+  beneficiaryId: string;
   onSubmit: (payload: InternshipPayload) => Promise<Internship>;
   onSuccess: () => void;
   onConflict: (reason: string) => void;
@@ -238,7 +224,13 @@ type InternshipFormProps = {
  * Modulo della scheda del tirocinio (US-1001): ogni campo è facoltativo, si salva anche una parte. I controlli qui
  * anticipano quelli del server, che restano decisivi (codice fiscale, ATECO, tipo).
  */
-export const InternshipForm = ({ internship, onSubmit, onSuccess, onConflict }: InternshipFormProps) => {
+export const InternshipForm = ({
+  internship,
+  beneficiaryId,
+  onSubmit,
+  onSuccess,
+  onConflict,
+}: InternshipFormProps) => {
   const { t } = useTranslation();
   const [genericError, setGenericError] = useState(false);
   // il tipo «Di inclusione» richiede ente e case manager del beneficiario (US-206), salvo se è già quello scelto
@@ -267,7 +259,21 @@ export const InternshipForm = ({ internship, onSubmit, onSuccess, onConflict }: 
   const projectRows = useFieldArray({ control, name: 'trainingProjects' });
   const extensionValues = useWatch({ control, name: 'extensions' });
   const { summaryRef, requestSummaryFocus } = useErrorSummaryFocus(submitCount, errors);
-  const today = new Date().toISOString().slice(0, 10);
+  const personRows: { label: string; value?: string }[] = [
+    { label: t('internship.fields.fiscalCode'), value: internship.fiscalCode ?? undefined },
+    {
+      label: t('internship.fields.birthDate'),
+      value: internship.birthDate ? formatIsoDate(internship.birthDate) : undefined,
+    },
+    { label: t('internship.fields.birthPlace'), value: internship.birthPlace ?? undefined },
+    {
+      label: t('beneficiary.fields.residence'),
+      value: addressLine(
+        [internship.residenceStreet, internship.residenceStreetNumber].filter(Boolean).join(' '),
+        internship.residenceMunicipality,
+      ),
+    },
+  ];
   const max = (n: number) => ({ value: n, message: t('form.errors.maxLength', { max: n }) });
   const required = (v: string) => v.trim() !== '' || t('form.errors.required');
   const chosen = (v: MunicipalityValue) => !isUnchosen(v) || t('municipalityField.choose');
@@ -291,12 +297,6 @@ export const InternshipForm = ({ internship, onSubmit, onSuccess, onConflict }: 
     site: t('internship.fields.site'),
     siteMunicipality: t('internship.fields.siteMunicipality'),
     atecoCodeId: t('internship.fields.atecoCode'),
-    fiscalCode: t('internship.fields.fiscalCode'),
-    birthDate: t('internship.fields.birthDate'),
-    birthPlace: t('internship.fields.birthPlace'),
-    residenceMunicipality: t('internship.fields.residenceMunicipality'),
-    residenceStreet: t('internship.fields.residenceStreet'),
-    residenceStreetNumber: t('internship.fields.residenceStreetNumber'),
     notes: t('internship.fields.notes'),
     agreementNumber: t('internship.fields.agreementNumber'),
     agreementDate: t('internship.fields.agreementDate'),
@@ -398,17 +398,7 @@ export const InternshipForm = ({ internship, onSubmit, onSuccess, onConflict }: 
       );
     });
   });
-  (
-    [
-      'fiscalCode',
-      'birthDate',
-      'birthPlace',
-      'residenceMunicipality',
-      'residenceStreet',
-      'residenceStreetNumber',
-      'notes',
-    ] as const
-  ).forEach((f) => push(f, labels[f], errors[f]?.message));
+  push('notes', labels.notes, errors.notes?.message);
 
   /** Dal: obbligatorio, non prima dell'inizio del tirocinio, senza sovrapporsi ai periodi precedenti. */
   const validateFrom = (i: number) => (from: string) => {
@@ -834,88 +824,22 @@ export const InternshipForm = ({ internship, onSubmit, onSuccess, onConflict }: 
           {t('internship.sections.beneficiary')}
         </h2>
         <p className="text-muted-foreground">{t('internship.beneficiaryIntro')}</p>
-        <div className="grid gap-4 md:grid-cols-2">
-          <FormField
-            id={fieldId('fiscalCode')}
-            label={labels.fiscalCode}
-            hint={t('internship.hints.fiscalCode')}
-            error={errors.fiscalCode?.message}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                autoComplete="off"
-                className="max-w-64 uppercase"
-                {...register('fiscalCode', {
-                  pattern: { value: /^\s*[A-Za-z0-9]{16}\s*$/, message: t('internship.errors.fiscalCode') },
-                })}
-              />
-            )}
-          </FormField>
-          <FormField id={fieldId('birthDate')} label={labels.birthDate} error={errors.birthDate?.message}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                max={today}
-                className="max-w-48"
-                {...register('birthDate', {
-                  validate: (v) => !v || v < today || t('internship.errors.birthDate'),
-                })}
-              />
-            )}
-          </FormField>
-          <FormField id={fieldId('birthPlace')} label={labels.birthPlace} error={errors.birthPlace?.message}>
-            {(p) => <Input {...p} autoComplete="off" {...register('birthPlace', { maxLength: max(200) })} />}
-          </FormField>
-          <FormField
-            id={fieldId('residenceMunicipality')}
-            label={labels.residenceMunicipality}
-            hint={t('municipalityField.hint')}
-            error={errors.residenceMunicipality?.message}
-          >
-            {(p) => (
-              <Controller
-                control={control}
-                name="residenceMunicipality"
-                rules={{ validate: chosen }}
-                render={({ field }) => (
-                  <MunicipalityField
-                    {...p}
-                    ref={field.ref}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                  />
-                )}
-              />
-            )}
-          </FormField>
-          <FormField
-            id={fieldId('residenceStreet')}
-            label={labels.residenceStreet}
-            error={errors.residenceStreet?.message}
-          >
-            {(p) => (
-              <Input {...p} autoComplete="off" {...register('residenceStreet', { maxLength: max(300) })} />
-            )}
-          </FormField>
-          <FormField
-            id={fieldId('residenceStreetNumber')}
-            label={labels.residenceStreetNumber}
-            hint={t('internship.hints.residenceStreetNumber')}
-            error={errors.residenceStreetNumber?.message}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                autoComplete="off"
-                className="max-w-32"
-                {...register('residenceStreetNumber', { maxLength: max(20) })}
-              />
-            )}
-          </FormField>
-        </div>
+        {/* in sola lettura: sono i dati della scheda del beneficiario (US-208) */}
+        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+          {personRows.map((row) => (
+            <div key={row.label} className="contents">
+              <dt className="font-medium">{row.label}</dt>
+              <dd>{row.value ?? t('beneficiary.notSpecified')}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link
+          id="internship-beneficiary-link"
+          to={`/beneficiari/${encodeURIComponent(beneficiaryId)}`}
+          className="inline-block text-primary underline underline-offset-4"
+        >
+          {t('internship.beneficiaryEdit')}
+        </Link>
       </section>
 
       <FormField id={fieldId('notes')} label={labels.notes} error={errors.notes?.message}>

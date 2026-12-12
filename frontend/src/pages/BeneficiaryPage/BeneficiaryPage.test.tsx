@@ -123,6 +123,47 @@ describe('<BeneficiaryPage>', () => {
     await expectNoAxeViolations();
   });
 
+  it('nascita e residenza; i dati del Call Center non indicati (US-208)', async () => {
+    vi.mocked(fetchBeneficiary).mockResolvedValue({
+      ...mario,
+      birthDate: '1998-03-15',
+      birthPlace: 'Prato',
+      residenceMunicipality: {
+        id: 'M2',
+        istatCode: '048043',
+        cadastralCode: 'I684',
+        name: 'Sesto Fiorentino',
+        provinceName: 'Firenze',
+        provinceAbbreviation: 'FI',
+        validFrom: '1900-01-01',
+      },
+      residenceStreet: 'Via Gramsci',
+      residenceStreetNumber: '12',
+      residenceZone: undefined,
+      hasDrivingLicense: undefined,
+      licenseTypes: [],
+      hasVehicle: undefined,
+      hasLaw68: undefined,
+    });
+    renderPage();
+
+    const birth = await screen.findByRole('region', { name: 'Nascita e residenza' });
+    const value = (region: HTMLElement, label: string) =>
+      within(region).getByText(label, { selector: 'dt' }).nextElementSibling;
+    expect(value(birth, 'Data di nascita')).toHaveTextContent('15/03/1998');
+    expect(value(birth, 'Luogo di nascita')).toHaveTextContent('Prato');
+    expect(value(birth, 'Residenza')).toHaveTextContent('Via Gramsci 12, Sesto Fiorentino (FI)');
+    expect(value(birth, 'Zona di residenza')).toHaveTextContent('Non indicata');
+    const mobility = screen.getByRole('region', { name: 'Mobilità' });
+    expect(value(mobility, 'Patente')).toHaveTextContent('Non indicato');
+    expect(value(mobility, 'Dispone di un veicolo proprio')).toHaveTextContent('Non indicato');
+    const confidential = screen.getByRole('region', { name: 'Informazioni riservate' });
+    expect(value(confidential, 'Iscritto al collocamento mirato (L. 68/99)')).toHaveTextContent(
+      'Non indicato',
+    );
+    await expectNoAxeViolations();
+  });
+
   it('a chi non è proprietario mostra i dati senza modifica', async () => {
     vi.mocked(fetchBeneficiary).mockResolvedValue({ ...mario, editable: false });
     renderPage();

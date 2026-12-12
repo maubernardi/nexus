@@ -50,8 +50,11 @@ export type Shortcut = {
   to: string;
   label: ShortcutLabel;
   icon: LucideIcon;
-  /** Azione più piccola nella stessa scheda, es. «Nuovo beneficiario». */
-  secondary?: { to: string; label: ShortcutLabel };
+  /**
+   * Azione più piccola nella stessa scheda, es. «Censisci un beneficiario»; `tutoringOnly`: solo a chi ha un progetto
+   * attivo, perché il censimento prende in carico (US-208).
+   */
+  secondary?: { to: string; label: ShortcutLabel; tutoringOnly?: boolean };
   count?: ShortcutCount;
   /** Solo per chi coordina almeno un progetto (US-112). */
   coordinatorOnly?: boolean;
@@ -75,7 +78,7 @@ export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
         to: '/beneficiari',
         label: 'beneficiaries',
         icon: Users,
-        secondary: { to: '/beneficiari/nuovo', label: 'newBeneficiary' },
+        secondary: { to: '/beneficiari/nuovo', label: 'newBeneficiary', tutoringOnly: true },
       },
       { to: '/beneficiari-in-carico', label: 'tutorings', icon: HeartHandshake, tutoringOnly: true },
       { to: '/bacheca', label: 'board', icon: Megaphone },
@@ -148,7 +151,10 @@ export const shortcutsFor = (
   return groups
     .map((g) => ({
       role: g.role,
-      main: g.main.filter(visible).filter(once),
+      main: g.main
+        .filter(visible)
+        .filter(once)
+        .map((s) => (s.secondary?.tutoringOnly && !tutoring ? { ...s, secondary: undefined } : s)),
       more: g.more.filter(visible).filter((s) => !mainTargets.has(s.to)),
     }))
     .map((g) => ({ ...g, more: g.more.filter(once) }));
