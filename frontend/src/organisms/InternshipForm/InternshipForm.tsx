@@ -214,7 +214,7 @@ type InclusionItem = (typeof INCLUSION_ITEMS)[number];
 type InternshipFormProps = {
   internship: Internship;
   /** Il beneficiario della segnalazione: i suoi dati per i documenti si completano nella sua scheda (US-208). */
-  beneficiary: { id: string; name: string };
+  beneficiaryId: string;
   onSubmit: (payload: InternshipPayload) => Promise<Internship>;
   onSuccess: () => void;
   onConflict: (reason: string) => void;
@@ -226,7 +226,7 @@ type InternshipFormProps = {
  */
 export const InternshipForm = ({
   internship,
-  beneficiary,
+  beneficiaryId,
   onSubmit,
   onSuccess,
   onConflict,
@@ -835,8 +835,7 @@ export const InternshipForm = ({
         </dl>
         <Link
           id="internship-beneficiary-link"
-          to={`/beneficiari/${encodeURIComponent(beneficiary.id)}`}
-          aria-label={t('internship.beneficiaryEditFor', { name: beneficiary.name })}
+          to={`/beneficiari/${encodeURIComponent(beneficiaryId)}`}
           className="inline-block text-primary underline underline-offset-4"
         >
           {t('internship.beneficiaryEdit')}

@@ -16,7 +16,7 @@ presa in carico, il censimento e il Supervisore.
 | US-406 | «Acquisizione» per il Call Center | 2 | 🎉 Done | `rename-call-center-acquisition` | [#274](https://github.com/maubernardi/nexus/pull/274) |
 | US-1413 | La presa in carico in tutti i progetti | 5 | 🎉 Done | `add-taking-charge-all-projects` | [#276](https://github.com/maubernardi/nexus/pull/276) |
 | US-1414 | Le segnalazioni partono dalla presa in carico | 5 | 🎉 Done | `add-tickets-from-taking-charge` | [#278](https://github.com/maubernardi/nexus/pull/278) |
-| US-208 | Censimento del beneficiario, con la presa in carico | 8 | 🔨 In corso | `add-beneficiary-census` | |
+| US-208 | Censimento del beneficiario, con la presa in carico | 8 | 👀 In review | `add-beneficiary-census` | [#281](https://github.com/maubernardi/nexus/pull/281) |
 | US-209 | Dati obbligatori quando servono | 3 | ✅ Ready | | |
 
 **Ordine:** come in tabella. Prima le parole del Call Center, così «presa in carico» resta solo del Tutor già dal primo

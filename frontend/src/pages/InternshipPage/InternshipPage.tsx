@@ -130,7 +130,7 @@ export const InternshipPage = () => {
           // nuova versione = valori aggiornati nel modulo
           key={data.version ?? 'new'}
           internship={data}
-          beneficiary={{ id: b.id, name: `${b.firstName} ${b.lastName}` }}
+          beneficiaryId={b.id}
           onSubmit={(payload) => save.mutateAsync({ ticketId: id, payload })}
           onSuccess={() => setOutcome({ text: t('internship.saved') })}
           onConflict={(reason) => setOutcome({ text: t('internship.conflict', { reason }), error: true })}

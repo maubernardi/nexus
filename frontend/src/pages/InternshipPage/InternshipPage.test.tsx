@@ -375,7 +375,9 @@ describe('<InternshipPage>', () => {
 
     // i dati della persona si completano nella scheda del beneficiario (US-208): si va al collegamento
     await user.click(within(section).getByRole('link', { name: 'Codice fiscale del beneficiario' }));
-    expect(screen.getByRole('link', { name: /^Completa o correggi i dati di / })).toHaveFocus();
+    expect(
+      screen.getByRole('link', { name: 'Completa o correggi i dati nella scheda del beneficiario' }),
+    ).toHaveFocus();
     await user.click(within(section).getByRole('link', { name: /legale rappresentante/ }));
     expect(screen.getByRole('heading', { name: 'Dati dell’azienda per i documenti' })).toHaveFocus();
   });

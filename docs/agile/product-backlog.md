@@ -105,7 +105,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-205](#us-205) | E2 | Curriculum del beneficiario | Could | 5 | — | 🎉 Done (Sprint 11) |
 | [US-206](#us-206) | E2 | Contatti, ente di presa in carico e case manager del beneficiario | Must | 5 | R4 | 🎉 Done (Sprint 12) |
 | [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | 🎉 Done (Sprint 22) |
-| [US-208](#us-208) | E2 | Censimento del beneficiario, con la presa in carico | Must | 8 | R5 | 🔨 In corso |
+| [US-208](#us-208) | E2 | Censimento del beneficiario, con la presa in carico | Must | 8 | R5 | 👀 In review |
 | [US-209](#us-209) | E2 | Dati obbligatori quando servono | Must | 3 | R5 | ✅ Ready |
 | [US-301](#us-301) | E3 | Nuova segnalazione | Must | 5 | R1 | 🎉 Done (Sprint 1) |
 | [US-302](#us-302) | E3 | Nuova tipologia di mansione dal Tutor, approvata dal Call Center | Should | 5 | R2 | 🎉 Done (Sprint 4) |
@@ -631,7 +631,7 @@ Criteri di accettazione:
 Dipendenze: US-201, US-203
 
 #### US-208
-**Censimento del beneficiario, con la presa in carico** · Must · 8 punti · R5 · 🔨 In corso
+**Censimento del beneficiario, con la presa in carico** · Must · 8 punti · R5 · 👀 In review
 
 Come **Tutor** voglio censire un beneficiario inserendo subito tutti i dati che ho, e prenderlo in carico nello stesso
 momento, perché da lì partono il diario e le segnalazioni (PO, 09/12: «deve avere priorità su tutto»).
@@ -656,7 +656,7 @@ Criteri di accettazione:
 - **Codice fiscale nella presa in carico** (PO, 10/12): se il beneficiario non ha il codice fiscale (registrato prima di
   US-207), la finestra «Prendi in carico» lo chiede, come l'ente (US-1413). Senza presa in carico nessuno ne modifica
   la scheda (US-1414).
-- In corso dall'11/12: change `add-beneficiary-census`, migrazione V71.
+- In review dal 12/12: change `add-beneficiary-census`, migrazione V71, PR #281; collaudo T-63.1 … T-63.5.
 
 Dipendenze: US-1413, US-207
 

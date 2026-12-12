@@ -78,7 +78,7 @@ const renderForm = (internship: Internship) => {
     <main>
       <h1>Scheda del tirocinio</h1>
       <InternshipForm
-        beneficiary={{ id: 'b1', name: 'Mario Rossi' }}
+        beneficiaryId="b1"
         internship={internship}
         onSubmit={onSubmit}
         onSuccess={vi.fn()}

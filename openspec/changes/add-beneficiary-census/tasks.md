@@ -50,7 +50,7 @@
 
 ## 4. Prove e verifiche
 
-- [ ] 4.1 Prova in Chrome in locale (A26): tastiera, axe, tema scuro, 390 px
+- [x] 4.1 Prova in Chrome in locale (A26): tastiera, axe, tema scuro, 390 px
 - [x] 4.2 Collaudo T-63 in `docs/test/collaudo.md`, con i nomi dello schermo (A57)
 - [x] 4.3 Backlog (decisioni del PO dell'11/12) e `sprint-24.md` (US-208 in corso)
 - [x] 4.4 `./mvnw verify`; `pnpm lint`, `format:check`, `test --run`, `build`

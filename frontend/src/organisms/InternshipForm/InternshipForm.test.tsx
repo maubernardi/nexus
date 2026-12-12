@@ -61,7 +61,7 @@ const renderForm = (internship: Internship = empty) => {
     <main>
       <h1>Scheda del tirocinio</h1>
       <InternshipForm
-        beneficiary={{ id: 'b1', name: 'Mario Rossi' }}
+        beneficiaryId="b1"
         internship={internship}
         onSubmit={onSubmit}
         onSuccess={onSuccess}
@@ -378,7 +378,7 @@ describe('<InternshipForm>', () => {
     expect(within(section).queryByRole('textbox')).not.toBeInTheDocument();
     expect(
       within(section).getByRole('link', {
-        name: 'Completa o correggi i dati di Mario Rossi nella sua scheda',
+        name: 'Completa o correggi i dati nella scheda del beneficiario',
       }),
     ).toHaveAttribute('href', '/beneficiari/b1');
     await expectNoAxeViolations();

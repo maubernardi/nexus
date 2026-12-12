@@ -2866,7 +2866,8 @@ automatiche.
      correggi i dati nella scheda del beneficiario»; nessun campo da compilare.
   2. Nell'avvio del tirocinio premi «Data di nascita del beneficiario» tra i dati che mancano. **Atteso:** il focus sul
      collegamento «Completa o correggi i dati nella scheda del beneficiario».
-  3. Premilo, poi «Modifica»: scrivi 01/01/1988 in «Data di nascita» e «Firenze» in «Luogo di nascita» e salva.
+  3. Premilo, poi «Modifica»: scrivi 01/01/1988 in «Data di nascita» e «Firenze» in «Luogo di nascita»; nei dati finti
+     Demo Sette è in carico senza ente, quindi scegli anche «Comune di Firenze» in «Ente che lo ha in carico», e salva.
      **Atteso:** «Modifiche salvate.»; tornando alla scheda del tirocinio, «Data di nascita 01/01/1988» e «Luogo di
      nascita Firenze».
 

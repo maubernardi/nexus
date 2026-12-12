@@ -658,7 +658,6 @@ export const it = {
     beneficiaryIntro:
       'Servono per i documenti e si leggono dalla scheda del beneficiario: si completano o si correggono lì.',
     beneficiaryEdit: 'Completa o correggi i dati nella scheda del beneficiario',
-    beneficiaryEditFor: 'Completa o correggi i dati di {{name}} nella sua scheda',
     fields: {
       internshipType: 'Tipo di tirocinio',
       startDate: 'Data di inizio',

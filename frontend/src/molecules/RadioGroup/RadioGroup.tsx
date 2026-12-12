@@ -1,4 +1,5 @@
 import { type Ref } from 'react';
+import { CircleAlert } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
@@ -71,7 +72,8 @@ export const RadioGroup = ({
         ))}
       </div>
       {error && (
-        <p id={errorId} className="text-sm font-medium text-destructive">
+        <p id={errorId} className="flex items-start gap-1.5 text-sm font-medium text-destructive">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
       )}
