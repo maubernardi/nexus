@@ -142,6 +142,16 @@ class BeneficiaryCareIT {
     }
 
     @Test
+    void presaInCaricoSenzaEnte_siChiedeDiSceglierlo() throws Exception {
+        // in carico a tutor1 senza ente, come le prese in carico nate dalle segnalazioni (V70)
+        update("").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("careAgencyId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Scegli l'ente che lo ha in carico"));
+        update(", \"careAgencyId\": \"" + COMUNE + "\"").andExpect(status().isOk())
+                .andExpect(jsonPath("$.careAgency.name").value("Comune di Firenze"));
+    }
+
+    @Test
     void datiNonValidi() throws Exception {
         update(", \"email\": \"non-una-mail\"").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("email"));

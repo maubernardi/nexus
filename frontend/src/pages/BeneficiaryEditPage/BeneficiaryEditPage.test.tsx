@@ -141,6 +141,36 @@ describe('<BeneficiaryEditPage>', () => {
     });
   }, 30_000);
 
+  it('preso in carico senza ente (prese in carico dalle segnalazioni): l’ente è obbligatorio', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchBeneficiary).mockResolvedValue({
+      ...mario,
+      tutoring: {
+        ...mario.tutoring,
+        open: { projectName: 'GOL', mine: true, diary: false },
+        careAgencyMissing: true,
+      },
+    });
+    vi.mocked(updateBeneficiary).mockResolvedValue(mario);
+    renderPage();
+
+    const agency = await screen.findByRole('combobox', {
+      name: /^Ente che lo ha in carico \(obbligatorio\)/,
+    });
+    expect(agency).toHaveAccessibleDescription('Obbligatorio per la presa in carico.');
+    await user.click(screen.getByRole('button', { name: 'Salva modifiche' }));
+    expect(
+      await screen.findByText('Ente che lo ha in carico: Scegli l’ente che lo ha in carico'),
+    ).toBeInTheDocument();
+    expect(updateBeneficiary).not.toHaveBeenCalled();
+
+    await screen.findByRole('option', { name: 'Comune di Firenze' });
+    await user.selectOptions(agency, 'E1');
+    await user.click(screen.getByRole('button', { name: 'Salva modifiche' }));
+    await waitFor(() => expect(updateBeneficiary).toHaveBeenCalled());
+    expect(vi.mocked(updateBeneficiary).mock.calls[0][0]).toMatchObject({ payload: { careAgencyId: 'E1' } });
+  }, 30_000);
+
   it('chi non è proprietario non vede il modulo', async () => {
     vi.mocked(fetchBeneficiary).mockResolvedValue({ ...mario, editable: false });
     renderPage();

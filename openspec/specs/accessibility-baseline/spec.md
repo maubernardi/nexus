@@ -19,6 +19,12 @@ e usare i landmark `header`, `nav`, `main` e `footer` con un unico `h1` per pagi
 - **WHEN** l'utente naviga verso una nuova route
 - **THEN** il titolo del documento si aggiorna e il focus viene spostato sull'intestazione principale della nuova pagina
 
+#### Scenario: Pagina che carica i dati
+- **WHEN** la nuova pagina mostra l'intestazione principale solo dopo aver caricato i dati, come la scheda del
+  beneficiario aperta da «Apri la scheda»
+- **THEN** il focus va sull'intestazione appena compare, se nel frattempo è rimasto sulla pagina (l'elemento premuto è
+  sparito) o sul comando che ha cambiato pagina; se è andato altrove non viene spostato
+
 ### Requirement: Navigazione da tastiera
 Tutte le funzionalità SHALL essere utilizzabili solo con la tastiera, con ordine di focus logico, senza
 trappole di focus, e con un link "Salta al contenuto principale" come primo elemento focalizzabile.
