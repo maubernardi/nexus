@@ -1,7 +1,9 @@
 package it.nexus.services;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import it.nexus.domain.Beneficiary;
 import it.nexus.domain.dto.TutoringCloseDTO;
 import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
@@ -21,6 +23,18 @@ public interface TutoringService {
      * 02/12). Nell'audit del beneficiario.
      */
     TutoringStartedDTO start(TutoringStartDTO dto);
+
+    /**
+     * Censimento (US-208): controlla progetto e data di avvio della presa in carico prima di salvare il beneficiario,
+     * così l'errore arriva sul campo senza scrivere nulla.
+     */
+    void checkCensus(String projectId, LocalDate startDate);
+
+    /**
+     * Censimento (US-208): apre la presa in carico del beneficiario appena salvato, con le regole di {@link #start},
+     * nella stessa transazione: se non si apre, il beneficiario non nasce.
+     */
+    void startAtCensus(Beneficiary beneficiary, String projectId, LocalDate startDate);
 
     /**
      * Chiude il tutoraggio con l'esito (US-1405): il suo Tutor o il Coordinatore del progetto. Il diario diventa di

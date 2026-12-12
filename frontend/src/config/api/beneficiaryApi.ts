@@ -1,5 +1,6 @@
 import { axiosInstance } from '@/config/api/axiosInstance';
 import { ENDPOINTS } from '@/config/api/Endpoint';
+import type { Municipality } from '@/config/api/municipalityApi';
 import type { ReferenceItem } from '@/config/api/referenceApi';
 import type {
   EducationLevel,
@@ -12,20 +13,26 @@ import type {
 
 export type BeneficiaryLanguage = { language: string; level: LanguageLevel };
 
+/**
+ * Scheda del beneficiario dal modulo (US-208). Obbligatori nome, cognome, codice fiscale, sesso e anno di nascita (con la
+ * data di nascita l'anno viene da lì); zona, patente, mezzo proprio e L. 68/99 facoltativi: `null` = non indicato.
+ */
 export type BeneficiaryCreate = {
   firstName: string;
   lastName: string;
   /** Obbligatorio (US-207), in maiuscolo. */
   fiscalCode: string;
-  birthYear: number;
+  birthYear: number | null;
   gender: Gender;
   nationality: string | null;
   citizenship: string | null;
-  residenceZoneId: string;
+  residenceZoneId: string | null;
+  /** Senza tipi: `false` = nessuna patente, `null` = non indicata. */
+  hasDrivingLicense: boolean | null;
   licenseTypes: LicenseType[];
-  hasVehicle: boolean;
+  hasVehicle: boolean | null;
   transportMode: TransportMode | null;
-  hasLaw68: boolean;
+  hasLaw68: boolean | null;
   educationLevel: EducationLevel | null;
   constraints: string | null;
   languages: BeneficiaryLanguage[];
@@ -37,12 +44,25 @@ export type BeneficiaryCreate = {
   caseManagerOffice: string | null;
   caseManagerPhone: string | null;
   caseManagerEmail: string | null;
+  /** Nascita e residenza (US-208, prima nella scheda del tirocinio), facoltative. */
+  birthDate: string | null;
+  birthPlace: string | null;
+  residenceMunicipalityId: string | null;
+  residenceStreet: string | null;
+  residenceStreetNumber: string | null;
+  /** Presa in carico del censimento (US-208): progetto e data di avvio; la modifica li ignora. */
+  projectId?: string | null;
+  startDate?: string | null;
 };
 
 export type Beneficiary = Omit<
   BeneficiaryCreate,
   | 'fiscalCode'
+  | 'birthYear'
   | 'residenceZoneId'
+  | 'hasDrivingLicense'
+  | 'hasVehicle'
+  | 'hasLaw68'
   | 'careAgencyId'
   | 'email'
   | 'phone'
@@ -50,9 +70,26 @@ export type Beneficiary = Omit<
   | 'caseManagerOffice'
   | 'caseManagerPhone'
   | 'caseManagerEmail'
+  | 'birthDate'
+  | 'birthPlace'
+  | 'residenceMunicipalityId'
+  | 'residenceStreet'
+  | 'residenceStreetNumber'
+  | 'projectId'
+  | 'startDate'
 > & {
   id: string;
-  residenceZone: ReferenceItem;
+  birthYear: number;
+  /** L'API omette i dati non indicati (US-208): zona, patente, mezzo proprio, L. 68/99, nascita e residenza. */
+  residenceZone?: ReferenceItem;
+  hasDrivingLicense?: boolean;
+  hasVehicle?: boolean;
+  hasLaw68?: boolean;
+  birthDate?: string;
+  birthPlace?: string;
+  residenceMunicipality?: Municipality;
+  residenceStreet?: string;
+  residenceStreetNumber?: string;
   /** Assente nei beneficiari registrati prima di US-207: «da completare». */
   fiscalCode?: string;
   /** L'API omette i campi vuoti. */
@@ -67,7 +104,6 @@ export type Beneficiary = Omit<
   careAgencyLocked: boolean;
   /** Ha un tirocinio di inclusione aperto: nome, mail e telefono del case manager obbligatori. */
   caseManagerRequired: boolean;
-  hasDrivingLicense: boolean;
   createdAt: string;
   ownerTutorName: string;
   /** L'utente corrente può modificarlo: il Tutor del tutoraggio aperto o, senza, il proprietario (US-203, Q14). */
@@ -84,7 +120,8 @@ export type BeneficiarySummary = {
   firstName: string;
   lastName: string;
   birthYear: number;
-  residenceZoneName: string;
+  /** Assente se la zona non è indicata (US-208). */
+  residenceZoneName?: string;
   /** Solo nell'elenco del Tutor: numero della segnalazione aperta (una sola per beneficiario). */
   openTicketNumber?: number | null;
   /** Conservazione dei dati (US-1303); assente se normale. */
@@ -185,7 +222,7 @@ export type BeneficiaryRetentionItem = {
   firstName: string;
   lastName: string;
   birthYear: number;
-  residenceZoneName: string;
+  residenceZoneName?: string;
   ownerTutorName: string;
   retention?: RetentionStatus;
   anonymizationDueSince?: string;

@@ -2810,3 +2810,66 @@ carico.
   3. Entra come `tutor2` e apri «I miei beneficiari in carico». **Atteso:** c'è Demo Nove, in GOL; nella sua scheda
      «Lo hai in carico tu …» e «Modifica».
   4. Entra come `tutor1` e apri «I miei beneficiari in carico». **Atteso:** Demo Nove non c'è più.
+
+## 63. Il censimento del beneficiario (Sprint 24)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Il beneficiario si
+**censisce** partendo dal codice fiscale e nasce **in carico** a chi lo censisce, in un suo progetto attivo; data e
+luogo di nascita e residenza passano dalla scheda del tirocinio a quella del beneficiario (la V71 copia quelli già
+scritti nelle schede dei tirocini); zona, patente, mezzo proprio e L. 68/99 diventano facoltativi (PO, 11/12). Nei dati
+finti `tutor1` ha un solo progetto, GOL; Demo Dieci è di `tutor2` e non è in carico; Demo Sette (`tutor2`, POLIS) ha la
+proposta accolta. Il caso «Prendi in carico» di un beneficiario senza codice fiscale nella scheda (il codice si scrive
+nella finestra) non ha dati finti adatti, perché quelli senza codice sono già in carico: lo coprono le prove
+automatiche.
+
+- [ ] **T-63.1 Si parte dal codice fiscale: già censito (US-208)**
+  1. Entra come `tutor1`. **Atteso:** nella Home, nella scheda «I miei beneficiari», il collegamento «Censisci un
+     beneficiario».
+  2. Premilo. **Atteso:** la pagina «Censimento del beneficiario» con la sezione «Codice fiscale del beneficiario», il
+     campo «Codice fiscale» e il pulsante «Continua».
+  3. Scrivi `dmdcbf92c15d612v` e premi «Continua». **Atteso:** «Beneficiario trovato: Beneficiario Demo Dieci, Anno di
+     nascita 1992» con il pulsante «Prendi in carico» e nessun modulo da compilare.
+
+- [ ] **T-63.2 Codice nuovo: il modulo con il codice già scritto (US-208)**
+  1. Nel campo «Codice fiscale» scrivi `DMDBFC96C60D612B` al posto del codice di prima e premi «Continua». **Atteso:**
+     il titolo «Dati del beneficiario»; il codice fiscale già scritto, non modificabile, con il pulsante «Cambia il
+     codice fiscale»; in fondo la sezione «Presa in carico» con «Progetto: GOL - Garanzia Occupabilità dei Lavoratori» e
+     la «Data di avvio della presa in carico» di oggi.
+  2. Premi «Cambia il codice fiscale». **Atteso:** di nuovo «Codice fiscale del beneficiario», con il codice di prima
+     nel campo; premi «Continua».
+  3. Premi «Censisci» senza compilare nulla. **Atteso:** «Correggi 5 errori»: Nome, Cognome, Anno di nascita, Genere ed
+     «Ente che lo ha in carico: Scegli l'ente che lo ha in carico». Zona, patente, mezzo proprio e L. 68/99 non sono tra
+     gli errori: sono «Non indicata» e «Non indicato».
+  4. Scrivi «Beneficiaria» in «Nome» e «Demo Dodici» in «Cognome», scegli «Femmina» in «Genere», 21/03/1996 in «Data di
+     nascita» e «Comune di Firenze» in «Ente che lo ha in carico». **Atteso:** al posto del campo «Anno di nascita» il
+     testo «Anno di nascita: 1996, dalla data di nascita.».
+  5. Premi «Censisci». **Atteso:** «Codice fiscale: Il codice fiscale non corrisponde alla data di nascita»; nulla
+     salvato.
+  6. Correggi la data in 20/03/1996, scrivi «Firenze» in «Luogo di nascita», scegli «Sesto Fiorentino (FI)» in «Comune
+     di residenza», scrivi «Via Gramsci» e «12» in «Via o piazza di residenza» e «Numero civico», poi premi «Censisci».
+     **Atteso:** «Beneficiario censito» con «Hai censito Beneficiaria Demo Dodici: è in carico a te nel progetto GOL -
+     Garanzia Occupabilità dei Lavoratori.».
+
+- [ ] **T-63.3 La scheda del beneficiario censito (US-208)**
+  1. Premi «Apri la scheda». **Atteso:** «Lo hai in carico tu, nel progetto GOL - Garanzia Occupabilità dei Lavoratori,
+     …» con «Inserisci una segnalazione»; nella sezione «Nascita e residenza» «Data di nascita 20/03/1996», «Luogo di
+     nascita Firenze», «Residenza Via Gramsci 12, Sesto Fiorentino (FI)» e «Zona di residenza Non indicata»; in
+     «Mobilità» «Patente Non indicato».
+  2. Premi «Modifica», scegli «Sì» in «Patente» e premi «Salva modifiche». **Atteso:** «Patente: Scegli almeno un tipo
+     di patente»; nulla salvato.
+  3. Spunta «B» in «Patenti possedute» e salva. **Atteso:** «Modifiche salvate.»; in «Mobilità» «Patente B».
+
+- [ ] **T-63.4 La scheda del tirocinio legge i dati del beneficiario (US-208)**
+  1. Entra come `tutor2`, apri la segnalazione di «Demo Sette Beneficiario», premi «Appuntamento fissato» e conferma,
+     poi «Apri la scheda del tirocinio». **Atteso:** nella sezione «Dati del beneficiario per i documenti» i dati in
+     sola lettura (il codice fiscale `DMSBFC88A01D612V`, gli altri «Non indicato») e il collegamento «Completa o
+     correggi i dati nella scheda del beneficiario»; nessun campo da compilare.
+  2. Nell'avvio del tirocinio premi «Data di nascita del beneficiario» tra i dati che mancano. **Atteso:** il focus sul
+     collegamento «Completa o correggi i dati nella scheda del beneficiario».
+  3. Premilo, poi «Modifica»: scrivi 01/01/1988 in «Data di nascita» e «Firenze» in «Luogo di nascita» e salva.
+     **Atteso:** «Modifiche salvate.»; tornando alla scheda del tirocinio, «Data di nascita 01/01/1988» e «Luogo di
+     nascita Firenze».
+
+- [ ] **T-63.5 Smartphone e tema scuro (US-208)**
+  1. Apri il censimento e la scheda del beneficiario con la finestra stretta come uno smartphone e con il tema scuro
+     (🌙). **Atteso:** campi, scelte «Sì / No / Non indicato», avvisi ed errori leggibili, nessuno scorrimento di lato.

@@ -182,14 +182,14 @@ describe('<TicketForm>', () => {
     expect(screen.getByText('Nel progetto POLIS le segnalazioni non sono attive')).toBeInTheDocument();
   });
 
-  it('senza beneficiari spiega cosa fare e rimanda alla registrazione', async () => {
+  it('senza beneficiari spiega cosa fare e rimanda al censimento', async () => {
     vi.mocked(fetchMyBeneficiaries).mockResolvedValue([]);
     renderForm();
 
     expect(
       await screen.findByRole('heading', { name: 'Nessun beneficiario da segnalare' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Registra un beneficiario' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Censisci un beneficiario' })).toHaveAttribute(
       'href',
       '/beneficiari/nuovo',
     );
@@ -220,7 +220,7 @@ describe('<TicketForm>', () => {
         name: 'Tutti i tuoi beneficiari hanno già una segnalazione aperta',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Registra un beneficiario' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Censisci un beneficiario' })).toHaveAttribute(
       'href',
       '/beneficiari/nuovo',
     );

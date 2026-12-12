@@ -105,7 +105,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-205](#us-205) | E2 | Curriculum del beneficiario | Could | 5 | — | 🎉 Done (Sprint 11) |
 | [US-206](#us-206) | E2 | Contatti, ente di presa in carico e case manager del beneficiario | Must | 5 | R4 | 🎉 Done (Sprint 12) |
 | [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | 🎉 Done (Sprint 22) |
-| [US-208](#us-208) | E2 | Censimento del beneficiario, con la presa in carico | Must | 8 | R5 | ✅ Ready |
+| [US-208](#us-208) | E2 | Censimento del beneficiario, con la presa in carico | Must | 8 | R5 | 🔨 In corso |
 | [US-209](#us-209) | E2 | Dati obbligatori quando servono | Must | 3 | R5 | ✅ Ready |
 | [US-301](#us-301) | E3 | Nuova segnalazione | Must | 5 | R1 | 🎉 Done (Sprint 1) |
 | [US-302](#us-302) | E3 | Nuova tipologia di mansione dal Tutor, approvata dal Call Center | Should | 5 | R2 | 🎉 Done (Sprint 4) |
@@ -631,7 +631,7 @@ Criteri di accettazione:
 Dipendenze: US-201, US-203
 
 #### US-208
-**Censimento del beneficiario, con la presa in carico** · Must · 8 punti · R5 · ✅ Ready
+**Censimento del beneficiario, con la presa in carico** · Must · 8 punti · R5 · 🔨 In corso
 
 Come **Tutor** voglio censire un beneficiario inserendo subito tutti i dati che ho, e prenderlo in carico nello stesso
 momento, perché da lì partono il diario e le segnalazioni (PO, 09/12: «deve avere priorità su tutto»).
@@ -649,10 +649,14 @@ Criteri di accettazione:
   che oggi si scrivono nella scheda del tirocinio (US-1007). Passano nella scheda del beneficiario, con quelli già
   scritti; la scheda del tirocinio e i documenti li prendono da lì. Con la data di nascita l'anno viene da lì
   (proposta del team).
-- **Codice fiscale già censito**: nessun doppione; NEXUS porta alla scheda che c'è (US-207, US-1403).
+- **Si parte dal codice fiscale** (PO, 11/12): se è già censito NEXUS mostra la persona con «Apri la scheda» e
+  «Prendi in carico», nessun doppione (US-207, US-1403); altrimenti apre il modulo con il codice già scritto.
+- **Zona, patente, mezzo proprio e L. 68/99 facoltativi già con US-208** (PO, 11/12): si possono lasciare «Non
+  indicato»; US-209 li chiederà per inserire la segnalazione.
 - **Codice fiscale nella presa in carico** (PO, 10/12): se il beneficiario non ha il codice fiscale (registrato prima di
   US-207), la finestra «Prendi in carico» lo chiede, come l'ente (US-1413). Senza presa in carico nessuno ne modifica
   la scheda (US-1414).
+- In corso dall'11/12: change `add-beneficiary-census`, migrazione V71.
 
 Dipendenze: US-1413, US-207
 

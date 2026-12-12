@@ -26,11 +26,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.TestcontainersConfiguration;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
+import it.nexus.domain.Beneficiary;
 import it.nexus.domain.CompanyAtecoCode;
 import it.nexus.domain.CompanyLegalRepresentative;
 import it.nexus.domain.Internship;
 import it.nexus.domain.InternshipType;
 import it.nexus.domain.JobSlot;
+import it.nexus.domain.Municipality;
 import it.nexus.domain.Project;
 import it.nexus.domain.Ticket;
 import it.nexus.domain.enumeration.JobSlotStatus;
@@ -43,6 +45,7 @@ import it.nexus.repository.InternshipRepository;
 import it.nexus.repository.InternshipTypeRepository;
 import it.nexus.repository.JobSlotRepository;
 import it.nexus.repository.TicketRepository;
+import it.nexus.support.TestFiscalCodes;
 import it.nexus.support.WorkflowScenarios;
 import it.nexus.support.WorkflowScenarios.Actors;
 import it.nexus.support.WorkflowScenarios.Place;
@@ -114,18 +117,24 @@ class InternshipStartIT {
                 {"internshipTypeId": "%s", "startDate": "2026-12-01", "expectedEndDate": "2027-05-31",
                  "site": "Via Roma 1", "siteMunicipalityId": "%s", "atecoCodeId": "%s",
                  "companyTutors": [{"fullName": "Anna Verdi"}],
-                 "fiscalCode": "RSSMRA85T10A562S", "birthDate": "1985-12-10", "birthPlace": "Firenze",
-                 "residenceMunicipalityId": "%s", "residenceStreet": "Via Dante", "residenceStreetNumber": "2",
                  "suspensions": [], "agreementNumber": "2026/145", "agreementDate": "2026-11-20",
                  "agreementSignedDate": "2026-11-25",
                  "trainingProjects": [{"from": "2026-12-01", "to": "2027-05-31", "jobTitle": "Aiuto cuoco"}],
                  "extensions": [],
                  "firstSlotStart": "09:00", "firstSlotEnd": "13:00", "secondSlotStart": "14:00", "secondSlotEnd": "18:00",
                  "excludeHolidays": true, "schedule": [{"dayOfWeek": 1, "firstSlot": true, "secondSlot": false}],
-                 "version": null}""".formatted(typeId, firenzeId, atecoId, firenzeId);
+                 "version": null}""".formatted(typeId, firenzeId, atecoId);
+        // codice fiscale, nascita e residenza nella scheda del beneficiario (US-208)
+        Beneficiary person = em.find(Beneficiary.class, ticket.getBeneficiary().getId());
+        person.setFiscalCode(complete ? TestFiscalCodes.next() : null);
+        person.setBirthDate(LocalDate.of(1985, 12, 10));
+        person.setBirthPlace("Firenze");
+        person.setResidenceMunicipality(em.find(Municipality.class, TsidMapper.toInternal(firenzeId)));
+        person.setResidenceStreet("Via Dante");
+        person.setResidenceStreetNumber("2");
+        em.flush();
         if (!complete) {
-            json = json.replace("\"fiscalCode\": \"RSSMRA85T10A562S\", ", "")
-                    .replace("\"companyTutors\": [{\"fullName\": \"Anna Verdi\"}]", "\"companyTutors\": []");
+            json = json.replace("\"companyTutors\": [{\"fullName\": \"Anna Verdi\"}]", "\"companyTutors\": []");
         }
         return mockMvc.perform(put(ticketPath + "/internship").header(USER, "tutor1")
                 .contentType(MediaType.APPLICATION_JSON).content(json));
@@ -167,7 +176,7 @@ class InternshipStartIT {
         saveInternship(true).andExpect(jsonPath("$.missingForStart").isEmpty());
         Internship internship = internships.findByTicketId(ticket.getId()).orElseThrow();
         internship.setSiteMunicipality(null);
-        internship.setResidenceStreetNumber(null);
+        em.find(Beneficiary.class, ticket.getBeneficiary().getId()).setResidenceStreetNumber(null);
         em.flush();
 
         mockMvc.perform(get(ticketPath + "/internship").header(USER, "tutor1"))

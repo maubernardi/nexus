@@ -114,6 +114,9 @@ export const it = {
       contacts: 'Contatti',
       confidential: 'Informazioni riservate',
       care: 'Ente e case manager',
+      birthAndResidence: 'Nascita e residenza',
+      /** Censimento (US-208): si censisce prendendolo in carico. */
+      taking: 'Presa in carico',
     },
     /** Beneficiari registrati prima del codice fiscale obbligatorio (US-207). */
     fiscalCodeMissing: 'Codice fiscale da inserire',
@@ -127,13 +130,29 @@ export const it = {
       fiscalCodeHint:
         '16 lettere e cifre: si controlla anche il carattere finale. Serve a riconoscere il beneficiario anche in altri progetti.',
       birthYear: 'Anno di nascita',
-      birthYearHint: 'Solo l’anno, per esempio 1998',
+      birthYearHint: 'Solo l’anno, per esempio 1998. Con la data di nascita non serve: si prende da lì.',
+      birthYearFromDate: 'Anno di nascita: {{year}}, dalla data di nascita.',
+      birthDate: 'Data di nascita',
+      birthPlace: 'Luogo di nascita',
+      birthPlaceHint: 'Il comune italiano o lo Stato estero, come nel codice fiscale.',
+      residence: 'Residenza',
+      residenceMunicipality: 'Comune di residenza',
+      residenceStreet: 'Via o piazza di residenza',
+      residenceStreetNumber: 'Numero civico',
+      residenceStreetNumberHint: 'Se non c’è il numero civico scrivi «snc».',
+      birthAndResidenceNote:
+        'Servono per i documenti del tirocinio. Sono dati personali: nell’audit si registra solo che cosa è cambiato.',
       gender: 'Genere',
       nationality: 'Nazionalità',
       citizenship: 'Cittadinanza',
       residenceZone: 'Zona di residenza',
+      zoneNotSpecified: 'Non indicata',
+      drivingLicense: 'Patente',
+      drivingLicenseNotSpecified: 'Non indicato',
+      drivingLicenseNone: 'Nessuna',
+      drivingLicenseYes: 'Sì',
       licenseTypes: 'Patenti possedute',
-      licenseTypesHint: 'Seleziona tutte quelle possedute; nessuna se non ha la patente.',
+      licenseTypesHint: 'Seleziona tutte quelle possedute.',
       hasVehicle: 'Dispone di un veicolo proprio',
       transportMode: 'Mezzo di trasporto abituale',
       educationLevel: 'Titolo di studio',
@@ -150,6 +169,11 @@ export const it = {
       phone: 'Telefono',
       careAgency: 'Ente che lo ha in carico',
       careAgencyHint: 'Serve per i tirocini di inclusione.',
+      careAgencyCensusHint: 'Obbligatorio per la presa in carico.',
+      project: 'Progetto',
+      projectOnly: 'Progetto: {{project}}',
+      startDate: 'Data di avvio della presa in carico',
+      startDateHint: 'Oggi o un giorno passato.',
       careAgencyLocked: 'L’ente non si può cambiare mentre il beneficiario ha un tirocinio aperto.',
       caseManager: 'Case manager dell’ente',
       caseManagerName: 'Nome e cognome del case manager',
@@ -163,25 +187,40 @@ export const it = {
       'Il beneficiario ha un tirocinio di inclusione aperto: nome, mail e telefono del case manager sono obbligatori.',
     errors: {
       fiscalCode: 'Codice fiscale non valido: controlla le 16 lettere e cifre',
+      birthDate: 'La data di nascita deve essere passata, dal 1900',
+      licenseTypes: 'Scegli almeno un tipo di patente',
       email: 'Inserisci un indirizzo email valido, ad esempio nome@dominio.it',
       phone: 'Usa solo cifre, spazi e i simboli + ( ) . - /',
     },
-    submit: 'Registra beneficiario',
-    submitting: 'Registrazione in corso…',
+    submit: 'Censisci',
+    submitting: 'Censimento in corso…',
     success: {
-      heading: 'Beneficiario registrato',
-      text: '{{name}} è stato registrato. Per inserire una segnalazione prendilo prima in carico dalla sua scheda.',
-      another: 'Registra un altro beneficiario',
+      heading: 'Beneficiario censito',
+      text: 'Hai censito {{name}}: è in carico a te nel progetto {{project}}.',
+      another: 'Censisci un altro beneficiario',
       home: 'Torna alla Home',
       open: 'Apri la scheda',
     },
-    new: 'Nuovo beneficiario',
+    /** Censimento (US-208): prima il codice fiscale, poi il modulo con il codice già scritto. */
+    census: {
+      lookupHeading: 'Codice fiscale del beneficiario',
+      lookupIntro:
+        'Si parte dal codice fiscale: se il beneficiario è già censito lo trovi qui, altrimenti si apre il modulo con il codice già scritto.',
+      lookupSubmit: 'Continua',
+      formHeading: 'Dati del beneficiario',
+      changeFiscalCode: 'Cambia il codice fiscale',
+      noProjects:
+        'Per censire un beneficiario serve un progetto attivo: il censimento lo prende in carico in un tuo progetto.',
+      projectsError: 'Impossibile caricare i tuoi progetti. Controlla la connessione e riprova.',
+      takingNote: 'Il beneficiario nasce in carico a te: da qui potrai inserire subito la segnalazione.',
+    },
+    new: 'Censisci un beneficiario',
     search: 'Cerca per nome o cognome',
     searchSubmit: 'Cerca',
     count_one: '1 beneficiario',
     count_other: '{{count}} beneficiari',
     caption: 'I miei beneficiari',
-    empty: 'Non hai ancora registrato beneficiari.',
+    empty: 'Non hai ancora censito beneficiari.',
     noMatch: 'Nessun beneficiario corrisponde alla ricerca.',
     name: 'Beneficiario',
     openTicket: 'Segnalazione aperta',
@@ -209,6 +248,7 @@ export const it = {
     no: 'No',
     none: 'Nessuna',
     notSpecified: 'Non indicato',
+    notSpecifiedFem: 'Non indicata',
   },
   ticket: {
     fields: {
@@ -251,14 +291,14 @@ export const it = {
     retry: 'Riprova',
     empty: {
       beneficiariesHeading: 'Nessun beneficiario da segnalare',
-      beneficiariesText: 'Per inviare una segnalazione registra prima il beneficiario.',
-      beneficiariesAction: 'Registra un beneficiario',
+      beneficiariesText: 'Per inviare una segnalazione censisci prima il beneficiario.',
+      beneficiariesAction: 'Censisci un beneficiario',
       allOpenHeading: 'Tutti i tuoi beneficiari hanno già una segnalazione aperta',
       allOpenText:
-        'Un beneficiario può avere una sola segnalazione aperta alla volta. Puoi registrare un nuovo beneficiario oppure attendere la conclusione dei percorsi in corso.',
+        'Un beneficiario può avere una sola segnalazione aperta alla volta. Puoi censire un nuovo beneficiario oppure attendere la conclusione dei percorsi in corso.',
       noneReportableHeading: 'Nessuno dei tuoi beneficiari si può segnalare ora',
       noneReportableText:
-        'Si segnalano solo i beneficiari che hai in carico, senza una segnalazione aperta. Prendi in carico un beneficiario dalla sua scheda, oppure registrane uno nuovo.',
+        'Si segnalano solo i beneficiari che hai in carico, senza una segnalazione aperta. Prendi in carico un beneficiario dalla sua scheda, oppure censiscine uno nuovo.',
       projectsHeading: 'Nessun progetto assegnato',
       projectsText:
         'Non sei assegnato a nessun progetto attivo. Chiedi all’amministratore di assegnartene uno.',
@@ -616,7 +656,9 @@ export const it = {
     atecoNone: 'L’azienda non ha ancora codici ATECO.',
     atecoNotChosen: 'Nessuno',
     beneficiaryIntro:
-      'Servono solo per i documenti: restano nella scheda del tirocinio e non entrano nell’anagrafica del beneficiario.',
+      'Servono per i documenti e si leggono dalla scheda del beneficiario: si completano o si correggono lì.',
+    beneficiaryEdit: 'Completa o correggi i dati nella scheda del beneficiario',
+    beneficiaryEditFor: 'Completa o correggi i dati di {{name}} nella sua scheda',
     fields: {
       internshipType: 'Tipo di tirocinio',
       startDate: 'Data di inizio',
@@ -660,8 +702,6 @@ export const it = {
       contact: 'Telefono o email.',
       suspensions:
         'Per esempio la chiusura per le feste. Le date sono comprese e i periodi non si sovrappongono.',
-      fiscalCode: '16 caratteri: si controlla anche che corrisponda alla data di nascita.',
-      residenceStreetNumber: 'Se non c’è il numero civico scrivi «snc».',
       agreementNumber: 'Come è scritto sulla convenzione, per esempio «2026/145».',
       jobDetails: 'Facoltativo: le attività previste dal progetto.',
     },
@@ -839,8 +879,6 @@ export const it = {
       extensionAfterPrevious: 'Deve iniziare dopo la fine della proroga {{n}} ({{date}})',
       extensionProjectBeforeStart: 'Il progetto inizia prima della proroga ({{date}})',
       extensionProjectAfterEnd: 'Il progetto finisce dopo la fine della proroga ({{date}})',
-      fiscalCode: 'Il codice fiscale ha 16 lettere e cifre',
-      birthDate: 'La data di nascita deve essere passata',
     },
   },
   closureReport: {
@@ -1565,7 +1603,7 @@ export const it = {
     shortcuts: {
       newTicket: 'Nuova segnalazione',
       beneficiaries: 'I miei beneficiari',
-      newBeneficiary: 'Nuovo beneficiario',
+      newBeneficiary: 'Censisci un beneficiario',
       tutorings: 'I miei beneficiari in carico',
       board: 'Bacheca',
       companies: 'Aziende',
@@ -2035,7 +2073,7 @@ export const it = {
     anonymizeFor: 'Anonimizza {{name}}',
     anonymizeTitle: 'Anonimizzare {{name}}?',
     anonymizeDescription:
-      'Nessuna attività sulle sue segnalazioni da più di 10 anni (senza segnalazioni: registrato da più di 10 anni). Di nome e cognome restano le iniziali; si cancellano CV, vincoli e, nelle schede dei tirocini, codice fiscale, data e luogo di nascita, residenza e note. Restano i dati per le statistiche (anno di nascita, genere, cittadinanza, zona, titolo di studio, patente, lingue, esiti). Non si torna indietro.',
+      'Nessuna attività sulle sue segnalazioni da più di 10 anni (senza segnalazioni: registrato da più di 10 anni). Di nome e cognome restano le iniziali; si cancellano CV, vincoli, codice fiscale, data e luogo di nascita, residenza e, nelle schede dei tirocini, le note. Restano i dati per le statistiche (anno di nascita, genere, cittadinanza, zona, titolo di studio, patente, lingue, esiti). Non si torna indietro.',
     anonymizeConfirm: 'Anonimizza definitivamente',
     anonymized: '{{name}} è stato anonimizzato.',
     keep: 'Tieni i dati',
@@ -2065,9 +2103,13 @@ export const it = {
     openElsewhere: 'In carico nel progetto {{project}}.',
     ticketWith: 'Ha una segnalazione aperta con {{name}}, nel progetto {{project}}.',
     ticketElsewhere: 'Ha una segnalazione aperta nel progetto {{project}}.',
-    fiscalCodeNeeded: 'Per prenderlo in carico serve il codice fiscale.',
-    fiscalCodeNeededEdit: 'Per prenderlo in carico serve il codice fiscale: inseriscilo con «Modifica».',
     notStarted: 'Non è preso in carico.',
+    /** Senza codice fiscale nella scheda: si scrive nella finestra ed entra nella scheda (US-208). */
+    fiscalCode: 'Codice fiscale',
+    fiscalCodeHint:
+      'La scheda non ha il codice fiscale: scrivilo qui, entra nella scheda con la presa in carico.',
+    fiscalCodeRequired: 'Scrivi il codice fiscale',
+    fiscalCodeInvalid: 'Codice fiscale non valido: controlla i 16 caratteri',
     start: 'Prendi in carico',
     startFor: 'Prendi in carico {{name}}',
     startTitle: 'Prendi in carico {{name}}',
@@ -2798,7 +2840,7 @@ export const it = {
       title: 'I miei beneficiari',
       heading: 'I miei beneficiari',
       intro:
-        'I beneficiari che hai registrato e quelli che hai in carico. Apri una scheda per vederne i dati o modificarli.',
+        'I beneficiari che hai censito e quelli che hai in carico. Apri una scheda per vederne i dati o modificarli.',
     },
     beneficiary: {
       title: 'Beneficiario',
@@ -2815,9 +2857,10 @@ export const it = {
       heading: 'Modifica di {{name}}',
     },
     beneficiaryNew: {
-      title: 'Nuovo beneficiario',
-      heading: 'Nuovo beneficiario',
-      intro: 'Registra i dati del tirocinante. Potrai segnalarlo subito dopo.',
+      title: 'Censimento del beneficiario',
+      heading: 'Censimento del beneficiario',
+      intro:
+        'Censisci il beneficiario e prendilo in carico in un tuo progetto: potrai segnalarlo subito dopo.',
     },
     ticketNew: {
       title: 'Nuova segnalazione',

@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -306,13 +307,62 @@ class TutoringIT {
         assertThat(events(mine)).last().satisfies(e -> assertThat(e.getChanges()).doesNotContainKey("careAgency"));
     }
 
+    /** Senza codice fiscale si prende in carico dalla scheda: il codice si scrive nella finestra (US-208). */
     @Test
-    void senzaCodiceFiscale_nonSiAvvia() throws Exception {
+    void senzaCodiceFiscale_siScriveNellaFinestraEdEntraNellaScheda() throws Exception {
+        Beneficiary missing = scenarios.beneficiary(actors.tutor1(), place);
+        String golId = TsidMapper.toExternal(gol.getId());
+        detail("tutor1", missing).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tutoring.startable").value(true))
+                .andExpect(jsonPath("$.tutoring.startProjects[0].code").value(gol.getCode()));
+
+        // senza codice, o con quello di un altro beneficiario: errore sul campo, nessuna presa in carico
+        startFromProfile("tutor1", missing, "", golId).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"));
+        Beneficiary other = beneficiaryOf(actors.tutor2());
+        startFromProfile("tutor1", missing, other.getFiscalCode(), golId).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value(containsString("già registrato")));
+        assertThat(tutorings.findByBeneficiaryIdAndClosedAtIsNull(missing.getId())).isEmpty();
+
+        String code = TestFiscalCodes.next();
+        startFromProfile("tutor1", missing, code.toLowerCase(), golId).andExpect(status().isCreated());
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(beneficiaries.findById(missing.getId()).orElseThrow().getFiscalCode()).isEqualTo(code);
+        // nell'audit solo «cambiato», mai il valore
+        assertThat(events(missing).getLast().getChanges()).containsEntry("fiscalCode", Map.of("redacted", true));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_event WHERE changes::text LIKE ?", Long.class,
+                "%" + code + "%")).isZero();
+    }
+
+    @Test
+    void conIlCodiceNellaScheda_ilCodiceScrittoDeveEssereQuello() throws Exception {
+        Beneficiary mine = beneficiaryOf(actors.tutor1());
+        String golId = TsidMapper.toExternal(gol.getId());
+
+        startFromProfile("tutor1", mine, TestFiscalCodes.next(), golId).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("fiscalCode"));
+        startFromProfile("tutor1", mine, mine.getFiscalCode(), golId).andExpect(status().isCreated());
+        assertThat(events(mine).getLast().getChanges()).doesNotContainKey("fiscalCode");
+    }
+
+    @Test
+    void senzaCodice_soloChiNeVedeLaScheda() throws Exception {
         Beneficiary missing = scenarios.beneficiary(actors.tutor1(), place);
 
-        detail("tutor1", missing).andExpect(status().isOk())
-                .andExpect(jsonPath("$.tutoring.startable").value(false))
-                .andExpect(jsonPath("$.tutoring.startProjects[0].code").value(gol.getCode()));
+        startFromProfile("tutor2", missing, TestFiscalCodes.next(), TsidMapper.toExternal(polis.getId()))
+                .andExpect(status().isNotFound());
+        assertThat(tutorings.findByBeneficiaryIdAndClosedAtIsNull(missing.getId())).isEmpty();
+    }
+
+    /** «Prendi in carico» dalla scheda del beneficiario: con il suo id (US-208). */
+    private ResultActions startFromProfile(String user, Beneficiary beneficiary, String fiscalCode, String projectId)
+            throws Exception {
+        return mockMvc.perform(post("/api/v1/tutorings").header(USER, user).contentType(MediaType.APPLICATION_JSON)
+                .content(("{\"beneficiaryId\": \"%s\", \"fiscalCode\": \"%s\", \"projectId\": \"%s\", "
+                        + "\"startDate\": \"%s\", \"careAgencyId\": \"%s\"}")
+                        .formatted(id(beneficiary), fiscalCode, projectId, LocalDate.now(TimeConfig.ZONE), agencyId)));
     }
 
     @Test

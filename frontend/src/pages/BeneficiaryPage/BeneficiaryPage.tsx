@@ -7,7 +7,9 @@ import { PageHeading } from '@/atoms/PageHeading/PageHeading';
 import { Button } from '@/components/ui/button';
 import { apiError } from '@/config/api/errors';
 import { useBeneficiary } from '@/config/hooks/useBeneficiaries';
+import { formatIsoDate } from '@/lib/isoDate';
 import { isoName } from '@/lib/isoNames';
+import { addressLine } from '@/molecules/MunicipalityField/municipalityValue';
 import { BeneficiaryCvSection } from '@/organisms/BeneficiaryCvSection/BeneficiaryCvSection';
 import { BeneficiaryTutoringSection } from '@/organisms/BeneficiaryTutoringSection/BeneficiaryTutoringSection';
 import { BackLink } from '@/molecules/BackLink/BackLink';
@@ -73,8 +75,10 @@ export const BeneficiaryPage = () => {
     return <p role="status">{t('common.loading')}</p>;
   }
   const b = beneficiary.data;
-  const yesNo = (value: boolean): string => t(value ? 'beneficiary.yes' : 'beneficiary.no');
   const notSpecified = t('beneficiary.notSpecified');
+  // dati facoltativi dal censimento (US-208): assenti = «Non indicato»
+  const yesNo = (value?: boolean): string =>
+    value === undefined ? notSpecified : t(value ? 'beneficiary.yes' : 'beneficiary.no');
 
   const back = fromTicket ? (
     <BackLink to={`/segnalazioni/${fromTicket.id}`}>
@@ -117,7 +121,6 @@ export const BeneficiaryPage = () => {
         beneficiaryId={b.id}
         name={`${b.firstName} ${b.lastName}`}
         fiscalCode={b.fiscalCode}
-        editable={b.editable}
         tutoring={b.tutoring}
       />
 
@@ -134,7 +137,6 @@ export const BeneficiaryPage = () => {
               </span>
             ),
           },
-          { label: t('beneficiary.fields.birthYear'), value: b.birthYear },
           { label: t('beneficiary.fields.gender'), value: t(`enums.gender.${b.gender}`) },
           {
             label: t('beneficiary.fields.nationality'),
@@ -144,7 +146,29 @@ export const BeneficiaryPage = () => {
             label: t('beneficiary.fields.citizenship'),
             value: b.citizenship ? isoName(b.citizenship, 'region') : notSpecified,
           },
-          { label: t('beneficiary.fields.residenceZone'), value: b.residenceZone.name },
+        ]}
+      />
+      <Section
+        id="beneficiary-birth"
+        title={t('beneficiary.sections.birthAndResidence')}
+        rows={[
+          {
+            label: t(b.birthDate ? 'beneficiary.fields.birthDate' : 'beneficiary.fields.birthYear'),
+            value: b.birthDate ? formatIsoDate(b.birthDate) : b.birthYear,
+          },
+          { label: t('beneficiary.fields.birthPlace'), value: b.birthPlace ?? notSpecified },
+          {
+            label: t('beneficiary.fields.residence'),
+            value:
+              addressLine(
+                [b.residenceStreet, b.residenceStreetNumber].filter(Boolean).join(' '),
+                b.residenceMunicipality,
+              ) ?? notSpecified,
+          },
+          {
+            label: t('beneficiary.fields.residenceZone'),
+            value: b.residenceZone?.name ?? t('beneficiary.notSpecifiedFem'),
+          },
         ]}
       />
       <Section
@@ -160,8 +184,13 @@ export const BeneficiaryPage = () => {
         title={t('beneficiary.sections.mobility')}
         rows={[
           {
-            label: t('beneficiary.fields.licenseTypes'),
-            value: b.licenseTypes.length > 0 ? b.licenseTypes.join(', ') : t('beneficiary.none'),
+            label: t('beneficiary.fields.drivingLicense'),
+            value:
+              b.licenseTypes.length > 0
+                ? b.licenseTypes.join(', ')
+                : b.hasDrivingLicense === false
+                  ? t('beneficiary.none')
+                  : notSpecified,
           },
           { label: t('beneficiary.fields.hasVehicle'), value: yesNo(b.hasVehicle) },
           {

@@ -373,8 +373,9 @@ describe('<InternshipPage>', () => {
     expect(within(section).queryByRole('button', { name: 'Avvia il tirocinio' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
 
+    // i dati della persona si completano nella scheda del beneficiario (US-208): si va al collegamento
     await user.click(within(section).getByRole('link', { name: 'Codice fiscale del beneficiario' }));
-    expect(screen.getByLabelText(/^Codice fiscale/)).toHaveFocus();
+    expect(screen.getByRole('link', { name: /^Completa o correggi i dati di / })).toHaveFocus();
     await user.click(within(section).getByRole('link', { name: /legale rappresentante/ }));
     expect(screen.getByRole('heading', { name: 'Dati dell’azienda per i documenti' })).toHaveFocus();
   });

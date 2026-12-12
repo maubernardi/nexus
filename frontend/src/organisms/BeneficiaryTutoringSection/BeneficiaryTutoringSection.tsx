@@ -18,19 +18,21 @@ import { apiError } from '@/config/api/errors';
 import type { TutoringStarted } from '@/config/api/tutoringApi';
 import { useActiveCareAgencies } from '@/config/hooks/useReferenceData';
 import { useCloseTutoring, useStartTutoring } from '@/config/hooks/useTutoring';
+import { isValidFiscalCode, normalizeFiscalCode } from '@/lib/fiscalCode';
 import { formatIsoDate, formatIsoDateLong, todayIso } from '@/lib/isoDate';
 import { TutoringDiary } from '@/organisms/TutoringDiary/TutoringDiary';
 import { BENEFICIARY_PARAM } from '@/pages/TicketNewPage/TicketNewPage';
 
 type BeneficiaryTutoringSectionProps = {
-  /** Il beneficiario, per inviare la segnalazione dal tutoraggio aperto (US-1407); solo nella scheda. */
+  /**
+   * Il beneficiario della scheda: per inserire la segnalazione dal tutoraggio aperto (US-1407) e per prenderlo in carico
+   * anche senza codice fiscale nella scheda (US-208).
+   */
   beneficiaryId?: string;
   /** Nome per i testi e per il nome accessibile del pulsante. */
   name: string;
-  /** Codice fiscale del beneficiario: serve all'avvio (US-207). */
+  /** Codice fiscale del beneficiario; se manca si scrive nella finestra «Prendi in carico» (US-208). */
   fiscalCode?: string;
-  /** L'utente modifica la scheda: senza codice fiscale gli si dice di inserirlo con «Modifica». */
-  editable?: boolean;
   tutoring: BeneficiaryTutoring;
   /** Livello del titolo: 2 nella scheda, 3 dentro il risultato della ricerca. */
   headingLevel?: 2 | 3;
@@ -66,14 +68,13 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
  * presa in carico» per il suo Tutor e il Coordinatore (US-1405), le segnalazioni collegate, il diario solo nei progetti
  * con il tutoraggio e, per il suo Tutor, «Inserisci una segnalazione» (US-1407); oppure per il Tutor il pulsante
  * «Prendi in carico» o il motivo per cui non si prende (una presa in carico aperta o la segnalazione aperta di un altro
- * Tutor, Q15; il codice fiscale mancante, US-207). Non compare a chi non ha progetti attivi, se il beneficiario non è
+ * Tutor, Q15). Non compare a chi non ha progetti attivi, se il beneficiario non è
  * in carico.
  */
 export const BeneficiaryTutoringSection = ({
   beneficiaryId,
   name,
   fiscalCode,
-  editable = false,
   tutoring,
   headingLevel = 2,
   onStarted,
@@ -106,8 +107,6 @@ export const BeneficiaryTutoringSection = ({
   let status: string;
   if (tutoring.open) status = noticeText(tutoring.open, 'open');
   else if (tutoring.openTicket) status = noticeText(tutoring.openTicket, 'ticket');
-  else if (!fiscalCode && canStartHere)
-    status = t(editable ? 'tutoring.fiscalCodeNeededEdit' : 'tutoring.fiscalCodeNeeded');
   else status = t('tutoring.notStarted');
 
   return (
@@ -174,7 +173,7 @@ export const BeneficiaryTutoringSection = ({
       {diary && tutoring.open?.id && tutoring.open.diary && (
         <TutoringDiary tutoringId={tutoring.open.id} headingLevel={headingLevel === 2 ? 3 : 4} />
       )}
-      {tutoring.startable && fiscalCode && (
+      {tutoring.startable && (fiscalCode || beneficiaryId) && (
         <>
           <Button
             type="button"
@@ -187,6 +186,7 @@ export const BeneficiaryTutoringSection = ({
           <StartDialog
             open={dialogOpen}
             name={name}
+            beneficiaryId={beneficiaryId}
             fiscalCode={fiscalCode}
             projects={tutoring.startProjects}
             careAgencyMissing={tutoring.careAgencyMissing}
@@ -312,7 +312,9 @@ const TutoringHistory = ({ items, headingLevel }: TutoringHistoryProps) => {
 type StartDialogProps = {
   open: boolean;
   name: string;
-  fiscalCode: string;
+  beneficiaryId?: string;
+  /** Assente se la scheda non lo ha: si scrive qui ed entra nella scheda con la presa in carico (US-208). */
+  fiscalCode?: string;
   projects: BeneficiaryTutoring['startProjects'];
   /** Manca l’ente che lo ha in carico: si sceglie qui, è obbligatorio per la presa in carico (PO, 10/12). */
   careAgencyMissing: boolean;
@@ -335,6 +337,7 @@ const failure = (e: unknown, fallback: string): string => {
 const StartDialog = ({
   open,
   name,
+  beneficiaryId,
   fiscalCode,
   projects,
   careAgencyMissing,
@@ -356,12 +359,22 @@ const StartDialog = ({
   const [dateError, setDateError] = useState(false);
   const dateId = useId();
   const today = todayIso();
+  const codeId = useId();
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState(false);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     const chosen = single?.id ?? projectId;
+    const typed = normalizeFiscalCode(code);
     setDateError(false);
     setAgencyError(false);
+    setCodeError(false);
+    if (!fiscalCode && !isValidFiscalCode(typed)) {
+      setCodeError(true);
+      setError(t(typed ? 'tutoring.fiscalCodeInvalid' : 'tutoring.fiscalCodeRequired'));
+      return;
+    }
     if (!chosen) {
       setError(t('tutoring.projectRequired'));
       return;
@@ -381,7 +394,8 @@ const StartDialog = ({
     try {
       onStarted(
         await start.mutateAsync({
-          fiscalCode,
+          fiscalCode: fiscalCode ?? typed,
+          ...(beneficiaryId ? { beneficiaryId } : {}),
           projectId: chosen,
           startDate,
           ...(careAgencyMissing ? { careAgencyId } : {}),
@@ -391,6 +405,7 @@ const StartDialog = ({
       const field = apiError(e)?.fieldErrors?.[0]?.field;
       setDateError(field === 'startDate');
       setAgencyError(field === 'careAgencyId');
+      setCodeError(field === 'fiscalCode');
       setError(failure(e, t('tutoring.error')));
     }
   };
@@ -409,6 +424,28 @@ const StartDialog = ({
         <DialogTitle>{t('tutoring.startTitle', { name })}</DialogTitle>
         <DialogDescription>{t('tutoring.startDescription')}</DialogDescription>
         <form noValidate onSubmit={(e) => void onSubmit(e)} className="space-y-4">
+          {!fiscalCode && (
+            <div className="space-y-1">
+              <label htmlFor={codeId} className="block text-sm font-medium">
+                {t('tutoring.fiscalCode')}
+              </label>
+              <p id={`${codeId}-hint`} className="text-sm text-muted-foreground">
+                {t('tutoring.fiscalCodeHint')}
+              </p>
+              <Input
+                id={codeId}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                autoCapitalize="characters"
+                maxLength={24}
+                aria-invalid={codeError || undefined}
+                aria-describedby={codeError ? `${codeId}-hint ${errorId}` : `${codeId}-hint`}
+                className="max-w-xs font-mono uppercase"
+              />
+            </div>
+          )}
           {single ? (
             <p className="font-medium">{t('tutoring.projectOnly', { project: single.name })}</p>
           ) : (
