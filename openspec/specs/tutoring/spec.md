@@ -301,7 +301,8 @@ L'ente che ha in carico il beneficiario SHALL essere obbligatorio per la presa i
 ce l'ha, chi prende in carico SHALL sceglierlo tra gli enti attivi nella finestra «Prendi in carico», e l'ente SHALL
 entrare nella scheda del beneficiario; nell'audit della presa in carico SHALL comparire solo che è cambiato. Se la
 scheda ce l'ha già, la finestra MUST NOT chiederlo. Finché la presa in carico è aperta, l'ente SHALL potersi cambiare ma
-MUST NOT potersi togliere.
+MUST NOT potersi togliere; se la scheda di un beneficiario in carico non ha l'ente (prese in carico nate dalle
+segnalazioni), modificando la scheda l'ente SHALL essere obbligatorio.
 
 #### Scenario: Ente mancante
 - **WHEN** Mario Rossi prende in carico un beneficiario senza ente e non sceglie l'ente
@@ -316,4 +317,9 @@ MUST NOT potersi togliere.
 - **WHEN** il Tutor modifica la scheda di un beneficiario in carico e toglie l'ente, oppure lo cambia
 - **THEN** togliendolo il campo segnala che l'ente non si può togliere e nulla è salvato; cambiandolo la scheda è
   salvata
+
+#### Scenario: Ente mancante durante la presa in carico
+- **WHEN** il Tutor modifica la scheda di un beneficiario in carico che non ha l'ente
+- **THEN** il campo dell'ente è obbligatorio, con l'aiuto «Obbligatorio per la presa in carico.»; salvando senza
+  sceglierlo il campo chiede «Scegli l'ente che lo ha in carico» e nulla è salvato; scegliendolo la scheda è salvata
 

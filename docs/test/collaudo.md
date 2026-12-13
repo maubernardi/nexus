@@ -2874,3 +2874,24 @@ automatiche.
 - [ ] **T-63.5 Smartphone e tema scuro (US-208)**
   1. Apri il censimento e la scheda del beneficiario con la finestra stretta come uno smartphone e con il tema scuro
      (🌙). **Atteso:** campi, scelte «Sì / No / Non indicato», avvisi ed errori leggibili, nessuno scorrimento di lato.
+
+## 64. Il focus sulla scheda e l'ente durante la presa in carico (Sprint 24)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Due correzioni emerse
+dalla prova in Chrome di US-208, senza punti: aprendo una scheda che carica i dati il focus andava in cima alla pagina
+invece che sul titolo; modificando la scheda di un beneficiario in carico senza ente il messaggio diceva che l'ente
+«non si può togliere», anche se non c'era. Nei dati finti Demo Dieci è di `tutor2`; Demo Sette (`tutor2`) è in carico
+senza ente.
+
+- [ ] **T-64.1 Aprendo una scheda il focus va sul titolo**
+  1. Entra come `tutor2` e nella Home premi «I miei beneficiari». Con il tasto Tab arriva a «Demo Dieci Beneficiario»
+     e premi Invio. **Atteso:** la scheda di «Beneficiario Demo Dieci»; premendo Tab una volta il focus va sul primo
+     comando sotto il titolo, non su «Salta al contenuto principale» in cima alla pagina.
+
+- [ ] **T-64.2 Beneficiario in carico senza ente: l'ente è obbligatorio**
+  1. Sempre come `tutor2`, nella Home premi «I miei beneficiari in carico», apri «Demo Sette Beneficiario» e premi
+     «Modifica». **Atteso:** «Ente che lo ha in carico (obbligatorio)» con «Obbligatorio per la presa in carico.».
+  2. Premi «Salva modifiche» senza scegliere l'ente. **Atteso:** «Correggi 1 errore prima di continuare» con «Ente che
+     lo ha in carico: Scegli l’ente che lo ha in carico»; nulla è salvato.
+  3. Scegli «Comune di Firenze» e premi «Salva modifiche». **Atteso:** «Modifiche salvate.» e nella scheda l'ente
+     «Comune di Firenze».

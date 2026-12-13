@@ -349,14 +349,16 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     }
 
     /**
-     * Con la presa in carico aperta l'ente si cambia ma non si toglie (PO, 10/12; US-1413). Con un tirocinio aperto
+     * Con la presa in carico aperta l'ente si cambia ma non si toglie (PO, 10/12; US-1413); se la scheda non lo ha
+     * (prese in carico nate dalle segnalazioni, V70) si chiede di sceglierlo. Con un tirocinio aperto
      * l'ente non cambia; con un tirocinio di inclusione aperto nome, mail e telefono del case manager restano (US-206).
      */
     private void requireCareRules(Beneficiary beneficiary, BeneficiaryFormDTO dto, CareAgency agency) {
         boolean inCharge = tutoringRepository.findByBeneficiaryIdAndClosedAtIsNull(beneficiary.getId()).isPresent();
         if (agency == null && inCharge) {
-            throw new FieldValidationException("careAgencyId",
-                    "L'ente non si può togliere mentre il beneficiario è preso in carico");
+            throw new FieldValidationException("careAgencyId", beneficiary.getCareAgency() == null
+                    ? "Scegli l'ente che lo ha in carico"
+                    : "L'ente non si può togliere mentre il beneficiario è preso in carico");
         }
         Optional<Internship> open = openInternship(beneficiary);
         if (open.isEmpty()) {

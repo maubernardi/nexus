@@ -258,6 +258,8 @@ export const BeneficiaryForm = ({
     return current && !active.some((a) => a.id === current.id) ? [current, ...active] : active;
   }, [careAgencies.data, beneficiary]);
   const careAgencyLocked = beneficiary?.careAgencyLocked === true;
+  // l'ente serve per la presa in carico (PO, 10/12): nel censimento e finché è preso in carico
+  const careAgencyRequired = census !== undefined || beneficiary?.tutoring?.open !== undefined;
   const caseManagerRequired = beneficiary?.caseManagerRequired === true;
   const [genericError, setGenericError] = useState(false);
   const countries = useMemo(() => countryOptions(), []);
@@ -926,9 +928,11 @@ export const BeneficiaryForm = ({
             <FormField
               id={fieldId('careAgencyId')}
               label={labels.careAgencyId}
-              required={census !== undefined}
+              required={careAgencyRequired}
               hint={t(
-                census ? 'beneficiary.fields.careAgencyCensusHint' : 'beneficiary.fields.careAgencyHint',
+                careAgencyRequired
+                  ? 'beneficiary.fields.careAgencyCensusHint'
+                  : 'beneficiary.fields.careAgencyHint',
               )}
               error={errorOf('careAgencyId')}
               className="max-w-md"
@@ -937,8 +941,7 @@ export const BeneficiaryForm = ({
                 <NativeSelect
                   {...p}
                   {...register('careAgencyId', {
-                    // nel censimento si prende in carico: l'ente serve (PO, 10/12)
-                    validate: (v) => census === undefined || v !== '' || t('tutoring.careAgencyRequired'),
+                    validate: (v) => !careAgencyRequired || v !== '' || t('tutoring.careAgencyRequired'),
                   })}
                 >
                   <option value="">{t('form.select')}</option>
