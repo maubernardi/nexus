@@ -14,7 +14,8 @@ sono obbligatori:
 
 Tutti gli altri dati SHALL potersi inserire già al censimento e sono facoltativi (PO, 11/12): zona di residenza, tipi di
 patente, mezzo proprio, iscrizione al collocamento mirato (L. 68/99), nazionalità, cittadinanza, mezzo di trasporto,
-titolo di studio, vincoli, lingue, contatti, case manager, data e luogo di nascita, residenza.
+titolo di studio, vincoli, lingue, contatti, case manager, data e luogo di nascita, residenza. Zona di residenza e mezzo
+di trasporto servono poi per inserire la segnalazione (US-209, vedi `ticket-submission`).
 
 Il beneficiario e la sua presa in carico SHALL nascere insieme, o nessuno dei due: la presa in carico segue le regole di
 «Prendi in carico», è del Tutor che censisce e ha il diario se il progetto ha il tutoraggio acceso. Il Tutor che

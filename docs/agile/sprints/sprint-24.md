@@ -17,7 +17,7 @@ presa in carico, il censimento e il Supervisore.
 | US-1413 | La presa in carico in tutti i progetti | 5 | 🎉 Done | `add-taking-charge-all-projects` | [#276](https://github.com/maubernardi/nexus/pull/276) |
 | US-1414 | Le segnalazioni partono dalla presa in carico | 5 | 🎉 Done | `add-tickets-from-taking-charge` | [#278](https://github.com/maubernardi/nexus/pull/278) |
 | US-208 | Censimento del beneficiario, con la presa in carico | 8 | 🎉 Done | `add-beneficiary-census` | [#281](https://github.com/maubernardi/nexus/pull/281) |
-| US-209 | Dati obbligatori quando servono | 3 | 👀 In review | `require-data-when-needed` | [#284](https://github.com/maubernardi/nexus/pull/284) |
+| US-209 | Dati obbligatori quando servono | 3 | 🎉 Done | `require-data-when-needed` | [#284](https://github.com/maubernardi/nexus/pull/284) |
 
 **Ordine:** come in tabella. Prima le parole del Call Center, così «presa in carico» resta solo del Tutor già dal primo
 collaudo; poi la presa in carico in tutti i progetti, su cui si appoggia tutto il resto; poi le segnalazioni che
@@ -70,7 +70,7 @@ beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in
 
 - [x] L'ente obbligatorio e «acquisizione» per il Call Center (10/12).
 - [x] Confermare contenuto e ordine dello sprint (10/12).
-- [ ] Collaudo di ogni storia sul PC prima del merge.
+- [x] Collaudo di ogni storia sul PC prima del merge (13/12).
 
 ## Burndown
 
@@ -83,3 +83,4 @@ beneficiari presi in carico e quindi vengono dopo; lo spostamento della presa in
 | Senza punti (A50): US-516, la partita IVA dal Registro Imprese, nel backlog, unita con la #280 (`13a92d2`, 11/12) | 11 |
 | US-208 Done: collaudo T-63.1 … T-63.5 sul PC (12/12), unita con la #281 (`d94d774`, V71); decisioni del PO dell'11/12: si parte dal codice fiscale, zona, patente, mezzo proprio e L. 68/99 facoltativi; deploy quando lo chiedi | 3 |
 | Senza punti (A50): dalla prova in Chrome di US-208, il focus sul titolo della scheda e l'ente obbligatorio per chi è in carico senza ente; collaudo T-64.1 e T-64.2 sul PC, unita con la #282 (`615b491`, 13/12) | 3 |
+| US-209 Done: collaudo T-65.1 … T-65.5 sul PC (13/12), unita con la #284 (`7134320`, nessuna migrazione); decisione del PO del 13/12: per la segnalazione servono solo zona di residenza e mezzo di trasporto abituale, non la patente; deploy quando lo chiedi | 0 |
