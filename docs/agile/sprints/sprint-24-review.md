@@ -201,7 +201,13 @@ Il planning dello Sprint 24 aveva già indicato il Supervisore e i report, lo sp
 *Proposta:* **A**. I report contano i beneficiari presi in carico, che ora ci sono in tutti i progetti, e con lo
 spostamento la presa in carico è completa.
 
+> ✅ **Deciso (PO, 13/12):** tutto, **32 punti**, con la partita IVA (US-516) per prima: «Possiamo anche spingere un
+> po' come punti». In produzione la sua importazione si lancia dopo l'azzeramento (US-1313), che svuota le aziende.
+
 ## 9. Sprint 25 (proposta)
+
+> ✅ **Pianificato (PO, 13/12)** con 32 punti e la partita IVA per prima (§8.5): il piano è in
+> [sprint-25](sprint-25.md). Qui sotto resta la proposta iniziale.
 
 **Date:** 14 – 16 dicembre 2026. **Obiettivo:** *Il Supervisore e il Coordinatore scaricano in Excel i numeri e le
 statistiche dei loro progetti, e la presa in carico si sposta da un Tutor a un altro.*
@@ -222,7 +228,7 @@ degli utenti e l'esito «Spostato a un altro Tutor».
 ## 10. Azioni a carico del PO
 
 - [x] Unire le PR dello sprint, fino alla #285 (13/12).
-- [ ] Decidere i punti §8.1 … §8.5.
+- [x] Decidere i punti §8.1 … §8.5 (13/12).
 - [ ] Unire questa PR dopo le decisioni.
 - [ ] Chiedere il deploy (V69 … V71), se decidi così (§8.3).
 - [ ] Dopo il deploy: controllare gli enti in «Cataloghi», sezione «Enti di presa in carico» (§3).
