@@ -25,8 +25,8 @@
 
 ## 3. Verifica e documenti
 
-- [ ] 3.1 Prova in Chrome in locale (A26): tastiera, axe, tema scuro, 390 px
-- [ ] 3.2 Collaudo in `docs/test/collaudo.md`: beneficiario censito senza i dati del Call Center, segnalazione e
+- [x] 3.1 Prova in Chrome in locale (A26): tastiera, axe, tema scuro, 390 px
+- [x] 3.2 Collaudo in `docs/test/collaudo.md`: beneficiario censito senza i dati del Call Center, segnalazione e
       candidatura, inclusione senza ente
 - [ ] 3.3 Backlog e Sprint 24: US-209 in corso, poi in review con la PR
-- [ ] 3.4 `./mvnw verify`; `pnpm lint`, `format:check`, `test --run`, `build`
+- [x] 3.4 `./mvnw verify`; `pnpm lint`, `format:check`, `test --run`, `build`

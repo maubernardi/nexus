@@ -106,7 +106,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-206](#us-206) | E2 | Contatti, ente di presa in carico e case manager del beneficiario | Must | 5 | R4 | 🎉 Done (Sprint 12) |
 | [US-207](#us-207) | E2 | Codice fiscale del beneficiario | Must | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-208](#us-208) | E2 | Censimento del beneficiario, con la presa in carico | Must | 8 | R5 | 🎉 Done (Sprint 24) |
-| [US-209](#us-209) | E2 | Dati obbligatori quando servono | Must | 3 | R5 | ✅ Ready |
+| [US-209](#us-209) | E2 | Dati obbligatori quando servono | Must | 3 | R5 | 🔨 In corso |
 | [US-301](#us-301) | E3 | Nuova segnalazione | Must | 5 | R1 | 🎉 Done (Sprint 1) |
 | [US-302](#us-302) | E3 | Nuova tipologia di mansione dal Tutor, approvata dal Call Center | Should | 5 | R2 | 🎉 Done (Sprint 4) |
 | [US-303](#us-303) | E3 | Elenco delle segnalazioni (Home) | Must | 5 | R1 | 🎉 Done (Sprint 3) |
@@ -662,7 +662,7 @@ Criteri di accettazione:
 Dipendenze: US-1413, US-207
 
 #### US-209
-**Dati obbligatori quando servono** · Must · 3 punti · R5 · ✅ Ready
+**Dati obbligatori quando servono** · Must · 3 punti · R5 · 🔨 In corso
 
 Come **Tutor** voglio che NEXUS mi chieda i dati del beneficiario solo quando servono, e mi dica quali mancano (PO,
 09/12).
@@ -676,6 +676,8 @@ Criteri di accettazione:
 - L'**ente che lo ha in carico** c'è già dalla presa in carico (US-1413): per il tirocinio di inclusione non si chiede
   più.
 - L'elenco dei dati mancanti dice solo i fatti (PO, 02/12).
+- In corso dal 13/12: change `require-data-when-needed`, nessuna migrazione. Per i documenti del tirocinio (criterio 2)
+  basta quello che c'è da US-208.
 
 Dipendenze: US-208
 
