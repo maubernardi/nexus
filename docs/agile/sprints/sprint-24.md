@@ -1,7 +1,7 @@
 # Sprint 24 — 10 – 12 dicembre 2026
 
-**Stato:** 🎉 concluso il 13/12: 23 punti su 23 (tutte e cinque le storie); in produzione con il prossimo deploy
-(V69 … V71, quando lo chiedi); [review](sprint-24-review.md) del 13/12, con le decisioni da prendere.
+**Stato:** 🎉 concluso il 13/12: 23 punti su 23 (tutte e cinque le storie); in produzione con il deploy subito
+dopo la review (V69 … V71); [review](sprint-24-review.md) del 13/12: chiuso con velocity 23.
 **Planning:** 09/12, dalla [review dello Sprint 23](sprint-23-review.md) (§8.4, §9) e dagli elementi nuovi del PO: la
 presa in carico, il censimento e il Supervisore.
 

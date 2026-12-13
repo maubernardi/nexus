@@ -148,6 +148,8 @@ Da segnalare:
 *Proposta:* Sprint 24 chiuso con velocity **23**: le cinque storie sono fatte e collaudate. In produzione arrivano con
 il deploy (§8.3).
 
+> ✅ **Deciso (PO, 13/12):** Sprint 24 chiuso con velocity 23.
+
 ### 8.2 Le scelte fatte nelle storie
 Le hai viste nel collaudo, ma non me le hai mai confermate esplicitamente:
 - **Il progetto della segnalazione** è quello della presa in carico e non si cambia (US-1414).
@@ -165,11 +167,15 @@ Le hai viste nel collaudo, ma non me le hai mai confermate esplicitamente:
 
 *Proposta:* confermarle tutte. Quella che non va diventa una storia nuova.
 
+> ✅ **Deciso (PO, 13/12):** confermate tutte.
+
 ### 8.3 Il deploy della presa in carico
 In produzione mancano le cinque storie e le correzioni della #282, con tre migrazioni (V69 … V71).
 
 *Proposta:* un solo deploy, subito dopo il merge di questa PR, come nello Sprint 23. Dopo il deploy vale quello che è
 in §3, «Da sapere».
+
+> ✅ **Deciso (PO, 13/12):** un solo deploy, subito dopo il merge di questa PR.
 
 ### 8.4 L'ente in «Cataloghi» parla solo di inclusione
 Ora l'ente serve per ogni presa in carico, ma in «Cataloghi», sezione «Enti di presa in carico», l'introduzione dice
@@ -180,6 +186,8 @@ più: la scheda la modifica solo il Tutor della presa in carico aperta, e lì l'
 *Proposta:* senza punti (A50), all'inizio dello Sprint 25: l'introduzione diventa «Gli enti che hanno in carico i
 beneficiari, scelti con la presa in carico. Nei tirocini di inclusione i loro dati compaiono nella convenzione e nel
 progetto personalizzato.», e l'aiuto che non compare si toglie.
+
+> ✅ **Deciso (PO, 13/12):** d'accordo, senza punti all'inizio dello Sprint 25.
 
 ### 8.5 Che cosa fare nello Sprint 25
 Il planning dello Sprint 24 aveva già indicato il Supervisore e i report, lo spostamento della presa in carico e la PWA.
