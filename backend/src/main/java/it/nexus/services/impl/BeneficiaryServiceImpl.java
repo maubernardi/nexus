@@ -64,6 +64,7 @@ import it.nexus.services.BeneficiaryVisibility;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.DownloadedFile;
 import it.nexus.services.MunicipalityService;
+import it.nexus.services.ReferralDataRules;
 import it.nexus.services.TutoringRules;
 import it.nexus.services.TutoringService;
 import it.nexus.validation.FiscalCodes;
@@ -180,13 +181,15 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         // in tutoraggio con un altro Tutor: non si segnala (US-1407, Q21)
         Map<Long, TutoringNoticeDTO> blocking = tutoringRules
                 .blockingTutorings(mine.stream().map(Beneficiary::getId).toList());
-        // in carico al Tutor: la segnalazione nasce nel progetto della presa in carico (US-1414)
+        // in carico al Tutor: la segnalazione nasce nel progetto della presa in carico (US-1414); i dati che mancano
+        // per la segnalazione li elenca il modulo (US-209)
         Map<Long, ReferenceItemDTO> inCharge = tutoringRepository.findByTutorIdAndClosedAtIsNull(me.getId()).stream()
                 .collect(Collectors.toMap(t -> t.getBeneficiary().getId(), t -> referenceMapper.toDto(t.getProject()),
                         (a, b) -> a));
         return mine.stream()
                 .map(b -> mapper.toSummary(b).withOpenTicketNumber(openTickets.get(b.getId()))
-                        .withBlockingTutoring(blocking.get(b.getId())).withInChargeProject(inCharge.get(b.getId())))
+                        .withBlockingTutoring(blocking.get(b.getId())).withInChargeProject(inCharge.get(b.getId()))
+                        .withReferralMissing(ReferralDataRules.missing(b)))
                 .toList();
     }
 

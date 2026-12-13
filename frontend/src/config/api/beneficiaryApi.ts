@@ -132,7 +132,12 @@ export type BeneficiarySummary = {
   blockingTutoring?: TutoringNotice;
   /** Solo nell'elenco del Tutor: il progetto in cui lo ha in carico; la segnalazione nasce lì (US-1414). */
   inChargeProject?: ReferenceItem;
+  /** Solo nell'elenco del Tutor: i dati che mancano per inserire la segnalazione (US-209); assente se nessuno. */
+  referralMissing?: ReferralItem[];
 };
+
+/** Dati della scheda che servono per inserire la segnalazione (US-209, PO 13/12). */
+export type ReferralItem = 'residenceZone' | 'transportMode';
 
 /**
  * Tutoraggio aperto o segnalazione aperta di un beneficiario, come li vede l'utente (US-1403, Q15): nome del Tutor e

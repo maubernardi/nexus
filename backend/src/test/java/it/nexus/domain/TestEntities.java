@@ -6,6 +6,7 @@ import it.nexus.domain.enumeration.Gender;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.enumeration.TicketStatus;
 import it.nexus.domain.enumeration.TicketType;
+import it.nexus.domain.enumeration.TransportMode;
 
 /** Costruttori di entità valide per i test (stesso package: accede ai costruttori protected). */
 public final class TestEntities {
@@ -80,6 +81,8 @@ public final class TestEntities {
         beneficiary.setBirthYear(1995);
         beneficiary.setGender(Gender.M);
         beneficiary.setResidenceZone(zone);
+        // zona e mezzo di trasporto servono per inserire la segnalazione (US-209)
+        beneficiary.setTransportMode(TransportMode.MEZZI_PUBBLICI);
         return beneficiary;
     }
 

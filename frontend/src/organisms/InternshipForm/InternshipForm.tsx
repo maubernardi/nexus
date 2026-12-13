@@ -208,7 +208,8 @@ const withCurrent = (items: ReferenceItem[] | undefined, current?: ReferenceItem
   return current && !list.some((i) => i.id === current.id) ? [current, ...list] : list;
 };
 
-const INCLUSION_ITEMS = ['careAgency', 'caseManagerName', 'caseManagerEmail', 'caseManagerPhone'] as const;
+// l'ente c'è dalla presa in carico e non si chiede più (US-209)
+const INCLUSION_ITEMS = ['caseManagerName', 'caseManagerEmail', 'caseManagerPhone'] as const;
 type InclusionItem = (typeof INCLUSION_ITEMS)[number];
 
 type InternshipFormProps = {
@@ -233,7 +234,7 @@ export const InternshipForm = ({
 }: InternshipFormProps) => {
   const { t } = useTranslation();
   const [genericError, setGenericError] = useState(false);
-  // il tipo «Di inclusione» richiede ente e case manager del beneficiario (US-206), salvo se è già quello scelto
+  // il tipo «Di inclusione» richiede il case manager del beneficiario (US-206), salvo se è già quello scelto
   const typeOptions = withCurrent(internship.internshipTypes, internship.internshipType);
   const inclusionMissing = (internship.inclusionMissing ?? []).filter((m): m is InclusionItem =>
     (INCLUSION_ITEMS as readonly string[]).includes(m),

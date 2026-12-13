@@ -91,6 +91,7 @@ public class Beneficiary extends AbstractTsidEntity {
     @Column(name = "has_vehicle")
     private Boolean hasVehicle;
 
+    /** Mezzo di trasporto abituale; {@code null} = non indicato, ma serve per la segnalazione (US-209). */
     @Enumerated(EnumType.STRING)
     @Column(name = "transport_mode", length = 20)
     private TransportMode transportMode;

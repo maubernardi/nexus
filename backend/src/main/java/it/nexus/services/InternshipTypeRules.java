@@ -30,7 +30,6 @@ public class InternshipTypeRules {
 
     /** Come chiamare i dati mancanti per l'inclusione nel messaggio d'errore (US-206). */
     private static final Map<String, String> INCLUSION_LABELS = Map.of(
-            "careAgency", "l'ente che lo ha in carico",
             "caseManagerName", "il nome del case manager",
             "caseManagerEmail", "la mail del case manager",
             "caseManagerPhone", "il telefono del case manager");
@@ -40,7 +39,7 @@ public class InternshipTypeRules {
 
     /**
      * Il tipo scelto: attivo e ammesso dal progetto, oppure quello già scelto anche se nel frattempo disattivato o non più
-     * ammesso; «Di inclusione» solo con ente e case manager del beneficiario completi. Vuoto = nessuno.
+     * ammesso; «Di inclusione» solo con il case manager del beneficiario completo. Vuoto = nessuno.
      */
     public InternshipType choose(String id, InternshipType current, Project project, Beneficiary beneficiary) {
         if (id == null || id.isBlank()) {
@@ -76,12 +75,12 @@ public class InternshipTypeRules {
         return types.stream().map(referenceMapper::toDto).toList();
     }
 
-    /** Cosa manca al beneficiario per un tirocinio di inclusione (US-206), nell'ordine del modulo. */
+    /**
+     * Cosa manca al beneficiario per un tirocinio di inclusione (US-206), nell'ordine del modulo. L'ente c'è dalla presa
+     * in carico e non si chiede più (US-209).
+     */
     public static List<String> inclusionMissing(Beneficiary b) {
         List<String> missing = new ArrayList<>();
-        if (b.getCareAgency() == null) {
-            missing.add("careAgency");
-        }
         if (b.getCaseManagerName() == null) {
             missing.add("caseManagerName");
         }

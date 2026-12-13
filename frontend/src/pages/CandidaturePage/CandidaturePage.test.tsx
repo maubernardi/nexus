@@ -151,6 +151,33 @@ describe('<CandidaturePage>', () => {
     );
   });
 
+  it('dati da completare: li elenca, porta alla scheda e non invia (US-209)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      { ...beneficiary('B2', 'Verdi'), referralMissing: ['transportMode'] },
+    ]);
+    vi.mocked(fetchTutorBoardPost).mockResolvedValue(post({ project: GOL }));
+    renderPage();
+
+    // l'unico beneficiario è già scelto: l'elenco c'è subito
+    const field = await screen.findByRole('combobox', { name: /Beneficiario/ });
+    expect(field).toHaveValue('B2');
+    expect(screen.getByRole('option', { name: 'Verdi Mario (1998) – dati da completare' })).toBeEnabled();
+    expect(field).toHaveAccessibleDescription(
+      expect.stringContaining('Mancano: mezzo di trasporto abituale.'),
+    );
+    expect(
+      screen.getByRole('link', { name: 'Completa i dati nella scheda del beneficiario' }),
+    ).toHaveAttribute('href', '/beneficiari/B2/modifica');
+
+    await user.click(screen.getByRole('button', { name: 'Invia la candidatura' }));
+    expect(
+      await screen.findByRole('link', { name: 'Beneficiario: Mancano dati per inserire la segnalazione' }),
+    ).toBeInTheDocument();
+    expect(submitSpecialTicket).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+  });
+
   it('in tutoraggio con un altro Tutor: visibile ma non scelto (US-1407, Q21)', async () => {
     vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
       {

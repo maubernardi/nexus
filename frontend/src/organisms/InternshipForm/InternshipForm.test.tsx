@@ -73,14 +73,14 @@ const renderForm = (internship: Internship = empty) => {
 };
 
 describe('<InternshipForm>', () => {
-  it('«Di inclusione» non disponibile senza ente e case manager (US-206)', async () => {
-    renderForm({ ...empty, inclusionMissing: ['careAgency', 'caseManagerEmail'] });
+  it('«Di inclusione» non disponibile senza il case manager (US-206, US-209)', async () => {
+    renderForm({ ...empty, inclusionMissing: ['caseManagerName', 'caseManagerEmail'] });
 
     const option = await screen.findByRole('option', { name: 'Di inclusione (non disponibile)' });
     expect(option).toBeDisabled();
     expect(screen.getByRole('option', { name: 'Curriculare' })).toBeEnabled();
     const note =
-      'Per scegliere «Di inclusione» completa nella scheda del beneficiario: l’ente che lo ha in carico, la mail del case manager.';
+      'Per scegliere «Di inclusione» completa nella scheda del beneficiario: il nome del case manager, la mail del case manager.';
     expect(screen.getByText(note)).toBeInTheDocument();
     // la spiegazione è collegata al campo: lo screen reader la legge insieme al tipo
     expect(screen.getByRole('combobox', { name: 'Tipo di tirocinio' })).toHaveAccessibleDescription(note);
@@ -90,10 +90,18 @@ describe('<InternshipForm>', () => {
     renderForm({
       ...empty,
       internshipType: { id: 'T3', code: 'INCLUSIONE', name: 'Di inclusione' },
-      inclusionMissing: ['careAgency'],
+      inclusionMissing: ['caseManagerPhone'],
     });
     expect(await screen.findByRole('option', { name: 'Di inclusione' })).toBeEnabled();
     expect(screen.getByRole('combobox', { name: 'Tipo di tirocinio' })).not.toHaveAccessibleDescription();
+  });
+
+  it('l’ente non è tra i dati per l’inclusione (US-209)', async () => {
+    // un server della release precedente potrebbe ancora mandarlo: non si elenca
+    renderForm({ ...empty, inclusionMissing: ['careAgency'] });
+
+    expect(await screen.findByRole('option', { name: 'Di inclusione' })).toBeEnabled();
+    expect(screen.queryByText(/completa nella scheda del beneficiario/)).not.toBeInTheDocument();
   });
 
   it('scheda vuota: si salva anche una parte, con righe ripetibili', async () => {

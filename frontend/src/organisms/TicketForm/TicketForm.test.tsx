@@ -148,6 +148,39 @@ describe('<TicketForm>', () => {
     });
   });
 
+  it('dati da completare: li elenca, porta alla scheda e non invia (US-209)', async () => {
+    vi.mocked(fetchMyBeneficiaries).mockResolvedValue([
+      MARIO,
+      { ...GIULIA, referralMissing: ['residenceZone', 'transportMode'] },
+    ]);
+    const user = userEvent.setup();
+    renderForm();
+
+    const field = await screen.findByRole('combobox', { name: /^Beneficiario/ });
+    expect(screen.getByRole('option', { name: 'Verdi Giulia (2001) – dati da completare' })).toBeEnabled();
+    await user.selectOptions(field, 'C2');
+    const text = 'Mancano: zona di residenza, mezzo di trasporto abituale.';
+    expect(screen.getByRole('status')).toHaveTextContent(text);
+    // l'elenco è collegato al campo: lo screen reader lo legge con il beneficiario
+    expect(field).toHaveAccessibleDescription(expect.stringContaining(text));
+    expect(
+      screen.getByRole('link', { name: 'Completa i dati nella scheda del beneficiario' }),
+    ).toHaveAttribute('href', '/beneficiari/C2/modifica');
+    await user.selectOptions(screen.getByLabelText(/^Mansione richiesta/), 'J1');
+    await user.click(screen.getByRole('button', { name: 'Inserisci segnalazione' }));
+
+    expect(
+      await screen.findByRole('link', { name: 'Beneficiario: Mancano dati per inserire la segnalazione' }),
+    ).toHaveAttribute('href', '#ticket-beneficiaryId');
+    expect(submitTicket).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+
+    // con un beneficiario completo l'elenco sparisce
+    await user.selectOptions(field, 'C1');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(field).not.toHaveAccessibleDescription(expect.stringContaining('Mancano'));
+  });
+
   it('ignora un beneficiario preselezionato che non è del Tutor', async () => {
     renderForm({ initialBeneficiaryId: 'ALTRUI' });
     expect(await screen.findByLabelText(/^Beneficiario/)).toHaveValue('');

@@ -198,6 +198,22 @@ class SpecialTicketIT {
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("projectId"));
     }
 
+    /** Gli stessi dati della segnalazione normale (US-209); la candidatura rifiutata non blocca l'annuncio. */
+    @Test
+    void senzaZona_400ConIDatiMancanti_lAnnuncioResta() throws Exception {
+        Beneficiary noZone = scenarios.beneficiaryInCharge(actors.tutor1(), place, gol);
+        noZone.setResidenceZone(null);
+        em.flush();
+
+        candidate("tutor1", forAll, noZone, gol)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("beneficiaryId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value(
+                        "Per inserire la segnalazione completa nella scheda del beneficiario: la zona di residenza"));
+        candidate("tutor2", forAll, scenarios.beneficiaryInCharge(actors.tutor2(), place, gol), gol)
+                .andExpect(status().isCreated());
+    }
+
     @Test
     void annuncioNonVisibileOFuoriBacheca() throws Exception {
         Beneficiary mario = scenarios.beneficiary(actors.tutor1(), place);
