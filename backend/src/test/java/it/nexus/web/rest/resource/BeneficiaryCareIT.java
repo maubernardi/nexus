@@ -163,12 +163,16 @@ class BeneficiaryCareIT {
     }
 
     @Test
-    void inclusione_soloConEnteECaseManager_poiEnteBloccato() throws Exception {
+    void inclusione_soloConIlCaseManager_poiEnteBloccato() throws Exception {
+        // l'ente c'è dalla presa in carico e non si chiede più (US-209)
         mockMvc.perform(get(internshipUrl()).header(USER, "tutor1"))
-                .andExpect(jsonPath("$.inclusionMissing.length()").value(4));
+                .andExpect(jsonPath("$.inclusionMissing.length()").value(3))
+                .andExpect(jsonPath("$.inclusionMissing[0]").value("caseManagerName"));
         saveInternship("INCLUSIONE", null)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].message").value(containsString("l'ente che lo ha in carico")));
+                .andExpect(jsonPath("$.fieldErrors[0].message").value(
+                        "Per un tirocinio di inclusione completa nella scheda del beneficiario: il nome del case "
+                                + "manager, la mail del case manager, il telefono del case manager"));
 
         update(CASE_MANAGER).andExpect(status().isOk());
         mockMvc.perform(get(internshipUrl()).header(USER, "tutor1"))
@@ -191,6 +195,20 @@ class BeneficiaryCareIT {
         em.clear();
         update(CASE_MANAGER.replace(COMUNE, SDS_FIRENZE)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.careAgencyLocked").value(false));
+    }
+
+    @Test
+    void inclusione_senzaEnte_bastaIlCaseManager() throws Exception {
+        // in carico senza ente, come le prese in carico nate dalle segnalazioni (V70): il case manager si scrive
+        // direttamente, perché la modifica della scheda chiederebbe l'ente
+        jdbc.update("UPDATE beneficiary SET case_manager_name = 'Lucia Prova', "
+                + "case_manager_email = 'lucia.prova@esempio.it', case_manager_phone = '055 1234567' WHERE id = ?",
+                beneficiary.getId());
+        em.clear();
+
+        mockMvc.perform(get(internshipUrl()).header(USER, "tutor1"))
+                .andExpect(jsonPath("$.inclusionMissing.length()").value(0));
+        saveInternship("INCLUSIONE", null).andExpect(status().isOk());
     }
 
     @Test

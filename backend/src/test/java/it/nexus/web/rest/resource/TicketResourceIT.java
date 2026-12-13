@@ -200,14 +200,17 @@ class TicketResourceIT {
         submit("tutor1", beneficiaryId, projectId, categoryId).andExpect(status().isCreated());
     }
 
-    /** La zona può mancare fino a US-209 (PO, 11/12): la segnalazione resta negli elenchi, senza zona. */
+    /**
+     * La zona serve per inserire la segnalazione (US-209), ma si può togliere dopo dalla scheda (US-208): la segnalazione
+     * resta negli elenchi, senza zona.
+     */
     @Test
     void beneficiarioSenzaZona_segnalazioneNegliElenchiESenzaZonaNelDettaglio() throws Exception {
+        String id = JsonPath.read(submit("tutor1", beneficiaryId, projectId, categoryId).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(), "$.id");
         Beneficiary first = beneficiaries.findById(TsidMapper.toInternal(beneficiaryId)).orElseThrow();
         first.setResidenceZone(null);
         beneficiaries.saveAndFlush(first);
-        String id = JsonPath.read(submit("tutor1", beneficiaryId, projectId, categoryId).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString(), "$.id");
         em.flush();
         em.clear();
 
@@ -217,6 +220,46 @@ class TicketResourceIT {
         mockMvc.perform(get("/api/v1/tickets/" + id).header(USER, "operatore.cc"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.beneficiaryZone").doesNotExist());
+    }
+
+    @Test
+    void senzaZonaEMezzoDiTrasporto_400ConIDatiMancanti_nessunaSegnalazione() throws Exception {
+        Beneficiary first = beneficiaries.findById(TsidMapper.toInternal(beneficiaryId)).orElseThrow();
+        first.setResidenceZone(null);
+        first.setTransportMode(null);
+        beneficiaries.saveAndFlush(first);
+
+        submit("tutor1", beneficiaryId, projectId, categoryId)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("beneficiaryId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Per inserire la segnalazione completa nella "
+                        + "scheda del beneficiario: la zona di residenza, il mezzo di trasporto abituale"));
+        assertThat(tickets.count()).isZero();
+    }
+
+    /** Patente, veicolo proprio e L. 68/99 restano facoltativi (PO, 13/12). */
+    @Test
+    void patenteVeicoloEL68NonIndicati_laSegnalazioneSiInserisce() throws Exception {
+        Beneficiary first = beneficiaries.findById(TsidMapper.toInternal(beneficiaryId)).orElseThrow();
+        first.clearDrivingLicense();
+        first.setHasVehicle(null);
+        first.setHasLaw68(null);
+        beneficiaries.saveAndFlush(first);
+
+        submit("tutor1", beneficiaryId, projectId, categoryId).andExpect(status().isCreated());
+    }
+
+    @Test
+    void elencoBeneficiari_iDatiCheMancanoPerLaSegnalazione() throws Exception {
+        Beneficiary second = beneficiaries.findById(TsidMapper.toInternal(secondBeneficiaryId)).orElseThrow();
+        second.setTransportMode(null);
+        beneficiaries.saveAndFlush(second);
+
+        mockMvc.perform(get("/api/v1/beneficiaries").header(USER, "tutor1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == '%s')].referralMissing[*]".formatted(secondBeneficiaryId))
+                        .value(org.hamcrest.Matchers.contains("transportMode")))
+                .andExpect(jsonPath("$[?(@.id == '%s')].referralMissing".formatted(beneficiaryId)).isEmpty());
     }
 
     @Test

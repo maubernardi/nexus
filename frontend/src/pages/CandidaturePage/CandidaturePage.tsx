@@ -23,11 +23,13 @@ import {
   beneficiaryOption,
   isReportable,
   noneReportableNotice,
+  referralMissing,
   type ProjectAllowed,
 } from '@/lib/reportableBeneficiaries';
 import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorSummary';
 import { FormField } from '@/molecules/FormField/FormField';
 import { InternshipsToCloseNotice } from '@/molecules/InternshipsToCloseNotice/InternshipsToCloseNotice';
+import { ReferralMissingNotice } from '@/molecules/ReferralMissingNotice/ReferralMissingNotice';
 import { TutorBoardPostCard } from '@/molecules/TutorBoardPostCard/TutorBoardPostCard';
 import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
@@ -143,6 +145,7 @@ type Values = {
 
 const FIELDS = ['beneficiaryId', 'projectId', 'competenceSiteId', 'internshipTypeId'] as const;
 const fieldId = (field: keyof Values): string => `candidature-${field}`;
+const MISSING_ID = 'candidature-beneficiary-missing';
 
 /** Scelta del beneficiario e, per un annuncio aperto a tutti, del progetto della segnalazione. */
 const CandidatureForm = ({
@@ -273,7 +276,10 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
   // il progetto della segnalazione è quello della presa in carico del beneficiario scelto (US-1414); per un annuncio
   // riservato coincide con il suo. Da lì le sedi di competenza (US-308) e i tipi di tirocinio
   const beneficiaryId = useWatch({ control, name: 'beneficiaryId' });
-  const projectOfCharge = available.find((b) => b.id === beneficiaryId)?.inChargeProject;
+  const chosen = available.find((b) => b.id === beneficiaryId);
+  const projectOfCharge = chosen?.inChargeProject;
+  // zona e mezzo di trasporto servono anche per la candidatura: il modulo li elenca e non invia (US-209)
+  const chosenMissing = referralMissing(chosen);
   const projectId = p.project?.id ?? projectOfCharge?.id ?? '';
   const sites = useProjectCompetenceSites(projectId);
   const siteOptions = projectId === '' ? [] : (sites.data ?? []);
@@ -351,24 +357,40 @@ const CandidatureFields = ({ post: p, beneficiaries, projects, onSuccess }: Cand
           </p>
         )}
         <div className="grid max-w-2xl gap-4">
-          <FormField
-            id={fieldId('beneficiaryId')}
-            label={labels.beneficiaryId}
-            hint={t('candidature.beneficiaryHint')}
-            required
-            error={errors.beneficiaryId?.message}
-          >
-            {(f) => (
-              <NativeSelect {...f} {...register('beneficiaryId', { required })}>
-                <option value="">{t('form.select')}</option>
-                {beneficiaries.map((b) => (
-                  <option key={b.id} value={b.id} disabled={!isReportable(b, projectAllowed)}>
-                    {t(...beneficiaryOption(b, projectAllowed))}
-                  </option>
-                ))}
-              </NativeSelect>
-            )}
-          </FormField>
+          <div className="space-y-2">
+            <FormField
+              id={fieldId('beneficiaryId')}
+              label={labels.beneficiaryId}
+              hint={t('candidature.beneficiaryHint')}
+              required
+              error={errors.beneficiaryId?.message}
+            >
+              {(f) => (
+                <NativeSelect
+                  {...f}
+                  aria-describedby={
+                    [f['aria-describedby'], chosenMissing.length > 0 ? MISSING_ID : null]
+                      .filter(Boolean)
+                      .join(' ') || undefined
+                  }
+                  {...register('beneficiaryId', {
+                    required,
+                    validate: (v) =>
+                      referralMissing(available.find((b) => b.id === v)).length === 0 ||
+                      t('ticket.referralMissing.error'),
+                  })}
+                >
+                  <option value="">{t('form.select')}</option>
+                  {beneficiaries.map((b) => (
+                    <option key={b.id} value={b.id} disabled={!isReportable(b, projectAllowed)}>
+                      {t(...beneficiaryOption(b, projectAllowed))}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </FormField>
+            <ReferralMissingNotice id={MISSING_ID} beneficiaryId={chosen?.id} missing={chosenMissing} />
+          </div>
           {p.project ? (
             <p>{t('candidature.projectFixed', { project: p.project.name })}</p>
           ) : (

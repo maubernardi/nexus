@@ -1,4 +1,4 @@
-import type { BeneficiarySummary } from '@/config/api/beneficiaryApi';
+import type { BeneficiarySummary, ReferralItem } from '@/config/api/beneficiaryApi';
 
 /** Il progetto in cui la segnalazione può nascere: uno con le segnalazioni accese (e, per un annuncio riservato, il suo). */
 export type ProjectAllowed = (projectId: string) => boolean;
@@ -13,8 +13,18 @@ const anyProject: ProjectAllowed = () => true;
 export const isReportable = (b: BeneficiarySummary, projectAllowed: ProjectAllowed = anyProject): boolean =>
   !b.openTicketNumber && !b.blockingTutoring && !!b.inChargeProject && projectAllowed(b.inChargeProject.id);
 
+const REFERRAL_ITEMS: readonly string[] = ['residenceZone', 'transportMode'] satisfies ReferralItem[];
+
+/**
+ * I dati della scheda che mancano per inserire la segnalazione (US-209): il beneficiario si sceglie, il modulo li
+ * elenca e non invia. Solo quelli che il modulo sa nominare; gli altri li dice il server.
+ */
+export const referralMissing = (b?: BeneficiarySummary): ReferralItem[] =>
+  (b?.referralMissing ?? []).filter((m) => REFERRAL_ITEMS.includes(m));
+
 type OptionKey =
   | 'ticket.beneficiaryOption'
+  | 'ticket.beneficiaryOptionMissing'
   | 'ticket.beneficiaryOptionOpen'
   | 'ticket.beneficiaryOptionTutoring'
   | 'ticket.beneficiaryOptionTutoringElsewhere'
@@ -24,7 +34,7 @@ type OptionKey =
 /**
  * Il testo dell'opzione del beneficiario: dice perché non si sceglie (segnalazione aperta, in carico a un altro Tutor,
  * da prendere in carico, in carico in un progetto dove qui non si segnala); il nome del Tutor solo a chi è dello
- * stesso progetto, agli altri il progetto.
+ * stesso progetto, agli altri il progetto. Chi si sceglie ma ha dati da completare lo dice (US-209).
  */
 export const beneficiaryOption = (
   b: BeneficiarySummary,
@@ -55,6 +65,7 @@ export const beneficiaryOption = (
   if (!projectAllowed(b.inChargeProject.id)) {
     return ['ticket.beneficiaryOptionOtherProject', { ...values, project: b.inChargeProject.name }];
   }
+  if (referralMissing(b).length > 0) return ['ticket.beneficiaryOptionMissing', values];
   return ['ticket.beneficiaryOption', values];
 };
 

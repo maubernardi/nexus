@@ -2901,3 +2901,54 @@ senza ente.
      lo ha in carico: Scegli l’ente che lo ha in carico»; nulla è salvato.
   3. Scegli «Comune di Firenze» e premi «Salva modifiche». **Atteso:** «Modifiche salvate.» e nella scheda l'ente
      «Comune di Firenze».
+
+## 65. I dati per la segnalazione (Sprint 24)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Per inserire la
+segnalazione, e la candidatura dalla bacheca, servono la **zona di residenza** e il **mezzo di trasporto abituale**
+(PO, 13/12); patente, veicolo proprio e L. 68/99 restano facoltativi. Se mancano, il modulo li elenca con il
+collegamento alla scheda e la segnalazione non parte. Per il tirocinio di inclusione l'ente non si chiede più, perché
+c'è dalla presa in carico: servono solo i dati del case manager. Nei dati finti tutti i beneficiari hanno zona e mezzo
+di trasporto, quindi si censisce un beneficiario nuovo; Demo Sette (`tutor2`) è in carico senza ente.
+
+- [ ] **T-65.1 Dati mancanti: la segnalazione non parte (US-209)**
+  1. Entra come `tutor1`, premi «Censisci un beneficiario», scrivi `DMDBFC96C60D612B` e premi «Continua». Scrivi
+     «Beneficiaria» in «Nome» e «Demo Dodici» in «Cognome», scegli «Femmina» in «Genere», 20/03/1996 in «Data di
+     nascita» e «Comune di Firenze» in «Ente che lo ha in carico»; lascia «Zona di residenza» su «Non indicata» e
+     «Mezzo di trasporto abituale» su «Seleziona…». Premi «Censisci». **Atteso:** «Beneficiario censito».
+  2. Premi «Apri la scheda». **Atteso:** «Zona di residenza», «Patente», «Dispone di un veicolo proprio», «Mezzo di
+     trasporto abituale» e «Iscritto al collocamento mirato (L. 68/99)» «Non indicato» (la zona «Non indicata»).
+  3. Premi «Inserisci una segnalazione». **Atteso:** nella pagina «Nuova segnalazione», in «Beneficiario», «Demo Dodici
+     Beneficiaria (1996) – dati da completare»; sotto il campo «Mancano: zona di residenza, mezzo di trasporto
+     abituale.» con il collegamento «Completa i dati nella scheda del beneficiario».
+  4. Scegli «Borgo San Lorenzo» in «Sede di competenza», «Extracurriculare» in «Tipo di tirocinio» e «Addetto alle
+     pulizie» in «Mansione richiesta», poi premi «Inserisci segnalazione». **Atteso:** «Correggi 1 errore prima di
+     continuare» con «Beneficiario: Mancano dati per inserire la segnalazione»; nessuna segnalazione inserita.
+
+- [ ] **T-65.2 Anche la candidatura dalla bacheca (US-209)**
+  1. Apri «Bacheca» dal menu e, nell'«Annuncio #2 · Cameriere di sala», premi «Candida un beneficiario». Scegli «Demo
+     Dodici Beneficiaria (1996) – dati da completare» in «Beneficiario». **Atteso:** lo stesso «Mancano: zona di
+     residenza, mezzo di trasporto abituale.» con «Completa i dati nella scheda del beneficiario».
+  2. Scegli «Borgo San Lorenzo» in «Sede di competenza» ed «Extracurriculare» in «Tipo di tirocinio», poi premi «Invia
+     la candidatura». **Atteso:** «Correggi 1 errore prima di continuare» con «Beneficiario: Mancano dati per inserire
+     la segnalazione»; nella «Bacheca» l'annuncio #2 ha ancora «Candida un beneficiario» (non è bloccato).
+
+- [ ] **T-65.3 Completati i dati, la segnalazione si inserisce (US-209)**
+  1. Nella «Bacheca» premi di nuovo «Candida un beneficiario» nell'annuncio #2, scegli Demo Dodici e premi «Completa i
+     dati nella scheda del beneficiario». **Atteso:** la pagina «Modifica di Beneficiaria Demo Dodici».
+  2. Scegli «Bagno a Ripoli» in «Zona di residenza» e «Mezzi pubblici» in «Mezzo di trasporto abituale»; lascia patente,
+     veicolo proprio e L. 68/99 «Non indicato». Premi «Salva modifiche». **Atteso:** «Modifiche salvate.».
+  3. Premi «Inserisci una segnalazione». **Atteso:** in «Beneficiario» «Demo Dodici Beneficiaria (1996)», senza «dati
+     da completare» e senza l'elenco «Mancano».
+  4. Scegli sede, tipo e mansione come in T-65.1 e premi «Inserisci segnalazione». **Atteso:** «Segnalazione n. …
+     inviata».
+
+- [ ] **T-65.4 Tirocinio di inclusione: l'ente non si chiede più (US-209)**
+  1. Entra come `tutor2`, apri la segnalazione di «Demo Sette Beneficiario», premi «Appuntamento fissato» e conferma,
+     poi «Apri la scheda del tirocinio». **Atteso:** in «Tipo di tirocinio» «Di inclusione (non disponibile)» e sotto
+     «Per scegliere «Di inclusione» completa nella scheda del beneficiario: il nome del case manager, la mail del case
+     manager, il telefono del case manager.»; l'ente non è tra i dati, anche se Demo Sette non lo ha.
+
+- [ ] **T-65.5 Smartphone e tema scuro (US-209)**
+  1. Ripeti T-65.1 passo 3 e T-65.2 passo 1 con la finestra stretta come uno smartphone e con il tema scuro (🌙).
+     **Atteso:** l'elenco «Mancano: …» e il collegamento leggibili sotto il campo, nessuno scorrimento di lato.

@@ -20,9 +20,15 @@ import {
 } from '@/config/hooks/useReferenceData';
 import { useSubmitTicket } from '@/config/hooks/useTickets';
 import { useErrorSummaryFocus } from '@/hooks/useErrorSummaryFocus';
-import { beneficiaryOption, isReportable, noneReportableNotice } from '@/lib/reportableBeneficiaries';
+import {
+  beneficiaryOption,
+  isReportable,
+  noneReportableNotice,
+  referralMissing,
+} from '@/lib/reportableBeneficiaries';
 import { ErrorSummary, type SummaryError } from '@/molecules/ErrorSummary/ErrorSummary';
 import { FormField } from '@/molecules/FormField/FormField';
+import { ReferralMissingNotice } from '@/molecules/ReferralMissingNotice/ReferralMissingNotice';
 
 type TicketFormValues = {
   beneficiaryId: string;
@@ -47,6 +53,7 @@ const FIELDS = [
 ] as const;
 
 const fieldId = (field: keyof TicketFormValues): string => `ticket-${field}`;
+const MISSING_ID = 'ticket-beneficiary-missing';
 
 type TicketFormProps = {
   onSuccess: (ticket: Ticket) => void;
@@ -211,6 +218,8 @@ const TicketFormFields = ({
   const beneficiaryId = useWatch({ control, name: 'beneficiaryId' });
   const chosen = available.find((b) => b.id === beneficiaryId);
   const projectOfCharge = chosen?.inChargeProject;
+  // zona e mezzo di trasporto servono per la segnalazione: il modulo li elenca e non invia (US-209)
+  const chosenMissing = referralMissing(chosen);
   useEffect(() => {
     setValue('projectId', projectOfCharge?.id ?? '');
   }, [projectOfCharge, setValue]);
@@ -276,24 +285,40 @@ const TicketFormFields = ({
       )}
 
       <div className="grid max-w-2xl gap-4">
-        <FormField
-          id={fieldId('beneficiaryId')}
-          label={labels.beneficiaryId}
-          hint={t('ticket.hints.beneficiary')}
-          required
-          error={errors.beneficiaryId?.message}
-        >
-          {(p) => (
-            <NativeSelect {...p} {...register('beneficiaryId', { required })}>
-              <option value="">{t('form.select')}</option>
-              {beneficiaries.map((b) => (
-                <option key={b.id} value={b.id} disabled={!isReportable(b, projectAllowed)}>
-                  {t(...beneficiaryOption(b, projectAllowed))}
-                </option>
-              ))}
-            </NativeSelect>
-          )}
-        </FormField>
+        <div className="space-y-2">
+          <FormField
+            id={fieldId('beneficiaryId')}
+            label={labels.beneficiaryId}
+            hint={t('ticket.hints.beneficiary')}
+            required
+            error={errors.beneficiaryId?.message}
+          >
+            {(p) => (
+              <NativeSelect
+                {...p}
+                aria-describedby={
+                  [p['aria-describedby'], chosenMissing.length > 0 ? MISSING_ID : null]
+                    .filter(Boolean)
+                    .join(' ') || undefined
+                }
+                {...register('beneficiaryId', {
+                  required,
+                  validate: (v) =>
+                    referralMissing(available.find((b) => b.id === v)).length === 0 ||
+                    t('ticket.referralMissing.error'),
+                })}
+              >
+                <option value="">{t('form.select')}</option>
+                {beneficiaries.map((b) => (
+                  <option key={b.id} value={b.id} disabled={!isReportable(b, projectAllowed)}>
+                    {t(...beneficiaryOption(b, projectAllowed))}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </FormField>
+          <ReferralMissingNotice id={MISSING_ID} beneficiaryId={chosen?.id} missing={chosenMissing} />
+        </div>
         <div id={fieldId('projectId')} className="space-y-1">
           <p className="text-sm font-medium">{labels.projectId}</p>
           <p>

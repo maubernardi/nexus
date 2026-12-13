@@ -182,7 +182,7 @@ export const it = {
       caseManagerEmail: 'Mail del case manager',
     },
     careNote:
-      'Per un tirocinio di inclusione servono l’ente e il nome, la mail e il telefono del case manager. Il case manager si può sostituire anche durante il tirocinio.',
+      'Per un tirocinio di inclusione servono il nome, la mail e il telefono del case manager. Il case manager si può sostituire anche durante il tirocinio.',
     caseManagerRequiredNote:
       'Il beneficiario ha un tirocinio di inclusione aperto: nome, mail e telefono del case manager sono obbligatori.',
     errors: {
@@ -268,7 +268,7 @@ export const it = {
       competenceSite:
         'Il luogo dei documenti di fine tirocinio. Dopo l’invio la correggono l’amministrazione e il Coordinatore del progetto.',
       internshipType:
-        'Solo i tipi ammessi dal progetto. «Di inclusione» richiede l’ente e il case manager nella scheda del beneficiario. Si può cambiare fino all’avvio del tirocinio.',
+        'Solo i tipi ammessi dal progetto. «Di inclusione» richiede il case manager nella scheda del beneficiario. Si può cambiare fino all’avvio del tirocinio.',
       jobCategory: 'Il tipo di lavoro che il beneficiario desidera svolgere.',
     },
     chooseBeneficiaryFirst: 'Scegli prima il beneficiario',
@@ -281,6 +281,18 @@ export const it = {
     beneficiaryOptionNotInCharge: '{{lastName}} {{firstName}} ({{birthYear}}) – da prendere in carico',
     beneficiaryOptionOtherProject:
       '{{lastName}} {{firstName}} ({{birthYear}}) – in carico a te nel progetto {{project}}',
+    /** US-209: si sceglie, ma la segnalazione parte solo con i dati completi. */
+    beneficiaryOptionMissing: '{{lastName}} {{firstName}} ({{birthYear}}) – dati da completare',
+    /** Dati della scheda che servono per inserire la segnalazione (US-209, PO 13/12): solo i fatti. */
+    referralMissing: {
+      text: 'Mancano: {{items}}.',
+      link: 'Completa i dati nella scheda del beneficiario',
+      error: 'Mancano dati per inserire la segnalazione',
+      items: {
+        residenceZone: 'zona di residenza',
+        transportMode: 'mezzo di trasporto abituale',
+      },
+    },
     /** Il progetto della segnalazione è quello della presa in carico (US-1414, PO 10/12). */
     projectOfCharge: 'Il progetto della presa in carico: {{project}}.',
     projectChooseBeneficiary: 'È quello della presa in carico: scegli prima il beneficiario.',
@@ -624,7 +636,6 @@ export const it = {
     inclusionUnavailable: 'Per scegliere «{{type}}» completa nella scheda del beneficiario: {{items}}.',
     inclusionUnavailableSuffix: '(non disponibile)',
     inclusionItems: {
-      careAgency: 'l’ente che lo ha in carico',
       caseManagerName: 'il nome del case manager',
       caseManagerEmail: 'la mail del case manager',
       caseManagerPhone: 'il telefono del case manager',

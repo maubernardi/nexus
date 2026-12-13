@@ -111,6 +111,7 @@ import it.nexus.services.InternshipService;
 import it.nexus.services.InternshipTypeRules;
 import it.nexus.services.JobSlotAssignments;
 import it.nexus.services.NotificationService;
+import it.nexus.services.ReferralDataRules;
 import it.nexus.services.TicketInternshipTypeService;
 import it.nexus.services.TicketService;
 import it.nexus.services.TicketStateMachine;
@@ -204,6 +205,8 @@ public class TicketServiceImpl implements TicketService {
         });
         // la segnalazione nasce dalla presa in carico, nel suo progetto, e vi resta collegata (US-1414, PO 09/12)
         Tutoring inCharge = tutoringRules.inChargeOf(beneficiary, me).orElseThrow();
+        // zona e mezzo di trasporto servono al Call Center (US-209)
+        ReferralDataRules.requireComplete(beneficiary);
         Project project = chargeProject(inCharge, dto.projectId(), me);
         Ticket ticket = new Ticket(me, project, beneficiary, TicketType.NORMAL);
         ticket.setTutoring(inCharge);
@@ -253,6 +256,8 @@ public class TicketServiceImpl implements TicketService {
                     "L'annuncio #%d è riservato al progetto %s: il beneficiario è in carico nel progetto %s".formatted(
                             post.getNumber(), post.getProject().getName(), inCharge.getProject().getName()));
         }
+        // come per la segnalazione normale: prima che la candidatura blocchi l'annuncio (US-209)
+        ReferralDataRules.requireComplete(beneficiary);
         Project project = chargeProject(inCharge, dto.projectId(), me);
         Ticket ticket = new Ticket(me, project, beneficiary, TicketType.SPECIAL);
         ticket.setTutoring(inCharge);
