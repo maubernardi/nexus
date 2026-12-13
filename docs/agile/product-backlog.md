@@ -668,9 +668,9 @@ Come **Tutor** voglio che NEXUS mi chieda i dati del beneficiario solo quando se
 09/12).
 
 Criteri di accettazione:
-- Per **inserire la segnalazione** servono i dati che oggi sono obbligatori alla registrazione e che usa il Call
-  Center: zona di residenza, patente, mezzo proprio, iscrizione alla L. 68/99. Se mancano, NEXUS li elenca e porta alla
-  scheda per completarli.
+- Per **inserire la segnalazione** servono i dati che usa il Call Center: zona di residenza e mezzo di trasporto
+  abituale (PO, 13/12: «non è obbligatoria la patente, ma come si muove»; patente, veicolo proprio e L. 68/99 restano
+  facoltativi). Se mancano, NEXUS li elenca e porta alla scheda per completarli.
 - Per **la scheda del tirocinio** e i documenti servono data e luogo di nascita, residenza (comune, via, numero civico)
   e codice fiscale, come sopra.
 - L'**ente che lo ha in carico** c'è già dalla presa in carico (US-1413): per il tirocinio di inclusione non si chiede
