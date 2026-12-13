@@ -2207,22 +2207,31 @@ Criteri di accettazione:
 **Azzeramento della pre-produzione** · Must · 5 punti · R4 · ✅ Ready
 
 Come **PO** voglio azzerare la pre-produzione quando lo decido, e ripartire con i dati veri del database attuale, per
-dare gli account a Tutor e Call Center su un NEXUS pulito (review dello Sprint 18, §8.3). Dal 25/11 portalenexus.it è
-una pre-produzione: i dati inseriti per prova non devono arrivare agli utenti.
+far lavorare Tutor e Call Center su un NEXUS pulito (review dello Sprint 18, §8.3). Dal 25/11 portalenexus.it è una
+pre-produzione: i dati inseriti per prova non devono arrivare agli utenti.
 
 Criteri di accettazione:
+- **Restano le aziende del database attuale e gli utenti** (PO, 13/12, dopo i conteggi in produzione: «Sono solo dati
+  di prova, quelli presenti ora sul DB. Manteniamo SOLO gli utenti registrati, che stanno su keycloak, e sono già
+  stati condivisi»). I conteggi del 13/12, in sola lettura: 13.799 aziende dal database attuale, con stelle e pollici
+  come dopo la conversione (V52), nessuna zona, nave scuola o richiesta di contatto; a mano 1 azienda creata e 3
+  modificate (la partita IVA), 1 mansione, 1 annuncio, 1 beneficiario, 1 segnalazione.
 - Uno **script una tantum**, come quello del passaggio in produzione (US-1306), lanciato dal PO sul server:
   - prima fa un backup;
-  - poi svuota segnalazioni, beneficiari, utenti, aziende e tutto quello che ne dipende, comprese valutazioni, zone e
-    navi scuola;
-  - poi rifà l'importazione dal database attuale (US-1309), con le regole sui simboli dei nomi (US-514);
+  - poi toglie tutto quello che è stato inserito per prova: segnalazioni, beneficiari, prese in carico, tirocini,
+    annunci, mansioni, richieste di contatto, avvisi e tutto quello che ne dipende, e le aziende create a mano;
+  - le aziende del database attuale tornano come dopo l'importazione: le modifiche fatte a mano si annullano, per
+    esempio le 3 partite IVA tornano «da completare» (PO, 13/12);
   - infine stampa solo conteggi.
-  Restano la configurazione e i cataloghi.
+  Restano gli utenti, le aziende del database attuale con referenti, note e chiamate, la configurazione e i cataloghi.
+  Non serve più il file Access sul server.
+- **Le partite IVA trascritte dal Registro Imprese** (US-516) restano: non sono modifiche a mano. Le valutazioni a mano
+  delle proposte si fanno dopo l'azzeramento, che le toglierebbe (proposta del team).
 - **Tutti i contatori ripartono da 1**: il numero delle segnalazioni, quello degli annunci della bacheca e quelli
   aggiunti nel frattempo (per esempio le richieste di contatto di US-507). Lo script li trova da solo nel database e
   controlla che il prossimo numero sia 1. Il passaggio del 24/11 non li aveva azzerati (PO, 27/11).
-- Gli utenti si tolgono da NEXUS e da Keycloak, tranne l'**ADMIN di oggi**, che resta con il suo accesso: niente
-  invito nuovo (PO, 09/12; review dello Sprint 23, §8.5).
+- **Gli utenti restano**, in NEXUS e in Keycloak, con ruoli e progetti: gli account sono già stati dati (PO, 13/12).
+  Prende il posto della decisione del 09/12, che toglieva tutti tranne l'ADMIN (review dello Sprint 23, §8.5).
 - Tutto in una transazione: se un controllo non torna, non cambia niente. Lo script si prova nella CI, su un server
   finto, come quello del passaggio.
 - La data la decide il PO; l'azzeramento si concorda con chi usa già la pre-produzione.

@@ -203,6 +203,9 @@ spostamento la presa in carico è completa.
 
 > ✅ **Deciso (PO, 13/12):** tutto, **32 punti**, con la partita IVA (US-516) per prima: «Possiamo anche spingere un
 > po' come punti». In produzione la sua importazione si lancia dopo l'azzeramento (US-1313), che svuota le aziende.
+>
+> 🔄 **Aggiornato (PO, 13/12)**, dopo i conteggi in sola lettura sulla produzione: l'azzeramento tiene le aziende del
+> database attuale e gli utenti, quindi la partita IVA si lancia appena unita. Dettagli in [sprint-25](sprint-25.md).
 
 ## 9. Sprint 25 (proposta)
 

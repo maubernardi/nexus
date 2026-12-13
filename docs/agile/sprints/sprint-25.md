@@ -15,19 +15,20 @@ come punti» (PO, 13/12).
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
 | US-516 | Partita IVA dal Registro Imprese | 5 | ✅ Ready | | |
+| US-1313 | Azzeramento della pre-produzione | 5 | ✅ Ready | | |
 | US-1410 | Il ruolo Supervisore | 3 | ✅ Ready | | |
 | US-1411 | Report dei numeri del progetto | 5 | ✅ Ready | | |
 | US-1412 | Statistiche sui beneficiari | 5 | ✅ Ready | | |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | ✅ Ready | | |
-| US-1313 | Azzeramento della pre-produzione | 5 | ✅ Ready | | |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
 | US-1301 | Verifica della PWA online | 1 | ✅ Ready | | |
 
 **Ordine:** come in tabella.
 - Prima la partita IVA (PO, 13/12).
+- Subito dopo l'azzeramento (proposta del team, 13/12): così lo puoi lanciare presto, e il Call Center valuta a mano
+  le partite IVA sui dati veri. Le storie che seguono non aggiungono tabelle con dati da svuotare.
 - Poi il Supervisore: il ruolo, i report che usa, le statistiche.
 - Poi lo spostamento, che completa la presa in carico.
-- L'azzeramento viene dopo le storie che aggiungono tabelle, così le svuota tutte.
 - In fondo gli avvisi e la PWA. Se il tempo non basta, sono queste due le prime a passare allo Sprint 26.
 
 All'inizio di ogni storia ti riassumo in tre righe i percorsi principali (A49).
@@ -43,15 +44,16 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - **Deploy** di V69 … V71 subito dopo il merge della review (§8.3).
 - **Testo degli enti in «Cataloghi»** corretto senza punti (A50) all'inizio dello sprint (§8.4).
 - **32 punti, con la partita IVA per prima** (§8.5).
+- **L'azzeramento tiene le aziende del database attuale e gli utenti** (PO, 13/12), dopo i conteggi in sola lettura
+  sulla produzione: tutto il resto è di prova, comprese l'azienda creata a mano, le 3 partite IVA completate a mano e
+  la mansione. Gli utenti restano, in NEXUS e in Keycloak, perché gli account sono già stati dati (US-1313).
 
 ## Come li faccio
 
 - Ogni storia: una change OpenSpec, una PR verso `main` (A45), il collaudo sul PC del PO prima del merge (EN-11).
-- **La partita IVA in produzione si importa dopo l'azzeramento.** L'azzeramento svuota le aziende e rifà l'importazione
-  da Access, quindi le partite IVA trascritte e le valutazioni fatte prima andrebbero perse.
-  - *Proposta:* lo script dell'azzeramento, dopo l'importazione da Access, lancia anche quella delle partite IVA, così
-    basta un comando.
-  - Fino all'azzeramento, l'importazione delle partite IVA si prova in locale sui file veri.
+- **La partita IVA si importa in produzione appena US-516 è unita**: l'azzeramento tiene le aziende e non tocca le
+  partite IVA trascritte dal Registro. Le valutazioni a mano si fanno dopo l'azzeramento, che annulla le modifiche
+  fatte a mano. Prima del lancio in produzione l'importazione si prova in locale sui file veri.
 - **Migrazioni previste da V72:**
   - partita IVA e nome dal Registro Imprese nell'azienda, con la valutazione a mano (US-516);
   - il ruolo Supervisore tra i ruoli degli utenti (US-1410);
@@ -64,7 +66,8 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 ## Per il PO
 
 - [x] Contenuto dello sprint: 32 punti, con la partita IVA per prima (13/12).
-- [ ] Confermare l'ordine e la proposta sull'importazione delle partite IVA dentro l'azzeramento.
+- [x] L'azzeramento tiene le aziende del database attuale e gli utenti (13/12).
+- [ ] Confermare l'ordine, con l'azzeramento subito dopo la partita IVA.
 - [ ] (US-516, facoltativo) I quattro file di Prato che mancano: le s.a.s. del 591 e le s.r.l., s.n.c. e s.a.s. del
   590.
 - [ ] (US-1410) Dopo il deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak.
