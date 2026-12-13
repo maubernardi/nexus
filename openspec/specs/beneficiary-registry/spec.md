@@ -1,28 +1,54 @@
 # beneficiary-registry Specification
 
 ## Purpose
-Permette ai Tutor di registrare i beneficiari (tirocinanti) e ai ruoli autorizzati di consultarli, garantendo dati validi e
-accesso limitato ai soli aventi diritto.
+Permette ai Tutor di censire i beneficiari (tirocinanti) partendo dal codice fiscale, prendendoli in carico in un loro
+progetto attivo (US-208), e ai ruoli autorizzati di consultarli. La scheda del beneficiario raccoglie anche nascita e
+residenza per i documenti del tirocinio, con dati validi e accesso limitato ai soli aventi diritto.
 ## Requirements
 ### Requirement: Registrazione del beneficiario
-Un utente con ruolo `TUTOR` SHALL poter registrare un beneficiario indicando nome, cognome, anno di nascita, genere, zona di
-residenza e, facoltativamente, nazionalità, cittadinanza, tipi di patente, possesso di un veicolo, mezzo di trasporto,
-iscrizione al collocamento mirato (L. 68/99), titolo di studio, vincoli e lingue conosciute con livello. Il Tutor che
-registra il beneficiario SHALL diventarne il proprietario. Utenti con altri ruoli MUST NOT poter registrare beneficiari.
+Un utente con ruolo `TUTOR` SHALL poter censire un beneficiario (fino all'11/12 «registrare»; US-208). Al censimento
+sono obbligatori:
+- nome, cognome, codice fiscale, sesso e anno di nascita;
+- la presa in carico: un progetto tra i progetti attivi del Tutor e la data di avvio, scelta da chi censisce;
+- l'ente che lo ha in carico, obbligatorio per la presa in carico.
+
+Tutti gli altri dati SHALL potersi inserire già al censimento e sono facoltativi (PO, 11/12): zona di residenza, tipi di
+patente, mezzo proprio, iscrizione al collocamento mirato (L. 68/99), nazionalità, cittadinanza, mezzo di trasporto,
+titolo di studio, vincoli, lingue, contatti, case manager, data e luogo di nascita, residenza.
+
+Il beneficiario e la sua presa in carico SHALL nascere insieme, o nessuno dei due: la presa in carico segue le regole di
+«Prendi in carico», è del Tutor che censisce e ha il diario se il progetto ha il tutoraggio acceso. Il Tutor che
+censisce SHALL diventare il proprietario. Utenti con altri ruoli MUST NOT censire beneficiari. L'audit SHALL registrare
+il censimento (`CREATE`) e la presa in carico (`TUTORING_STARTED`), senza dati personali.
 
 #### Scenario: Registrazione riuscita
-- **WHEN** un Tutor invia i dati obbligatori validi
-- **THEN** il sistema risponde 201 con il beneficiario creato, il cui proprietario è quel Tutor
+- **WHEN** Mario Rossi, Tutor di GOL, censisce un beneficiario con i dati obbligatori, GOL, la data di oggi e l'ente
+  «Comune di Firenze»
+- **THEN** il sistema risponde 201 con il beneficiario censito, proprietario Mario Rossi, in carico a Mario Rossi in GOL
+  da oggi, e la pagina dice «Beneficiario censito»
 
 #### Scenario: Ruolo non autorizzato
-- **WHEN** un operatore Call Center tenta di registrare un beneficiario
+- **WHEN** un operatore Call Center tenta di censire un beneficiario
 - **THEN** il sistema risponde 403
 
+#### Scenario: Presa in carico mancante o non valida
+- **WHEN** il Tutor censisce senza scegliere il progetto, oppure con un progetto non suo, una data futura o senza ente
+- **THEN** la richiesta è rifiutata con l'errore sul campo, e né il beneficiario né la presa in carico sono salvati
+
+#### Scenario: Dati facoltativi
+- **WHEN** il Tutor censisce un beneficiario senza zona, patente, mezzo proprio e L. 68/99
+- **THEN** il beneficiario è censito e quei dati risultano non indicati
+
 ### Requirement: Validazione dei dati del beneficiario
-Il sistema SHALL rifiutare con 400 e l'indicazione dei campi errati i dati non validi: campi obbligatori mancanti, anno
-di nascita nel futuro o precedente al 1900, nazionalità o cittadinanza non ISO 3166-1 alpha-2, lingua non ISO 639-1,
-lingua ripetuta, livello o valori codificati non ammessi, zona inesistente o disattivata. Il possesso della patente SHALL
-essere dedotto dalla presenza di almeno un tipo di patente.
+Il sistema SHALL rifiutare con 400 e l'indicazione dei campi errati i dati non validi:
+- campi obbligatori mancanti;
+- anno di nascita nel futuro o precedente al 1900, data di nascita non passata;
+- nazionalità o cittadinanza non ISO 3166-1 alpha-2, lingua non ISO 639-1, lingua ripetuta;
+- livello o valori codificati non ammessi;
+- zona indicata inesistente o disattivata, comune della residenza inesistente.
+
+Il possesso della patente SHALL essere dedotto dalla presenza di almeno un tipo di patente quando la patente è indicata;
+la patente SHALL potersi lasciare non indicata.
 
 #### Scenario: Anno di nascita futuro
 - **WHEN** un Tutor invia un anno di nascita successivo all'anno corrente
@@ -35,6 +61,10 @@ essere dedotto dalla presenza di almeno un tipo di patente.
 #### Scenario: Patente dedotta dai tipi
 - **WHEN** un Tutor indica i tipi di patente B e CQC
 - **THEN** il beneficiario risulta in possesso di patente
+
+#### Scenario: Data di nascita futura
+- **WHEN** un Tutor invia la data di nascita di domani
+- **THEN** il sistema risponde 400 con un errore sul campo `birthDate`
 
 ### Requirement: Consultazione dei beneficiari
 Un Tutor SHALL poter elencare solo i beneficiari che ha registrato e quelli che ha in carico, con ricerca per nome e
@@ -72,14 +102,20 @@ SHALL essere nelle API.
 - **THEN** vede i dati completi, senza "Modifica"
 
 ### Requirement: Modulo accessibile di registrazione
-Il modulo di registrazione SHALL associare a ogni campo un'etichetta visibile, indicare in testo i campi obbligatori,
-mostrare gli errori accanto ai campi e in un riepilogo in cima al modulo con collegamenti ai campi, annunciare il
-riepilogo alle tecnologie assistive e spostarvi il focus all'invio non riuscito. Il modulo SHALL essere utilizzabile solo
+Il modulo del censimento e della modifica SHALL associare a ogni campo un'etichetta visibile, indicare in testo i campi
+obbligatori, mostrare gli errori accanto ai campi e in un riepilogo in cima al modulo con collegamenti ai campi,
+annunciare il riepilogo alle tecnologie assistive e spostarvi il focus all'invio non riuscito. Nel censimento il modulo
+SHALL avere la sezione «Presa in carico» con progetto, data di avvio ed ente. Il modulo SHALL essere utilizzabile solo
 da tastiera e senza scroll orizzontale a 320 px.
 
 #### Scenario: Invio con errori
 - **WHEN** il Tutor invia il modulo senza cognome
-- **THEN** il focus si sposta sul riepilogo degli errori, che contiene un collegamento al campo Cognome, e il campo è marcato come non valido
+- **THEN** il focus si sposta sul riepilogo degli errori, che contiene un collegamento al campo Cognome, e il campo è
+  marcato come non valido
+
+#### Scenario: Un solo progetto
+- **WHEN** un Tutor con il solo progetto attivo GOL apre il modulo del censimento
+- **THEN** la sezione «Presa in carico» mostra GOL già scelto e la data di oggi
 
 ### Requirement: Modifica del beneficiario
 Il sistema SHALL consentire la modifica dei dati di un beneficiario, CV compreso, solo al Tutor che lo ha in carico
@@ -118,9 +154,10 @@ beneficiario MUST NOT contare come attività. Una nuova attività SHALL togliere
 segno anche a chi, dopo un allungamento del periodo, non è più senza attività da tutto il periodo. Il Tutor proprietario
 e l'ADMIN SHALL vedere evidenziati e filtrare i beneficiari da anonimizzare e decidere: anonimizzarli, dopo una
 conferma, oppure tenerne i dati per sempre con un motivo obbligatorio. L'anonimizzazione MUST lasciare di nome e cognome
-solo le iniziali e cancellare CV, vincoli, le note degli incontri del diario e, dalle schede dei tirocini, codice
-fiscale, data e luogo di nascita, residenza e note; i dati statistici MUST restare. Ogni passaggio SHALL essere
-registrato nell'audit senza valori personali. Un beneficiario anonimizzato MUST NOT essere modificato né segnalato.
+solo le iniziali e cancellare CV, vincoli, le note degli incontri del diario, dalla scheda del beneficiario codice
+fiscale, data e luogo di nascita e residenza, e dalle schede dei tirocini le note; i dati statistici MUST restare, anno
+di nascita compreso. Ogni passaggio SHALL essere registrato nell'audit senza valori personali. Un beneficiario
+anonimizzato MUST NOT essere modificato né segnalato.
 
 #### Scenario: Segno notturno
 - **WHEN** l'ultima segnalazione di un beneficiario si è mossa più di 10 anni fa
@@ -148,9 +185,9 @@ registrato nell'audit senza valori personali. Un beneficiario anonimizzato MUST 
 - **THEN** il controllo della notte gli toglie il segno e l'audit registra l'annullamento
 
 #### Scenario: Anonimizzazione confermata
-- **WHEN** il Tutor conferma l'anonimizzazione di Mario Rossi
-- **THEN** restano «M» e «R», l'anno di nascita, la zona e gli altri dati statistici; vincoli, dati identificativi della
-  scheda del tirocinio e note degli incontri sono cancellati e l'audit non contiene i valori
+- **WHEN** il Tutor conferma l'anonimizzazione di Mario Rossi, nato il 10/12/1985 a Firenze
+- **THEN** restano «M» e «R», l'anno 1985, la zona e gli altri dati statistici; vincoli, codice fiscale, data e luogo di
+  nascita, residenza e note degli incontri sono cancellati e l'audit non contiene i valori
 
 #### Scenario: Dati tenuti
 - **WHEN** l'ADMIN sceglie di tenere i dati senza scrivere il motivo
@@ -213,15 +250,16 @@ ente e case manager.
 - **THEN** questi dati sono cancellati
 
 ### Requirement: Codice fiscale del beneficiario
-La scheda del beneficiario SHALL avere il codice fiscale, obbligatorio in registrazione e in modifica. Il codice SHALL
-essere controllato nella struttura ufficiale e nel carattere di controllo, anche con le omocodie, e salvato in maiuscolo.
-Due beneficiari MUST NOT avere lo stesso codice fiscale; il rifiuto MUST NOT dire chi segue l'altro beneficiario. Un
-beneficiario senza codice fiscale SHALL risultare «da completare» nell'elenco e nella scheda. La scheda del tirocinio SHALL
-proporre il codice del beneficiario quando il suo campo è vuoto. Il codice MUST NOT finire nei log né nei valori
-dell'audit, e l'anonimizzazione SHALL cancellarlo.
+La scheda del beneficiario SHALL avere il codice fiscale, obbligatorio al censimento e in modifica: è l'unico posto in
+cui NEXUS tiene il codice fiscale del beneficiario (US-208). Il codice SHALL essere controllato nella struttura
+ufficiale e nel carattere di controllo, anche con le omocodie, e salvato in maiuscolo. Due beneficiari MUST NOT avere lo
+stesso codice fiscale; il rifiuto MUST NOT dire chi segue l'altro beneficiario. Un beneficiario senza codice fiscale
+SHALL risultare «da completare» nell'elenco e nella scheda, e il codice SHALL essere chiesto alla prima modifica o nella
+finestra «Prendi in carico». La scheda del tirocinio e i documenti SHALL usare il codice della scheda del beneficiario.
+Il codice MUST NOT finire nei log né nei valori dell'audit, e l'anonimizzazione SHALL cancellarlo.
 
 #### Scenario: Registrazione con il codice fiscale
-- **WHEN** il Tutor registra un beneficiario con il codice `rssmra85t10a562s`
+- **WHEN** il Tutor censisce un beneficiario con il codice `rssmra85t10a562s`
 - **THEN** il beneficiario è salvato con `RSSMRA85T10A562S`
 
 #### Scenario: Codice non valido o mancante
@@ -229,18 +267,87 @@ dell'audit, e l'anonimizzazione SHALL cancellarlo.
 - **THEN** il campo segnala l'errore e nulla viene salvato
 
 #### Scenario: Codice già registrato
-- **WHEN** il Tutor registra un beneficiario con il codice di un beneficiario che esiste già
-- **THEN** il campo dice che il codice è già registrato, senza dire chi lo segue, e nulla viene salvato
+- **WHEN** il Tutor censisce, o modifica, un beneficiario con il codice di un beneficiario che esiste già
+- **THEN** il campo dice che il codice è già censito, senza dire chi lo segue, e nulla viene salvato
 
 #### Scenario: Beneficiario da completare
 - **WHEN** un beneficiario registrato prima di questa regola non ha il codice fiscale
-- **THEN** l'elenco e la scheda lo mostrano «da completare», e alla prima modifica il codice è richiesto
+- **THEN** l'elenco e la scheda lo mostrano «da completare», e alla prima modifica o presa in carico il codice è
+  richiesto
 
 #### Scenario: Scheda del tirocinio
-- **WHEN** il Tutor apre la scheda del tirocinio di un beneficiario con il codice fiscale, e il campo del tirocinio è vuoto
-- **THEN** il campo propone il codice del beneficiario
+- **WHEN** il Tutor apre la scheda del tirocinio di un beneficiario con il codice fiscale
+- **THEN** la scheda mostra il codice del beneficiario in sola lettura, e il documento lo riporta
 
 #### Scenario: Anonimizzazione
 - **WHEN** il beneficiario viene anonimizzato
 - **THEN** il codice fiscale si cancella
+
+### Requirement: Censimento a partire dal codice fiscale
+La pagina «Censimento del beneficiario» SHALL chiedere prima il solo codice fiscale (PO, 11/12), per non censire due
+volte la stessa persona. Il codice SHALL essere controllato nella struttura e nel carattere di controllo prima di
+cercare, e MUST viaggiare nel corpo della richiesta, mai nell'URL. Se un beneficiario non anonimizzato ha già quel
+codice, la pagina SHALL mostrare nome, cognome e anno di nascita, con «Apri la scheda» se l'utente la vede già e con la
+sezione «Presa in carico» per prenderlo in carico, senza aprire il modulo. Altrimenti la pagina SHALL aprire il modulo
+del censimento con il codice già scritto, spostando il focus sul titolo del modulo. Dal modulo SHALL potersi tornare a
+cambiare il codice.
+
+#### Scenario: Codice nuovo
+- **WHEN** il Tutor scrive un codice fiscale valido che nessun beneficiario ha e preme «Continua»
+- **THEN** si apre il modulo del censimento con quel codice già scritto e il focus va sul titolo del modulo
+
+#### Scenario: Codice già censito
+- **WHEN** il Tutor scrive il codice fiscale di un beneficiario seguito da un collega di un altro progetto
+- **THEN** la pagina mostra nome, cognome e anno di nascita e la sezione «Presa in carico», non il modulo
+
+#### Scenario: Codice di un beneficiario che vede
+- **WHEN** il Tutor scrive il codice fiscale di un beneficiario che ha censito lui
+- **THEN** la pagina mostra anche «Apri la scheda»
+
+#### Scenario: Codice non valido
+- **WHEN** il Tutor scrive un codice con il carattere di controllo sbagliato
+- **THEN** il campo segnala l'errore, il focus resta sul campo e non si cerca
+
+### Requirement: Nascita e residenza nella scheda del beneficiario
+La scheda del beneficiario SHALL avere tutti i dati della persona, anche data e luogo di nascita e residenza, con il
+comune scelto dall'elenco ufficiale, la via e il numero civico (US-208). Sono tutti facoltativi. Con la data di nascita
+l'anno di nascita SHALL essere quello della data. La data di nascita MUST essere passata, e il codice fiscale MUST
+corrispondere alla data di nascita quando ci sono entrambi. Questi dati MUST NOT finire nei log né nei valori
+dell'audit: l'audit dice solo che sono cambiati. La residenza SHALL essere una voce sola dell'audit, cambiata se cambia
+una delle sue parti. I dati che la scheda del tirocinio aveva già SHALL passare nella scheda del beneficiario: quelli
+della scheda del tirocinio più recente, solo dove la scheda del beneficiario non li ha. Poi SHALL essere cancellati
+dalle schede dei tirocini.
+
+#### Scenario: Data di nascita e anno
+- **WHEN** il Tutor salva la data di nascita 10/12/1985 con l'anno 1990
+- **THEN** il beneficiario ha la data 10/12/1985 e l'anno 1985
+
+#### Scenario: Codice fiscale e data di nascita
+- **WHEN** il codice fiscale indica un'altra data di nascita
+- **THEN** il campo del codice fiscale lo segnala e nulla è salvato
+
+#### Scenario: Residenza
+- **WHEN** il Tutor sceglie «Sesto Fiorentino (FI)», scrive «Via Gramsci» e «12» e salva
+- **THEN** la scheda mostra la residenza e l'audit registra `residence` solo come cambiata
+
+#### Scenario: Dati della scheda del tirocinio
+- **WHEN** un beneficiario senza data di nascita ha due schede del tirocinio, la più recente con il 10/12/1985
+- **THEN** dopo la migrazione la sua scheda ha il 10/12/1985 e le schede dei tirocini non hanno più la data
+
+#### Scenario: Codice fiscale di un altro
+- **WHEN** la scheda del tirocinio di un beneficiario senza codice fiscale ha un codice che un altro beneficiario ha già
+- **THEN** la migrazione non lo copia e il beneficiario resta «da completare»
+
+### Requirement: Dati non indicati
+Un dato facoltativo non inserito SHALL comparire «Non indicato» nella scheda del beneficiario, e la zona nell'elenco
+dei beneficiari e nel dettaglio della segnalazione. Per la patente SHALL essere distinto «Non indicato» da «Nessuna».
+Nelle API il dato non indicato SHALL mancare.
+
+#### Scenario: Scheda con i dati mancanti
+- **WHEN** il Tutor apre la scheda di un beneficiario censito senza zona, patente, mezzo proprio e L. 68/99
+- **THEN** la scheda dice «Non indicato» per ciascuno
+
+#### Scenario: Senza patente
+- **WHEN** il Tutor indica che il beneficiario non ha la patente
+- **THEN** la scheda dice «Nessuna», non «Non indicato»
 

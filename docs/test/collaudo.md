@@ -2822,7 +2822,10 @@ proposta accolta. Il caso «Prendi in carico» di un beneficiario senza codice f
 nella finestra) non ha dati finti adatti, perché quelli senza codice sono già in carico: lo coprono le prove
 automatiche.
 
-- [ ] **T-63.1 Si parte dal codice fiscale: già censito (US-208)**
+> Nota (12/12): T-63.1 … T-63.5 riuscite dal PO sul suo PC, con il collaudo della PR #281 (`ae4c47b`). Unita con la
+> #281 (`d94d774`, V71); in produzione con il prossimo deploy.
+
+- [x] **T-63.1 Si parte dal codice fiscale: già censito (US-208)**
   1. Entra come `tutor1`. **Atteso:** nella Home, nella scheda «I miei beneficiari», il collegamento «Censisci un
      beneficiario».
   2. Premilo. **Atteso:** la pagina «Censimento del beneficiario» con la sezione «Codice fiscale del beneficiario», il
@@ -2830,7 +2833,7 @@ automatiche.
   3. Scrivi `dmdcbf92c15d612v` e premi «Continua». **Atteso:** «Beneficiario trovato: Beneficiario Demo Dieci, Anno di
      nascita 1992» con il pulsante «Prendi in carico» e nessun modulo da compilare.
 
-- [ ] **T-63.2 Codice nuovo: il modulo con il codice già scritto (US-208)**
+- [x] **T-63.2 Codice nuovo: il modulo con il codice già scritto (US-208)**
   1. Nel campo «Codice fiscale» scrivi `DMDBFC96C60D612B` al posto del codice di prima e premi «Continua». **Atteso:**
      il titolo «Dati del beneficiario»; il codice fiscale già scritto, non modificabile, con il pulsante «Cambia il
      codice fiscale»; in fondo la sezione «Presa in carico» con «Progetto: GOL - Garanzia Occupabilità dei Lavoratori» e
@@ -2850,7 +2853,7 @@ automatiche.
      **Atteso:** «Beneficiario censito» con «Hai censito Beneficiaria Demo Dodici: è in carico a te nel progetto GOL -
      Garanzia Occupabilità dei Lavoratori.».
 
-- [ ] **T-63.3 La scheda del beneficiario censito (US-208)**
+- [x] **T-63.3 La scheda del beneficiario censito (US-208)**
   1. Premi «Apri la scheda». **Atteso:** «Lo hai in carico tu, nel progetto GOL - Garanzia Occupabilità dei Lavoratori,
      …» con «Inserisci una segnalazione»; nella sezione «Nascita e residenza» «Data di nascita 20/03/1996», «Luogo di
      nascita Firenze», «Residenza Via Gramsci 12, Sesto Fiorentino (FI)» e «Zona di residenza Non indicata»; in
@@ -2859,7 +2862,7 @@ automatiche.
      di patente»; nulla salvato.
   3. Spunta «B» in «Patenti possedute» e salva. **Atteso:** «Modifiche salvate.»; in «Mobilità» «Patente B».
 
-- [ ] **T-63.4 La scheda del tirocinio legge i dati del beneficiario (US-208)**
+- [x] **T-63.4 La scheda del tirocinio legge i dati del beneficiario (US-208)**
   1. Entra come `tutor2`, apri la segnalazione di «Demo Sette Beneficiario», premi «Appuntamento fissato» e conferma,
      poi «Apri la scheda del tirocinio». **Atteso:** nella sezione «Dati del beneficiario per i documenti» i dati in
      sola lettura (il codice fiscale `DMSBFC88A01D612V`, gli altri «Non indicato») e il collegamento «Completa o
@@ -2871,7 +2874,7 @@ automatiche.
      **Atteso:** «Modifiche salvate.»; tornando alla scheda del tirocinio, «Data di nascita 01/01/1988» e «Luogo di
      nascita Firenze».
 
-- [ ] **T-63.5 Smartphone e tema scuro (US-208)**
+- [x] **T-63.5 Smartphone e tema scuro (US-208)**
   1. Apri il censimento e la scheda del beneficiario con la finestra stretta come uno smartphone e con il tema scuro
      (🌙). **Atteso:** campi, scelte «Sì / No / Non indicato», avvisi ed errori leggibili, nessuno scorrimento di lato.
 
@@ -2883,12 +2886,15 @@ invece che sul titolo; modificando la scheda di un beneficiario in carico senza 
 «non si può togliere», anche se non c'era. Nei dati finti Demo Dieci è di `tutor2`; Demo Sette (`tutor2`) è in carico
 senza ente.
 
-- [ ] **T-64.1 Aprendo una scheda il focus va sul titolo**
+> Nota (13/12): T-64.1 e T-64.2 riuscite dal PO sul suo PC, con il collaudo della PR #282 (`9c290f2`). Unita con la
+> #282 (`615b491`, nessuna migrazione); in produzione con il prossimo deploy.
+
+- [x] **T-64.1 Aprendo una scheda il focus va sul titolo**
   1. Entra come `tutor2` e nella Home premi «I miei beneficiari». Con il tasto Tab arriva a «Demo Dieci Beneficiario»
      e premi Invio. **Atteso:** la scheda di «Beneficiario Demo Dieci»; premendo Tab una volta il focus va sul primo
      comando sotto il titolo, non su «Salta al contenuto principale» in cima alla pagina.
 
-- [ ] **T-64.2 Beneficiario in carico senza ente: l'ente è obbligatorio**
+- [x] **T-64.2 Beneficiario in carico senza ente: l'ente è obbligatorio**
   1. Sempre come `tutor2`, nella Home premi «I miei beneficiari in carico», apri «Demo Sette Beneficiario» e premi
      «Modifica». **Atteso:** «Ente che lo ha in carico (obbligatorio)» con «Obbligatorio per la presa in carico.».
   2. Premi «Salva modifiche» senza scegliere l'ente. **Atteso:** «Correggi 1 errore prima di continuare» con «Ente che

@@ -54,4 +54,4 @@
 - [x] 4.2 Collaudo T-63 in `docs/test/collaudo.md`, con i nomi dello schermo (A57)
 - [x] 4.3 Backlog (decisioni del PO dell'11/12) e `sprint-24.md` (US-208 in corso)
 - [x] 4.4 `./mvnw verify`; `pnpm lint`, `format:check`, `test --run`, `build`
-- [ ] 4.5 All'archiviazione: aggiornare il Purpose di `beneficiary-registry` (censimento con la presa in carico)
+- [x] 4.5 All'archiviazione: aggiornare il Purpose di `beneficiary-registry` (censimento con la presa in carico)
