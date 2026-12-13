@@ -9,17 +9,19 @@ La Home SHALL mostrare in cima, sotto il titolo «Home», le funzioni principali
 pulsanti grandi per ruolo e alcuni collegamenti più piccoli. Con più ruoli le funzioni SHALL essere raggruppate per
 ruolo, nell'ordine Tutor, Operatore, Amministratore, e ogni funzione SHALL comparire una volta sola, come pulsante
 grande se lo è in uno dei ruoli. Il Coordinamento SHALL comparire solo a chi coordina un progetto, «I miei beneficiari
-in carico» al Tutor con un progetto attivo o con una presa in carico aperta (US-1413). Sotto le funzioni SHALL restare
-l'elenco delle segnalazioni con le sue viste e i filtri.
+in carico» al Tutor con un progetto attivo o con una presa in carico aperta (US-1413), «Censisci un beneficiario» solo
+al Tutor con un progetto attivo, perché il censimento apre la presa in carico (US-208). Sotto le funzioni SHALL
+restare l'elenco delle segnalazioni con le sue viste e i filtri.
 
 #### Scenario: Tutor
 - **WHEN** un Tutor senza progetti attivi apre la Home
-- **THEN** vede i pulsanti grandi «Nuova segnalazione», «I miei beneficiari» con «Nuovo beneficiario», «Bacheca», e i
-  collegamenti «Aziende» e «Le mie richieste di contatto»; senza ruoli raggruppati
+- **THEN** vede i pulsanti grandi «Nuova segnalazione», «I miei beneficiari», «Bacheca», e i collegamenti «Aziende» e
+  «Le mie richieste di contatto»; senza ruoli raggruppati e senza «Censisci un beneficiario»
 
 #### Scenario: Tutor con il tutoraggio
 - **WHEN** un Tutor di GOL, con o senza il tutoraggio acceso, apre la Home
-- **THEN** tra i pulsanti grandi vede anche «I miei beneficiari in carico», prima di «Bacheca»
+- **THEN** tra i pulsanti grandi vede anche «I miei beneficiari in carico», prima di «Bacheca», e «I miei beneficiari»
+  ha accanto «Censisci un beneficiario»
 
 #### Scenario: Operatore
 - **WHEN** un Operatore apre la Home e ci sono 3 segnalazioni e 2 richieste di contatto da acquisire
