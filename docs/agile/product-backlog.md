@@ -676,8 +676,8 @@ Criteri di accettazione:
 - L'**ente che lo ha in carico** c'è già dalla presa in carico (US-1413): per il tirocinio di inclusione non si chiede
   più.
 - L'elenco dei dati mancanti dice solo i fatti (PO, 02/12).
-- In review dal 13/12 nella PR #284: change `require-data-when-needed`, nessuna migrazione. Per i documenti del tirocinio (criterio 2)
-  basta quello che c'è da US-208.
+- In review dal 13/12 nella PR #284: change `require-data-when-needed`, nessuna migrazione. Per i documenti del
+  tirocinio (criterio 2) basta quello che c'è da US-208.
 
 Dipendenze: US-208
 
