@@ -284,7 +284,8 @@ suoi sorgenti, realm con le stesse regole e lo stesso proxy. MUST avere dati e u
 veri. Le email MUST restare in una casella finta, leggibile nel browser, e MUST NOT uscire dal PC. Le porte MUST essere
 aperte solo su `127.0.0.1` e MUST NOT includere quella del tunnel verso la console della produzione (8081). Ogni avvio
 MUST ripartire dai dati finti; l'ambiente si può fermare e riprendere con i suoi dati, e cancellare senza lasciare
-container, volumi né immagini. La CI MUST provarlo a ogni PR.
+container, volumi né immagini. Un comando SHALL fare sull'ambiente lo stesso azzeramento della pre-produzione, con la
+prova a vuoto e la conferma. La CI MUST provarlo a ogni PR.
 
 #### Scenario: Collaudo di una PR
 - **WHEN** il comando di avvio riceve il numero di una PR
@@ -316,6 +317,11 @@ container, volumi né immagini. La CI MUST provarlo a ogni PR.
 #### Scenario: Cancellazione
 - **WHEN** si cancella l'ambiente
 - **THEN** non restano container, volumi, immagini né sorgenti del collaudo
+
+#### Scenario: Azzeramento sul collaudo
+- **WHEN** il PO lancia l'azzeramento sull'ambiente di collaudo e conferma
+- **THEN** l'ambiente ha gli stessi risultati dell'azzeramento della pre-produzione: restano gli utenti finti e le
+  aziende dimostrative del database attuale, come dopo l'importazione
 
 ### Requirement: Passaggio dalla demo alla produzione
 Il passaggio SHALL avvenire sullo stesso server con uno script lanciato dal PO, che chiede conferma prima di toccare i
@@ -365,4 +371,71 @@ prova: il primo ADMIN lo crea il backend con i dati del `.env`. Le password di s
 #### Scenario: Password di sviluppo
 - **WHEN** si tenta l'accesso a `https://auth.portalenexus.it` come `tutor1` con la password di sviluppo
 - **THEN** l'accesso è rifiutato
+
+### Requirement: Azzeramento della pre-produzione
+L'azzeramento SHALL avvenire sul server con uno script una tantum lanciato dal PO, che parte da un backup su IONOS e
+ferma backend e sito. Prima di cambiare i dati MUST fare l'azzeramento a vuoto, in una transazione annullata, e
+mostrare i conteggi di quello che toglierebbe e riporterebbe indietro; MUST chiedere conferma. L'azzeramento SHALL
+avvenire in una sola transazione. Le regole di sola aggiunta MAY essere sospese solo dentro quella transazione e MUST
+tornare attive alla fine.
+
+L'azzeramento SHALL togliere i dati inseriti per prova: segnalazioni, beneficiari, prese in carico, tirocini, annunci,
+mansioni, richieste di contatto, avvisi, report di chiusura, esclusioni, curriculum, la storia delle segnalazioni nelle
+aziende e le aziende create a mano. Delle aziende del database attuale SHALL togliere note, legali rappresentanti e
+codici ATECO aggiunti a mano. SHALL riportare i loro dati al valore che avevano prima della prima modifica a mano,
+come lo registra l'audit; una proposta del Registro Imprese valutata a mano SHALL tornare da valutare. Le partite IVA
+trascritte dall'importazione del Registro Imprese MUST restare. Recapiti e referenti cambiati a mano, di cui l'audit
+non tiene i valori, MUST restare come sono e MUST essere contati.
+
+SHALL restare gli utenti con ruoli e progetti, in NEXUS e in Keycloak, le aziende del database attuale con referenti,
+note e chiamate dell'importazione, la configurazione e i cataloghi. Dell'audit SHALL restare solo le voci degli utenti,
+della configurazione e delle importazioni. Tutti i contatori dello schema SHALL ripartire da 1. Lo script e
+l'azzeramento MUST NOT stampare dati personali, e lo script MUST NOT partire una seconda volta.
+
+#### Scenario: Prova a vuoto
+- **WHEN** lo script arriva alla conferma
+- **THEN** mostra i conteggi di quello che l'azzeramento toglierebbe e riporterebbe indietro, compresi i recapiti e i
+  referenti che non tornano
+- **AND** il database non è cambiato
+
+#### Scenario: Conferma negata
+- **WHEN** il PO non scrive «SI»
+- **THEN** il database resta com'era e backend e sito ripartono
+
+#### Scenario: Azzeramento riuscito
+- **WHEN** l'azzeramento gira dopo la conferma
+- **THEN** segnalazioni, beneficiari, prese in carico, tirocini, annunci, mansioni, richieste di contatto, avvisi e le
+  aziende create a mano non ci sono più
+- **AND** utenti, configurazione e cataloghi hanno le stesse righe di prima
+- **AND** le regole di sola aggiunta rifiutano di nuovo le cancellazioni
+
+#### Scenario: Aziende del database attuale come dopo l'importazione
+- **WHEN** un'azienda del database attuale ha avuto modifiche a mano a nome, partita IVA, indirizzo, comune, zona,
+  nave scuola o attivazione, e una nota aggiunta a mano
+- **THEN** dopo l'azzeramento ha i valori di prima della prima modifica e solo le note dell'importazione
+- **AND** nell'audit restano solo le voci delle importazioni
+
+#### Scenario: Proposta del Registro valutata a mano
+- **WHEN** il Call Center ha usato o scartato la proposta del Registro Imprese di un'azienda del database attuale
+- **THEN** dopo l'azzeramento la proposta è di nuovo da valutare e l'azienda ha di nuovo la partita IVA di prima
+
+#### Scenario: Partita IVA trascritta dal Registro
+- **WHEN** un'azienda ha la partita IVA trascritta dall'importazione del Registro Imprese
+- **THEN** dopo l'azzeramento la partita IVA è la stessa
+
+#### Scenario: Recapiti cambiati a mano
+- **WHEN** un'azienda del database attuale ha i recapiti o i referenti cambiati a mano
+- **THEN** l'azzeramento li lascia come sono e li conta nel resoconto
+
+#### Scenario: Contatori da 1
+- **WHEN** l'azzeramento finisce
+- **THEN** ogni contatore dello schema darà 1 come prossimo numero, per esempio alla prossima segnalazione
+
+#### Scenario: Azzeramento interrotto
+- **WHEN** un passo o un controllo dell'azzeramento fallisce
+- **THEN** la transazione si annulla, il database resta com'era e backend e sito ripartono
+
+#### Scenario: Seconda volta
+- **WHEN** il PO lancia lo script dopo un azzeramento riuscito
+- **THEN** lo script si ferma prima di toccare qualcosa e dice quando è stato fatto
 

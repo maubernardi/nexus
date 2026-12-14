@@ -27,6 +27,6 @@
   indietro campo per campo, dati di prova via, utenti e cataloghi uguali, audit, contatori, regole di sola aggiunta
   di nuovo attive, recapiti contati
 - [x] 4.2 `./mvnw verify`, frontend invariato; `bash -n` degli script
-- [ ] 4.3 Prova di `collaudo.sh azzera` sul PC, con le modifiche a mano e le schermate dopo
+- [x] 4.3 Prova di `collaudo.sh azzera` sul PC, con le modifiche a mano e le schermate dopo
 - [x] 4.4 Prova dello script su un server finto nella CI (`tools/ci/azzeramento-preproduzione-e2e.sh`): risposta
   diversa da SI, prova a vuoto e azzeramento che falliscono, azzeramento, seconda volta

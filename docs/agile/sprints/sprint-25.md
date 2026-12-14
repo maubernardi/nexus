@@ -15,7 +15,7 @@ come punti» (PO, 13/12).
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
 | US-516 | Partita IVA dal Registro Imprese | 5 | 🎉 Done | `add-company-registry-vat` | [#291](https://github.com/maubernardi/nexus/pull/291) |
-| US-1313 | Azzeramento della pre-produzione | 5 | 👀 In review | `add-preprod-reset` | [#294](https://github.com/maubernardi/nexus/pull/294) |
+| US-1313 | Azzeramento della pre-produzione | 5 | 🎉 Done | `add-preprod-reset` | [#294](https://github.com/maubernardi/nexus/pull/294) |
 | US-1410 | Il ruolo Supervisore | 3 | ✅ Ready | | |
 | US-1411 | Report dei numeri del progetto | 5 | ✅ Ready | | |
 | US-1412 | Statistiche sui beneficiari | 5 | ✅ Ready | | |
@@ -74,6 +74,7 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - [ ] (US-1410) Dopo il suo deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak.
 - [ ] (US-1311) Creare gli account di UptimeRobot e Healthchecks.io.
 - [ ] (US-1313) Scegliere la data dell'azzeramento e concordarla con chi usa già la pre-produzione.
+- [ ] (US-1313) Dopo il deploy, nella data scelta, lanciare sul server l'azzeramento (T-68.5).
 - [ ] (US-1301) Provare la PWA sullo smartphone (T-10.1).
 - [ ] Collaudo di ogni storia sul PC prima del merge.
 
@@ -85,3 +86,4 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | Senza punti (A50): il testo degli enti in «Cataloghi»; collaudo T-66.1 sul PC, unita con la #290 (`d8e5bb6`, 14/12) | 32 |
 | US-516 Done: collaudo T-67.1 … T-67.5 sul PC (14/12), unita con la #291 (`1a8afce`, V72); decisioni del PO del 14/12: si trascrive anche da una società cancellata e si propone anche l'unica società con lo stesso nome in un altro comune; l'importazione in produzione dopo il deploy | 27 |
 | Senza punti: deploy `dae118d` (14/12): la partita IVA dal Registro Imprese in produzione (V72) e il testo degli enti; importazione: 1.338 trascritte (270 da società cancellate), 1.235 da valutare | 27 |
+| US-1313 Done: collaudo T-68.1 … T-68.4 sul PC (15/12), con due passi coperti dalle prove automatiche (decisione del PO), unita con la #294 (`a0bb9cd`, nessuna migrazione); l'azzeramento in produzione dopo il deploy, nella data scelta dal PO | 22 |

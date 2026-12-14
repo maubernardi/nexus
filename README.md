@@ -531,8 +531,9 @@ del passo 2, oppure l'audit con l'autore `registro-imprese`, che dice quali azie
 
 ### Azzeramento della pre-produzione
 
-US-1313 ([design](openspec/changes/add-preprod-reset/design.md)). Decisione del PO del 13/12: dal 25/11 la produzione
-è una pre-produzione, e una volta sola, nella data concordata con chi la usa, si tolgono i dati inseriti per prova.
+US-1313 ([design](openspec/changes/archive/2026-12-15-add-preprod-reset/design.md)). Decisione del PO del 13/12:
+dal 25/11 la produzione è una pre-produzione, e una volta sola, nella data concordata con chi la usa, si tolgono i dati
+inseriti per prova.
 Restano gli utenti (in NEXUS e in Keycloak), la configurazione e i cataloghi. Restano anche le aziende del database
 attuale, ma riportate a dopo l'importazione: con l'audit (EN-2) l'azzeramento annulla quello che è stato cambiato a
 mano. Delle note restano solo quelle del database attuale; le chiamate restano tutte.
