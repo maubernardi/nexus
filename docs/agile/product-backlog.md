@@ -137,7 +137,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-513](#us-513) | E5 | Elenco delle aziende a pagine | Must | 3 | R4 | 🎉 Done (Sprint 17) |
 | [US-514](#us-514) | E5 | Affidabilità e interesse al progetto dell'azienda | Must | 5 | R4 | 🎉 Done (Sprint 18) |
 | [US-515](#us-515) | E5 | Azienda «nave scuola» | Must | 5 | R4 | 🎉 Done (Sprint 18) |
-| [US-516](#us-516) | E5 | Partita IVA dal Registro Imprese | Must | 5 | — | ✅ Ready |
+| [US-516](#us-516) | E5 | Partita IVA dal Registro Imprese | Must | 5 | — | 👀 In review |
 | [US-601](#us-601) | E6 | Ricerca mansioni compatibili | Must | 5 | R1 | 🎉 Done (Sprint 2) |
 | [US-602](#us-602) | E6 | Abbinamento e proposta | Must | 5 | R1 | 🎉 Done (Sprint 2) |
 | [US-603](#us-603) | E6 | Esclusione di un'azienda | Should | 2 | R2 | 🎉 Done (Sprint 5) |
@@ -1169,7 +1169,7 @@ Criteri di accettazione:
 Dipendenze: US-1101, US-1204, US-513
 
 #### US-516
-**Partita IVA dal Registro Imprese** · Must · 5 punti · — · ✅ Ready
+**Partita IVA dal Registro Imprese** · Must · 5 punti · — · 👀 In review
 
 Come **PO** voglio che NEXUS trovi nel Registro Imprese la partita IVA delle aziende arrivate dal database attuale, che
 non ce l'hanno, per non doverle cercare una per una (PO, 11/12; [analisi, §6.1](../analisi/database-attuale.md)).
@@ -1184,17 +1184,21 @@ Criteri di accettazione:
 - **Abbinamento esatto: la partita IVA si trascrive in automatico** (PO, 11/12). Esatto vuol dire: stesso nome, a meno
   di maiuscole, accenti, punteggiatura e forma giuridica abbreviata o per esteso; stesso comune della sede legale; una
   sola società così nel Registro; partita IVA che nessun'altra azienda di NEXUS ha già (proposta del team). La
-  trascrizione entra nell'audit come fatta «dal Registro Imprese» (EN-2).
+  trascrizione entra nell'audit come fatta «dal Registro Imprese» (EN-2). Si trascrive anche da una società cancellata,
+  e la scheda mostra «Cancellata nel Registro Imprese» (PO, 14/12).
 - **Altrimenti si valuta a mano** (PO, 11/12): NEXUS propone la società più simile dello stesso comune, con partita IVA
-  e nome. Nella scheda dell'azienda «Usa questa partita IVA» la trascrive e «Non è lei» toglie la proposta;
-  nell'elenco delle aziende il filtro «Da valutare» (proposta del team). Valutano operatori del Call Center e ADMIN,
-  come per la modifica dell'azienda.
+  e nome; se non c'è, l'unica società con lo stesso nome in un altro comune, anche per le aziende senza comune (PO,
+  14/12). Nella scheda dell'azienda «Usa questa partita IVA» la trascrive e «Non è lei» toglie la proposta;
+  nell'elenco delle aziende il filtro «Da valutare» (proposta del team). Valuta il Call Center, come per la modifica
+  dell'azienda: un ADMIN solo se ha anche quel ruolo (US-118).
 - Il nome dell'azienda in NEXUS non cambia: quello del Registro serve per il confronto (proposta del team).
 - Accanto ai dati del Registro c'è la fonte, come chiede la licenza: «Fonte: Registro Imprese, dati ad elevato valore
   (CC BY 4.0)».
 - **L'importazione** si lancia sul server con i file del PO, come quella del database attuale (US-1309): i dati non
   entrano nel repository, i log non hanno nomi e alla fine c'è un resoconto (trascritte, da valutare, senza proposta).
   Si può ripetere con file nuovi; una partita IVA già inserita non si tocca. Prima si prova in locale sui file veri.
+- In review dal 14/12 nella PR #291: change `add-company-registry-vat`, migrazione V72. Prova in locale sui file veri
+  e sulle 13.799 aziende del file Access: 1.338 trascritte (270 da società cancellate), 1.235 da valutare.
 
 Dipendenze: US-508, US-1309
 

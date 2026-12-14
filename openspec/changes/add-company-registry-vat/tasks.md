@@ -66,7 +66,7 @@
 
 ## 6. Verifica e consegna
 
-- [ ] 6.1 `./mvnw verify` e `pnpm lint && pnpm format:check && pnpm test --run && pnpm build` verdi
-- [ ] 6.2 Controllo in Chrome sul collaudo: proposta, le due scelte, filtro, «Cancellata nel Registro Imprese», tema
-      scuro e axe
-- [ ] 6.3 Collaudo in `docs/test/collaudo.md` (§67), backlog e sprint aggiornati, PR con V72 nella descrizione
+- [x] 6.1 `./mvnw verify` e `pnpm lint && pnpm format:check && pnpm test --run && pnpm build` verdi
+- [x] 6.2 Controllo in Chrome sul collaudo: proposta, le due scelte, filtro, «Cancellata nel Registro Imprese», tema
+      scuro e axe (fatto in locale, con backend e seed su un database usa e getta: il collaudo del PC era della #290)
+- [x] 6.3 Collaudo in `docs/test/collaudo.md` (§67), backlog e sprint aggiornati, PR con V72 nella descrizione (#291)

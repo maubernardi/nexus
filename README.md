@@ -493,8 +493,8 @@ Lo script si ferma al primo errore e chiede «SI» prima di fermare il sito e pr
 ### Partita IVA dal Registro Imprese
 
 US-516 ([design](openspec/changes/add-company-registry-vat/design.md)). Le aziende arrivate dal database attuale senza
-partita IVA la prendono dai file CSV del portale dei dati ad elevato valore delle imprese (InfoCamere, CC BY 4.0): le
-società di Firenze e Prato, scaricate dal PO (il portale ha un CAPTCHA). Lo script
+partita IVA la prendono dai file CSV del portale dei dati ad elevato valore delle imprese (InfoCamere, CC BY 4.0), che
+il PO scarica per provincia e forma giuridica (il portale ha un CAPTCHA). Lo script
 `infra/deploy/importa-registro-imprese.sh` lancia un'istanza a parte del backend con il profilo `registry-import`:
 - **abbinamento esatto** (stesso nome senza forma giuridica, stesso comune, una sola società): la partita IVA si
   trascrive, anche da una società cancellata;
