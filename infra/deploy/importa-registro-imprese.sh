@@ -60,14 +60,15 @@ confirm "Procedo con l'importazione?"
 
 step "3. Importazione dal Registro Imprese (US-516)"
 # il log resta accanto alla cartella, leggibile solo con sudo: ha solo conteggi, ma non deve finire altrove
-if ! compose run --rm --no-deps --user "$(stat -c %u:%g "$IMPORT_DIR")" -v "$IMPORT_DIR:/import" \
+# -T: senza terminale il log non ha i colori, e le righe si leggono con grep
+if ! compose run -T --rm --no-deps --user "$(stat -c %u:%g "$IMPORT_DIR")" -v "$IMPORT_DIR:/import" \
   -v "$REGISTRY_DIR:/registro-imprese:ro" -e PROFILES_ACTIVE=keycloak,registry-import \
   -e NEXUS_REGISTRY_IMPORT_DIR=/registro-imprese \
   -e NEXUS_REGISTRY_IMPORT_REPORT=/import/registro-imprese-resoconto.txt backend >"$IMPORT_LOG" 2>&1; then
-  grep -E "Importazione (non eseguita|fallita)" "$IMPORT_LOG" | sed 's/^.* - //' >&2 || tail -n 30 "$IMPORT_LOG" >&2
+  grep -E "Importazione (non eseguita|fallita)" "$IMPORT_LOG" | sed 's/^.* : //' >&2 || tail -n 30 "$IMPORT_LOG" >&2
   fail "importazione non riuscita, nessun dato scritto (log in $IMPORT_LOG). Si può rilanciare"
 fi
-grep -E "Importazione dal Registro Imprese" "$IMPORT_LOG" | sed 's/^.* - //'
+grep -E "Importazione dal Registro Imprese" "$IMPORT_LOG" | sed 's/^.* : //'
 echo "Resoconto: $REPORT"
 
 echo

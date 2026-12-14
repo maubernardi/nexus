@@ -81,7 +81,8 @@ parole dei nomi normalizzati, senza la forma giuridica.
 
 Se nello stesso comune non c'è una proposta, si propone l'unica società del Registro con lo stesso nome normalizzato,
 qualunque sia il suo comune. Vale anche per le aziende senza comune (PO, 14/12).
-- **Perché:** spesso in Access la «Sede Legale» è la sede operativa. Sono 695 aziende in più da valutare.
+- **Perché:** spesso in Access la «Sede Legale» è la sede operativa. Sono 695 aziende in più da valutare nella
+  simulazione, 581 nella prova con l'importazione vera.
 - Con due o più società con quel nome non c'è proposta: a differenza dello stesso comune, qui il pari merito non si
   risolve con lo stato, perché il comune non aiuta a scegliere.
 - La sezione della scheda mostra il comune del Registro, così l'operatore lo confronta con quello dell'azienda.
@@ -179,10 +180,12 @@ mano non torna indietro al riavvio:
 2. **Prima del merge**, la prova in locale con il codice vero sui file veri, su una copia del database con le aziende
    importate dal file Access, solo conteggi nel resoconto: trascritte, cancellate, da valutare, senza proposta. I
    conteggi si confrontano con la simulazione del 14/12.
-   - **Fatta il 14/12**: 1.338 trascritte (270 cancellate), 1.235 da valutare (581 in un altro comune o senza comune),
-     9.640 senza proposta, 1.588 senza nome. La seconda esecuzione non cambia nessuna azienda.
-   - Rispetto alla simulazione ci sono più trascritte e meno proposte: il comune dell'azienda è quello dell'elenco ISTAT
-     abbinato dall'importazione (`MunicipalityMatcher`), non il testo di Access.
+   - **Fatta il 14/12** sulle 13.799 aziende del file Access (16 file, 127.455 righe, 1 non letta): 1.338 trascritte
+     (270 cancellate), 1.235 da valutare (581 in un altro comune o senza comune), 9.639 senza proposta, 1.587 senza
+     nome. Nel database c'erano anche le due aziende del seed senza partita IVA, contate a parte. La seconda
+     esecuzione non cambia nessuna azienda.
+   - Rispetto alla simulazione ci sono più trascritte e meno proposte. La simulazione usava il comune scritto nel file
+     Access; l'importazione usa il comune dell'elenco ISTAT, abbinato dall'importazione del database attuale.
 3. **Dopo il deploy** il PO lancia `infra/deploy/importa-registro-imprese.sh` sul server, con sudo.
    - Lo script fa prima il backup, poi l'importazione con la cartella `/opt/nexus/import/registro-imprese` montata in
      sola lettura.

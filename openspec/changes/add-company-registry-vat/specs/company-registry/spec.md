@@ -53,7 +53,8 @@ IVA dal Registro Imprese». La sezione mostra:
 - «Cancellata nel Registro Imprese» se la società è cancellata, scritto e non affidato al solo colore;
 - la fonte «Fonte: Registro Imprese, dati ad elevato valore (CC BY 4.0)».
 
-Call Center e ADMIN SHALL poter scegliere:
+Chi può modificare l'azienda, cioè il Call Center (un ADMIN solo se ha anche quel ruolo, US-118), SHALL poter
+scegliere:
 - «Usa questa partita IVA», che trascrive la partita IVA nell'azienda;
 - «Non è lei», che toglie la proposta: l'azienda resta da completare.
 

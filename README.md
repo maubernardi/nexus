@@ -499,8 +499,8 @@ società di Firenze e Prato, scaricate dal PO (il portale ha un CAPTCHA). Lo scr
 - **abbinamento esatto** (stesso nome senza forma giuridica, stesso comune, una sola società): la partita IVA si
   trascrive, anche da una società cancellata;
 - **altrimenti una proposta**: la società più simile dello stesso comune, oppure l'unica con lo stesso nome in un altro
-  comune. Call Center e ADMIN la valutano dalla scheda, con «Usa questa partita IVA» o «Non è lei»; nell'elenco c'è
-  «Solo le aziende da valutare».
+  comune. Il Call Center la valuta dalla scheda, con «Usa questa partita IVA» o «Non è lei»; nell'elenco c'è «Solo
+  le aziende da valutare».
 
 Le partite IVA già inserite non cambiano, e una società scartata con «Non è lei» non torna. Si può ripetere con file
 nuovi, ma la cartella deve avere **tutti** i file scaricati fino a quel momento: una proposta che non si trova più nei

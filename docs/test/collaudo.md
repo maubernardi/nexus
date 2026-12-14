@@ -2955,3 +2955,76 @@ di trasporto, quindi si censisce un beneficiario nuovo; Demo Sette (`tutor2`) è
 - [x] **T-65.5 Smartphone e tema scuro (US-209)**
   1. Ripeti T-65.1 passo 3 e T-65.2 passo 1 con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** l'elenco «Mancano: …» e il collegamento leggibili sotto il campo, nessuno scorrimento di lato.
+
+## 66. L'ente in «Cataloghi» (Sprint 25)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Correzione senza punti
+decisa nella review dello Sprint 24 (§8.4): l'ente serve per ogni presa in carico, ma l'introduzione degli enti in
+«Cataloghi» parlava solo dei tirocini di inclusione.
+
+- [ ] **T-66.1 L'introduzione degli enti parla della presa in carico**
+  1. Entra come `admin` e nel menu premi «Cataloghi». Scorri fino alla sezione «Enti di presa in carico». **Atteso:**
+     «Gli enti che hanno in carico i beneficiari, scelti con la presa in carico. Nei tirocini di inclusione i loro
+     dati compaiono nella convenzione e nel progetto personalizzato.»
+
+## 67. La partita IVA dal Registro Imprese (Sprint 25)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Le aziende arrivate dal
+database attuale senza partita IVA la prendono dal Registro Imprese (InfoCamere, CC BY 4.0). Con l'abbinamento esatto
+si trascrive da sola, anche da una società cancellata. Altrimenti c'è una proposta da valutare: la società più simile
+dello stesso comune, oppure l'unica con lo stesso nome in un altro comune (PO, 14/12). Nei dati finti, con società e
+partite IVA inventate:
+- «Demo Bar del Centro» ha la proposta di una società registrata a Sesto Fiorentino;
+- la nuova «Demo Pizzeria da Gino» ha la proposta di una società cancellata;
+- «Demo Commercio al Dettaglio S.p.A.» ha la partita IVA trascritta da una società cancellata.
+
+- [ ] **T-67.1 Le aziende da valutare (US-516)**
+  1. Entra come `operatore.cc` e nel menu premi «Aziende». **Atteso:** nella colonna «Partita IVA» c'è «Da valutare»
+     per «Demo Bar del Centro» e «Demo Pizzeria da Gino», «Da completare» per «Azienda senza nome n. 90001».
+  2. Spunta «Solo le aziende da valutare». **Atteso:** «2 aziende», il bar e la pizzeria; l'indirizzo della pagina
+     contiene `daValutare=1`.
+  3. Premi «Azzera i filtri» e spunta «Solo le aziende da completare». **Atteso:** le tre aziende senza partita IVA.
+
+- [ ] **T-67.2 «Usa questa partita IVA» (US-516)**
+  1. Premi «Azzera i filtri» e apri «Demo Bar del Centro». **Atteso:** sotto l'avviso «Da completare: manca la
+     partita IVA…» la sezione «Partita IVA dal Registro Imprese» con «Nome nel Registro» «DEMO BAR DEL CENTRO
+     S.N.C.», «Partita IVA» «99000000095», «Comune della sede» «SESTO FIORENTINO», la fonte «Fonte: Registro
+     Imprese, dati ad elevato valore (CC BY 4.0)» e i pulsanti «Usa questa partita IVA» e «Non è lei».
+  2. Premi «Usa questa partita IVA». **Atteso:** «Partita IVA dal Registro Imprese inserita.»; sotto il titolo «P.IVA
+     99000000095 dal Registro Imprese («DEMO BAR DEL CENTRO S.N.C.») · Attiva» e la fonte. La sezione e l'avviso «Da
+     completare» non ci sono più, il campo «Partita IVA» ha 99000000095 e il nome resta «Demo Bar del Centro».
+  3. Premi «Torna all'elenco delle aziende». **Atteso:** il bar ha la partita IVA 99000000095; con «Solo le aziende da
+     valutare» resta solo la pizzeria.
+
+- [ ] **T-67.3 «Non è lei», smartphone e tema scuro (US-516)**
+  1. Apri «Demo Pizzeria da Gino». **Atteso:** nella sezione «DEMO PIZZERIA DA GINO DI ROSSI & C. S.A.S.»,
+     «99000000097», «FIRENZE» e, in grassetto, «Cancellata nel Registro Imprese».
+  2. Restringi la finestra come uno smartphone e passa al tema scuro (🌙). **Atteso:** la sezione leggibile, i dati
+     uno sotto l'altro, i pulsanti a capo se non ci stanno, nessuno scorrimento di lato. Torna alla finestra larga.
+  3. Premi «Non è lei». **Atteso:** «Proposta tolta: l'azienda resta da completare.»; la sezione non c'è più, sotto
+     il titolo restano «P.IVA da completare» e l'avviso. Nell'elenco la pizzeria ha «Da completare» e non compare con
+     «Solo le aziende da valutare».
+
+- [ ] **T-67.4 La partita IVA trascritta da una società cancellata (US-516)**
+  1. Apri «Demo Commercio al Dettaglio S.p.A.». **Atteso:** sotto il titolo «P.IVA 99000000004 dal Registro Imprese
+     («DEMO COMMERCIO AL DETTAGLIO SOCIETA' PER AZIONI») · Cancellata nel Registro Imprese · Attiva» e la fonte;
+     nessuna proposta.
+  2. Nel campo «Partita IVA» scrivi 99000000099 e premi «Salva modifiche». **Atteso:** «Modifiche salvate.»; sotto il
+     titolo solo «P.IVA 99000000099 · Attiva», senza il Registro Imprese, perché la partita IVA non è più la sua.
+  3. Rimetti 99000000004 e salva. **Atteso:** torna la riga del punto 1.
+
+- [ ] **T-67.5 Le scelte sono del Call Center (US-516)**
+  1. Entra come `tutor1` e apri «Demo Pizzeria da Gino» da «Aziende». **Atteso:** la scheda in sola lettura, senza
+     la sezione del Registro Imprese né i pulsanti.
+
+- [ ] **T-67.6 L'importazione in produzione (US-516)**
+
+  Dopo il merge e il deploy, sul server, come nel README («Partita IVA dal Registro Imprese»).
+  1. Copia sul server la cartella `documenti_base/registro-imprese` e lancia `sudo bash importa-registro-imprese.sh`.
+     Scrivi SI dopo il backup. **Atteso:** una riga «Importazione dal Registro Imprese: 16 file, 127455 righe (1 non
+     lette); …» con i conteggi. Nella prova in locale del 14/12, sugli stessi file e sulle aziende del file Access,
+     erano: trascritte 1338 (cancellate 270), da valutare 1235, senza proposta 9639. In produzione i numeri possono
+     cambiare di poco, perché lì alcune partite IVA sono già state completate a mano.
+  2. Entra come operatore del Call Center, apri «Aziende», spunta «Solo le aziende da valutare» e «Mostra anche le
+     aziende disattivate». **Atteso:** tante aziende quante «da valutare» nel resoconto.
+  3. Rilancia lo script con la stessa cartella. **Atteso:** «aziende cambiate 0».

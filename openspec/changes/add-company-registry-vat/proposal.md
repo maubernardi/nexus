@@ -29,7 +29,8 @@ codice fiscale e sede legale delle società: NEXUS può trascrivere le partite I
   - Nella scheda dell'azienda la proposta mostra nome, partita IVA e comune della sede dal Registro e, se è il caso,
     «Cancellata nel Registro Imprese».
   - «Usa questa partita IVA» la trascrive. «Non è lei» toglie la proposta, e una nuova importazione non la ripropone.
-  - Valutano Call Center e ADMIN, come per la modifica dell'azienda. Ogni scelta va nell'audit.
+  - Valuta il Call Center, come per la modifica dell'azienda: un ADMIN solo se ha anche quel ruolo (US-118). Ogni
+    scelta va nell'audit.
 - **Filtro «Solo le aziende da valutare»** nell'elenco delle aziende. Nella colonna della partita IVA «Da valutare»
   prende il posto di «Da completare».
 - **Il nome dell'azienda in NEXUS non cambia**: quello del Registro serve solo per il confronto e si vede accanto alla
@@ -87,4 +88,5 @@ codice fiscale e sede legale delle società: NEXUS può trascrivere le partite I
 - **Esercizio**: una sezione nella documentazione del deploy su come lanciare l'importazione sul server. In produzione
   si lancia appena la PR è unita. Prima la prova in locale sui file veri, con soli conteggi. La simulazione del 14/12
   dà 1.214 trascritte (254 cancellate) e 1.317 da valutare: 622 nello stesso comune, 695 in un altro comune o senza
-  comune.
+  comune. La prova in locale con l'importazione vera dà 1.338 trascritte (270 cancellate) e 1.235 da valutare, di cui
+  581 in un altro comune o senza comune (design, «Migration Plan»).
