@@ -1199,7 +1199,8 @@ Criteri di accettazione:
   Si può ripetere con file nuovi; una partita IVA già inserita non si tocca. Prima si prova in locale sui file veri.
 - Change `add-company-registry-vat`, migrazione V72. Prova in locale sui file veri e sulle 13.799 aziende del file
   Access: 1.338 trascritte (270 da società cancellate), 1.235 da valutare. Collaudo T-67.1 … T-67.5 sul PC del PO il
-  14/12; unita con la PR #291 (`1a8afce`). L'importazione in produzione si fa dopo il deploy (T-67.6).
+  14/12; unita con la PR #291 (`1a8afce`). In produzione dal 14/12 (`dae118d`); l'importazione dello stesso giorno:
+  1.338 trascritte (270 da società cancellate), 1.235 da valutare, 9.636 senza proposta.
 
 Dipendenze: US-508, US-1309
 
