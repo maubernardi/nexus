@@ -3050,7 +3050,19 @@ due aziende inventate «del database attuale»:
 - «Demo Officina Bianchi», con la partita IVA trascritta dal Registro Imprese;
 - «Demo Lavanderia Verdi», con una proposta del Registro Imprese da valutare.
 
-- [ ] **T-68.1 Le modifiche a mano prima dell'azzeramento (US-1313)**
+> Nota (15/12): T-68.1 … T-68.4 provate dal PO sul suo PC, con il collaudo della PR #294 (`0f2036e`). Unita con la
+> #294 (`a0bb9cd`, nessuna migrazione). Due passi non sono stati fatti sul PC:
+> - T-68.1 passo 4, «Usa questa partita IVA» sulla Lavanderia: per questo in T-68.2 la voce 12 era 0;
+> - T-68.4 passo 3, la segnalazione n. 1 dopo l'azzeramento.
+>
+> Su decisione del PO (15/12) li coprono le prove automatiche:
+> - `PreprodResetIT`, con la proposta usata e quella scartata a mano che tornano da valutare e i contatori che danno 1;
+> - la prova dello script sul server finto (`tools/ci/azzeramento-preproduzione-e2e.sh`), con il contatore delle
+>   segnalazioni che dà 1.
+>
+> T-68.5 in produzione, nella data che sceglie il PO.
+
+- [x] **T-68.1 Le modifiche a mano prima dell'azzeramento (US-1313)**
   1. Entra come `operatore.cc`, nel menu premi «Aziende» e apri «Demo Officina Bianchi». In «Ragione sociale» scrivi
      «Officina Bianchi cambiata», in «Telefono» «+39 000 9999999» e premi «Salva modifiche». **Atteso:** «Modifiche
      salvate.»
@@ -3059,7 +3071,7 @@ due aziende inventate «del database attuale»:
   4. Torna all'elenco, apri «Demo Lavanderia Verdi» e premi «Usa questa partita IVA». **Atteso:** «Partita IVA dal
      Registro Imprese inserita.»
 
-- [ ] **T-68.2 Prova a vuoto e conferma negata (US-1313)**
+- [x] **T-68.2 Prova a vuoto e conferma negata (US-1313)**
   1. Nel terminale: `infra/collaudo/collaudo.sh azzera`. **Atteso:** il resoconto con le voci da 10 a 56, tra cui
      «10 | aziende del database attuale riportate a dopo l'importazione | 2», «12 | di cui con la proposta del
      Registro Imprese di nuovo da valutare | 1», «13 | aziende con recapiti o referenti cambiati a mano: restano
@@ -3068,7 +3080,7 @@ due aziende inventate «del database attuale»:
   2. Scrivi `no`. **Atteso:** «Interrotto da te: il database non è cambiato», poi il collaudo riparte. In NEXUS le
      aziende sono come dopo T-68.1, per esempio «Officina Bianchi cambiata» disattivata.
 
-- [ ] **T-68.3 Azzeramento (US-1313)**
+- [x] **T-68.3 Azzeramento (US-1313)**
   1. Di nuovo `infra/collaudo/collaudo.sh azzera` e, alla domanda, `SI`. **Atteso:** lo stesso resoconto,
      «Azzeramento fatto.» e il collaudo che riparte.
   2. Entra come `operatore.cc` e premi «Aziende». **Atteso:** «2 aziende»: «Demo Lavanderia Verdi» con «Da valutare»
@@ -3080,7 +3092,7 @@ due aziende inventate «del database attuale»:
   4. Apri «Demo Lavanderia Verdi». **Atteso:** la sezione «Partita IVA dal Registro Imprese» con «Usa questa partita
      IVA» e «Non è lei».
 
-- [ ] **T-68.4 Dati di prova via, utenti e cataloghi restano (US-1313)**
+- [x] **T-68.4 Dati di prova via, utenti e cataloghi restano (US-1313)**
   1. Entra come `tutor1` e nel menu premi «Beneficiari». **Atteso:** «Non hai ancora censito beneficiari.»
   2. Entra come `admin` e nel menu premi «Utenti». **Atteso:** gli utenti di prima, compreso `tutor.operatore`; in
      «Cataloghi» le stesse voci di prima, per esempio gli «Enti di presa in carico».
