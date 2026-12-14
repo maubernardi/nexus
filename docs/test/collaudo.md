@@ -2955,14 +2955,3 @@ di trasporto, quindi si censisce un beneficiario nuovo; Demo Sette (`tutor2`) è
 - [x] **T-65.5 Smartphone e tema scuro (US-209)**
   1. Ripeti T-65.1 passo 3 e T-65.2 passo 1 con la finestra stretta come uno smartphone e con il tema scuro (🌙).
      **Atteso:** l'elenco «Mancano: …» e il collegamento leggibili sotto il campo, nessuno scorrimento di lato.
-
-## 66. L'ente in «Cataloghi» (Sprint 25)
-
-Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Correzione senza punti
-decisa nella review dello Sprint 24 (§8.4): l'ente serve per ogni presa in carico, ma l'introduzione degli enti in
-«Cataloghi» parlava solo dei tirocini di inclusione.
-
-- [ ] **T-66.1 L'introduzione degli enti parla della presa in carico**
-  1. Entra come `admin` e nel menu premi «Cataloghi». Scorri fino alla sezione «Enti di presa in carico». **Atteso:**
-     «Gli enti che hanno in carico i beneficiari, scelti con la presa in carico. Nei tirocini di inclusione i loro
-     dati compaiono nella convenzione e nel progetto personalizzato.»
