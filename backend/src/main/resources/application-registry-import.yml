@@ -1,0 +1,9 @@
+# Importazione dal Registro Imprese (US-516): un'istanza a parte che legge la cartella dei CSV del portale dei dati ad
+# elevato valore delle imprese, abbina le aziende senza partita IVA e si chiude (RegistryImportRunner). Server web su
+# una porta libera, senza attività pianificate, come application-legacy-import.yml. La cartella:
+# nexus.registry-import.dir (NEXUS_REGISTRY_IMPORT_DIR).
+server:
+  port: 0
+nexus:
+  scheduling:
+    enabled: false

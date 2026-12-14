@@ -19,19 +19,29 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
 
     Optional<Company> findByVatCode(String vatCode);
 
+    /** Aziende con quella partita IVA (il segnaposto, US-516), con il comune della sede legale, in ordine di id. */
+    @EntityGraph(attributePaths = "legalMunicipality")
+    List<Company> findByVatCodeOrderById(String vatCode);
+
+    /** Le partite IVA delle aziende diverse da quella indicata (il segnaposto, US-516). */
+    @Query("select c.vatCode from Company c where c.vatCode <> :vatCode")
+    List<String> findVatCodesOtherThan(@Param("vatCode") String vatCode);
+
     /**
      * Ricerca per ragione sociale (senza distinzione di maiuscole) o partita IVA, ordinata per nome, una pagina alla
      * volta (US-513); con il comune della sede legale (US-1007), la categoria merceologica e la sede operativa (US-510)
      * già caricati; i referenti arrivano a lotti ({@code @BatchSize} su {@link Company#getContacts()}). Con
      * {@code toComplete} solo le aziende con un dato da completare (US-508); con {@code businessCategoryId} solo quelle
      * della categoria (US-509); con {@code minReliability} e {@code minProjectInterest} solo quelle con almeno quelle
-     * stelle e quei pollici (US-514). La pagina non deve avere un ordinamento suo: vale quello della query.
+     * stelle e quei pollici (US-514); con {@code toEvaluate} solo quelle senza partita IVA con una proposta del
+     * Registro Imprese (US-516). La pagina non deve avere un ordinamento suo: vale quello della query.
      */
     default Page<Company> search(String search, boolean includeInactive, boolean toComplete, Long businessCategoryId,
-            Long zoneId, Integer minReliability, Integer minProjectInterest, boolean trainingShip, Pageable page) {
+            Long zoneId, Integer minReliability, Integer minProjectInterest, boolean trainingShip, boolean toEvaluate,
+            Pageable page) {
         return search(search, includeInactive, toComplete, CompanyPlaceholders.VAT_CODE,
                 CompanyPlaceholders.NAME_PREFIX + "%", businessCategoryId, zoneId, minReliability, minProjectInterest,
-                trainingShip, page);
+                trainingShip, toEvaluate, page);
     }
 
     @EntityGraph(attributePaths = {"legalMunicipality", "legalMunicipality.province", "businessCategory", "zone",
@@ -48,6 +58,9 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
               and (:minReliability is null or c.reliability >= :minReliability)
               and (:minProjectInterest is null or c.projectInterest >= :minProjectInterest)
               and (:trainingShip = false or c.trainingShip = true)
+              and (:toEvaluate = false
+                   or (c.registryOutcome = it.nexus.domain.enumeration.RegistryOutcome.PROPOSED
+                       and c.vatCode = :missingVatCode))
             order by lower(c.name), c.id
             """, countQuery = """
             select count(c) from Company c
@@ -61,13 +74,16 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
               and (:minReliability is null or c.reliability >= :minReliability)
               and (:minProjectInterest is null or c.projectInterest >= :minProjectInterest)
               and (:trainingShip = false or c.trainingShip = true)
+              and (:toEvaluate = false
+                   or (c.registryOutcome = it.nexus.domain.enumeration.RegistryOutcome.PROPOSED
+                       and c.vatCode = :missingVatCode))
             """)
     Page<Company> search(@Param("search") String search, @Param("includeInactive") boolean includeInactive,
             @Param("toComplete") boolean toComplete, @Param("missingVatCode") String missingVatCode,
             @Param("missingNamePattern") String missingNamePattern,
             @Param("businessCategoryId") Long businessCategoryId, @Param("zoneId") Long zoneId,
             @Param("minReliability") Integer minReliability, @Param("minProjectInterest") Integer minProjectInterest,
-            @Param("trainingShip") boolean trainingShip, Pageable page);
+            @Param("trainingShip") boolean trainingShip, @Param("toEvaluate") boolean toEvaluate, Pageable page);
 
     /**
      * Elenco del Tutor (US-511): sole aziende attive, ricerca sul solo nome (mai sulla partita IVA, per

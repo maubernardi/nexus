@@ -46,7 +46,7 @@ public class CompanyResource {
     @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
     @Operation(summary = "Cerca aziende per ragione sociale o partita IVA, una pagina alla volta (page da 0; size 10, "
             + "25, 50 o 100); filtri: da completare, categoria merceologica, zona, stelle (1–4) e pollici (1–2) minimi, "
-            + "solo le navi scuola (US-515)")
+            + "solo le navi scuola (US-515), solo quelle con una proposta del Registro Imprese da valutare (US-516)")
     public ResponseEntity<CompanyPageDTO> search(@RequestParam(required = false) String search,
             @RequestParam(defaultValue = "false") boolean includeInactive,
             @RequestParam(defaultValue = "false") boolean toComplete,
@@ -55,10 +55,11 @@ public class CompanyResource {
             @RequestParam(required = false) Integer minReliability,
             @RequestParam(required = false) Integer minProjectInterest,
             @RequestParam(defaultValue = "false") boolean trainingShip,
+            @RequestParam(defaultValue = "false") boolean toEvaluate,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "" + CompanyService.DEFAULT_PAGE_SIZE) int size) {
         return ResponseEntity.ok(companyService.search(new CompanySearch(search, includeInactive, toComplete,
-                businessCategoryId, zoneId, minReliability, minProjectInterest, trainingShip), page, size));
+                businessCategoryId, zoneId, minReliability, minProjectInterest, trainingShip, toEvaluate), page, size));
     }
 
     @GetMapping("/directory")
@@ -137,5 +138,21 @@ public class CompanyResource {
     @Operation(summary = "Riattiva un'azienda")
     public ResponseEntity<CompanyDTO> activate(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
         return ResponseEntity.ok(companyService.setActive(id, body.version(), true));
+    }
+
+    @PostMapping("/{id}/registry/accept")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
+    @Operation(summary = "«Usa questa partita IVA»: trascrive la partita IVA proposta dal Registro Imprese (US-516); "
+            + "409 se la versione è superata, la proposta non è più da valutare o un'altra azienda ha la partita IVA")
+    public ResponseEntity<CompanyDTO> acceptRegistry(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
+        return ResponseEntity.ok(companyService.acceptRegistry(id, body.version()));
+    }
+
+    @PostMapping("/{id}/registry/reject")
+    @PreAuthorize("hasRole(@requestsAuthorizer.CALL_CENTER)")
+    @Operation(summary = "«Non è lei»: toglie la proposta del Registro Imprese, che non torna (US-516); 409 se la "
+            + "versione è superata o la proposta non è più da valutare")
+    public ResponseEntity<CompanyDTO> rejectRegistry(@PathVariable String id, @RequestBody @Valid VersionDTO body) {
+        return ResponseEntity.ok(companyService.rejectRegistry(id, body.version()));
     }
 }

@@ -21,6 +21,7 @@ import it.nexus.domain.CompanyContact;
 import it.nexus.domain.ContactRole;
 import it.nexus.domain.JobSlot;
 import it.nexus.domain.Municipality;
+import it.nexus.domain.RegistrySociety;
 import it.nexus.domain.Zone;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.CompanyContactFormDTO;
@@ -30,6 +31,7 @@ import it.nexus.domain.dto.CompanyDirectoryPageDTO;
 import it.nexus.domain.dto.CompanyFormDTO;
 import it.nexus.domain.dto.CompanyPageDTO;
 import it.nexus.domain.enumeration.AuditEntityType;
+import it.nexus.domain.enumeration.RegistryOutcome;
 import it.nexus.mapper.CompanyMapper;
 import it.nexus.mapper.MunicipalityMapper;
 import it.nexus.mapper.TsidMapper;
@@ -102,7 +104,7 @@ public class CompanyServiceImpl implements CompanyService {
         }
         var result = repository.search(term(filters.search()), filters.includeInactive(), filters.toComplete(),
                 filterId(filters.businessCategoryId()), filterId(filters.zoneId()), minReliability, minProjectInterest,
-                filters.trainingShip(), PageRequest.of(page, size));
+                filters.trainingShip(), filters.toEvaluate(), PageRequest.of(page, size));
         return new CompanyPageDTO(result.map(mapper::toDto).getContent(), result.getTotalElements(), page, size);
     }
 
@@ -306,6 +308,45 @@ public class CompanyServiceImpl implements CompanyService {
                     "Azienda disattivata");
         }
         return mapper.toDto(saved);
+    }
+
+    @Override
+    public CompanyDTO acceptRegistry(String id, long expectedVersion) {
+        Company company = registryToEvaluate(id, expectedVersion);
+        RegistrySociety society = company.registrySociety();
+        repository.findByVatCode(society.vatCode()).ifPresent(other -> {
+            throw new ConflictException("Un'altra azienda ha già la partita IVA %s: la proposta non si può usare",
+                    society.vatCode());
+        });
+        company.applyRegistry(society);
+        Company saved = repository.saveAndFlush(company);
+        auditService.record(AuditEntityType.COMPANY, saved.getId(), "REGISTRY_ACCEPT", AuditChanges.of()
+                .value("vatCode", CompanyPlaceholders.VAT_CODE, saved.getVatCode())
+                .value("registryVatCode", null, society.vatCode())
+                .value("registryOutcome", RegistryOutcome.PROPOSED.name(), RegistryOutcome.APPLIED.name()), null);
+        return mapper.toDto(saved);
+    }
+
+    @Override
+    public CompanyDTO rejectRegistry(String id, long expectedVersion) {
+        Company company = registryToEvaluate(id, expectedVersion);
+        String vatCode = company.getRegistryVatCode();
+        company.rejectRegistry();
+        Company saved = repository.saveAndFlush(company);
+        auditService.record(AuditEntityType.COMPANY, saved.getId(), "REGISTRY_REJECT", AuditChanges.of()
+                .value("registryVatCode", null, vatCode)
+                .value("registryOutcome", RegistryOutcome.PROPOSED.name(), RegistryOutcome.REJECTED.name()), null);
+        return mapper.toDto(saved);
+    }
+
+    /** L'azienda alla versione attesa, con la proposta del Registro Imprese ancora da valutare (US-516). */
+    private Company registryToEvaluate(String id, long expectedVersion) {
+        Company company = find(id);
+        requireVersion(company, expectedVersion);
+        if (!company.isRegistryToEvaluate()) {
+            throw new ConflictException("La proposta del Registro Imprese non è più da valutare: ricarica la pagina");
+        }
+        return company;
     }
 
     private Company find(String id) {
