@@ -59,4 +59,21 @@ public interface CompanyService {
 
     /** Attiva o disattiva; @throws it.nexus.web.errors.ConflictException se la versione è superata */
     CompanyDTO setActive(String id, long expectedVersion, boolean active);
+
+    /**
+     * «Usa questa partita IVA» (US-516): trascrive la partita IVA della società proposta dal Registro Imprese; il nome
+     * dell'azienda non cambia.
+     *
+     * @throws it.nexus.web.errors.ConflictException se la versione è superata, se l'azienda non ha più la proposta da
+     *         valutare o ha già la partita IVA, o se un'altra azienda ha quella partita IVA
+     */
+    CompanyDTO acceptRegistry(String id, long expectedVersion);
+
+    /**
+     * «Non è lei» (US-516): toglie la proposta del Registro Imprese, e un'importazione nuova non la ripropone.
+     *
+     * @throws it.nexus.web.errors.ConflictException se la versione è superata o l'azienda non ha più la proposta da
+     *         valutare
+     */
+    CompanyDTO rejectRegistry(String id, long expectedVersion);
 }

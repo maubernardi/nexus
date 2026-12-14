@@ -9,9 +9,12 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import it.nexus.domain.enumeration.CompanyMissingData;
+import it.nexus.domain.enumeration.RegistryOutcome;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -119,6 +122,31 @@ public class Company extends AbstractTsidEntity {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
+    /*
+     * Società del Registro Imprese abbinata (US-516): tutti i dati o nessuno (ck_company_registry_complete). Si
+     * cambiano solo con i metodi qui sotto.
+     */
+    @Column(name = "registry_vat_code", length = 11)
+    @Setter(AccessLevel.NONE)
+    private String registryVatCode;
+
+    @Column(name = "registry_name", length = 300)
+    @Setter(AccessLevel.NONE)
+    private String registryName;
+
+    @Column(name = "registry_town", length = 100)
+    @Setter(AccessLevel.NONE)
+    private String registryTown;
+
+    @Column(name = "registry_cancelled")
+    @Setter(AccessLevel.NONE)
+    private Boolean registryCancelled;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "registry_outcome", length = 10)
+    @Setter(AccessLevel.NONE)
+    private RegistryOutcome registryOutcome;
+
     @Version
     @Column(name = "version", nullable = false)
     @Setter(AccessLevel.NONE)
@@ -133,6 +161,55 @@ public class Company extends AbstractTsidEntity {
     /** Aggiunge un referente in fondo all'elenco. */
     public void addContact(String name, ContactRole role, String phone, String mobile, String email) {
         contacts.add(new CompanyContact(this, contacts.size(), name, role, phone, mobile, email));
+    }
+
+    /** La società del Registro Imprese abbinata (US-516), oppure {@code null}. */
+    public RegistrySociety registrySociety() {
+        return registryOutcome == null ? null
+                : new RegistrySociety(registryVatCode, registryName, registryTown, registryCancelled);
+    }
+
+    /** Proposta da valutare (US-516): solo finché manca la partita IVA. */
+    public boolean isRegistryToEvaluate() {
+        return registryOutcome == RegistryOutcome.PROPOSED && CompanyPlaceholders.isVatCode(vatCode);
+    }
+
+    /** La partita IVA è ancora quella trascritta dal Registro (US-516), non cambiata a mano. */
+    public boolean isRegistryVatCode() {
+        return registryOutcome == RegistryOutcome.APPLIED && vatCode.equals(registryVatCode);
+    }
+
+    /** Propone la società, da valutare a mano (US-516). */
+    public void proposeRegistry(RegistrySociety society) {
+        registry(society, RegistryOutcome.PROPOSED);
+    }
+
+    /** Trascrive la partita IVA della società (US-516); il nome dell'azienda non cambia. */
+    public void applyRegistry(RegistrySociety society) {
+        registry(society, RegistryOutcome.APPLIED);
+        vatCode = society.vatCode();
+    }
+
+    /** «Non è lei» (US-516): la proposta resta come scartata, perché un'importazione nuova non la riproponga. */
+    public void rejectRegistry() {
+        registryOutcome = RegistryOutcome.REJECTED;
+    }
+
+    /** Toglie la proposta (US-516): l'importazione con i file nuovi non la trova più. */
+    public void clearRegistry() {
+        registryVatCode = null;
+        registryName = null;
+        registryTown = null;
+        registryCancelled = null;
+        registryOutcome = null;
+    }
+
+    private void registry(RegistrySociety society, RegistryOutcome outcome) {
+        registryVatCode = society.vatCode();
+        registryName = society.name();
+        registryTown = society.town();
+        registryCancelled = society.cancelled();
+        registryOutcome = outcome;
     }
 
     /** Dati arrivati vuoti dal database attuale e ancora da completare (US-508), in ordine. */

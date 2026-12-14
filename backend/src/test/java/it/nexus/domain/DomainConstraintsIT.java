@@ -301,6 +301,42 @@ class DomainConstraintsIT {
         }
 
         @Test
+        void datiDelRegistroAMeta() {
+            // US-516: la società del Registro senza l'esito
+            Long id = companies.saveAndFlush(company(CompanyPlaceholders.VAT_CODE)).getId();
+            assertViolates("ck_company_registry_complete", () -> jdbc.update(
+                    "UPDATE company SET registry_vat_code = '01234567890' WHERE id = ?", id));
+        }
+
+        @Test
+        void partitaIvaDelRegistroNonValida() {
+            Company c = company(CompanyPlaceholders.VAT_CODE);
+            c.proposeRegistry(new RegistrySociety("1234", "ROSSI SRL", "FIRENZE", false));
+            assertViolates("ck_company_registry_vat_code", () -> companies.saveAndFlush(c));
+        }
+
+        @Test
+        void esitoDelRegistroSconosciuto() {
+            Company c = company(CompanyPlaceholders.VAT_CODE);
+            c.proposeRegistry(new RegistrySociety("01234567890", "ROSSI SRL", "FIRENZE", false));
+            Long id = companies.saveAndFlush(c).getId();
+            assertViolates("ck_company_registry_outcome", () -> jdbc.update(
+                    "UPDATE company SET registry_outcome = 'ALTRO' WHERE id = ?", id));
+        }
+
+        @Test
+        void stessaPropostaDelRegistroPerDueAziende() {
+            // i dati del Registro non contano per l'unicità della partita IVA (US-516)
+            RegistrySociety society = new RegistrySociety(DomainFixtures.vatCode(), "ROSSI SRL", "FIRENZE", false);
+            Company first = company(CompanyPlaceholders.VAT_CODE);
+            first.proposeRegistry(society);
+            Company second = company(CompanyPlaceholders.VAT_CODE);
+            second.proposeRegistry(society);
+            companies.saveAndFlush(first);
+            assertThatCode(() -> companies.saveAndFlush(second)).doesNotThrowAnyException();
+        }
+
+        @Test
         void attivitaDellAziendaVuota() {
             Company c = company(DomainFixtures.vatCode());
             c.setActivity("  ");

@@ -234,6 +234,56 @@ describe('<CompaniesPage>', () => {
     });
   });
 
+  it('aziende da valutare: «Da valutare» nella colonna della partita IVA e filtro nell’indirizzo (US-516)', async () => {
+    vi.mocked(searchCompanies).mockResolvedValue(
+      pageOf([
+        {
+          ...company('C7', 'Bar Sport'),
+          vatCode: '00000000000',
+          missingData: ['VAT_CODE'],
+          registry: {
+            vatCode: '01234567890',
+            name: 'BAR SPORT 2 S.N.C.',
+            town: 'PRATO',
+            cancelled: false,
+            outcome: 'PROPOSED',
+          },
+        },
+        {
+          // scartata con «Non è lei»: resta da completare
+          ...company('C8', 'Bar Centrale'),
+          vatCode: '00000000000',
+          missingData: ['VAT_CODE'],
+          registry: {
+            vatCode: '09876543210',
+            name: 'BAR CENTRALE SNC',
+            town: 'PRATO',
+            cancelled: false,
+            outcome: 'REJECTED',
+          },
+        },
+      ]),
+    );
+    const user = userEvent.setup();
+    const { router } = renderPage();
+
+    const table = await screen.findByRole('table', { name: /Aziende ospitanti/ });
+    const [, first, second] = within(table).getAllByRole('row');
+    expect(within(first).getAllByRole('cell')[0]).toHaveTextContent(/^Da valutare$/);
+    expect(within(second).getAllByRole('cell')[0]).toHaveTextContent(/^Da completare$/);
+    await expectNoAxeViolations();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Solo le aziende da valutare' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?daValutare=1'));
+    expect(searchCompanies).toHaveBeenLastCalledWith({
+      includeInactive: false,
+      toEvaluate: true,
+      page: 0,
+      size: 25,
+    });
+    expect(screen.getByRole('button', { name: 'Azzera i filtri' })).toBeInTheDocument();
+  });
+
   it('nave scuola: la nave accanto al nome e il filtro nell’indirizzo (US-515)', async () => {
     vi.mocked(searchCompanies).mockResolvedValue(
       pageOf([
@@ -370,7 +420,7 @@ describe('<CompaniesPage>', () => {
   it('«Azzera i filtri»: solo con filtri attivi; toglie tutto, tiene le aziende per pagina, focus sulla ricerca', async () => {
     const user = userEvent.setup();
     const { router } = renderPage(
-      '/aziende?q=rossi&categoria=K14&zona=Z1&stelle=2&interesse=1&disattivate=1&daCompletare=1&naveScuola=1&pagina=3&perPagina=50',
+      '/aziende?q=rossi&categoria=K14&zona=Z1&stelle=2&interesse=1&disattivate=1&daCompletare=1&naveScuola=1&daValutare=1&pagina=3&perPagina=50',
     );
     await screen.findByRole('table');
     await user.click(screen.getByRole('button', { name: 'Azzera i filtri' }));

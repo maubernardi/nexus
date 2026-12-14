@@ -11,7 +11,12 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { COMPANY_PAGE_SIZES, DEFAULT_COMPANY_PAGE_SIZE, type Company } from '@/config/api/companyApi';
+import {
+  COMPANY_PAGE_SIZES,
+  DEFAULT_COMPANY_PAGE_SIZE,
+  isRegistryToEvaluate,
+  type Company,
+} from '@/config/api/companyApi';
 import { useCompanySearch } from '@/config/hooks/useCompanies';
 import { useBusinessCategories, useZones } from '@/config/hooks/useReferenceData';
 import { COMPANY_NAME_COLUMN } from '@/lib/companyColumns';
@@ -32,6 +37,7 @@ const ZONE_PARAM = 'zona';
 const RELIABILITY_PARAM = 'stelle';
 const PROJECT_INTEREST_PARAM = 'interesse';
 const TRAINING_SHIP_PARAM = 'naveScuola';
+const TO_EVALUATE_PARAM = 'daValutare';
 const PAGE_PARAM = 'pagina';
 const PAGE_SIZE_PARAM = 'perPagina';
 
@@ -55,13 +61,15 @@ type Filters = {
   minReliability: number | null;
   minProjectInterest: number | null;
   trainingShip: boolean;
+  toEvaluate: boolean;
 };
 
 /**
  * Anagrafica aziende (US-501): ricerca ed elenco per Call Center e ADMIN, con le aziende da completare (US-508) e il
  * filtro per categoria merceologica (US-509). L'elenco arriva una pagina alla volta (US-513): pagina e aziende per
  * pagina stanno nell'indirizzo, come i filtri; un filtro nuovo riparte dalla prima pagina. Stelle e pollici hanno le
- * loro colonne e i loro filtri (US-514); le navi scuola il 🚢 accanto al nome e il loro filtro (US-515).
+ * loro colonne e i loro filtri (US-514); le navi scuola il 🚢 accanto al nome e il loro filtro (US-515); le aziende con
+ * una proposta del Registro Imprese «Da valutare» nella colonna della partita IVA e il loro filtro (US-516).
  */
 export const CompaniesPage = () => {
   const { t } = useTranslation();
@@ -77,6 +85,7 @@ export const CompaniesPage = () => {
   const includeInactive = searchParams.get(INACTIVE_PARAM) === '1';
   const toComplete = searchParams.get(TO_COMPLETE_PARAM) === '1';
   const trainingShip = searchParams.get(TRAINING_SHIP_PARAM) === '1';
+  const toEvaluate = searchParams.get(TO_EVALUATE_PARAM) === '1';
   const category = searchParams.get(CATEGORY_PARAM) ?? '';
   const zone = searchParams.get(ZONE_PARAM) ?? '';
   const minReliability = parseMin(searchParams.get(RELIABILITY_PARAM), RATING_MAX.stars);
@@ -94,6 +103,7 @@ export const CompaniesPage = () => {
     minReliability: minReliability ?? undefined,
     minProjectInterest: minProjectInterest ?? undefined,
     trainingShip: trainingShip || undefined,
+    toEvaluate: toEvaluate || undefined,
     page: page - 1,
     size: pageSize,
   });
@@ -106,6 +116,7 @@ export const CompaniesPage = () => {
     minReliability,
     minProjectInterest,
     trainingShip,
+    toEvaluate,
   };
   const result = companies.data;
   const total = result?.total ?? 0;
@@ -123,6 +134,7 @@ export const CompaniesPage = () => {
       minReliability: stars,
       minProjectInterest: thumbs,
       trainingShip: onlyTrainingShips,
+      toEvaluate: onlyToEvaluate,
     }: Filters,
     nextPage = 1,
     nextPageSize = pageSize,
@@ -136,6 +148,7 @@ export const CompaniesPage = () => {
     if (inactive) next.set(INACTIVE_PARAM, '1');
     if (onlyToComplete) next.set(TO_COMPLETE_PARAM, '1');
     if (onlyTrainingShips) next.set(TRAINING_SHIP_PARAM, '1');
+    if (onlyToEvaluate) next.set(TO_EVALUATE_PARAM, '1');
     if (nextPage > 1) next.set(PAGE_PARAM, String(nextPage));
     if (nextPageSize !== DEFAULT_COMPANY_PAGE_SIZE) next.set(PAGE_SIZE_PARAM, String(nextPageSize));
     setSearchParams(next);
@@ -181,7 +194,8 @@ export const CompaniesPage = () => {
     Boolean(search || category || zone || minReliability || minProjectInterest) ||
     includeInactive ||
     toComplete ||
-    trainingShip;
+    trainingShip ||
+    toEvaluate;
 
   /**
    * Toglie ricerca e filtri, dalla prima pagina; le aziende per pagina restano. Il pulsante sparisce: il focus va al
@@ -197,6 +211,7 @@ export const CompaniesPage = () => {
       minReliability: null,
       minProjectInterest: null,
       trainingShip: false,
+      toEvaluate: false,
     });
     window.requestAnimationFrame(() => document.getElementById('company-search')?.focus());
   };
@@ -356,6 +371,16 @@ export const CompaniesPage = () => {
           </div>
           <div className="flex items-center gap-2">
             <Checkbox
+              id="company-to-evaluate"
+              checked={toEvaluate}
+              onChange={(e) => update({ ...current, toEvaluate: e.target.checked })}
+            />
+            <label htmlFor="company-to-evaluate" className="text-sm">
+              {t('company.onlyToEvaluate')}
+            </label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Checkbox
               id="company-training-ship"
               checked={trainingShip}
               onChange={(e) => update({ ...current, trainingShip: e.target.checked })}
@@ -451,7 +476,11 @@ export const CompaniesPage = () => {
                       )}
                     </th>
                     <td className={`${td} whitespace-nowrap tabular-nums`}>
-                      {isMissing(c, 'VAT_CODE') ? <ToCompleteBadge /> : c.vatCode}
+                      {isMissing(c, 'VAT_CODE') ? (
+                        <ToCompleteBadge toEvaluate={isRegistryToEvaluate(c)} />
+                      ) : (
+                        c.vatCode
+                      )}
                     </td>
                     <td className={td}>{c.businessCategory?.name ?? '—'}</td>
                     <td className={td}>{c.zone?.name ?? '—'}</td>

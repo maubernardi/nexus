@@ -24,6 +24,21 @@ export type CompanyContactForm = {
   email: string | null;
 };
 
+/** Esito della società del Registro Imprese abbinata (US-516). */
+export type CompanyRegistryOutcome = 'PROPOSED' | 'APPLIED' | 'REJECTED';
+
+/**
+ * Società del Registro Imprese abbinata all'azienda (US-516): partita IVA, nome e comune della sede come li scrive il
+ * Registro, se è cancellata ed esito.
+ */
+export type CompanyRegistry = {
+  vatCode: string;
+  name: string;
+  town: string;
+  cancelled: boolean;
+  outcome: CompanyRegistryOutcome;
+};
+
 export type Company = {
   id: string;
   name: string;
@@ -59,7 +74,17 @@ export type Company = {
   updatedAt: string;
   /** Dati da completare (US-508); vuoto se l'azienda è completa. */
   missingData?: CompanyMissingData[];
+  /** Società del Registro Imprese abbinata (US-516); assente se non c'è. */
+  registry?: CompanyRegistry | null;
 };
+
+/** Proposta del Registro Imprese da valutare (US-516): solo finché manca la partita IVA. */
+export const isRegistryToEvaluate = (company: Company): boolean =>
+  company.registry?.outcome === 'PROPOSED' && (company.missingData ?? []).includes('VAT_CODE');
+
+/** La partita IVA è ancora quella trascritta dal Registro Imprese (US-516), non cambiata a mano. */
+export const isRegistryVatCode = (company: Company): boolean =>
+  company.registry?.outcome === 'APPLIED' && company.registry.vatCode === company.vatCode;
 
 export type CompanyForm = {
   name: string;
@@ -101,6 +126,8 @@ export type CompanySearch = {
   minProjectInterest?: number;
   /** Solo le navi scuola (US-515). */
   trainingShip?: boolean;
+  /** Solo le aziende con una proposta del Registro Imprese da valutare (US-516). */
+  toEvaluate?: boolean;
   /** Pagina, da 0 (US-513). */
   page: number;
   /** Aziende per pagina: una di {@link COMPANY_PAGE_SIZES}. */
@@ -235,6 +262,22 @@ export const updateCompany = async ({
   payload: CompanyForm;
 }): Promise<Company> => {
   const { data } = await axiosInstance.put<Company>(`${ENDPOINTS.companies}/${id}`, payload);
+  return data;
+};
+
+/** «Usa questa partita IVA» o «Non è lei» sulla proposta del Registro Imprese (US-516). */
+export const chooseCompanyRegistry = async ({
+  id,
+  version,
+  choice,
+}: {
+  id: string;
+  version: number;
+  choice: 'accept' | 'reject';
+}): Promise<Company> => {
+  const { data } = await axiosInstance.post<Company>(`${ENDPOINTS.companies}/${id}/registry/${choice}`, {
+    version,
+  });
   return data;
 };
 

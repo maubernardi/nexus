@@ -39,5 +39,7 @@ public record CompanyDTO(
         long version,
         Instant updatedAt,
         /** Dati arrivati vuoti dal database attuale, con il segnaposto ancora da sostituire (US-508). */
-        List<CompanyMissingData> missingData) {
+        List<CompanyMissingData> missingData,
+        /** Società del Registro Imprese abbinata (US-516); assente se non c'è. */
+        CompanyRegistryDTO registry) {
 }

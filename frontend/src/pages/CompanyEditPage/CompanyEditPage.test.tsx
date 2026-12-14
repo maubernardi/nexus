@@ -3,7 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchCompany, setCompanyActive, updateCompany, type Company } from '@/config/api/companyApi';
+import {
+  chooseCompanyRegistry,
+  fetchCompany,
+  setCompanyActive,
+  updateCompany,
+  type Company,
+  type CompanyRegistry,
+} from '@/config/api/companyApi';
 import { CompanyEditPage } from '@/pages/CompanyEditPage/CompanyEditPage';
 import { expectNoAxeViolations } from '@/tests/axe';
 import { renderRoutes } from '@/tests/renderWithProviders';
@@ -46,12 +53,15 @@ vi.mock('@/config/api/referenceApi', () => ({
   fetchMyProjects: vi.fn(),
   fetchProjects: vi.fn(),
 }));
-vi.mock('@/config/api/companyApi', () => ({
+vi.mock('@/config/api/companyApi', async (importOriginal) => ({
+  // le regole vere sui dati del Registro Imprese, funzioni finte
+  ...(await importOriginal<object>()),
   searchCompanies: vi.fn(),
   fetchCompany: vi.fn(),
   createCompany: vi.fn(),
   updateCompany: vi.fn(),
   setCompanyActive: vi.fn(),
+  chooseCompanyRegistry: vi.fn(),
 }));
 
 const rossi: Company = {
@@ -87,6 +97,7 @@ describe('<CompanyEditPage>', () => {
     vi.mocked(fetchCompany).mockResolvedValue(rossi);
     vi.mocked(updateCompany).mockReset();
     vi.mocked(setCompanyActive).mockReset();
+    vi.mocked(chooseCompanyRegistry).mockReset();
   });
 
   it('modifica con la versione vista e annuncia il salvataggio', async () => {
@@ -180,5 +191,124 @@ describe('<CompanyEditPage>', () => {
     await user.click(await screen.findByRole('button', { name: 'Riattiva azienda' }));
     // il motivo del rifiuto arriva dal server (US-504)
     expect(await screen.findByText(/bloccata dalla segnalazione n\. 30/)).toHaveFocus();
+  });
+
+  describe('Registro Imprese (US-516)', () => {
+    const registry: CompanyRegistry = {
+      vatCode: '01234567890',
+      name: 'OFFICINA ROSSI 2 S.N.C.',
+      town: 'SESTO FIORENTINO',
+      cancelled: true,
+      outcome: 'PROPOSED',
+    };
+    const proposed: Company = { ...rossi, vatCode: '00000000000', missingData: ['VAT_CODE'], registry };
+
+    it('proposta da valutare: «Usa questa partita IVA» con la versione vista', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchCompany).mockResolvedValue(proposed);
+      vi.mocked(chooseCompanyRegistry).mockResolvedValue({
+        ...proposed,
+        vatCode: '01234567890',
+        missingData: [],
+        registry: { ...registry, outcome: 'APPLIED' },
+        version: 4,
+      });
+      renderPage();
+
+      const section = await screen.findByRole('region', { name: 'Partita IVA dal Registro Imprese' });
+      expect(section).toHaveTextContent('OFFICINA ROSSI 2 S.N.C.');
+      expect(section).toHaveTextContent('SESTO FIORENTINO');
+      expect(section).toHaveTextContent('Cancellata nel Registro Imprese');
+      await expectNoAxeViolations();
+      await user.click(screen.getByRole('button', { name: 'Usa questa partita IVA' }));
+
+      expect(await screen.findByText('Partita IVA dal Registro Imprese inserita.')).toHaveFocus();
+      expect(chooseCompanyRegistry).toHaveBeenCalledWith(
+        { id: 'C1', version: 3, choice: 'accept' },
+        expect.anything(),
+      );
+      // la proposta non c'è più, la partita IVA viene dal Registro
+      expect(
+        screen.queryByRole('region', { name: 'Partita IVA dal Registro Imprese' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/P\.IVA 01234567890 dal Registro Imprese \(«OFFICINA ROSSI 2 S\.N\.C\.»\)/),
+      ).toBeVisible();
+    });
+
+    it('«Non è lei»: la proposta sparisce e l’azienda resta da completare', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchCompany).mockResolvedValue(proposed);
+      vi.mocked(chooseCompanyRegistry).mockResolvedValue({
+        ...proposed,
+        registry: { ...registry, outcome: 'REJECTED' },
+        version: 4,
+      });
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: 'Non è lei' }));
+
+      expect(await screen.findByText('Proposta tolta: l’azienda resta da completare.')).toHaveFocus();
+      expect(chooseCompanyRegistry).toHaveBeenCalledWith(
+        { id: 'C1', version: 3, choice: 'reject' },
+        expect.anything(),
+      );
+      expect(
+        screen.queryByRole('region', { name: 'Partita IVA dal Registro Imprese' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText(/^P\.IVA da completare · Attiva$/)).toBeInTheDocument();
+    });
+
+    it('proposta già valutata da un collega: il messaggio del server', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchCompany).mockResolvedValue(proposed);
+      vi.mocked(chooseCompanyRegistry).mockRejectedValue(
+        new AxiosError('Conflict', '409', undefined, undefined, {
+          status: 409,
+          statusText: 'Conflict',
+          headers: {},
+          config: { headers: new AxiosHeaders() },
+          data: {
+            status: 409,
+            message: 'L’azienda è stata modificata nel frattempo: ricarica la pagina e riprova',
+          },
+        }),
+      );
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: 'Usa questa partita IVA' }));
+      expect(await screen.findByText(/ricarica la pagina e riprova/)).toHaveFocus();
+    });
+
+    it('partita IVA trascritta da una società cancellata: Registro, nome, stato e fonte', async () => {
+      vi.mocked(fetchCompany).mockResolvedValue({
+        ...rossi,
+        vatCode: '01234567890',
+        registry: { ...registry, outcome: 'APPLIED' },
+      });
+      renderPage();
+
+      // «Cancellata nel Registro Imprese» è in grassetto, in un elemento suo
+      const line = (await screen.findByText(/dal Registro Imprese/)).closest('p');
+      expect(line).toHaveTextContent(
+        'P.IVA 01234567890 dal Registro Imprese («OFFICINA ROSSI 2 S.N.C.») · Cancellata nel Registro Imprese · Attiva',
+      );
+      expect(screen.getByText('Fonte: Registro Imprese, dati ad elevato valore (CC BY 4.0)')).toBeVisible();
+      expect(
+        screen.queryByRole('region', { name: 'Partita IVA dal Registro Imprese' }),
+      ).not.toBeInTheDocument();
+      await expectNoAxeViolations();
+    });
+
+    it('partita IVA cambiata a mano: niente Registro accanto', async () => {
+      vi.mocked(fetchCompany).mockResolvedValue({
+        ...rossi,
+        registry: { ...registry, outcome: 'APPLIED' },
+      });
+      renderPage();
+
+      expect(await screen.findByText(/^P\.IVA 12345678901 · Attiva$/)).toBeInTheDocument();
+      expect(screen.queryByText(/Registro Imprese/)).not.toBeInTheDocument();
+    });
   });
 });
