@@ -67,10 +67,10 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 
 - [x] Contenuto dello sprint: 32 punti, con la partita IVA per prima (13/12).
 - [x] L'azzeramento tiene le aziende del database attuale e gli utenti (13/12).
-- [ ] Confermare l'ordine, con l'azzeramento subito dopo la partita IVA.
+- [x] Confermare l'ordine, con l'azzeramento subito dopo la partita IVA (13/12).
 - [ ] (US-516, facoltativo) I quattro file di Prato che mancano: le s.a.s. del 591 e le s.r.l., s.n.c. e s.a.s. del
   590.
-- [ ] (US-1410) Dopo il deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak.
+- [ ] (US-1410) Dopo il suo deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak.
 - [ ] (US-1311) Creare gli account di UptimeRobot e Healthchecks.io.
 - [ ] (US-1313) Scegliere la data dell'azzeramento e concordarla con chi usa già la pre-produzione.
 - [ ] (US-1301) Provare la PWA sullo smartphone (T-10.1).
