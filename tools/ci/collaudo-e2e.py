@@ -8,7 +8,10 @@ Con il collaudo già avviato (infra/collaudo/collaudo.sh avvia ...) fa da utente
      l'invito ripartito arriva al nuovo indirizzo e il collegamento di quello vecchio non vale più.
 Nessuna email esce: Mailpit le tiene tutte. Il passo 4 lascia nel collaudo un utente finto nuovo a ogni giro.
 
-Uso: python3 -I collaudo-e2e.py <password del collaudo>
+Con «azzerato», dopo infra/collaudo/collaudo.sh azzera (US-1313): gli utenti entrano ancora e delle aziende restano
+solo le due dimostrative del database attuale, con l'Officina che ha la partita IVA dal Registro Imprese.
+
+Uso: python3 -I collaudo-e2e.py <password del collaudo> [azzerato]
 """
 
 import base64
@@ -131,8 +134,26 @@ def open_link(link: str) -> str:
         return error.read().decode()
 
 
+def after_reset(password: str) -> None:
+    for username in ("tutor1", "operatore.cc", "admin"):
+        status, body = call("GET", f"{APP}/api/v1/me", login(username, password))
+        if status != 200:
+            sys.exit(f"/api/v1/me per {username} dopo l'azzeramento: {status} {body[:500]}")
+    print("1. Dopo l'azzeramento gli utenti entrano come prima")
+    status, body = call("GET", f"{APP}/api/v1/companies?size=100", login("operatore.cc", password))
+    companies = {c["name"]: c.get("vatCode") for c in json.loads(body)["companies"]} if status == 200 else {}
+    expected = {"Demo Officina Bianchi": "99000000091", "Demo Lavanderia Verdi": "00000000000"}
+    if companies != expected:
+        sys.exit(f"Aziende dopo l'azzeramento: {status} {companies or body[:500]}")
+    print("2. Restano solo le due aziende dimostrative del database attuale")
+    print("Azzeramento del collaudo: OK")
+
+
 def main() -> None:
     password = sys.argv[1]
+    if sys.argv[2:] == ["azzerato"]:
+        after_reset(password)
+        return
 
     token = login("tutor1", password)
     status, body = call("GET", f"{APP}/api/v1/me", token)

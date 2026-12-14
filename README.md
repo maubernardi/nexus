@@ -93,6 +93,7 @@ Dal passaggio in produzione (24/11) sul server ci sono solo dati veri. Le storie
 infra/collaudo/collaudo.sh avvia 205      # numero della PR, oppure un branch o un commit
 infra/collaudo/collaudo.sh ferma          # i dati restano; «riprendi» lo riavvia, per esempio dopo aver spento il PC
 infra/collaudo/collaudo.sh stato
+infra/collaudo/collaudo.sh azzera         # l'azzeramento della pre-produzione (US-1313) sul collaudo; si può rifare
 infra/collaudo/collaudo.sh cancella       # toglie container, dati, immagini e sorgenti
 ```
 
@@ -527,6 +528,48 @@ del passo 2, oppure l'audit con l'autore `registro-imprese`, che dice quali azie
 > **Fatta il 14/12/2026**, dopo il deploy di `dae118d`, con 16 file (127.455 righe, 1 non letta): su 13.796
 > aziende esaminate, 1.338 trascritte (270 da società cancellate), 1.235 da valutare, 9.636 senza proposta.
 > Il secondo giro, con la stessa cartella, non ha cambiato nessuna azienda.
+
+### Azzeramento della pre-produzione
+
+US-1313 ([design](openspec/changes/add-preprod-reset/design.md)). Decisione del PO del 13/12: dal 25/11 la produzione
+è una pre-produzione, e una volta sola, nella data concordata con chi la usa, si tolgono i dati inseriti per prova.
+Restano gli utenti (in NEXUS e in Keycloak), la configurazione e i cataloghi. Restano anche le aziende del database
+attuale, ma riportate a dopo l'importazione: con l'audit (EN-2) l'azzeramento annulla quello che è stato cambiato a
+mano. Delle note restano solo quelle del database attuale; le chiamate restano tutte.
+- **Via**: segnalazioni, beneficiari, prese in carico con il diario, tirocini, report di chiusura, mansioni, annunci,
+  richieste di contatto, avvisi, curriculum, aziende create a mano, note aggiunte a mano, legali rappresentanti e
+  codici ATECO, e le voci dell'audit di tutto questo.
+- **Tornano come dopo l'importazione**: nome, partita IVA, indirizzi, comuni, categoria, zona, affidabilità, interesse,
+  nave scuola, attività e stato attivo delle aziende del database attuale. Le proposte del Registro Imprese usate o
+  scartate a mano tornano da valutare; le partite IVA trascritte dall'importazione del Registro restano.
+- **Restano come sono**: recapiti e referenti cambiati a mano, perché l'audit non ne conserva i valori. Il resoconto
+  li conta.
+- **Contatori da 1**: la prossima segnalazione, il prossimo annuncio e la prossima richiesta di contatto hanno il
+  numero 1.
+
+**Prima:** il deploy di un commit con US-1313 e la data concordata. Su una copia si può provare con
+`infra/collaudo/collaudo.sh azzera`, che fa lo stesso azzeramento sui dati finti del collaudo.
+
+**Azzeramento (sul server, una volta sola):**
+```bash
+curl -fsSLO https://raw.githubusercontent.com/maubernardi/nexus/<commit>/infra/deploy/azzeramento-preproduzione.sh
+curl -fsSLO https://raw.githubusercontent.com/maubernardi/nexus/<commit>/infra/deploy/azzeramento-preproduzione.sql
+sudo bash azzeramento-preproduzione.sh && rm azzeramento-preproduzione.sh azzeramento-preproduzione.sql
+```
+Lo script si ferma al primo errore. Passi:
+1. controlli: tra questi, che l'azzeramento non sia già stato fatto;
+2. **backup** su IONOS, il punto a cui tornare;
+3. fermo del backend e del sito;
+4. **prova a vuoto**: l'azzeramento in una transazione annullata, con i conteggi di quello che toglierebbe e
+   riporterebbe indietro. Poi chiede «SI»; se non lo scrivi, backend e sito ripartono e niente è cambiato;
+5. **azzeramento**, in una sola transazione: se un passo o un controllo non va, il database resta com'era;
+6. riavvio;
+7. backup dopo l'azzeramento.
+
+Nel terminale vanno solo conteggi. Alla fine lo script scrive la data in `/opt/nexus/.azzeramento-preproduzione` e
+non riparte più: da lì i dati sono veri. Se il resoconto ha aziende «di nuovo da completare», cioè con la partita IVA
+inserita a mano e senza proposta, si rilancia l'importazione dal Registro Imprese con la stessa cartella (sezione
+precedente). Per tornare indietro: il backup del passo 2 («Ripristino sul server»).
 
 ## Comandi utili
 
