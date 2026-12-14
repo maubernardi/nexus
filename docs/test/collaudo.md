@@ -2962,7 +2962,10 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
 decisa nella review dello Sprint 24 (§8.4): l'ente serve per ogni presa in carico, ma l'introduzione degli enti in
 «Cataloghi» parlava solo dei tirocini di inclusione.
 
-- [ ] **T-66.1 L'introduzione degli enti parla della presa in carico**
+> Nota (14/12): T-66.1 riuscita dal PO sul suo PC, con il collaudo della PR #290 (`d5ac2dd`). Unita con la #290
+> (`d8e5bb6`, nessuna migrazione); in produzione con il prossimo deploy.
+
+- [x] **T-66.1 L'introduzione degli enti parla della presa in carico**
   1. Entra come `admin` e nel menu premi «Cataloghi». Scorri fino alla sezione «Enti di presa in carico». **Atteso:**
      «Gli enti che hanno in carico i beneficiari, scelti con la presa in carico. Nei tirocini di inclusione i loro
      dati compaiono nella convenzione e nel progetto personalizzato.»
@@ -2978,14 +2981,17 @@ partite IVA inventate:
 - la nuova «Demo Pizzeria da Gino» ha la proposta di una società cancellata;
 - «Demo Commercio al Dettaglio S.p.A.» ha la partita IVA trascritta da una società cancellata.
 
-- [ ] **T-67.1 Le aziende da valutare (US-516)**
+> Nota (14/12): T-67.1 … T-67.5 riuscite dal PO sul suo PC, con il collaudo della PR #291 (`e34dd8d`). Unita con
+> la #291 (`1a8afce`, V72); T-67.6 dopo il deploy.
+
+- [x] **T-67.1 Le aziende da valutare (US-516)**
   1. Entra come `operatore.cc` e nel menu premi «Aziende». **Atteso:** nella colonna «Partita IVA» c'è «Da valutare»
      per «Demo Bar del Centro» e «Demo Pizzeria da Gino», «Da completare» per «Azienda senza nome n. 90001».
   2. Spunta «Solo le aziende da valutare». **Atteso:** «2 aziende», il bar e la pizzeria; l'indirizzo della pagina
      contiene `daValutare=1`.
   3. Premi «Azzera i filtri» e spunta «Solo le aziende da completare». **Atteso:** le tre aziende senza partita IVA.
 
-- [ ] **T-67.2 «Usa questa partita IVA» (US-516)**
+- [x] **T-67.2 «Usa questa partita IVA» (US-516)**
   1. Premi «Azzera i filtri» e apri «Demo Bar del Centro». **Atteso:** sotto l'avviso «Da completare: manca la
      partita IVA…» la sezione «Partita IVA dal Registro Imprese» con «Nome nel Registro» «DEMO BAR DEL CENTRO
      S.N.C.», «Partita IVA» «99000000095», «Comune della sede» «SESTO FIORENTINO», la fonte «Fonte: Registro
@@ -2996,7 +3002,7 @@ partite IVA inventate:
   3. Premi «Torna all'elenco delle aziende». **Atteso:** il bar ha la partita IVA 99000000095; con «Solo le aziende da
      valutare» resta solo la pizzeria.
 
-- [ ] **T-67.3 «Non è lei», smartphone e tema scuro (US-516)**
+- [x] **T-67.3 «Non è lei», smartphone e tema scuro (US-516)**
   1. Apri «Demo Pizzeria da Gino». **Atteso:** nella sezione «DEMO PIZZERIA DA GINO DI ROSSI & C. S.A.S.»,
      «99000000097», «FIRENZE» e, in grassetto, «Cancellata nel Registro Imprese».
   2. Restringi la finestra come uno smartphone e passa al tema scuro (🌙). **Atteso:** la sezione leggibile, i dati
@@ -3005,7 +3011,7 @@ partite IVA inventate:
      il titolo restano «P.IVA da completare» e l'avviso. Nell'elenco la pizzeria ha «Da completare» e non compare con
      «Solo le aziende da valutare».
 
-- [ ] **T-67.4 La partita IVA trascritta da una società cancellata (US-516)**
+- [x] **T-67.4 La partita IVA trascritta da una società cancellata (US-516)**
   1. Apri «Demo Commercio al Dettaglio S.p.A.». **Atteso:** sotto il titolo «P.IVA 99000000004 dal Registro Imprese
      («DEMO COMMERCIO AL DETTAGLIO SOCIETA' PER AZIONI») · Cancellata nel Registro Imprese · Attiva» e la fonte;
      nessuna proposta.
@@ -3013,7 +3019,7 @@ partite IVA inventate:
      titolo solo «P.IVA 99000000099 · Attiva», senza il Registro Imprese, perché la partita IVA non è più la sua.
   3. Rimetti 99000000004 e salva. **Atteso:** torna la riga del punto 1.
 
-- [ ] **T-67.5 Le scelte sono del Call Center (US-516)**
+- [x] **T-67.5 Le scelte sono del Call Center (US-516)**
   1. Entra come `tutor1` e apri «Demo Pizzeria da Gino» da «Aziende». **Atteso:** la scheda in sola lettura, senza
      la sezione del Registro Imprese né i pulsanti.
 
