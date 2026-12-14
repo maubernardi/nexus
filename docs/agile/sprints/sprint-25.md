@@ -1,6 +1,6 @@
 # Sprint 25 — 14 – 16 dicembre 2026
 
-**Stato:** 📋 pianificato il 13/12; inizia il 14/12.
+**Stato:** 🔨 in corso dal 14/12; pianificato il 13/12.
 **Planning:** 13/12, dalla [review dello Sprint 24](sprint-24-review.md) (§8.5, §9): «Possiamo anche spingere un po'
 come punti» (PO, 13/12).
 
@@ -14,7 +14,7 @@ come punti» (PO, 13/12).
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-516 | Partita IVA dal Registro Imprese | 5 | 👀 In review | `add-company-registry-vat` | [#291](https://github.com/maubernardi/nexus/pull/291) |
+| US-516 | Partita IVA dal Registro Imprese | 5 | 🎉 Done | `add-company-registry-vat` | [#291](https://github.com/maubernardi/nexus/pull/291) |
 | US-1313 | Azzeramento della pre-produzione | 5 | ✅ Ready | | |
 | US-1410 | Il ruolo Supervisore | 3 | ✅ Ready | | |
 | US-1411 | Report dei numeri del progetto | 5 | ✅ Ready | | |
@@ -68,6 +68,7 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - [x] Contenuto dello sprint: 32 punti, con la partita IVA per prima (13/12).
 - [x] L'azzeramento tiene le aziende del database attuale e gli utenti (13/12).
 - [x] Confermare l'ordine, con l'azzeramento subito dopo la partita IVA (13/12).
+- [ ] (US-516) Dopo il deploy, lanciare sul server l'importazione dal Registro Imprese (T-67.6).
 - [ ] (US-516, facoltativo) I quattro file di Prato che mancano: le s.a.s. del 591 e le s.r.l., s.n.c. e s.a.s. del
   590.
 - [ ] (US-1410) Dopo il suo deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak.
@@ -81,3 +82,5 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | Momento | Punti residui |
 |---|---|
 | Inizio (14/12) | 32 |
+| Senza punti (A50): il testo degli enti in «Cataloghi»; collaudo T-66.1 sul PC, unita con la #290 (`d8e5bb6`, 14/12) | 32 |
+| US-516 Done: collaudo T-67.1 … T-67.5 sul PC (14/12), unita con la #291 (`1a8afce`, V72); decisioni del PO del 14/12: si trascrive anche da una società cancellata e si propone anche l'unica società con lo stesso nome in un altro comune; l'importazione in produzione dopo il deploy | 27 |

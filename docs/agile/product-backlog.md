@@ -137,7 +137,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-513](#us-513) | E5 | Elenco delle aziende a pagine | Must | 3 | R4 | 🎉 Done (Sprint 17) |
 | [US-514](#us-514) | E5 | Affidabilità e interesse al progetto dell'azienda | Must | 5 | R4 | 🎉 Done (Sprint 18) |
 | [US-515](#us-515) | E5 | Azienda «nave scuola» | Must | 5 | R4 | 🎉 Done (Sprint 18) |
-| [US-516](#us-516) | E5 | Partita IVA dal Registro Imprese | Must | 5 | — | 👀 In review |
+| [US-516](#us-516) | E5 | Partita IVA dal Registro Imprese | Must | 5 | — | 🎉 Done (Sprint 25) |
 | [US-601](#us-601) | E6 | Ricerca mansioni compatibili | Must | 5 | R1 | 🎉 Done (Sprint 2) |
 | [US-602](#us-602) | E6 | Abbinamento e proposta | Must | 5 | R1 | 🎉 Done (Sprint 2) |
 | [US-603](#us-603) | E6 | Esclusione di un'azienda | Should | 2 | R2 | 🎉 Done (Sprint 5) |
@@ -1169,7 +1169,7 @@ Criteri di accettazione:
 Dipendenze: US-1101, US-1204, US-513
 
 #### US-516
-**Partita IVA dal Registro Imprese** · Must · 5 punti · — · 👀 In review
+**Partita IVA dal Registro Imprese** · Must · 5 punti · — · 🎉 Done (Sprint 25)
 
 Come **PO** voglio che NEXUS trovi nel Registro Imprese la partita IVA delle aziende arrivate dal database attuale, che
 non ce l'hanno, per non doverle cercare una per una (PO, 11/12; [analisi, §6.1](../analisi/database-attuale.md)).
@@ -1197,8 +1197,9 @@ Criteri di accettazione:
 - **L'importazione** si lancia sul server con i file del PO, come quella del database attuale (US-1309): i dati non
   entrano nel repository, i log non hanno nomi e alla fine c'è un resoconto (trascritte, da valutare, senza proposta).
   Si può ripetere con file nuovi; una partita IVA già inserita non si tocca. Prima si prova in locale sui file veri.
-- In review dal 14/12 nella PR #291: change `add-company-registry-vat`, migrazione V72. Prova in locale sui file veri
-  e sulle 13.799 aziende del file Access: 1.338 trascritte (270 da società cancellate), 1.235 da valutare.
+- Change `add-company-registry-vat`, migrazione V72. Prova in locale sui file veri e sulle 13.799 aziende del file
+  Access: 1.338 trascritte (270 da società cancellate), 1.235 da valutare. Collaudo T-67.1 … T-67.5 sul PC del PO il
+  14/12; unita con la PR #291 (`1a8afce`). L'importazione in produzione si fa dopo il deploy (T-67.6).
 
 Dipendenze: US-508, US-1309
 
