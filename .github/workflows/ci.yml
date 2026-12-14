@@ -164,6 +164,8 @@ jobs:
         run: tools/ci/backup-e2e.sh
       - name: Aggiornamento di PostgreSQL a una nuova versione principale (EN-10)
         run: tools/ci/aggiorna-postgresql-e2e.sh
+      - name: Azzeramento della pre-produzione su un server finto (US-1313)
+        run: tools/ci/azzeramento-preproduzione-e2e.sh
 
   collaudo:
     # EN-11: l'ambiente di collaudo sul PC del PO, con lo stack della produzione di questa PR. Se un cambio al compose
@@ -192,6 +194,11 @@ jobs:
         run: |
           password=$(sed -n 's/^readonly PASSWORD="\(.*\)"$/\1/p' infra/collaudo/collaudo.sh)
           python3 -I tools/ci/collaudo-e2e.py "$password"
+      - name: Azzeramento della pre-produzione sul collaudo (US-1313)
+        run: |
+          printf 'SI\n' | infra/collaudo/collaudo.sh azzera
+          password=$(sed -n 's/^readonly PASSWORD="\(.*\)"$/\1/p' infra/collaudo/collaudo.sh)
+          python3 -I tools/ci/collaudo-e2e.py "$password" azzerato
       - name: Log del collaudo
         if: failure()
         run: |

@@ -7,6 +7,8 @@
 #   infra/collaudo/collaudo.sh ferma        ferma il collaudo; i dati restano
 #   infra/collaudo/collaudo.sh riprendi     lo riavvia con i suoi dati, per esempio dopo aver spento il PC
 #   infra/collaudo/collaudo.sh stato        cosa è avviato e dove
+#   infra/collaudo/collaudo.sh azzera       l'azzeramento della pre-produzione (US-1313) sul collaudo: prova a vuoto,
+#                                           «SI», azzeramento; si può rifare
 #   infra/collaudo/collaudo.sh cancella     toglie container, dati, immagini e sorgenti del collaudo
 #
 # Indirizzi, solo da questo PC: NEXUS http://localhost:8090, email http://localhost:8025, console di Keycloak
@@ -29,7 +31,7 @@ readonly AUTH_URL=http://localhost:8091
 readonly ADMIN_URL=http://localhost:8092
 readonly MAIL_URL=http://localhost:8025
 readonly PORTS=(8090 8091 8092 8025)
-readonly USAGE="Uso: $0 avvia <numero della PR | branch | commit> | ferma | riprendi | stato | cancella"
+readonly USAGE="Uso: $0 avvia <numero della PR | branch | commit> | ferma | riprendi | stato | azzera | cancella"
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 fail() { echo "ERRORE: $*" >&2; exit 1; }
@@ -204,6 +206,35 @@ cmd_stato() {
   compose ps --format 'table {{.Service}}\t{{.Status}}'
 }
 
+# lo stesso SQL della produzione, dai sorgenti del commit in collaudo. Niente backup né segno di fatto: il collaudo si
+# può azzerare quante volte si vuole, e ogni «avvia» riparte comunque dai dati finti
+cmd_azzera() {
+  local sql="$SRC/infra/deploy/azzeramento-preproduzione.sql" answer failed=0
+  need_release
+  [[ -f $sql ]] || fail "il commit in collaudo non ha l'azzeramento della pre-produzione (US-1313)"
+  step "Fermo backend e sito"
+  compose stop backend web
+  step "Prova a vuoto (la transazione si annulla: niente cambia)"
+  if compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -v conferma=0 -U nexus_owner -d nexus <"$sql"; then
+    read -rp "Procedo con l'azzeramento del collaudo? Scrivi SI per continuare: " answer
+    if [[ $answer == SI ]]; then
+      step "Azzeramento"
+      compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -v conferma=1 -U nexus_owner -d nexus <"$sql" \
+        || { echo "ERRORE: azzeramento non riuscito, il database non è cambiato" >&2; failed=1; }
+    else
+      echo "Interrotto da te: il database non è cambiato"
+    fi
+  else
+    echo "ERRORE: prova a vuoto non riuscita, il database non è cambiato" >&2
+    failed=1
+  fi
+  step "Riavvio"
+  compose up -d --wait --wait-timeout 420 web mailpit
+  check
+  summary
+  return "$failed"
+}
+
 cmd_cancella() {
   local images
   remove_stack
@@ -218,6 +249,7 @@ case "${1:-}" in
   ferma) cmd_ferma ;;
   riprendi) cmd_riprendi ;;
   stato) cmd_stato ;;
+  azzera) cmd_azzera ;;
   cancella) cmd_cancella ;;
   *) fail "$USAGE" ;;
 esac

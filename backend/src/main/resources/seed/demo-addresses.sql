@@ -24,3 +24,13 @@ WHERE c.vat_code = '99000000001'
   AND m.valid_to IS NULL
   AND c.operating_address IS NULL
   AND c.operating_municipality_id IS NULL;
+
+-- Le due aziende dimostrative «del database attuale» (US-1313, R__seed_10): il comune della sede legale, Firenze, come
+-- lo avrebbe dato l'importazione; solo se non ne hanno già uno.
+UPDATE company c
+SET legal_municipality_id = m.id
+FROM municipality m
+WHERE c.id IN (893700000010099001, 893700000010099002)
+  AND m.cadastral_code = 'D612'
+  AND m.valid_to IS NULL
+  AND c.legal_municipality_id IS NULL;

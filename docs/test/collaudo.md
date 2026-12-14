@@ -2981,6 +2981,9 @@ partite IVA inventate:
 - la nuova «Demo Pizzeria da Gino» ha la proposta di una società cancellata;
 - «Demo Commercio al Dettaglio S.p.A.» ha la partita IVA trascritta da una società cancellata.
 
+> Nota (14/12, US-1313): dai dati finti della §68 c'è anche «Demo Lavanderia Verdi», da valutare. Nei collaudi
+> successivi, in T-67.1 le aziende da valutare sono 3 e quelle da completare 4.
+
 > Nota (14/12): T-67.1 … T-67.5 riuscite dal PO sul suo PC, con il collaudo della PR #291 (`e34dd8d`). Unita con
 > la #291 (`1a8afce`, V72). T-67.6 in produzione il 14/12, dopo il deploy di `dae118d`: primo giro «aziende esaminate
 > 13796; trascritte 1338 (cancellate 270); da valutare 1235; senza proposta 9636; aziende cambiate 2573», secondo
@@ -3037,3 +3040,57 @@ partite IVA inventate:
   2. Entra come operatore del Call Center, apri «Aziende», spunta «Solo le aziende da valutare» e «Mostra anche le
      aziende disattivate». **Atteso:** tante aziende quante «da valutare» nel resoconto.
   3. Rilancia lo script con la stessa cartella. **Atteso:** «aziende cambiate 0».
+
+## 68. L'azzeramento della pre-produzione (Sprint 25)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`), poi una volta in
+produzione nella data concordata. Decisione del PO del 13/12: via i dati inseriti per prova; restano gli utenti, la
+configurazione, i cataloghi e le aziende del database attuale, riportate a dopo l'importazione. Nei dati finti ci sono
+due aziende inventate «del database attuale»:
+- «Demo Officina Bianchi», con la partita IVA trascritta dal Registro Imprese;
+- «Demo Lavanderia Verdi», con una proposta del Registro Imprese da valutare.
+
+- [ ] **T-68.1 Le modifiche a mano prima dell'azzeramento (US-1313)**
+  1. Entra come `operatore.cc`, nel menu premi «Aziende» e apri «Demo Officina Bianchi». In «Ragione sociale» scrivi
+     «Officina Bianchi cambiata», in «Telefono» «+39 000 9999999» e premi «Salva modifiche». **Atteso:** «Modifiche
+     salvate.»
+  2. In «Note» scrivi una nota in «Nuova nota» e premi «Aggiungi nota». **Atteso:** «Nota aggiunta.»
+  3. Premi «Disattiva azienda». **Atteso:** «Azienda disattivata.»
+  4. Torna all'elenco, apri «Demo Lavanderia Verdi» e premi «Usa questa partita IVA». **Atteso:** «Partita IVA dal
+     Registro Imprese inserita.»
+
+- [ ] **T-68.2 Prova a vuoto e conferma negata (US-1313)**
+  1. Nel terminale: `infra/collaudo/collaudo.sh azzera`. **Atteso:** il resoconto con le voci da 10 a 56, tra cui
+     «10 | aziende del database attuale riportate a dopo l'importazione | 2», «12 | di cui con la proposta del
+     Registro Imprese di nuovo da valutare | 1», «13 | aziende con recapiti o referenti cambiati a mano: restano
+     come sono | 1» e «51 | aziende del database attuale | 2»; poi «Prova a vuoto: transazione annullata, il
+     database non è cambiato.» e la domanda «Procedo con l'azzeramento del collaudo?».
+  2. Scrivi `no`. **Atteso:** «Interrotto da te: il database non è cambiato», poi il collaudo riparte. In NEXUS le
+     aziende sono come dopo T-68.1, per esempio «Officina Bianchi cambiata» disattivata.
+
+- [ ] **T-68.3 Azzeramento (US-1313)**
+  1. Di nuovo `infra/collaudo/collaudo.sh azzera` e, alla domanda, `SI`. **Atteso:** lo stesso resoconto,
+     «Azzeramento fatto.» e il collaudo che riparte.
+  2. Entra come `operatore.cc` e premi «Aziende». **Atteso:** «2 aziende»: «Demo Lavanderia Verdi» con «Da valutare»
+     e «Demo Officina Bianchi» con la partita IVA 99000000091.
+  3. Apri «Demo Officina Bianchi». **Atteso:** sotto il titolo «P.IVA 99000000091 dal Registro Imprese («DEMO
+     OFFICINA BIANCHI S.N.C.») · Attiva»; «Ragione sociale» «Demo Officina Bianchi» e, in «Note», solo «Nota del
+     database attuale: disponibili per un tirocinio in officina.». Il «Telefono» resta «+39 000 9999999»: i recapiti
+     cambiati a mano restano.
+  4. Apri «Demo Lavanderia Verdi». **Atteso:** la sezione «Partita IVA dal Registro Imprese» con «Usa questa partita
+     IVA» e «Non è lei».
+
+- [ ] **T-68.4 Dati di prova via, utenti e cataloghi restano (US-1313)**
+  1. Entra come `tutor1` e nel menu premi «Beneficiari». **Atteso:** «Non hai ancora censito beneficiari.»
+  2. Entra come `admin` e nel menu premi «Utenti». **Atteso:** gli utenti di prima, compreso `tutor.operatore`; in
+     «Cataloghi» le stesse voci di prima, per esempio gli «Enti di presa in carico».
+  3. Come `tutor1` censisci un beneficiario e inserisci la segnalazione (come in T-63 e T-62). **Atteso:**
+     «Segnalazione n. 1 inviata»: i contatori ripartono da 1.
+
+- [ ] **T-68.5 In produzione, nella data concordata (US-1313)**
+  1. Dopo il deploy, sul server come nel README («Azzeramento della pre-produzione»). **Atteso:** backup, prova a
+     vuoto con il resoconto e la domanda «Procedo con l'azzeramento?»; dopo `SI` «Azzeramento fatto.», «NEXUS è di
+     nuovo in linea.» e il backup dopo l'azzeramento.
+  2. Entra come ADMIN. **Atteso:** l'accesso funziona come prima; in «Aziende», con «Mostra anche le aziende
+     disattivate», tante aziende quante la voce 51 del resoconto.
+  3. Rilancia lo script. **Atteso:** si ferma subito con «l'azzeramento è già stato fatto il …».
