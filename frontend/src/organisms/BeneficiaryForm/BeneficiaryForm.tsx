@@ -929,11 +929,7 @@ export const BeneficiaryForm = ({
               id={fieldId('careAgencyId')}
               label={labels.careAgencyId}
               required={careAgencyRequired}
-              hint={t(
-                careAgencyRequired
-                  ? 'beneficiary.fields.careAgencyCensusHint'
-                  : 'beneficiary.fields.careAgencyHint',
-              )}
+              hint={careAgencyRequired ? t('beneficiary.fields.careAgencyCensusHint') : undefined}
               error={errorOf('careAgencyId')}
               className="max-w-md"
             >
