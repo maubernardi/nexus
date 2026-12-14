@@ -191,7 +191,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1310](#us-1310) | E13 | Sessione attiva finché NEXUS è aperto | Must | 3 | R4 | 🎉 Done (Sprint 17) |
 | [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | ✅ Ready |
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
-| [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | ✅ Ready |
+| [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 👀 In review |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
@@ -2210,7 +2210,7 @@ Criteri di accettazione:
   scritta: a 320 px i pulsanti si sovrapponevano.
 
 #### US-1313
-**Azzeramento della pre-produzione** · Must · 5 punti · R4 · ✅ Ready
+**Azzeramento della pre-produzione** · Must · 5 punti · R4 · 👀 In review
 
 Come **PO** voglio azzerare la pre-produzione quando lo decido, e ripartire con i dati veri del database attuale, per
 far lavorare Tutor e Call Center su un NEXUS pulito (review dello Sprint 18, §8.3). Dal 25/11 portalenexus.it è una

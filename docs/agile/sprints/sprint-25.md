@@ -15,7 +15,7 @@ come punti» (PO, 13/12).
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
 | US-516 | Partita IVA dal Registro Imprese | 5 | 🎉 Done | `add-company-registry-vat` | [#291](https://github.com/maubernardi/nexus/pull/291) |
-| US-1313 | Azzeramento della pre-produzione | 5 | ✅ Ready | | |
+| US-1313 | Azzeramento della pre-produzione | 5 | 👀 In review | `add-preprod-reset` | [#294](https://github.com/maubernardi/nexus/pull/294) |
 | US-1410 | Il ruolo Supervisore | 3 | ✅ Ready | | |
 | US-1411 | Report dei numeri del progetto | 5 | ✅ Ready | | |
 | US-1412 | Statistiche sui beneficiari | 5 | ✅ Ready | | |
