@@ -422,6 +422,9 @@ describe('cataloghi dei documenti (US-115)', () => {
     render(<CareAgenciesSection />);
 
     const table = await screen.findByRole('table', { name: 'Enti di presa in carico: 1 voce' });
+    expect(
+      screen.getByText(/Gli enti che hanno in carico i beneficiari, scelti con la presa in carico\./),
+    ).toBeInTheDocument();
     expect(await within(table).findByText('Comune')).toBeInTheDocument();
     await user.click(within(table).getByRole('button', { name: 'Dati Comune di Firenze' }));
 

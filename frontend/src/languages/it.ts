@@ -168,7 +168,6 @@ export const it = {
       email: 'Mail',
       phone: 'Telefono',
       careAgency: 'Ente che lo ha in carico',
-      careAgencyHint: 'Serve per i tirocini di inclusione.',
       careAgencyCensusHint: 'Obbligatorio per la presa in carico.',
       project: 'Progetto',
       projectOnly: 'Progetto: {{project}}',
@@ -2633,7 +2632,7 @@ export const it = {
     'care-agencies': {
       heading: 'Enti di presa in carico',
       intro:
-        'Gli enti che hanno in carico i beneficiari dei tirocini di inclusione. I loro dati compaiono nella convenzione e nel progetto personalizzato.',
+        'Gli enti che hanno in carico i beneficiari, scelti con la presa in carico. Nei tirocini di inclusione i loro dati compaiono nella convenzione e nel progetto personalizzato.',
       add: 'Aggiungi ente',
       newHeading: 'Nuovo ente di presa in carico',
       caption_one: 'Enti di presa in carico: {{count}} voce',
