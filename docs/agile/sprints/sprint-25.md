@@ -68,7 +68,7 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - [x] Contenuto dello sprint: 32 punti, con la partita IVA per prima (13/12).
 - [x] L'azzeramento tiene le aziende del database attuale e gli utenti (13/12).
 - [x] Confermare l'ordine, con l'azzeramento subito dopo la partita IVA (13/12).
-- [ ] (US-516) Dopo il deploy, lanciare sul server l'importazione dal Registro Imprese (T-67.6).
+- [x] (US-516) Dopo il deploy, lanciare sul server l'importazione dal Registro Imprese (T-67.6, 14/12).
 - [ ] (US-516, facoltativo) I quattro file di Prato che mancano: le s.a.s. del 591 e le s.r.l., s.n.c. e s.a.s. del
   590.
 - [ ] (US-1410) Dopo il suo deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak.
@@ -84,3 +84,4 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | Inizio (14/12) | 32 |
 | Senza punti (A50): il testo degli enti in «Cataloghi»; collaudo T-66.1 sul PC, unita con la #290 (`d8e5bb6`, 14/12) | 32 |
 | US-516 Done: collaudo T-67.1 … T-67.5 sul PC (14/12), unita con la #291 (`1a8afce`, V72); decisioni del PO del 14/12: si trascrive anche da una società cancellata e si propone anche l'unica società con lo stesso nome in un altro comune; l'importazione in produzione dopo il deploy | 27 |
+| Senza punti: deploy `dae118d` (14/12): la partita IVA dal Registro Imprese in produzione (V72) e il testo degli enti; importazione: 1.338 trascritte (270 da società cancellate), 1.235 da valutare | 27 |

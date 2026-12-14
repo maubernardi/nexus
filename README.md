@@ -382,10 +382,10 @@ dei trattamenti, con il DPO, insieme alla regola di conservazione
 
 ### Aggiornare PostgreSQL
 
-EN-10 ([design](openspec/changes/upgrade-postgresql-19/design.md)). Le versioni minori (19.0 → 19.1) arrivano con
-Dependabot, come le altre. Una **versione principale** nuova invece non legge i dati della precedente: l'immagine si
-rifiuta di partire. I dati passano allora con un backup e un ripristino, in un volume nuovo con la versione nel nome
-(`postgres19-data`). Lo fa `infra/deploy/aggiorna-postgresql.sh`, provato dalla CI a ogni PR
+EN-10 ([design](openspec/changes/archive/2026-11-24-upgrade-postgresql-19/design.md)). Le versioni minori (19.0 → 19.1)
+arrivano con Dependabot, come le altre. Una **versione principale** nuova invece non legge i dati della precedente:
+l'immagine si rifiuta di partire. I dati passano allora con un backup e un ripristino, in un volume nuovo con la
+versione nel nome (`postgres19-data`). Lo fa `infra/deploy/aggiorna-postgresql.sh`, provato dalla CI a ogni PR
 (`tools/ci/aggiorna-postgresql-e2e.sh`).
 
 **Prima (il PO, sul PC):** il ripristino di prova dell'ultimo backup con la nuova versione (sezione precedente,
@@ -425,9 +425,9 @@ Il controllo delle immagini (EN-6) lo pretende. In locale il database di svilupp
 
 ### Passaggio in produzione
 
-US-1306 ([design](openspec/changes/prepare-production/design.md)). Decisione del PO del 20/11: si riporta tutto dalla
-demo tranne segnalazioni, utenti e beneficiari; le aziende vengono dal database attuale (US-1309). Lo fa lo script
-`infra/deploy/passaggio-in-produzione.sh`, provato in locale; il PO lo lancia sul server.
+US-1306 ([design](openspec/changes/archive/2026-11-25-prepare-production/design.md)). Decisione del PO del 20/11: si
+riporta tutto dalla demo tranne segnalazioni, utenti e beneficiari; le aziende vengono dal database attuale (US-1309).
+Lo fa lo script `infra/deploy/passaggio-in-produzione.sh`, provato in locale; il PO lo lancia sul server.
 
 > **Fatto il 24/11/2026**, sulla release `433f234`, con il file Access del 4/11: aziende 13.799, referenti 7.786,
 > note 6.980, chiamate 38.789, come nella prova. Il PO ha accettato di perdere le chiamate successive: il servizio è in
@@ -492,9 +492,9 @@ Lo script si ferma al primo errore e chiede «SI» prima di fermare il sito e pr
 
 ### Partita IVA dal Registro Imprese
 
-US-516 ([design](openspec/changes/add-company-registry-vat/design.md)). Le aziende arrivate dal database attuale senza
-partita IVA la prendono dai file CSV del portale dei dati ad elevato valore delle imprese (InfoCamere, CC BY 4.0), che
-il PO scarica per provincia e forma giuridica (il portale ha un CAPTCHA). Lo script
+US-516 ([design](openspec/changes/archive/2026-12-14-add-company-registry-vat/design.md)). Le aziende arrivate dal
+database attuale senza partita IVA la prendono dai file CSV del portale dei dati ad elevato valore delle imprese
+(InfoCamere, CC BY 4.0), che il PO scarica per provincia e forma giuridica (il portale ha un CAPTCHA). Lo script
 `infra/deploy/importa-registro-imprese.sh` lancia un'istanza a parte del backend con il profilo `registry-import`:
 - **abbinamento esatto** (stesso nome senza forma giuridica, stesso comune, una sola società): la partita IVA si
   trascrive, anche da una società cancellata;
@@ -523,6 +523,10 @@ Lo script controlla, fa il **backup** su IONOS e chiede «SI» prima dell'import
 ferma, nessun dato è scritto e si può rilanciare. Il sito resta acceso. Il resoconto, con soli conteggi, è in
 `/opt/nexus/import/registro-imprese-resoconto.txt`; nel terminale vanno solo numeri. Per tornare indietro: il backup
 del passo 2, oppure l'audit con l'autore `registro-imprese`, che dice quali aziende sono cambiate.
+
+> **Fatta il 14/12/2026**, dopo il deploy di `dae118d`, con 16 file (127.455 righe, 1 non letta): su 13.796
+> aziende esaminate, 1.338 trascritte (270 da società cancellate), 1.235 da valutare, 9.636 senza proposta.
+> Il secondo giro, con la stessa cartella, non ha cambiato nessuna azienda.
 
 ## Comandi utili
 
