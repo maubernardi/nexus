@@ -232,8 +232,8 @@ degli utenti e l'esito «Spostato a un altro Tutor».
 
 - [x] Unire le PR dello sprint, fino alla #285 (13/12).
 - [x] Decidere i punti §8.1 … §8.5 (13/12).
-- [ ] Unire questa PR dopo le decisioni.
-- [ ] Chiedere il deploy (V69 … V71), se decidi così (§8.3).
+- [x] Unire questa PR dopo le decisioni (13/12, #286).
+- [x] Il deploy di V69 … V71 (§8.3): fatto il 13/12, `d20839f`.
 - [ ] Dopo il deploy: controllare gli enti in «Cataloghi», sezione «Enti di presa in carico» (§3).
 - [ ] (dagli sprint precedenti) I 10 anni della conservazione e i 30 giorni dei backup nel registro dei trattamenti,
   da rivedere con il DPO della cooperativa; gli account degli utenti, dopo l'azzeramento; il blocco dello schermo dei

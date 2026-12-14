@@ -23,7 +23,7 @@
         <lombok.version>1.18.48</lombok.version>
         <springdoc.version>3.2.1</springdoc.version>
         <hypersistence-tsid.version>2.1.4</hypersistence-tsid.version>
-        <poi.version>6.0.0</poi.version>
+        <poi.version>6.0.1</poi.version>
         <jackcess.version>5.0.4</jackcess.version>
         <jackcess-encrypt.version>5.0.2</jackcess-encrypt.version>
         <bouncycastle.version>1.87</bouncycastle.version>
