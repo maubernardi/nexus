@@ -490,6 +490,40 @@ Lo script si ferma al primo errore e chiede «SI» prima di fermare il sito e pr
 - dopo, si ripristina il backup del passo 2 (sezione precedente, «Ripristino sul server»), si toglie
   `NEXUS_BACKEND_PROFILES=keycloak` dal `.env` e si riavvia.
 
+### Partita IVA dal Registro Imprese
+
+US-516 ([design](openspec/changes/add-company-registry-vat/design.md)). Le aziende arrivate dal database attuale senza
+partita IVA la prendono dai file CSV del portale dei dati ad elevato valore delle imprese (InfoCamere, CC BY 4.0): le
+società di Firenze e Prato, scaricate dal PO (il portale ha un CAPTCHA). Lo script
+`infra/deploy/importa-registro-imprese.sh` lancia un'istanza a parte del backend con il profilo `registry-import`:
+- **abbinamento esatto** (stesso nome senza forma giuridica, stesso comune, una sola società): la partita IVA si
+  trascrive, anche da una società cancellata;
+- **altrimenti una proposta**: la società più simile dello stesso comune, oppure l'unica con lo stesso nome in un altro
+  comune. Call Center e ADMIN la valutano dalla scheda, con «Usa questa partita IVA» o «Non è lei»; nell'elenco c'è
+  «Solo le aziende da valutare».
+
+Le partite IVA già inserite non cambiano, e una società scartata con «Non è lei» non torna. Si può ripetere con file
+nuovi, ma la cartella deve avere **tutti** i file scaricati fino a quel momento: una proposta che non si trova più nei
+file viene tolta.
+
+**Prima:** il deploy di un commit con US-516 (V72), poi i file sul server. `/opt/nexus` è riservata all'utente
+`deploy`: la cartella passa dalla tua home e la sposta `sudo`.
+```bash
+scp -r documenti_base/registro-imprese <server>:registro-imprese              # dal PC
+sudo rm -rf /opt/nexus/import/registro-imprese                                # sul server: via i file vecchi
+sudo mv ~/registro-imprese /opt/nexus/import/registro-imprese
+```
+
+**Importazione (sul server):**
+```bash
+curl -fsSLO https://raw.githubusercontent.com/maubernardi/nexus/<commit>/infra/deploy/importa-registro-imprese.sh
+sudo bash importa-registro-imprese.sh && rm importa-registro-imprese.sh
+```
+Lo script controlla, fa il **backup** su IONOS e chiede «SI» prima dell'importazione, che è una sola transazione: se si
+ferma, nessun dato è scritto e si può rilanciare. Il sito resta acceso. Il resoconto, con soli conteggi, è in
+`/opt/nexus/import/registro-imprese-resoconto.txt`; nel terminale vanno solo numeri. Per tornare indietro: il backup
+del passo 2, oppure l'audit con l'autore `registro-imprese`, che dice quali aziende sono cambiate.
+
 ## Comandi utili
 
 | | Backend (`backend/`) | Frontend (`frontend/`) |

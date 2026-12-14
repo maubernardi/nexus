@@ -1277,6 +1277,22 @@ export const it = {
     minProjectInterest_one: 'Almeno un pollice',
     minProjectInterest_other: 'Due pollici',
     toComplete: 'Da completare',
+    /** Proposta del Registro Imprese da valutare (US-516). */
+    toEvaluate: 'Da valutare',
+    onlyToEvaluate: 'Solo le aziende da valutare',
+    registry: {
+      heading: 'Partita IVA dal Registro Imprese',
+      intro:
+        'La società del Registro Imprese proposta per questa azienda, che non ha la partita IVA. Se è lei, usa la sua partita IVA.',
+      name: 'Nome nel Registro',
+      vatCode: 'Partita IVA',
+      town: 'Comune della sede',
+      cancelled: 'Cancellata nel Registro Imprese',
+      source: 'Fonte: Registro Imprese, dati ad elevato valore (CC BY 4.0)',
+      accept: 'Usa questa partita IVA',
+      reject: 'Non è lei',
+      fromRegistry: 'dal Registro Imprese («{{name}}»)',
+    },
     missingData: { NAME: 'la ragione sociale', VAT_CODE: 'la partita IVA' },
     toCompleteNotice_one:
       'Da completare: manca {{data}}, che il database attuale non aveva. Inseriscila nei dati dell’azienda e salva.',
@@ -1310,6 +1326,8 @@ export const it = {
       saved: 'Modifiche salvate.',
       activated: 'Azienda riattivata.',
       deactivated: 'Azienda disattivata.',
+      registryAccepted: 'Partita IVA dal Registro Imprese inserita.',
+      registryRejected: 'Proposta tolta: l’azienda resta da completare.',
       conflict: 'L’azienda è stata modificata da un collega nel frattempo: ricarica la pagina e riprova.',
       error: 'Operazione non riuscita. Controlla la connessione e riprova.',
     },

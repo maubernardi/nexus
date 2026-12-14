@@ -17,6 +17,12 @@ INSERT INTO company (id, name, vat_code, legal_address, phone, email, active, cr
     (892398395572130096, 'Azienda senza nome n. 90001', '00000000000', NULL, '+39 000 1000006', NULL, true, now(), 'seed', now(), 'seed')
 ON CONFLICT DO NOTHING;
 
+-- Un'altra azienda senza partita IVA, con la proposta del Registro Imprese (US-516): per provare nel collaudo sia «Usa
+-- questa partita IVA» sia «Non è lei».
+INSERT INTO company (id, name, vat_code, legal_address, phone, email, active, created_at, created_by, updated_at, updated_by) VALUES
+    (892398395572130097, 'Demo Pizzeria da Gino', '00000000000', 'Via Inventata 7', '+39 000 1000007', NULL, true, now(), 'seed', now(), 'seed')
+ON CONFLICT DO NOTHING;
+
 INSERT INTO job_slot (id, company_id, job_category_id, zone_id, title, description, status, created_at, created_by, updated_at, updated_by) VALUES
     -- s_mag_nord
     (892398395572130061, (SELECT id FROM company WHERE vat_code = '99000000001'), (SELECT id FROM job_category WHERE code = 'MAGAZZINIERE'), (SELECT id FROM zone WHERE code = 'RIFREDI'), 'Magazziniere reparto spedizioni', 'Mansione dimostrativa.', 'LIBERA', now(), 'seed', now(), 'seed'),
@@ -105,3 +111,27 @@ SET training_ship = true,
 WHERE id = 892398395572130068
   AND updated_by = 'seed'
   AND NOT training_ship;
+
+-- Dati del Registro Imprese delle aziende dimostrative (US-516), con società e partite IVA fittizie: Demo Bar del Centro
+-- e Demo Pizzeria da Gino hanno la proposta da valutare, la seconda di una società cancellata; Demo Commercio al
+-- Dettaglio ha la partita IVA trascritta da una società cancellata. Solo per le aziende ancora senza dati del Registro,
+-- così una valutazione fatta dalla scheda non cambia al riavvio.
+UPDATE company c
+SET registry_vat_code = demo.registry_vat_code,
+    registry_name = demo.registry_name,
+    registry_town = demo.registry_town,
+    registry_cancelled = demo.registry_cancelled,
+    registry_outcome = demo.registry_outcome,
+    updated_at = now(),
+    updated_by = 'seed'
+FROM (VALUES (892398395572130095, '00000000000', '99000000095', 'DEMO BAR DEL CENTRO S.N.C.', 'SESTO FIORENTINO',
+              false, 'PROPOSED'),
+             (892398395572130097, '00000000000', '99000000097', 'DEMO PIZZERIA DA GINO DI ROSSI & C. S.A.S.',
+              'FIRENZE', true, 'PROPOSED'),
+             (892398395572130070, '99000000004', '99000000004', 'DEMO COMMERCIO AL DETTAGLIO SOCIETA'' PER AZIONI',
+              'FIRENZE', true, 'APPLIED'))
+         AS demo (company_id, vat_code, registry_vat_code, registry_name, registry_town, registry_cancelled,
+                  registry_outcome)
+WHERE c.id = demo.company_id
+  AND c.vat_code = demo.vat_code
+  AND c.registry_outcome IS NULL;

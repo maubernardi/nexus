@@ -39,28 +39,28 @@
 
 ## 4. Frontend
 
-- [ ] 4.1 `companyApi`: tipo `CompanyRegistry` facoltativo in `Company`, parametro `toEvaluate`, `acceptRegistry` e
+- [x] 4.1 `companyApi`: tipo `CompanyRegistry` facoltativo in `Company`, parametro `toEvaluate`, `acceptRegistry` e
       `rejectRegistry`; hook delle due mutazioni che aggiornano scheda ed elenco (verifica: test degli hook o della
       pagina con le risposte finte)
-- [ ] 4.2 `CompanyRegistrySection`: titolo, nome e partita IVA, «Cancellata nel Registro Imprese», fonte, «Usa questa
+- [x] 4.2 `CompanyRegistrySection`: titolo, nome e partita IVA, «Cancellata nel Registro Imprese», fonte, «Usa questa
       partita IVA» e «Non è lei»; esiti nel riquadro della scheda con il focus; `409` con il messaggio del server
       (verifica: `CompanyRegistrySection.test.tsx` con `expectNoAxeViolations`, `CompanyEditPage.test.tsx`)
-- [ ] 4.3 Riga della partita IVA nella scheda: «dal Registro Imprese» con il nome, «Cancellata nel Registro Imprese» e
+- [x] 4.3 Riga della partita IVA nella scheda: «dal Registro Imprese» con il nome, «Cancellata nel Registro Imprese» e
       la fonte solo se la partita IVA è quella trascritta (verifica: `CompanyEditPage.test.tsx`, anche dopo un cambio a
       mano)
-- [ ] 4.4 Elenco: «Da valutare» nella colonna della partita IVA, casella «Solo le aziende da valutare» con
+- [x] 4.4 Elenco: «Da valutare» nella colonna della partita IVA, casella «Solo le aziende da valutare» con
       `daValutare=1`, tolta da «Azzera i filtri» (verifica: `CompaniesPage.test.tsx` con axe)
-- [ ] 4.5 Testi in `it.ts` (verifica: `pnpm lint`, `pnpm test --run`, `pnpm build`)
+- [x] 4.5 Testi in `it.ts` (verifica: `pnpm lint`, `pnpm test --run`, `pnpm build`)
 
 ## 5. Dati finti ed esercizio
 
-- [ ] 5.1 `R__seed_03`: proposta a «Demo Bar del Centro», partita IVA trascritta da una società cancellata a «Demo
-      Commercio al Dettaglio S.p.A.», con `WHERE registry_outcome IS NULL` (verifica: avvio del collaudo e filtro «Solo
-      le aziende da valutare»)
-- [ ] 5.2 `infra/deploy/importa-registro-imprese.sh`: controlli, backup, `compose run` con la cartella in sola lettura
-      e il profilo `keycloak,registry-import`, riepilogo; sezione nel README del deploy (verifica: `shellcheck` e
-      `bash -n`)
-- [ ] 5.3 Prova in locale sui file veri: database con le aziende importate dal file Access, poi l'importazione dal
+- [x] 5.1 `R__seed_03`: proposte a «Demo Bar del Centro» e alla nuova «Demo Pizzeria da Gino», partita IVA trascritta
+      da una società cancellata a «Demo Commercio al Dettaglio S.p.A.», con `WHERE registry_outcome IS NULL` (verifica:
+      avvio del collaudo e filtro «Solo le aziende da valutare»)
+- [x] 5.2 `infra/deploy/importa-registro-imprese.sh`: controlli, backup, `compose run` con la cartella in sola lettura
+      e il profilo `keycloak,registry-import`, riepilogo; sezione nel README del deploy (verifica: `bash -n`;
+      shellcheck non è installato in locale né nella CI)
+- [x] 5.3 Prova in locale sui file veri: database con le aziende importate dal file Access, poi l'importazione dal
       Registro; solo conteggi; database e copie cancellati dopo (verifica: conteggi confrontati con la simulazione del
       14/12, 1.214 trascritte e 1.317 da valutare, con le differenze spiegate)
 

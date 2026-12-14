@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 
 import {
+  chooseCompanyRegistry,
   createCompany,
   fetchCompany,
   fetchCompanyDirectoryItem,
@@ -82,6 +83,13 @@ export const useUpdateCompany = (): UseMutationResult<
   unknown,
   { id: string; payload: CompanyForm }
 > => useCompanyMutation(updateCompany);
+
+/** «Usa questa partita IVA» o «Non è lei» (US-516): aggiorna la scheda e l'elenco. */
+export const useChooseCompanyRegistry = (): UseMutationResult<
+  Company,
+  unknown,
+  { id: string; version: number; choice: 'accept' | 'reject' }
+> => useCompanyMutation(chooseCompanyRegistry);
 
 export const useSetCompanyActive = (): UseMutationResult<
   Company,

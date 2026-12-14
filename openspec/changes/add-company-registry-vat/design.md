@@ -148,10 +148,12 @@ Per questo il documento del deploy dice di mettere nella cartella tutti i file s
 - L'API omette i campi vuoti: i controlli usano `registry?.outcome`, mai `=== null`.
 
 ### 9. Dati finti del collaudo
-`R__seed_03` aggiorna due aziende dimostrative con `UPDATE … WHERE registry_outcome IS NULL`, così una valutazione a
+`R__seed_03` aggiorna tre aziende dimostrative con `UPDATE … WHERE registry_outcome IS NULL`, così una valutazione a
 mano non torna indietro al riavvio:
 - «Demo Bar del Centro» ha la proposta di una società registrata con la sede in un altro comune (P.IVA fittizia
   `99000000095`);
+- «Demo Pizzeria da Gino», un'azienda nuova senza partita IVA, ha la proposta di una società cancellata (`99000000097`):
+  così nel collaudo si provano sia «Usa questa partita IVA» sia «Non è lei»;
 - «Demo Commercio al Dettaglio S.p.A.» ha `APPLIED` con la sua partita IVA `99000000004` e `registry_cancelled = true`.
 
 ## Risks / Trade-offs
@@ -177,6 +179,10 @@ mano non torna indietro al riavvio:
 2. **Prima del merge**, la prova in locale con il codice vero sui file veri, su una copia del database con le aziende
    importate dal file Access, solo conteggi nel resoconto: trascritte, cancellate, da valutare, senza proposta. I
    conteggi si confrontano con la simulazione del 14/12.
+   - **Fatta il 14/12**: 1.338 trascritte (270 cancellate), 1.235 da valutare (581 in un altro comune o senza comune),
+     9.640 senza proposta, 1.588 senza nome. La seconda esecuzione non cambia nessuna azienda.
+   - Rispetto alla simulazione ci sono più trascritte e meno proposte: il comune dell'azienda è quello dell'elenco ISTAT
+     abbinato dall'importazione (`MunicipalityMatcher`), non il testo di Access.
 3. **Dopo il deploy** il PO lancia `infra/deploy/importa-registro-imprese.sh` sul server, con sudo.
    - Lo script fa prima il backup, poi l'importazione con la cartella `/opt/nexus/import/registro-imprese` montata in
      sola lettura.
