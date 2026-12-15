@@ -82,7 +82,9 @@ La password è la stessa per tutti in Keycloak: `password`. Per accedere un uten
 |---|---|
 | `tutor1`, `tutor2` | TUTOR |
 | `operatore.cc` | CALL_CENTER |
+| `tutor.operatore` | TUTOR e CALL_CENTER |
 | `admin` | ADMIN |
+| `supervisore` | SUPERVISOR, Supervisore di POLIS |
 
 ## Collaudo sul PC
 
@@ -102,7 +104,7 @@ infra/collaudo/collaudo.sh cancella       # toglie container, dati, immagini e s
 | NEXUS | http://localhost:8090 |
 | Email inviate (casella finta, nessuna esce dal PC) | http://localhost:8025 |
 | Console di Keycloak (utente `admin`) | http://localhost:8092/admin |
-| Utenti | `tutor1`, `tutor2`, `operatore.cc`, `admin`; password `collaudo-nexus-2026` |
+| Utenti | `tutor1`, `tutor2`, `operatore.cc`, `tutor.operatore`, `admin`, `supervisore`; password `collaudo-nexus-2026` |
 
 - **Come la produzione**: compose, realm e immagini sono quelli della PR, costruiti in locale dai suoi sorgenti.
   Cambiano solo gli indirizzi (localhost, in HTTP) e la posta. Il Caddyfile del collaudo è `infra/collaudo/Caddyfile`:
@@ -279,6 +281,14 @@ Architettura e decisioni: [`openspec/changes/archive/2026-09-28-add-demo-deploym
   sudo bash keycloak-user-profile.sh   # nessun segreto; mostra solo quanti utenti non hanno email, nome o cognome
   ```
   Finché manca, la correzione dello username risponde «non disponibile»; il resto funziona.
+- **Ruoli del realm (US-1410).** Il realm si importa solo al primo avvio: un ruolo nuovo di NEXUS, come il
+  **Supervisore**, sul server già installato lo aggiunge uno script, **una volta**, prima o dopo il deploy:
+  ```bash
+  curl -fsSLO https://raw.githubusercontent.com/maubernardi/nexus/main/infra/deploy/keycloak-realm-roles.sh
+  sudo bash keycloak-realm-roles.sh   # nessun segreto; aggiunge solo i ruoli che mancano, mostra nomi e conteggi
+  ```
+  Non tocca gli utenti né i loro ruoli e si può rilanciare. Finché manca, dare il ruolo Supervisore non riesce
+  (l'ADMIN vede l'errore dell'account di accesso e NEXUS non cambia); il resto funziona.
 - **Soggetto promotore e variabili nei documenti (US-1013).** I dati della cooperativa che promuove i tirocini
   (denominazione, sede, codice fiscale, legale rappresentante, contatti, INAIL, polizza RC) stanno nel database, **per
   progetto**: li inserisce l'ADMIN in «Cataloghi» → «Dati dei documenti dei progetti», con intestazione e avviso. Lì

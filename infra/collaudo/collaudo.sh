@@ -12,7 +12,8 @@
 #   infra/collaudo/collaudo.sh cancella     toglie container, dati, immagini e sorgenti del collaudo
 #
 # Indirizzi, solo da questo PC: NEXUS http://localhost:8090, email http://localhost:8025, console di Keycloak
-# http://localhost:8092/admin. Utenti: tutor1, tutor2, operatore.cc, tutor.operatore, admin; password: vedi PASSWORD qui sotto.
+# http://localhost:8092/admin. Utenti: tutor1, tutor2, operatore.cc, tutor.operatore, admin,
+# supervisore; password: vedi PASSWORD qui sotto.
 # Serve quello che serve allo sviluppo (README, «Prerequisiti»): Docker, JDK, Node e pnpm.
 # Nessun segreto: password e chiavi sono finte e valgono solo su localhost.
 set -euo pipefail
@@ -157,6 +158,7 @@ Collaudo di $RIF (${SHA:0:7}), avviato il $AVVIATO.
   Email inviate:       $MAIL_URL
   Console di Keycloak: $ADMIN_URL/admin (utente admin)
   Utenti:              tutor1, tutor2 (Tutor) · operatore.cc (Call Center) · tutor.operatore (Tutor e Call Center) · admin (ADMIN)
+                       supervisore (Supervisore di POLIS)
   Password di tutti:   $PASSWORD
 Dati finti del seed: si possono cambiare liberamente. Fine del collaudo: $0 cancella
 EOF

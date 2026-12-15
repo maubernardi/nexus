@@ -9,7 +9,9 @@ import java.util.Optional;
 public enum Role {
     TUTOR,
     CALL_CENTER,
-    ADMIN;
+    ADMIN,
+    /** Scarica i report quantitativi dei suoi progetti, senza vedere le persone (US-1410). */
+    SUPERVISOR;
 
     public static final String AUTHORITY_PREFIX = "ROLE_";
 

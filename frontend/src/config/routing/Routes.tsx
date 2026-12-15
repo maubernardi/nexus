@@ -30,6 +30,7 @@ import { ContactRequestsPage } from '@/pages/ContactRequestsPage/ContactRequests
 import { MyContactRequestsPage } from '@/pages/MyContactRequestsPage/MyContactRequestsPage';
 import { NotificationsPage } from '@/pages/NotificationsPage/NotificationsPage';
 import { ProfilePage } from '@/pages/ProfilePage/ProfilePage';
+import { ReportsPage } from '@/pages/ReportsPage/ReportsPage';
 import { UserAccountPage } from '@/pages/UserAccountPage/UserAccountPage';
 import { UserDetailsPage } from '@/pages/UserDetailsPage/UserDetailsPage';
 import { UserNewPage } from '@/pages/UserNewPage/UserNewPage';
@@ -245,6 +246,16 @@ export const routes: RouteObject[] = [
         path: 'profilo',
         element: <ProfilePage />,
         handle: { titleKey: 'pages.profile.title' } satisfies RouteHandle,
+      },
+      // US-1410: i report dei progetti del Supervisore
+      {
+        path: 'report',
+        element: (
+          <RoleRoute roles={['SUPERVISOR']}>
+            <ReportsPage />
+          </RoleRoute>
+        ),
+        handle: { titleKey: 'pages.reports.title' } satisfies RouteHandle,
       },
       {
         path: 'cataloghi',

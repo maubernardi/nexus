@@ -14,6 +14,7 @@ public class RequestsAuthorizer {
     public final String TUTOR = Role.TUTOR.name();
     public final String CALL_CENTER = Role.CALL_CENTER.name();
     public final String ADMIN = Role.ADMIN.name();
+    public final String SUPERVISOR = Role.SUPERVISOR.name();
 
     /** Endpoint accessibili senza autenticazione. Tutto il resto è negato di default. */
     public static final String[] PUBLIC_PATHS = {

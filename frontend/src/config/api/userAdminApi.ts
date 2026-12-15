@@ -4,7 +4,8 @@ import type { ReferenceItem } from '@/config/api/referenceApi';
 import type { Role } from '@/config/auth/types';
 
 /**
- * Utente di NEXUS nell'elenco dell'ADMIN (US-103), con i progetti assegnati per nome (US-104): contano solo per i Tutor.
+ * Utente di NEXUS nell'elenco dell'ADMIN (US-103), con i progetti assegnati per nome: quelli del Tutor (US-104) e,
+ * a parte, quelli del Supervisore (US-1410).
  */
 export type AdminUser = {
   id: string;
@@ -19,6 +20,8 @@ export type AdminUser = {
   projects: ReferenceItem[];
   /** Progetti che il Tutor coordina (US-112). */
   coordinatedProjects?: ReferenceItem[];
+  /** Progetti del Supervisore (US-1410). */
+  supervisedProjects?: ReferenceItem[];
 };
 
 export type NewUserForm = {
@@ -55,19 +58,20 @@ export const fetchUser = async (id: string): Promise<AdminUser> => {
   return data;
 };
 
-/** Progetti del Tutor scelti dall'ADMIN: tra questi, quelli che coordina (US-112). */
-export type UserProjectsVars = { id: string; projectIds: string[]; coordinatedProjectIds: string[] };
+/**
+ * Progetti scelti dall'ADMIN, elenco per elenco: quelli del Tutor con quelli che coordina (US-112), e quelli del
+ * Supervisore (US-1410). Un elenco assente lascia i suoi progetti come sono.
+ */
+export type UserProjectsVars = {
+  id: string;
+  projectIds?: string[];
+  coordinatedProjectIds?: string[];
+  supervisedProjectIds?: string[];
+};
 
-/** Sostituisce i progetti del Tutor (US-104) e quelli che coordina (US-112); un elenco vuoto li toglie tutti. */
-export const updateUserProjects = async ({
-  id,
-  projectIds,
-  coordinatedProjectIds,
-}: UserProjectsVars): Promise<AdminUser> => {
-  const { data } = await axiosInstance.put<AdminUser>(`${ENDPOINTS.users}/${id}/projects`, {
-    projectIds,
-    coordinatedProjectIds,
-  });
+/** Sostituisce i progetti degli elenchi mandati; un elenco vuoto li toglie tutti. */
+export const updateUserProjects = async ({ id, ...lists }: UserProjectsVars): Promise<AdminUser> => {
+  const { data } = await axiosInstance.put<AdminUser>(`${ENDPOINTS.users}/${id}/projects`, lists);
   return data;
 };
 

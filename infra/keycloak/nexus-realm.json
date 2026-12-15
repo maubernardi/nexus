@@ -40,6 +40,10 @@
       {
         "name": "ADMIN",
         "description": "Amministratore"
+      },
+      {
+        "name": "SUPERVISOR",
+        "description": "Supervisore"
       }
     ]
   },
@@ -196,6 +200,25 @@
       "realmRoles": [
         "TUTOR",
         "CALL_CENTER"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "username": "supervisore",
+      "firstName": "Supervisore",
+      "lastName": "Progetti",
+      "email": "supervisore@nexus.local",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPERVISOR"
       ]
     },
     {

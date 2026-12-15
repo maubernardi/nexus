@@ -3106,3 +3106,44 @@ due aziende inventate «del database attuale»:
   2. Entra come ADMIN. **Atteso:** l'accesso funziona come prima; in «Aziende», con «Mostra anche le aziende
      disattivate», tante aziende quante la voce 51 del resoconto.
   3. Rilancia lo script. **Atteso:** si ferma subito con «l'azzeramento è già stato fatto il …».
+
+## 69. Il ruolo Supervisore (Sprint 25)
+
+Utente finto `supervisore` («Supervisore Progetti»), con il solo ruolo Supervisore, Supervisore di POLIS. I report
+arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti.
+
+- [ ] **T-69.1 Il Supervisore non vede le persone (US-1410)**
+  1. Entra come `supervisore`. **Atteso:** nel menu solo «Home» e «Report»; nella Home, sotto «Funzioni principali»,
+     il solo pulsante «Report» e nessun elenco «Segnalazioni».
+  2. Premi «Report». **Atteso:** il titolo «Report», la frase «I report hanno solo numeri: mai nomi o dati che
+     riconoscano una persona.» e, in «I tuoi progetti», POLIS.
+  3. Nella barra degli indirizzi apri `http://localhost:8090/beneficiari`, poi `http://localhost:8090/aziende`.
+     **Atteso:** tutte e due le volte «Accesso non consentito».
+  4. In alto premi il tuo nome, «Supervisore Progetti». **Atteso:** «Il mio profilo» con «Dati dell’account» (in
+     «Ruolo» «Supervisore») e «I miei accessi», come per gli altri utenti.
+
+- [ ] **T-69.2 I progetti del Supervisore (US-1410)**
+  1. Entra come `admin` e apri «Utenti». **Atteso:** nella riga di «Progetti Supervisore», in «Ruoli» «Supervisore» e
+     in «Progetti» «POLIS (Supervisore)»; tra i pulsanti «Progetti», ma non «Segnalazioni».
+  2. Premi «Progetti» nella sua riga. **Atteso:** il titolo «Progetti di Supervisore Progetti» e la sola sezione
+     «Progetti di Supervisore Progetti come Supervisore», con POLIS spuntato e nessun «Coordinatore».
+  3. Spunta GOL e premi «Salva i progetti». **Atteso:** «Progetti di Supervisore Progetti aggiornati.» e, in
+     «Progetti», «GOL (Supervisore), POLIS (Supervisore)».
+  4. Entra come `supervisore` e premi «Report». **Atteso:** in «I tuoi progetti» GOL e POLIS.
+
+- [ ] **T-69.3 Tutor e Supervisore insieme (US-1410)**
+  1. Come `admin`, in «Utenti» premi «Accesso e ruoli» nella riga di «Uno Tutor», spunta «Supervisore» e premi «Salva
+     i ruoli». **Atteso:** «I ruoli di Tutor Uno ora sono: Tutor territoriale, Supervisore. Valgono dal prossimo
+     accesso.»
+  2. Torna a «Utenti» e premi «Progetti» nella riga di «Uno Tutor». **Atteso:** due sezioni, «Progetti di Tutor Uno
+     come Tutor» con GOL spuntato e «Progetti di Tutor Uno come Supervisore» senza nulla di spuntato.
+  3. Nella sezione del Supervisore spunta POLIS e premi «Salva i progetti». **Atteso:** in «Progetti» «GOL, POLIS
+     (Supervisore)».
+  4. Entra come `tutor1`. **Atteso:** nella Home il gruppo «Tutor territoriale» e poi il gruppo «Supervisore» con
+     «Report»; sotto, l'elenco «Segnalazioni» del Tutor e, nel filtro «Progetto», oltre a «Tutti i progetti» solo
+     GOL: essere Supervisore di POLIS non fa vedere le segnalazioni di POLIS. In «Report», POLIS.
+
+- [ ] **T-69.4 In produzione, dopo il deploy (US-1410)**
+  1. Sul server, lo script come nel README («Ruoli del realm»). **Atteso:** «SUPERVISOR: aggiunto (Supervisore)» e
+     «4 ruoli di NEXUS nel realm, 1 aggiunti ora».
+  2. Rilancialo. **Atteso:** «SUPERVISOR: c'è già» e «Nessun ruolo da aggiungere: il realm era già a posto.»

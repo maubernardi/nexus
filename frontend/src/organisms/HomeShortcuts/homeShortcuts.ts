@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   Building2,
+  ChartColumn,
   CalendarDays,
   ClipboardList,
   HeartHandshake,
@@ -44,7 +45,8 @@ export type ShortcutLabel =
   | 'documentTemplates'
   | 'messageTexts'
   | 'calendar'
-  | 'failedLogins';
+  | 'failedLogins'
+  | 'reports';
 
 export type Shortcut = {
   to: string;
@@ -128,6 +130,8 @@ export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
       { to: '/utenti/accessi-falliti', label: 'failedLogins', icon: ShieldX },
     ],
   },
+  // US-1410: il Supervisore ha solo i report dei suoi progetti
+  { role: 'SUPERVISOR', main: [{ to: '/report', label: 'reports', icon: ChartColumn }], more: [] },
 ];
 
 /**

@@ -69,10 +69,11 @@ class PreprodResetIT {
             "company_ateco_code");
 
     /** Utenti, configurazione e cataloghi, che restano come sono. */
-    private static final List<String> KEPT = List.of("app_user", "user_project", "project", "job_category", "zone",
-            "competence_site", "competence_site_project", "project_internship_type", "care_agency", "internship_type",
-            "closure_reason", "hiring_formula", "no_hire_reason", "business_category", "contact_role", "work_calendar",
-            "meeting_type", "project_meeting_type", "document_template", "municipality", "province", "legacy_call");
+    private static final List<String> KEPT = List.of("app_user", "user_project", "supervisor_project", "project",
+            "job_category", "zone", "competence_site", "competence_site_project", "project_internship_type",
+            "care_agency", "internship_type", "closure_reason", "hiring_formula", "no_hire_reason", "business_category",
+            "contact_role", "work_calendar", "meeting_type", "project_meeting_type", "document_template",
+            "municipality", "province", "legacy_call");
 
     private static String initial;
     private static ExecResult withoutConfirmation;

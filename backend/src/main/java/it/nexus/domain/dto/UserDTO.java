@@ -15,10 +15,12 @@ public record UserDTO(
         String lastName,
         String email,
         String phone,
-        /** Ruoli in ordine fisso: Tutor, Operatore, Admin (US-117). */
+        /** Ruoli in ordine fisso: Tutor, Operatore, Admin, Supervisore (US-117, US-1410). */
         List<Role> roles,
         boolean active,
         List<ReferenceItemDTO> projects,
         /** Progetti che il Tutor coordina (US-112), sottoinsieme di {@code projects}. */
-        List<ReferenceItemDTO> coordinatedProjects) {
+        List<ReferenceItemDTO> coordinatedProjects,
+        /** Progetti del Supervisore (US-1410), a parte da quelli del Tutor. */
+        List<ReferenceItemDTO> supervisedProjects) {
 }

@@ -111,6 +111,21 @@ describe('<MainNav>', () => {
     expect(screen.getByRole('link', { name: 'Aziende' })).toBeInTheDocument();
   });
 
+  it('Supervisore (US-1410): solo Home e Report', async () => {
+    vi.mocked(fetchOpenContactRequestCount).mockClear();
+    renderWithProviders(<MainNav roles={['SUPERVISOR']} />);
+    const nav = screen.getByRole('navigation', { name: 'Navigazione principale' });
+    const names = new Set(
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    );
+    expect([...names]).toEqual(['Home', 'Report']);
+    expect(within(nav).getAllByRole('link', { name: 'Report' })[0]).toHaveAttribute('href', '/report');
+    expect(fetchOpenContactRequestCount).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+  });
+
   it('più ruoli insieme: le voci di tutti i ruoli, ognuna una volta sola (US-117)', async () => {
     renderWithProviders(<MainNav roles={['TUTOR', 'CALL_CENTER']} />);
     expect(screen.getByRole('link', { name: 'Beneficiari' })).toHaveAttribute('href', '/beneficiari');

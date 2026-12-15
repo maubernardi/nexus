@@ -25,6 +25,8 @@ export const it = {
     calendar: 'Calendario',
     users: 'Utenti',
     coordination: 'Coordinamento',
+    /** I report dei progetti del Supervisore (US-1410). */
+    reports: 'Report',
     admin: 'Amministrazione',
     /** Richieste di contatto di un'azienda (US-507). */
     /** Il Tutor ha già molte voci: «Richieste»; la pagina si chiama «Le mie richieste». */
@@ -1648,6 +1650,7 @@ export const it = {
       messageTexts: 'Testi dei messaggi',
       calendar: 'Calendario',
       failedLogins: 'Accessi falliti',
+      reports: 'Report',
     },
   },
   tickets: {
@@ -1735,12 +1738,14 @@ export const it = {
     TUTOR: 'Tutor territoriale',
     CALL_CENTER: 'Operatore Call Center',
     ADMIN: 'Amministratore',
+    SUPERVISOR: 'Supervisore',
   },
   /** Nell'intestazione, con più ruoli insieme (US-117): i nomi lunghi non ci starebbero. */
   rolesShort: {
     TUTOR: 'Tutor',
     CALL_CENTER: 'Operatore',
     ADMIN: 'Amministratore',
+    SUPERVISOR: 'Supervisore',
   },
   user: {
     loggedAs: 'Utente collegato',
@@ -2261,6 +2266,15 @@ export const it = {
     open: 'Apri la scheda',
     openFor: 'Apri la scheda di {{name}}',
   },
+  /** Pagina «Report» del Supervisore (US-1410): i suoi progetti; i report arrivano con US-1411 e US-1412. */
+  reports: {
+    heading: 'Report',
+    intro: 'I report hanno solo numeri: mai nomi o dati che riconoscano una persona.',
+    projectsHeading: 'I tuoi progetti',
+    inactive: '{{name}} (disattivato)',
+    none: 'Nessun progetto assegnato.',
+    loadError: 'Impossibile caricare i tuoi progetti. Controlla la connessione e riprova.',
+  },
   accessLog: {
     intro:
       'Ogni accesso a NEXUS, riuscito o no, con data, ora e indirizzo IP, dal più recente. Gli accessi si conservano 12 mesi.',
@@ -2347,11 +2361,17 @@ export const it = {
       heading: 'Progetti di {{name}}',
       intro:
         'Il Tutor vede in sola lettura i ticket dei progetti scelti e può segnalare solo su questi. Come Coordinatore di un progetto può anche spostarne le segnalazioni tra i Tutor del progetto. La modifica vale subito; i ticket che ha già segnalato restano suoi.',
-      legend: 'Progetti assegnati a {{name}}',
+      legend: 'Progetti di {{name}} come Tutor',
       inactive: '{{name}} (disattivato: se lo togli non si può riassegnare)',
       coordinator: 'Coordinatore',
       coordinatorOf: 'Coordinatore di {{name}}',
       coordinated: '{{name}} (Coordinatore)',
+      /** I progetti del Supervisore (US-1410), a parte da quelli del Tutor. */
+      supervised: '{{name}} (Supervisore)',
+      supervisedLegend: 'Progetti di {{name}} come Supervisore',
+      supervisedIntro:
+        'Il Supervisore vede solo i numeri dei progetti scelti, nella pagina «Report»: mai le persone, le segnalazioni o il diario. Sono a parte dai progetti del Tutor. La modifica vale subito.',
+      supervisedOf: 'Supervisore di {{name}}',
       all: 'Tutti',
       none: 'Nessuno',
       edit: 'Progetti',
@@ -2360,7 +2380,7 @@ export const it = {
       saving: 'Salvataggio in corso…',
       saved: 'Progetti di {{name}} aggiornati.',
       notTutor:
-        'Solo i Tutor hanno progetti assegnati: per assegnarli, dagli prima il ruolo Tutor da «Accesso e ruoli».',
+        'Solo i Tutor e i Supervisori hanno progetti assegnati: per assegnarli, dagli prima uno dei due ruoli da «Accesso e ruoli».',
       noneInCatalog: 'Non ci sono progetti attivi.',
       toCatalogs: 'Aggiungili nei Cataloghi',
       loadError: 'Impossibile caricare l’utente o i progetti. Controlla la connessione e riprova.',
@@ -2838,6 +2858,9 @@ export const it = {
     notifications: {
       title: 'Notifiche',
       heading: 'Notifiche',
+    },
+    reports: {
+      title: 'Report',
     },
     messageTexts: {
       title: 'Testi dei messaggi',

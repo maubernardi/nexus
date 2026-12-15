@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { apiError } from '@/config/api/errors';
 import type { AdminUser } from '@/config/api/userAdminApi';
 import { useResendInvitation, useUsers } from '@/config/hooks/useUsers';
+import { hasGlobalVisibility } from '@/lib/roles';
 import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 
 /** Esito passato con la navigazione da «Nuovo utente» o da «Progetti dell'utente» (nome dell'utente). */
@@ -27,6 +29,28 @@ type Feedback = { kind: 'status' | 'alert'; text: string };
  * console di Keycloak; progetti dei Tutor (US-104), spostamento delle loro segnalazioni (US-111), accesso e ruolo
  * (US-105), correzione dei dati (US-116).
  */
+/**
+ * I progetti nell'elenco: quelli del Tutor, con il coordinamento (US-112), oppure «Tutti» per l'Operatore e l'ADMIN;
+ * poi quelli del Supervisore (US-1410). «Nessuno» se non ce ne sono.
+ */
+const projectsOf = (u: AdminUser, t: TFunction): string => {
+  const names: string[] = [];
+  if (u.roles.includes('TUTOR')) {
+    const coordinated = new Set((u.coordinatedProjects ?? []).map((c) => c.id));
+    names.push(
+      ...u.projects.map((p) =>
+        coordinated.has(p.id) ? t('users.projects.coordinated', { name: p.name }) : p.name,
+      ),
+    );
+  } else if (hasGlobalVisibility(u.roles)) {
+    names.push(t('users.projects.all'));
+  }
+  if (u.roles.includes('SUPERVISOR')) {
+    names.push(...(u.supervisedProjects ?? []).map((p) => t('users.projects.supervised', { name: p.name })));
+  }
+  return names.length > 0 ? names.join(', ') : t('users.projects.none');
+};
+
 export const UsersPage = () => {
   const { t } = useTranslation();
   const users = useUsers();
@@ -164,19 +188,7 @@ export const UsersPage = () => {
                     <td className={td}>{u.username}</td>
                     <td className={`${td} min-w-48 break-all`}>{u.email}</td>
                     <td className={td}>{u.roles.map((r) => t(`roles.${r}`)).join(', ')}</td>
-                    <td className={td}>
-                      {!u.roles.includes('TUTOR')
-                        ? t('users.projects.all')
-                        : u.projects.length > 0
-                          ? u.projects
-                              .map((p) =>
-                                (u.coordinatedProjects ?? []).some((c) => c.id === p.id)
-                                  ? t('users.projects.coordinated', { name: p.name })
-                                  : p.name,
-                              )
-                              .join(', ')
-                          : t('users.projects.none')}
-                    </td>
+                    <td className={td}>{projectsOf(u, t)}</td>
                     <td className={td}>{t(u.active ? 'users.active' : 'users.inactive')}</td>
                     <td className={td}>
                       {/* dallo schermo largo i pulsanti vanno a capo: con sei azioni l'email restava schiacciata */}
@@ -199,16 +211,18 @@ export const UsersPage = () => {
                             {t('accessLog.edit')}
                           </Link>
                         </Button>
+                        {(u.roles.includes('TUTOR') || u.roles.includes('SUPERVISOR')) && (
+                          <Button asChild variant="outline" size="sm">
+                            <Link
+                              to={`/utenti/${u.id}/progetti`}
+                              aria-label={t('users.projects.editFor', { name })}
+                            >
+                              {t('users.projects.edit')}
+                            </Link>
+                          </Button>
+                        )}
                         {u.roles.includes('TUTOR') && (
                           <>
-                            <Button asChild variant="outline" size="sm">
-                              <Link
-                                to={`/utenti/${u.id}/progetti`}
-                                aria-label={t('users.projects.editFor', { name })}
-                              >
-                                {t('users.projects.edit')}
-                              </Link>
-                            </Button>
                             <Button asChild variant="outline" size="sm">
                               <Link
                                 to={`/utenti/${u.id}/segnalazioni`}

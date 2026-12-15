@@ -24,21 +24,24 @@ public class NotificationResource {
     private final NotificationService notificationService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Le mie notifiche più recenti e il numero delle non lette")
     public ResponseEntity<NotificationsDTO> mine() {
         return ResponseEntity.ok(notificationService.mine());
     }
 
     @GetMapping("/unread-count")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Numero delle mie notifiche non lette (campanella)")
     public ResponseEntity<Long> unreadCount() {
         return ResponseEntity.ok(notificationService.unreadCount());
     }
 
     @PostMapping("/{id}/read")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Segna come letta una mia notifica")
     public ResponseEntity<Void> markRead(@PathVariable String id) {
         notificationService.markRead(id);
@@ -46,7 +49,8 @@ public class NotificationResource {
     }
 
     @PostMapping("/read-all")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Segna come lette tutte le mie notifiche")
     public ResponseEntity<Void> markAllRead() {
         notificationService.markAllRead();

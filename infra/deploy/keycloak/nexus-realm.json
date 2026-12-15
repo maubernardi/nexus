@@ -61,6 +61,10 @@
       {
         "name": "ADMIN",
         "description": "Amministratore"
+      },
+      {
+        "name": "SUPERVISOR",
+        "description": "Supervisore"
       }
     ]
   },

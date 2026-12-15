@@ -112,6 +112,51 @@ describe('<UsersPage>', () => {
     await expectNoAxeViolations();
   });
 
+  it('Supervisore (US-1410): i suoi progetti segnati e «Progetti», senza le segnalazioni', async () => {
+    vi.mocked(fetchUsers).mockResolvedValue([
+      {
+        id: 'U3',
+        username: 'sara.bianchi',
+        firstName: 'Sara',
+        lastName: 'Bianchi',
+        email: 'sara@example.org',
+        roles: ['SUPERVISOR'],
+        active: true,
+        projects: [],
+        supervisedProjects: [{ id: 'P2', code: 'POLIS', name: 'POLIS' }],
+      },
+      {
+        id: 'U4',
+        username: 'luca.neri',
+        firstName: 'Luca',
+        lastName: 'Neri',
+        email: 'luca@example.org',
+        roles: ['TUTOR', 'SUPERVISOR'],
+        active: true,
+        projects: [{ id: 'P1', code: 'GOL', name: 'GOL' }],
+        coordinatedProjects: [{ id: 'P1', code: 'GOL', name: 'GOL' }],
+        supervisedProjects: [],
+      },
+    ]);
+    renderPage();
+
+    const table = await screen.findByRole('table', { name: 'Utenti: 2 persone' });
+    const rows = within(table).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Supervisore');
+    expect(rows[1]).toHaveTextContent('POLIS (Supervisore)');
+    expect(within(rows[1]).getByRole('link', { name: 'Progetti di Bianchi Sara' })).toHaveAttribute(
+      'href',
+      '/utenti/U3/progetti',
+    );
+    expect(
+      within(rows[1]).queryByRole('link', { name: 'Segnalazioni di Bianchi Sara' }),
+    ).not.toBeInTheDocument();
+    expect(rows[2]).toHaveTextContent('Tutor territoriale, Supervisore');
+    expect(rows[2]).toHaveTextContent('GOL (Coordinatore)');
+    expect(within(rows[2]).getAllByRole('link', { name: 'Progetti di Neri Luca' })).toHaveLength(1);
+    await expectNoAxeViolations();
+  });
+
   it('nuovo invito: conferma o messaggio del server', async () => {
     const user = userEvent.setup();
     renderPage();

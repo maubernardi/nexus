@@ -144,6 +144,24 @@ describe('<HomeShortcuts> (US-1315)', () => {
     await expectNoAxeViolations();
   });
 
+  it('Supervisore (US-1410): solo «Report», senza numeri da chiedere', async () => {
+    render(['SUPERVISOR']);
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Report']);
+    expect(link('Report')).toHaveAttribute('href', '/report');
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+    expect(fetchTickets).not.toHaveBeenCalled();
+    expect(fetchOpenContactRequestCount).not.toHaveBeenCalled();
+    expect(fetchToAnonymizeCount).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+  });
+
+  it('Tutor e Supervisore: il gruppo del Supervisore dopo quello del Tutor', () => {
+    render(['SUPERVISOR', 'TUTOR']);
+    const groups = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(groups).toEqual(['Tutor territoriale', 'Supervisore']);
+    expect(link('Report')).toHaveAttribute('href', '/report');
+  });
+
   it('nessun ruolo: niente sezione', () => {
     const { container } = render([]);
     expect(container.querySelector('section')).toBeNull();

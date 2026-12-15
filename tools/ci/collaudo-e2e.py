@@ -6,6 +6,8 @@ Con il collaudo già avviato (infra/collaudo/collaudo.sh avvia ...) fa da utente
   3. email di Keycloak: «Password dimenticata?» per operatore.cc arriva nella casella finta;
   4. correzione dei dati (US-116): l'ADMIN crea un utente con username ed email sbagliati e li corregge prima che entri;
      l'invito ripartito arriva al nuovo indirizzo e il collegamento di quello vecchio non vale più.
+  5. il Supervisore (US-1410): entra dalla pagina di Keycloak con il ruolo SUPERVISOR, vede POLIS tra i progetti dei
+     report e riceve 403 sulle segnalazioni.
 Nessuna email esce: Mailpit le tiene tutte. Il passo 4 lascia nel collaudo un utente finto nuovo a ogni giro.
 
 Con «azzerato», dopo infra/collaudo/collaudo.sh azzera (US-1313): gli utenti entrano ancora e delle aziende restano
@@ -211,6 +213,18 @@ def main() -> None:
     if STALE_INVITATION not in open_link(old_link):
         sys.exit("Il collegamento dell'invito al vecchio indirizzo vale ancora")
     print(f"4. Correzione dei dati: {wrong} → {right}, nuovo invito nella casella finta, il vecchio non vale più")
+
+    supervisor = login("supervisore", password)
+    status, body = call("GET", f"{APP}/api/v1/me", supervisor)
+    if status != 200 or json.loads(body).get("roles") != ["SUPERVISOR"]:
+        sys.exit(f"/api/v1/me per supervisore: {status} {body[:500]}")
+    status, body = call("GET", f"{APP}/api/v1/me/report-projects", supervisor)
+    if status != 200 or [p["code"] for p in json.loads(body)] != ["POLIS"]:
+        sys.exit(f"Progetti dei report del Supervisore: {status} {body[:500]}")
+    status, body = call("GET", f"{APP}/api/v1/tickets", supervisor)
+    if status != 403:
+        sys.exit(f"Segnalazioni per il Supervisore: {status} invece di 403")
+    print("5. Supervisore: ruolo SUPERVISOR, POLIS tra i progetti dei report, 403 sulle segnalazioni")
     print("Ambiente di collaudo: OK")
 
 

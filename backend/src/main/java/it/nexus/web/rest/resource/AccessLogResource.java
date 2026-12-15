@@ -32,7 +32,8 @@ public class AccessLogResource {
     }
 
     @GetMapping("/me/access-log")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "I propri accessi, dal più recente (US-113)")
     public ResponseEntity<AccessLogPageDTO> mine(@RequestParam(defaultValue = "0") int page) {
         return ResponseEntity.ok(accessLogService.mine(page));

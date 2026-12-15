@@ -1,4 +1,4 @@
-export type Role = 'TUTOR' | 'CALL_CENTER' | 'ADMIN';
+export type Role = 'TUTOR' | 'CALL_CENTER' | 'ADMIN' | 'SUPERVISOR';
 
 export type AuthMode = 'mock' | 'keycloak';
 
