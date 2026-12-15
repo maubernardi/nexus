@@ -41,7 +41,7 @@ nexus:
         # solo i report dei suoi progetti, senza vedere le persone (US-1410)
         - id: 00000000-0000-4000-8000-000000000006
           username: supervisore
-          first-name: Supervisore
-          last-name: Progetti
+          first-name: Sara
+          last-name: Demo
           email: supervisore@nexus.local
           roles: [SUPERVISOR]

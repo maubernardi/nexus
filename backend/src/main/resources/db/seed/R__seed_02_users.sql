@@ -13,7 +13,7 @@ INSERT INTO app_user (id, external_id, username, first_name, last_name, email, p
     -- Tutor e Operatore insieme (US-117)
     (892398395576324611, '00000000-0000-4000-8000-000000000005', 'tutor.operatore', 'Tutor', 'Operatore', 'tutor.operatore@nexus.local', NULL, ARRAY['TUTOR', 'CALL_CENTER']::varchar(20)[], true, now(), 'seed', now(), 'seed'),
     -- solo i report dei suoi progetti (US-1410)
-    (892398395576324612, '00000000-0000-4000-8000-000000000006', 'supervisore', 'Supervisore', 'Progetti', 'supervisore@nexus.local', NULL, ARRAY['SUPERVISOR']::varchar(20)[], true, now(), 'seed', now(), 'seed')
+    (892398395576324612, '00000000-0000-4000-8000-000000000006', 'supervisore', 'Sara', 'Demo', 'supervisore@nexus.local', NULL, ARRAY['SUPERVISOR']::varchar(20)[], true, now(), 'seed', now(), 'seed')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO user_project (user_id, project_id, created_at, created_by) VALUES
