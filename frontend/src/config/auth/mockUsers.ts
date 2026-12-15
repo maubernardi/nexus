@@ -13,4 +13,6 @@ export const MOCK_USERS: readonly MockUserOption[] = [
   { username: 'operatore.cc', displayName: 'Operatore Call Center', roles: ['CALL_CENTER'] },
   { username: 'tutor.operatore', displayName: 'Tutor Operatore', roles: ['TUTOR', 'CALL_CENTER'] },
   { username: 'admin', displayName: 'Amministratore Nexus', roles: ['ADMIN'] },
+  // solo i report dei suoi progetti (US-1410)
+  { username: 'supervisore', displayName: 'Sara Demo', roles: ['SUPERVISOR'] },
 ];

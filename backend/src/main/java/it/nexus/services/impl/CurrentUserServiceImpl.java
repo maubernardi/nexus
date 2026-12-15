@@ -1,12 +1,19 @@
 package it.nexus.services.impl;
 
+import java.util.List;
+
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.config.security.SecurityUtils;
 import it.nexus.domain.enumeration.Role;
+import it.nexus.domain.Project;
 import it.nexus.domain.dto.CurrentUserDTO;
+import it.nexus.domain.dto.ReportProjectDTO;
 import it.nexus.mapper.CurrentUserMapper;
+import it.nexus.mapper.TsidMapper;
+import it.nexus.repository.SupervisorProjectRepository;
 import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.services.CurrentUserService;
@@ -19,6 +26,7 @@ public class CurrentUserServiceImpl implements CurrentUserService {
     private final CurrentUserMapper mapper;
     private final UserProjectRepository userProjectRepository;
     private final TutoringRepository tutoringRepository;
+    private final SupervisorProjectRepository supervisorProjectRepository;
 
     @Override
     public CurrentUserDTO getCurrentUser() {
@@ -34,5 +42,19 @@ public class CurrentUserServiceImpl implements CurrentUserService {
                                     || tutoringRepository.existsByTutorExternalIdAndClosedAtIsNull(user.id())));
                 })
                 .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Nessun utente autenticato"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReportProjectDTO> reportProjects() {
+        String externalId = SecurityUtils.getCurrentUser()
+                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Nessun utente autenticato")).id();
+        return supervisorProjectRepository.findByUserExternalId(externalId).stream()
+                .map(sp -> {
+                    Project p = sp.getProject();
+                    return new ReportProjectDTO(TsidMapper.toExternal(p.getId()), p.getCode(), p.getName(),
+                            p.isActive());
+                })
+                .toList();
     }
 }

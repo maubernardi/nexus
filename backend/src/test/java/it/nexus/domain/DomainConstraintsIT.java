@@ -70,6 +70,7 @@ import it.nexus.repository.StoredFileRepository;
 import it.nexus.repository.RemovedCompanyExclusionRepository;
 import it.nexus.repository.TicketCompanyBlacklistRepository;
 import it.nexus.repository.TicketRepository;
+import it.nexus.repository.SupervisorProjectRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.repository.ZoneRepository;
 import it.nexus.support.TestFiscalCodes;
@@ -102,6 +103,7 @@ class DomainConstraintsIT {
     @Autowired InternshipRepository internships;
     @Autowired AppUserRepository users;
     @Autowired UserProjectRepository userProjects;
+    @Autowired SupervisorProjectRepository supervisorProjects;
     @Autowired CompanyRepository companies;
     @Autowired JobSlotRepository jobSlots;
     @Autowired BeneficiaryRepository beneficiaries;
@@ -501,9 +503,10 @@ class DomainConstraintsIT {
             assertViolates("uq_app_user_external_id", () -> users.saveAndFlush(user("utente.b", Role.TUTOR, "sub-dup")));
         }
 
-        /** Ruoli dell'utente (US-117, V59): da 1 a 3, tra quelli noti, senza ripetizioni. */
+        /** Ruoli dell'utente (US-117, V59, V73): da 1 a 4, tra quelli noti, senza ripetizioni. */
         @ParameterizedTest
-        @ValueSource(strings = {"{}", "{OSPITE}", "{TUTOR,TUTOR}", "{TUTOR,CALL_CENTER,ADMIN,TUTOR}"})
+        @ValueSource(strings = {"{}", "{OSPITE}", "{TUTOR,TUTOR}", "{TUTOR,CALL_CENTER,ADMIN,TUTOR}",
+                "{SUPERVISOR,SUPERVISOR}", "{TUTOR,CALL_CENTER,ADMIN,SUPERVISOR,TUTOR}"})
         void ruoliNonValidi(String roles) {
             Long id = users.saveAndFlush(user("utente.ruoli", Role.TUTOR)).getId();
             assertViolates("ck_app_user_roles",
@@ -522,6 +525,20 @@ class DomainConstraintsIT {
                     String.class, id)).isEqualTo("TUTOR,CALL_CENTER,ADMIN");
         }
 
+        /** Il Supervisore (US-1410, V73), da solo o con tutti gli altri ruoli, in fondo all'ordine fisso. */
+        @Test
+        void supervisore() {
+            AppUser alone = user("utente.supervisore", Role.SUPERVISOR);
+            Long aloneId = users.saveAndFlush(alone).getId();
+            AppUser all = user("utente.tutti", Role.TUTOR);
+            all.setRoles(Set.of(Role.SUPERVISOR, Role.ADMIN, Role.TUTOR, Role.CALL_CENTER));
+            Long allId = users.saveAndFlush(all).getId();
+            em.clear();
+            assertThat(users.findById(aloneId).orElseThrow().getRoles()).containsExactly(Role.SUPERVISOR);
+            assertThat(jdbc.queryForObject("SELECT array_to_string(roles, ',') FROM app_user WHERE id = ?",
+                    String.class, allId)).isEqualTo("TUTOR,CALL_CENTER,ADMIN,SUPERVISOR");
+        }
+
         @Test
         void emailDuplicataSenzaDistinzioneMaiuscole() {
             users.saveAndFlush(user("mario", Role.TUTOR));
@@ -536,6 +553,33 @@ class DomainConstraintsIT {
             userProjects.saveAndFlush(new UserProject(g.tutor(), g.project()));
             em.clear();
             assertViolates("pk_user_project", () -> userProjects.saveAndFlush(new UserProject(g.tutor(), g.project())));
+        }
+
+        /** Progetti del Supervisore (US-1410, V73): uno solo per progetto, utente e progetto esistenti. */
+        @Test
+        void progettoDelSupervisoreDuplicato() {
+            Graph g = fixtures.graph();
+            AppUser supervisor = users.saveAndFlush(user("utente.supervisore", Role.SUPERVISOR));
+            supervisorProjects.saveAndFlush(new SupervisorProject(supervisor, g.project()));
+            em.clear();
+            assertViolates("pk_supervisor_project",
+                    () -> supervisorProjects.saveAndFlush(new SupervisorProject(supervisor, g.project())));
+        }
+
+        @Test
+        void progettoDelSupervisoreInesistente() {
+            AppUser supervisor = users.saveAndFlush(user("utente.supervisore", Role.SUPERVISOR));
+            assertViolates("fk_supervisor_project_project", () -> jdbc.update("""
+                    INSERT INTO supervisor_project (user_id, project_id, created_at, created_by)
+                    VALUES (?, 42, now(), 'test')""", supervisor.getId()));
+        }
+
+        @Test
+        void supervisoreInesistente() {
+            Long project = fixtures.graph().project().getId();
+            assertViolates("fk_supervisor_project_user", () -> jdbc.update("""
+                    INSERT INTO supervisor_project (user_id, project_id, created_at, created_by)
+                    VALUES (42, ?, now(), 'test')""", project));
         }
 
         @Test
@@ -635,6 +679,13 @@ class DomainConstraintsIT {
             auditEvent("NULL");
             assertThat(jdbc.queryForObject("SELECT actor_roles IS NULL FROM audit_event "
                     + "WHERE id = 915606978083600021", Boolean.class)).isTrue();
+        }
+
+        @Test
+        void eventoDelSupervisore() {
+            auditEvent("ARRAY['SUPERVISOR']");
+            assertThat(jdbc.queryForObject("SELECT array_to_string(actor_roles, ',') FROM audit_event "
+                    + "WHERE id = 915606978083600021", String.class)).isEqualTo("SUPERVISOR");
         }
 
         @Test

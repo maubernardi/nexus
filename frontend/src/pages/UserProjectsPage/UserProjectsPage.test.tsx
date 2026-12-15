@@ -73,7 +73,7 @@ describe('<UserProjectsPage>', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Progetti di Mario Rossi' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Progetti assegnati a Mario Rossi' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Progetti di Mario Rossi come Tutor' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'GOL' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'POLIS' })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^Vecchio \(disattivato/ })).toBeChecked();
@@ -146,11 +146,78 @@ describe('<UserProjectsPage>', () => {
     await waitFor(() => expect(alert).toHaveFocus());
   });
 
-  it('per chi non è Tutor spiega che vede già tutti i progetti', async () => {
+  it('per chi non è né Tutor né Supervisore spiega che vede già tutti i progetti', async () => {
     vi.mocked(fetchUser).mockResolvedValue({ ...tutor, roles: ['CALL_CENTER'], projects: [] });
     renderPage();
-    expect(await screen.findByText(/Solo i Tutor hanno progetti assegnati/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Solo i Tutor e i Supervisori hanno progetti assegnati/),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Salva i progetti' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
+  });
+
+  it('Supervisore (US-1410): solo la sua sezione, e si mandano solo i suoi progetti', async () => {
+    vi.mocked(fetchUser).mockResolvedValue({
+      ...tutor,
+      roles: ['SUPERVISOR'],
+      projects: [],
+      supervisedProjects: [
+        { id: 'P1', code: 'GOL', name: 'GOL' },
+        { id: 'P3', code: 'VECCHIO', name: 'Vecchio' },
+      ],
+    });
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(
+      await screen.findByRole('group', { name: 'Progetti di Mario Rossi come Supervisore' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('group', { name: 'Progetti di Mario Rossi come Tutor' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Supervisore di GOL' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Supervisore di POLIS' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /^Supervisore di Vecchio \(disattivato/ })).toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: /Chiuso/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Coordinatore/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Supervisore di POLIS' }));
+    await user.click(screen.getByRole('checkbox', { name: /^Supervisore di Vecchio/ }));
+    vi.mocked(updateUserProjects).mockResolvedValueOnce(tutor);
+    await user.click(screen.getByRole('button', { name: 'Salva i progetti' }));
+
+    expect(updateUserProjects).toHaveBeenCalledWith({ id: 'U1', supervisedProjectIds: ['P1', 'P2'] });
+  });
+
+  it('Tutor e Supervisore: due sezioni indipendenti', async () => {
+    vi.mocked(fetchUser).mockResolvedValue({
+      ...tutor,
+      roles: ['TUTOR', 'SUPERVISOR'],
+      coordinatedProjects: [{ id: 'P1', code: 'GOL', name: 'GOL' }],
+      supervisedProjects: [],
+    });
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(
+      await screen.findByRole('group', { name: 'Progetti di Mario Rossi come Tutor' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Progetti di Mario Rossi come Supervisore' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'POLIS' })).not.toBeChecked();
+    await expectNoAxeViolations();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Supervisore di POLIS' }));
+    vi.mocked(updateUserProjects).mockResolvedValueOnce(tutor);
+    await user.click(screen.getByRole('button', { name: 'Salva i progetti' }));
+
+    expect(updateUserProjects).toHaveBeenCalledWith({
+      id: 'U1',
+      projectIds: ['P1', 'P3'],
+      coordinatedProjectIds: ['P1'],
+      supervisedProjectIds: ['P2'],
+    });
   });
 });

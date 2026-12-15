@@ -1,6 +1,7 @@
 export type RouteHandle = {
   titleKey:
     | 'pages.tickets.title'
+    | 'pages.reports.title'
     | 'pages.notFound.title'
     | 'pages.devLogin.title'
     | 'pages.beneficiaries.title'

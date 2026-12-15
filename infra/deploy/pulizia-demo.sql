@@ -28,7 +28,7 @@ TRUNCATE contact_request_attempt, contact_request, closure_report, internship_tr
     internship_suspension, internship_company_tutor, internship, notification, ticket_status_history,
     ticket_company_blacklist, removed_company_exclusion, company_audit_event, board_post, ticket, job_slot, company_contact, company_note,
     company_legal_representative, company_ateco_code, legacy_call, company, tutoring_meeting, tutoring,
-    beneficiary_language, beneficiary, email_change_request, user_project, app_user;
+    beneficiary_language, beneficiary, email_change_request, user_project, supervisor_project, app_user;
 
 -- curriculum dei beneficiari: i file che nessun modello dei documenti usa (il contenuto se ne va in cascata)
 DELETE FROM stored_file f WHERE NOT EXISTS (SELECT 1 FROM document_template t WHERE t.file_id = f.id);

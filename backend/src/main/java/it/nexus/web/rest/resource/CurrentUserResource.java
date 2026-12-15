@@ -19,6 +19,7 @@ import it.nexus.domain.dto.EmailChangeConfirmDTO;
 import it.nexus.domain.dto.EmailChangeFormDTO;
 import it.nexus.domain.dto.EmailStatusDTO;
 import it.nexus.domain.dto.MyProjectDTO;
+import it.nexus.domain.dto.ReportProjectDTO;
 import it.nexus.services.CurrentUserService;
 import it.nexus.services.EmailChangeService;
 import it.nexus.services.ReferenceDataService;
@@ -36,7 +37,8 @@ public class CurrentUserResource {
     private final EmailChangeService emailChangeService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Restituisce identità e ruoli dell'utente autenticato")
     public ResponseEntity<CurrentUserDTO> getCurrentUser() {
         return ResponseEntity.ok(currentUserService.getCurrentUser());
@@ -49,29 +51,40 @@ public class CurrentUserResource {
         return ResponseEntity.ok(referenceDataService.myActiveProjects());
     }
 
+    @GetMapping("/report-projects")
+    @PreAuthorize("hasRole(@requestsAuthorizer.SUPERVISOR)")
+    @Operation(summary = "Progetti di cui l'utente autenticato scarica i report, come Supervisore (US-1410)")
+    public ResponseEntity<List<ReportProjectDTO>> getReportProjects() {
+        return ResponseEntity.ok(currentUserService.reportProjects());
+    }
+
     @GetMapping("/email")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Indirizzo email registrato in NEXUS e cambio in attesa del codice (US-110)")
     public ResponseEntity<EmailStatusDTO> getMyEmail() {
         return ResponseEntity.ok(emailChangeService.status());
     }
 
     @PostMapping("/email-change")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Chiede il cambio del proprio indirizzo: invia un codice di 6 cifre al nuovo indirizzo")
     public ResponseEntity<EmailStatusDTO> requestEmailChange(@RequestBody @Valid EmailChangeFormDTO form) {
         return ResponseEntity.ok(emailChangeService.request(form.newEmail()));
     }
 
     @PostMapping("/email-change/confirm")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Conferma il cambio di indirizzo con il codice ricevuto")
     public ResponseEntity<EmailStatusDTO> confirmEmailChange(@RequestBody @Valid EmailChangeConfirmDTO form) {
         return ResponseEntity.ok(emailChangeService.confirm(form.code()));
     }
 
     @DeleteMapping("/email-change")
-    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.CALL_CENTER, @requestsAuthorizer.ADMIN,"
+            + " @requestsAuthorizer.SUPERVISOR)")
     @Operation(summary = "Annulla il cambio di indirizzo in corso")
     public ResponseEntity<EmailStatusDTO> cancelEmailChange() {
         return ResponseEntity.ok(emailChangeService.cancel());

@@ -23,6 +23,15 @@ export const fetchMyProjects = async (): Promise<MyProject[]> => {
   return data;
 };
 
+/** Progetto dei report del Supervisore (US-1410): anche disattivato, finché l'ADMIN non lo toglie. */
+export type ReportProject = ReferenceItem & { active: boolean };
+
+/** Progetti di cui l'utente corrente scarica i report, per nome. */
+export const fetchReportProjects = async (): Promise<ReportProject[]> => {
+  const { data } = await axiosInstance.get<ReportProject[]>(ENDPOINTS.myReportProjects);
+  return data;
+};
+
 export const fetchJobCategories = async (): Promise<ReferenceItem[]> => {
   const { data } = await axiosInstance.get<ReferenceItem[]>(ENDPOINTS.jobCategories);
   return data;

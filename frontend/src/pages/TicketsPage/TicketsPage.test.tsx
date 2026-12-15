@@ -101,6 +101,33 @@ describe('<TicketsPage>', () => {
     vi.mocked(takeCharge).mockReset();
   });
 
+  it('Supervisore (US-1410): solo «Report», nessun elenco e nessuna richiesta delle segnalazioni', async () => {
+    vi.mocked(fetchMyProjects).mockClear();
+    vi.mocked(fetchProjects).mockClear();
+    asUser('SUPERVISOR');
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'Report' })).toHaveAttribute('href', '/report');
+    expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Segnalazioni' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Viste delle segnalazioni' })).not.toBeInTheDocument();
+    expect(fetchTickets).not.toHaveBeenCalled();
+    expect(fetchMyProjects).not.toHaveBeenCalled();
+    expect(fetchProjects).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+  });
+
+  it('Tutor e Supervisore: l’elenco del Tutor resta', async () => {
+    asUser('TUTOR', 'SUPERVISOR');
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'Report' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Segnalazioni' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(fetchTickets).toHaveBeenCalledWith({ view: 'MINE', status: undefined, projectId: undefined }),
+    );
+  });
+
   it('Call Center: predefinita "Da acquisire", con fast-track, link alla lavorazione e acquisizione', async () => {
     asUser('CALL_CENTER');
     renderPage();

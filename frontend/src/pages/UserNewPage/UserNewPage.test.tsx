@@ -107,7 +107,9 @@ describe('<UserNewPage>', () => {
     const user = userEvent.setup();
     renderPage();
     const roles = screen.getByRole('group', { name: /^Ruoli/ });
-    expect(within(roles).getAllByRole('checkbox')).toHaveLength(3);
+    // Tutor, Operatore, Amministratore e Supervisore (US-1410)
+    expect(within(roles).getAllByRole('checkbox')).toHaveLength(4);
+    expect(within(roles).getByRole('checkbox', { name: 'Supervisore' })).not.toBeChecked();
     await fillValid(user);
     await user.click(within(roles).getByRole('checkbox', { name: 'Tutor territoriale' }));
     vi.mocked(createUser).mockResolvedValue(created(true));

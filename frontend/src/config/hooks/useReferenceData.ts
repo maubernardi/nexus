@@ -12,9 +12,11 @@ import {
   fetchNoHireReasons,
   fetchProjectInternshipTypes,
   fetchProjects,
+  fetchReportProjects,
   fetchZones,
   type MyProject,
   type ReferenceItem,
+  type ReportProject,
 } from '@/config/api/referenceApi';
 
 // i dati di riferimento cambiano di rado: cache lunga
@@ -67,6 +69,10 @@ export const useProjects = (enabled = true): UseQueryResult<ReferenceItem[]> =>
 // le assegnazioni ai progetti le cambia l'ADMIN: niente cache lunga
 export const useMyProjects = (enabled = true): UseQueryResult<MyProject[]> =>
   useQuery({ queryKey: ['me', 'projects'], queryFn: fetchMyProjects, enabled });
+
+/** Progetti dei report del Supervisore (US-1410); anche questi li cambia l'ADMIN. */
+export const useReportProjects = (): UseQueryResult<ReportProject[]> =>
+  useQuery({ queryKey: ['me', 'reportProjects'], queryFn: fetchReportProjects });
 
 /** Sedi di competenza attive del progetto scelto (US-308); nessuna richiesta senza progetto. */
 /** Tipi di tirocinio ammessi dal progetto (US-605); nessuna richiesta finché il progetto non è scelto. */

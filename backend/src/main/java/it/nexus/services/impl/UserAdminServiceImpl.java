@@ -22,6 +22,7 @@ import it.nexus.config.ApplicationProperties;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.Project;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.SupervisorProject;
 import it.nexus.domain.UserProject;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.UserCreateDTO;
@@ -40,6 +41,7 @@ import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.AppUserRepository;
 import it.nexus.repository.EmailChangeRequestRepository;
 import it.nexus.repository.ProjectRepository;
+import it.nexus.repository.SupervisorProjectRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.services.AuditService;
@@ -71,6 +73,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     private final AppUserRepository appUserRepository;
     private final ProjectRepository projectRepository;
     private final UserProjectRepository userProjectRepository;
+    private final SupervisorProjectRepository supervisorProjectRepository;
     private final TicketRepository ticketRepository;
     private final CurrentAppUserService currentAppUserService;
     private final IdentityProviderUsers identityProviderUsers;
@@ -84,52 +87,104 @@ public class UserAdminServiceImpl implements UserAdminService {
     public List<UserDTO> list() {
         Map<Long, List<UserProject>> projectsByUser = userProjectRepository.findAllWithProject().stream()
                 .collect(Collectors.groupingBy(up -> up.getId().getUserId()));
+        Map<Long, List<SupervisorProject>> supervisedByUser = supervisorProjectRepository.findAllWithProject().stream()
+                .collect(Collectors.groupingBy(sp -> sp.getId().getUserId()));
         return appUserRepository.findAllByOrderByActiveDescLastNameAscFirstNameAsc().stream()
-                .map(u -> toDto(u, projectsByUser.getOrDefault(u.getId(), List.of()))).toList();
+                .map(u -> toDto(u, projectsByUser.getOrDefault(u.getId(), List.of()),
+                        supervisedByUser.getOrDefault(u.getId(), List.of())))
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserDTO get(String id) {
         AppUser user = findUser(id);
-        return toDto(user, assignedProjects(user));
+        return dto(user);
     }
 
     @Override
     public UserDTO updateProjects(String id, UserProjectsDTO dto) {
         AppUser user = findUser(id);
-        if (!user.hasRole(Role.TUTOR)) {
-            throw new BadRequestException(
-                    "Solo i Tutor hanno progetti assegnati: Call Center e ADMIN vedono già tutti i progetti");
+        boolean tutor = user.hasRole(Role.TUTOR);
+        boolean supervisor = user.hasRole(Role.SUPERVISOR);
+        if (!tutor && !supervisor) {
+            throw new BadRequestException("Solo i Tutor e i Supervisori hanno progetti assegnati: Call Center e ADMIN "
+                    + "vedono già tutti i progetti");
         }
-        Set<Long> requested = projectIds(dto.projectIds(), "projectIds");
+        if (dto.projectIds() == null && dto.supervisedProjectIds() == null) {
+            throw new FieldValidationException("projectIds", "Indica i progetti");
+        }
+        if (dto.projectIds() == null && dto.coordinatedProjectIds() != null) {
+            throw new FieldValidationException("coordinatedProjectIds",
+                    "Un Tutor coordina solo i progetti a cui è assegnato");
+        }
+        if (dto.projectIds() != null && !tutor) {
+            throw new FieldValidationException("projectIds", "Solo i Tutor hanno progetti come Tutor");
+        }
+        if (dto.supervisedProjectIds() != null && !supervisor) {
+            throw new FieldValidationException("supervisedProjectIds",
+                    "Solo i Supervisori hanno progetti come Supervisore");
+        }
+
+        // prima i controlli di tutti e due gli elenchi, poi le modifiche
+        List<UserProject> current = assignedProjects(user);
+        List<SupervisorProject> currentSupervised = supervisedProjects(user);
+        Set<Long> requested = dto.projectIds() == null ? Set.of() : projectIds(dto.projectIds(), "projectIds");
         Set<Long> coordinated = projectIds(
                 dto.coordinatedProjectIds() == null ? List.of() : dto.coordinatedProjectIds(), "coordinatedProjectIds");
         if (!requested.containsAll(coordinated)) {
             throw new FieldValidationException("coordinatedProjectIds",
                     "Un Tutor coordina solo i progetti a cui è assegnato");
         }
+        List<Project> added = dto.projectIds() == null ? List.of()
+                : addedProjects(requested, current.stream().map(up -> up.getId().getProjectId()).toList(),
+                        "projectIds");
+        Set<Long> supervisedRequested = dto.supervisedProjectIds() == null ? Set.of()
+                : projectIds(dto.supervisedProjectIds(), "supervisedProjectIds");
+        List<Project> supervisedAdded = dto.supervisedProjectIds() == null ? List.of()
+                : addedProjects(supervisedRequested,
+                        currentSupervised.stream().map(sp -> sp.getId().getProjectId()).toList(),
+                        "supervisedProjectIds");
+
+        AuditChanges changes = AuditChanges.of();
+        List<UserProject> after = dto.projectIds() == null ? current
+                : updateTutorProjects(user, current, requested, coordinated, added, changes);
+        List<SupervisorProject> supervisedAfter = dto.supervisedProjectIds() == null ? currentSupervised
+                : updateSupervisedProjects(user, currentSupervised, supervisedRequested, supervisedAdded, changes);
+        if (!changes.asMap().isEmpty()) {
+            auditService.record(AuditEntityType.APP_USER, user.getId(), "PROJECTS_CHANGED", changes, null);
+        }
+        return toDto(user, after, supervisedAfter);
+    }
+
+    /**
+     * I progetti scelti che l'utente non ha ancora, dopo aver controllato che esistano tutti. Un progetto disattivato
+     * non si assegna; se è già assegnato resta finché l'ADMIN non lo toglie (US-104).
+     */
+    private List<Project> addedProjects(Set<Long> requested, List<Long> currentIds, String field) {
         Map<Long, Project> chosen = projectRepository.findAllById(requested).stream()
                 .collect(Collectors.toMap(Project::getId, Function.identity()));
         if (chosen.size() != requested.size()) {
-            throw new FieldValidationException("projectIds", "Progetto non valido");
+            throw new FieldValidationException(field, "Progetto non valido");
         }
-
-        List<UserProject> current = userProjectRepository.findByUserIdWithProject(user.getId());
-        Set<Long> currentIds = current.stream().map(up -> up.getId().getProjectId()).collect(Collectors.toSet());
         List<Project> added = chosen.values().stream().filter(p -> !currentIds.contains(p.getId())).toList();
-        // un progetto disattivato non si assegna; se è già assegnato resta finché l'ADMIN non lo toglie
         added.stream().filter(p -> !p.isActive()).findFirst().ifPresent(p -> {
-            throw new FieldValidationException("projectIds",
+            throw new FieldValidationException(field,
                     "Il progetto " + p.getName() + " è disattivato: non si può assegnare");
         });
+        return added;
+    }
+
+    /** Progetti del Tutor (US-104) e coordinamenti (US-112): audit dei codici prima e dopo, se cambiano. */
+    private List<UserProject> updateTutorProjects(AppUser user, List<UserProject> current, Set<Long> requested,
+            Set<Long> coordinated, List<Project> added, AuditChanges changes) {
         List<UserProject> removed = current.stream()
                 .filter(up -> !requested.contains(up.getId().getProjectId())).toList();
         List<UserProject> kept = current.stream().filter(up -> requested.contains(up.getId().getProjectId())).toList();
         List<UserProject> toggled = kept.stream()
                 .filter(up -> up.isCoordinator() != coordinated.contains(up.getId().getProjectId())).toList();
         if (added.isEmpty() && removed.isEmpty() && toggled.isEmpty()) {
-            return toDto(user, current);
+            return current;
         }
 
         List<String> projectsBefore = codes(current, false);
@@ -145,12 +200,31 @@ public class UserAdminServiceImpl implements UserAdminService {
         userProjectRepository.flush();
         List<UserProject> after = new ArrayList<>(kept);
         after.addAll(created);
-        auditService.record(AuditEntityType.APP_USER, user.getId(), "PROJECTS_CHANGED", AuditChanges.of()
-                .value("projects", projectsBefore, codes(after, false))
-                .value("coordinated", coordinatedBefore, codes(after, true)), null);
+        changes.value("projects", projectsBefore, codes(after, false))
+                .value("coordinated", coordinatedBefore, codes(after, true));
         log.info("Progetti di {} aggiornati: +{} -{}, coordinamento cambiato su {}", user, added.size(), removed.size(),
                 toggled.size());
-        return toDto(user, after);
+        return after;
+    }
+
+    /** Progetti del Supervisore (US-1410): audit dei codici prima e dopo, se cambiano. */
+    private List<SupervisorProject> updateSupervisedProjects(AppUser user, List<SupervisorProject> current,
+            Set<Long> requested, List<Project> added, AuditChanges changes) {
+        List<SupervisorProject> removed = current.stream()
+                .filter(sp -> !requested.contains(sp.getId().getProjectId())).toList();
+        if (added.isEmpty() && removed.isEmpty()) {
+            return current;
+        }
+        List<SupervisorProject> created = added.stream().map(p -> new SupervisorProject(user, p)).toList();
+        supervisorProjectRepository.deleteAll(removed);
+        supervisorProjectRepository.saveAll(created);
+        supervisorProjectRepository.flush();
+        List<SupervisorProject> after = new ArrayList<>(current);
+        after.removeAll(removed);
+        after.addAll(created);
+        changes.value("supervised", supervisedCodes(current), supervisedCodes(after));
+        log.info("Progetti del Supervisore {} aggiornati: +{} -{}", user, added.size(), removed.size());
+        return after;
     }
 
     private static Set<Long> projectIds(List<String> ids, String field) {
@@ -211,7 +285,7 @@ public class UserAdminServiceImpl implements UserAdminService {
                 .redacted("email")
                 .merge(phone == null ? null : AuditChanges.of().redacted("phone")), null);
         log.info("Utente {} creato con i ruoli {}", saved, saved.getRoles());
-        return new UserCreatedDTO(toDto(saved, List.of()), invite(saved));
+        return new UserCreatedDTO(toDto(saved, List.of(), List.of()), invite(saved));
     }
 
     @Override
@@ -360,7 +434,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     public UserDTO setActive(String id, boolean active) {
         AppUser user = findUser(id);
         if (user.isActive() == active) {
-            return toDto(user, assignedProjects(user));
+            return dto(user);
         }
         if (isMe(user)) {
             throw new BadRequestException("Non puoi disattivare il tuo utente: chiedi a un altro ADMIN");
@@ -387,7 +461,7 @@ public class UserAdminServiceImpl implements UserAdminService {
             logoutQuietly(user);
         }
         log.info("Utente {} {}", user, active ? "riattivato" : "disattivato");
-        return toDto(user, assignedProjects(user));
+        return dto(user);
     }
 
     @Override
@@ -396,7 +470,7 @@ public class UserAdminServiceImpl implements UserAdminService {
         Set<Role> before = user.getRoles();
         Set<Role> after = EnumSet.copyOf(roles);
         if (before.equals(after)) {
-            return toDto(user, assignedProjects(user));
+            return dto(user);
         }
         boolean me = isMe(user);
         if (before.contains(Role.ADMIN) && !after.contains(Role.ADMIN)) {
@@ -431,7 +505,7 @@ public class UserAdminServiceImpl implements UserAdminService {
             logoutQuietly(user);
         }
         log.info("Ruoli di {} cambiati: {} -> {}", user, before, after);
-        return toDto(user, assignedProjects(user));
+        return dto(user);
     }
 
     /** Lavora la coda: solo l'Operatore, l'ADMIN è solo amministrazione (US-118). */
@@ -500,23 +574,37 @@ public class UserAdminServiceImpl implements UserAdminService {
         return userProjectRepository.findByUserIdWithProject(user.getId());
     }
 
+    private List<SupervisorProject> supervisedProjects(AppUser user) {
+        return supervisorProjectRepository.findByUserIdWithProject(user.getId());
+    }
+
+    private UserDTO dto(AppUser user) {
+        return toDto(user, assignedProjects(user), supervisedProjects(user));
+    }
+
     /** Codici dei progetti assegnati (o solo coordinati) in ordine alfabetico, per l'audit. */
     private static List<String> codes(List<UserProject> assignments, boolean onlyCoordinated) {
         return assignments.stream().filter(up -> !onlyCoordinated || up.isCoordinator())
                 .map(up -> up.getProject().getCode()).sorted().toList();
     }
 
-    private static UserDTO toDto(AppUser user, List<UserProject> assignments) {
+    private static List<String> supervisedCodes(List<SupervisorProject> assignments) {
+        return assignments.stream().map(sp -> sp.getProject().getCode()).sorted().toList();
+    }
+
+    private static UserDTO toDto(AppUser user, List<UserProject> assignments, List<SupervisorProject> supervised) {
         List<UserProject> sorted = assignments.stream().sorted(Comparator.comparing(UserProject::getProject, BY_NAME))
                 .toList();
         return new UserDTO(TsidMapper.toExternal(user.getId()), user.getUsername(), user.getFirstName(),
                 user.getLastName(), user.getEmail(), user.getPhone(), List.copyOf(user.getRoles()), user.isActive(),
-                sorted.stream().map(UserAdminServiceImpl::item).toList(),
-                sorted.stream().filter(UserProject::isCoordinator).map(UserAdminServiceImpl::item).toList());
+                sorted.stream().map(UserProject::getProject).map(UserAdminServiceImpl::item).toList(),
+                sorted.stream().filter(UserProject::isCoordinator).map(UserProject::getProject)
+                        .map(UserAdminServiceImpl::item).toList(),
+                supervised.stream().map(SupervisorProject::getProject).sorted(BY_NAME)
+                        .map(UserAdminServiceImpl::item).toList());
     }
 
-    private static ReferenceItemDTO item(UserProject assignment) {
-        Project p = assignment.getProject();
+    private static ReferenceItemDTO item(Project p) {
         return new ReferenceItemDTO(TsidMapper.toExternal(p.getId()), p.getCode(), p.getName());
     }
 }
