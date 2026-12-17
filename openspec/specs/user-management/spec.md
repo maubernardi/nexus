@@ -273,8 +273,9 @@ NEXUS SHALL avere il ruolo **Supervisore** (`SUPERVISOR`), che si somma agli alt
 (cambio dall'ADMIN, in NEXUS e in Keycloak insieme, dal login successivo, nell'audit). Il Supervisore MUST NOT vedere le
 persone: le API delle segnalazioni, dei beneficiari, delle prese in carico e del diario, delle aziende e dei cataloghi
 MUST rispondergli `403` se non ha anche un altro ruolo che le consente. Il Supervisore SHALL usare il suo utente, il
-profilo, le notifiche e il registro dei suoi accessi. Nel menu SHALL avere solo «Home» e «Report». La pagina «Report»
-SHALL elencare i progetti del Supervisore; un progetto disattivato SHALL comparire con l'indicazione «disattivato».
+profilo, le notifiche e il registro dei suoi accessi. Nel menu SHALL avere solo «Home» e «Report». Nella pagina «Report»
+SHALL scegliere uno dei suoi progetti e scaricarne i numeri (spec `project-reports`); un progetto disattivato SHALL
+comparire con l'indicazione «disattivato».
 
 #### Scenario: Solo Supervisore
 - **WHEN** un utente con il solo ruolo Supervisore chiede l'elenco delle segnalazioni, la scheda di un beneficiario o
@@ -287,7 +288,7 @@ SHALL elencare i progetti del Supervisore; un progetto disattivato SHALL compari
 
 #### Scenario: Pagina «Report»
 - **WHEN** il Supervisore di GOL e POLIS apre «Report»
-- **THEN** la pagina elenca GOL e POLIS, e nessun dato di persone
+- **THEN** la pagina gli fa scegliere tra GOL e POLIS, e non ha nessun dato di persone
 
 #### Scenario: Tutor e Supervisore
 - **WHEN** un utente Tutor di GOL è anche Supervisore di POLIS
