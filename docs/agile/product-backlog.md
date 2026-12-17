@@ -204,7 +204,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1409](#us-1409) | E14 | Spostamento della presa in carico tra Tutor | Should | 5 | R5 | ✅ Ready |
 | [US-1410](#us-1410) | E14 | Il ruolo Supervisore | Must | 3 | R5 | 🎉 Done (Sprint 25) |
-| [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | 👀 In review |
+| [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | 🎉 Done (Sprint 25) |
 | [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | ✅ Ready |
 | [US-1413](#us-1413) | E14 | La presa in carico in tutti i progetti | Must | 5 | R5 | 🎉 Done (Sprint 24) |
 | [US-1414](#us-1414) | E14 | Le segnalazioni partono dalla presa in carico | Must | 5 | R5 | 🎉 Done (Sprint 24) |
@@ -2588,7 +2588,7 @@ Criteri di accettazione:
 Dipendenze: US-104, US-117
 
 #### US-1411
-**Report dei numeri del progetto** · Must · 5 punti · R5 · 👀 In review
+**Report dei numeri del progetto** · Must · 5 punti · R5 · 🎉 Done (Sprint 25)
 
 Come **Supervisore** o **Coordinatore** voglio scaricare in Excel i numeri di un mio progetto a una data, per
 controllarne l'andamento (PO, 09/12).
@@ -2608,6 +2608,8 @@ Criteri di accettazione:
   - i tirocini sospesi quel giorno contano tra gli attivi, con la riga «di cui sospesi»;
   - lo stato delle segnalazioni è quello che avevano alla data X, non quello di oggi.
 - Solo numeri: mai nomi né dati che riconoscano una persona.
+- Change `add-project-report`, nessuna migrazione. Collaudo T-70.1 … T-70.4 sul PC del PO il 17/12; unita con la PR
+  #298 (`1b8745d`).
 
 Dipendenze: US-1410, US-1413
 

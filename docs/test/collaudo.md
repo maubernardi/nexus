@@ -3160,7 +3160,11 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
 o LibreOffice. I numeri attesi valgono con il collaudo appena avviato e avviato entro il 23/12: le date dei dati finti
 si contano dal giorno dell'avvio.
 
-- [ ] **T-70.1 Il Supervisore scarica il report di oggi (US-1411)**
+> Nota (17/12): T-70.1 … T-70.4 provate dal PO sul suo PC, con il collaudo della PR #298 (`d541ff1`, nessuna
+> migrazione). Unita con la #298 (`1b8745d`) alle 17:11; T-70.4 è stata fatta subito dopo, alle 17:31, sulla stessa
+> versione.
+
+- [x] **T-70.1 Il Supervisore scarica il report di oggi (US-1411)**
   1. Entra come `supervisore` e premi «Report». **Atteso:** in «Scarica un report», «Progetto» è già su «POLIS -
      Progetto di inclusione sociale», l'unico, e «Alla data» è oggi. Sotto, «Che cosa contiene il file» spiega i tre
      fogli.
@@ -3172,7 +3176,7 @@ si contano dal giorno dell'avvio.
      - «Tirocini attivi»: 0, di cui sospesi 0;
      - «Segnalazioni inserite»: 2, cioè «In lavorazione» 1 e «Proposta accolta» 1; gli altri stati a 0.
 
-- [ ] **T-70.2 Una data passata e il periodo (US-1411)**
+- [x] **T-70.2 Una data passata e il periodo (US-1411)**
   1. Entra come `admin`, apri «Utenti», premi «Progetti» nella riga di «Demo Sara», spunta anche GOL e premi «Salva i
      progetti». Poi rientra come `supervisore` e apri «Report». **Atteso:** «Progetto» è su «Scegli il progetto», con
      GOL e POLIS.
@@ -3186,14 +3190,14 @@ si contano dal giorno dell'avvio.
   5. In «Alla data» scrivi 31/10/2026 e scarica, poi 01/11/2026 e scarica. **Atteso:** tirocini attivi 1 nel primo
      file e 0 nel secondo: il tirocinio si è concluso il 31/10, e l'ultimo giorno conta.
 
-- [ ] **T-70.3 Le date sbagliate (US-1411)**
+- [x] **T-70.3 Le date sbagliate (US-1411)**
   1. Sempre in «Report», scegli GOL, in «Alla data» scrivi la data di domani e premi «Scarica il report (.xlsx)».
      **Atteso:** «Correggi 1 errore prima di continuare», «La data non può essere futura» sotto il campo, e nessun
      file.
   2. In «Alla data» scrivi 25/10/2026 e in «Dal» 26/10/2026, poi premi di nuovo. **Atteso:** «Non può essere dopo la
      data del report» sotto «Dal», e nessun file.
 
-- [ ] **T-70.4 Il Coordinatore (US-1411)**
+- [x] **T-70.4 Il Coordinatore (US-1411)**
   1. Entra come `tutor2`. **Atteso:** nessuna voce «Report», né nel menu né nella Home.
   2. Come `admin`, in «Utenti» premi «Progetti» nella riga di «Due Tutor», spunta «Coordinatore» accanto a GOL e premi
      «Salva i progetti».

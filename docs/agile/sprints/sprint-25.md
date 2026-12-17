@@ -17,7 +17,7 @@ come punti» (PO, 13/12).
 | US-516 | Partita IVA dal Registro Imprese | 5 | 🎉 Done | `add-company-registry-vat` | [#291](https://github.com/maubernardi/nexus/pull/291) |
 | US-1313 | Azzeramento della pre-produzione | 5 | 🎉 Done | `add-preprod-reset` | [#294](https://github.com/maubernardi/nexus/pull/294) |
 | US-1410 | Il ruolo Supervisore | 3 | 🎉 Done | `add-supervisor-role` | [#296](https://github.com/maubernardi/nexus/pull/296) |
-| US-1411 | Report dei numeri del progetto | 5 | 👀 In review | `add-project-report` | [#298](https://github.com/maubernardi/nexus/pull/298) |
+| US-1411 | Report dei numeri del progetto | 5 | 🎉 Done | `add-project-report` | [#298](https://github.com/maubernardi/nexus/pull/298) |
 | US-1412 | Statistiche sui beneficiari | 5 | ✅ Ready | | |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | ✅ Ready | | |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
@@ -95,3 +95,4 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | Senza punti: deploy `dae118d` (14/12): la partita IVA dal Registro Imprese in produzione (V72) e il testo degli enti; importazione: 1.338 trascritte (270 da società cancellate), 1.235 da valutare | 27 |
 | US-1313 Done: collaudo T-68.1 … T-68.4 sul PC (15/12), con due passi coperti dalle prove automatiche (decisione del PO), unita con la #294 (`a0bb9cd`, nessuna migrazione); l'azzeramento in produzione dopo il deploy, nella data scelta dal PO | 22 |
 | US-1410 Done: collaudo T-69.1 … T-69.3 sul PC (15/12), unita con la #296 (`8ceb15c`, V73); durante il collaudo l'utente finto è diventato «Sara Demo»; in produzione, con il deploy, lo script che aggiunge il ruolo a Keycloak | 19 |
+| US-1411 Done: collaudo T-70.1 … T-70.4 sul PC (17/12), unita con la #298 (`1b8745d`, nessuna migrazione); le regole di conteggio confermate dal PO il 17/12 | 14 |

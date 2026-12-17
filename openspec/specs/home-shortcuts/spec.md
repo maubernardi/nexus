@@ -8,10 +8,10 @@ ogni pagina che si apre dalla Home si torna con «Torna alla Home» (US-1413).
 La Home SHALL mostrare in cima, sotto il titolo «Home», le funzioni principali dei ruoli della persona: fino a quattro
 pulsanti grandi per ruolo e alcuni collegamenti più piccoli. Con più ruoli le funzioni SHALL essere raggruppate per
 ruolo, nell'ordine Tutor, Operatore, Amministratore, e ogni funzione SHALL comparire una volta sola, come pulsante
-grande se lo è in uno dei ruoli. Il Coordinamento SHALL comparire solo a chi coordina un progetto, «I miei beneficiari
-in carico» al Tutor con un progetto attivo o con una presa in carico aperta (US-1413), «Censisci un beneficiario» solo
-al Tutor con un progetto attivo, perché il censimento apre la presa in carico (US-208). Sotto le funzioni SHALL
-restare l'elenco delle segnalazioni con le sue viste e i filtri.
+grande se lo è in uno dei ruoli. Il Coordinamento e «Report» (US-1411) SHALL comparire al Tutor solo se coordina un
+progetto, «I miei beneficiari in carico» al Tutor con un progetto attivo o con una presa in carico aperta (US-1413),
+«Censisci un beneficiario» solo al Tutor con un progetto attivo, perché il censimento apre la presa in carico (US-208).
+Sotto le funzioni SHALL restare l'elenco delle segnalazioni con le sue viste e i filtri.
 
 #### Scenario: Tutor
 - **WHEN** un Tutor senza progetti attivi apre la Home
@@ -22,6 +22,11 @@ restare l'elenco delle segnalazioni con le sue viste e i filtri.
 - **WHEN** un Tutor di GOL, con o senza il tutoraggio acceso, apre la Home
 - **THEN** tra i pulsanti grandi vede anche «I miei beneficiari in carico», prima di «Bacheca», e «I miei beneficiari»
   ha accanto «Censisci un beneficiario»
+
+#### Scenario: Coordinatore
+- **WHEN** un Tutor che coordina un progetto apre la Home
+- **THEN** tra i collegamenti più piccoli vede anche «Coordinamento» e «Report»; se è anche Supervisore, «Report» compare
+  solo come pulsante grande del gruppo «Supervisore»
 
 #### Scenario: Operatore
 - **WHEN** un Operatore apre la Home e ci sono 3 segnalazioni e 2 richieste di contatto da acquisire
