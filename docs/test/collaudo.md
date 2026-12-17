@@ -3205,3 +3205,51 @@ si contano dal giorno dell'avvio.
   4. Premi «Report». **Atteso:** «Progetto» è già su GOL, l'unico che coordina: POLIS, di cui è solo Tutor, non c'è. Il
      report di oggi ha gli stessi numeri di T-70.2, passo 2.
   5. Entra come `tutor1` e apri `http://localhost:8090/report`. **Atteso:** «Accesso non consentito».
+
+## 71. Le statistiche sui beneficiari (Sprint 25)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). I numeri attesi valgono
+con il collaudo appena avviato e avviato entro il 23/12, con le prove in ordine. Le percentuali hanno la virgola o il
+punto secondo la lingua di Excel.
+
+- [ ] **T-71.1 I fogli nuovi nel report (US-1412)**
+  1. Entra come `supervisore` e apri «Report». **Atteso:** sotto «Progetto» prima «Dal», vuoto, e poi «Al», con la data
+     di oggi; in «Che cosa contiene il file» «Quattordici fogli» e, dopo i tre di prima, «Statistiche sui beneficiari»,
+     «Mansioni richieste», «Esiti» e «Tempi».
+  2. Scarica il report di POLIS di oggi e aprilo. **Atteso:** 14 fogli; da «Sesso» a «Ente di presa in carico» ognuno ha
+     «Beneficiari» 2, 100%, e le voci con numero e percentuale: per esempio in «Nazionalità» Italia 1, 50%, e Romania 1,
+     50%. Nessun nome di persona.
+
+- [ ] **T-71.2 Il periodo (US-1412)**
+  1. Entra come `admin`, apri «Utenti», premi «Progetti» nella riga di «Demo Sara», spunta anche GOL e premi «Salva i
+     progetti». Poi rientra come `supervisore`, apri «Report», scegli GOL e scarica il report di oggi. **Atteso:**
+     - in «Sesso»: «Beneficiari» 6, «Femmina» 3, 50%;
+     - in «Mansioni richieste»: «Segnalazioni» 7, «Magazziniere» 5, «Addetto alle pulizie» 2. «Tecnico del suono»,
+       scritto a mano e ancora da approvare, non c'è;
+     - in «Esiti»: «Prese in carico chiuse» 0, «Tirocini conclusi» 2, tutti senza assunzione;
+     - in «Tempi»: 5 segnalazioni per la prima proposta e 3 per l'inizio del tirocinio.
+  2. In «Dal» scrivi 01/12/2026 e scarica. **Atteso:** in «Sesso» ancora 6, perché conta anche chi era in carico da
+     prima; in «Esiti» «Tirocini conclusi» 0; in «Tempi» 8,5 giorni su 2 segnalazioni per la proposta, e per l'inizio
+     del tirocinio la media vuota e 0 segnalazioni.
+  3. In «Dal» scrivi 01/10/2026 e in «Al» 31/10/2026, poi scarica. **Atteso:** in «Sesso» una sola persona,
+     «Femmina» 1, 100%; in «Esiti» «Tirocini conclusi» 1.
+
+- [ ] **T-71.3 Una persona in più, con i dati che mancano (US-1412)**
+  1. Entra come `tutor1`, premi «Censisci un beneficiario», scrivi `DMTBFC91T71D612M` e premi «Continua». Scrivi
+     «Beneficiaria» in «Nome» e «Demo Tredici» in «Cognome», scegli «Femmina» in «Genere», 31/12/1991 in «Data di
+     nascita» e «Comune di Firenze» in «Ente che lo ha in carico». Lascia il resto com'è e premi «Censisci».
+     **Atteso:** «Beneficiario censito».
+  2. Come `supervisore` scarica il report di GOL di oggi, senza «Dal». **Atteso:**
+     - «Beneficiari» 7 in tutti i fogli sulle persone;
+     - in «Fasce d'età» «Da 25 a 34 anni» 4 (prima 3): compie 35 anni il 31/12, e conta la data di nascita;
+     - in «Ente di presa in carico» «Comune di Firenze» 1 e «Non indicato» 6: i dati finti non hanno l'ente;
+     - in «Nazionalità», «Zona di residenza», «Titolo di studio» e «Legge 68 del 1999» «Non indicato» 1.
+
+- [ ] **T-71.4 La mansione approvata e la presa in carico chiusa (US-1412)**
+  1. Come `operatore.cc` apri la segnalazione con «Tecnico del suono» dalla vista «Da approvare» e premi «Approva e
+     aggiungi al catalogo».
+  2. Come `tutor1` apri la scheda di Demo Tredici, premi «Chiudi la presa in carico», scegli «Inserito al lavoro» e
+     conferma con la data di oggi.
+  3. Come `supervisore` scarica di nuovo il report di GOL di oggi. **Atteso:** in «Mansioni richieste» «Segnalazioni» 8,
+     con «Tecnico del suono» 1; in «Esiti» «Prese in carico chiuse» 1 e «Inserito al lavoro» 1, 100%; in «Sesso»
+     «Beneficiari» ancora 7, perché è stata in carico nel periodo.

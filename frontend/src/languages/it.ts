@@ -2270,17 +2270,17 @@ export const it = {
   reports: {
     heading: 'Report',
     intro:
-      'I numeri di un tuo progetto a una data, in un file Excel. I report hanno solo numeri: mai nomi o dati che riconoscano una persona.',
+      'I numeri di un tuo progetto a una data e le statistiche sui beneficiari, in un file Excel. I report hanno solo numeri: mai i nomi delle persone.',
     form: {
       heading: 'Scarica un report',
       project: 'Progetto',
       chooseProject: 'Scegli il progetto',
-      date: 'Alla data',
+      date: 'Al',
       dateHint:
-        'Il giorno dei numeri: i beneficiari e i tirocini attivi quel giorno, le segnalazioni inserite fino a quel giorno.',
+        'L’ultimo giorno dei numeri: i beneficiari e i tirocini attivi quel giorno, le segnalazioni e le statistiche fino a quel giorno.',
       from: 'Dal',
       fromHint:
-        'Facoltativo: vale solo per le segnalazioni, che si contano da questo giorno. Se lo lasci vuoto si contano dall’inizio.',
+        'Facoltativo: il primo giorno per le segnalazioni e le statistiche. Se lo lasci vuoto si contano dall’inizio.',
       submit: 'Scarica il report (.xlsx)',
       preparing: 'Preparazione del report…',
       downloaded: 'Report scaricato: {{filename}}',
@@ -2290,13 +2290,13 @@ export const it = {
         date: 'Scegli la data',
         future: 'La data non può essere futura',
         incomplete: 'Completa la data o svuota il campo',
-        order: 'Non può essere dopo la data del report',
+        order: 'Non può essere dopo «Al»',
       },
     },
-    /** I fogli del file: le regole sono le stesse scritte nei fogli (ProjectReportServiceImpl). */
+    /** I fogli del file: le regole sono quelle scritte nei fogli (ProjectReportServiceImpl, BeneficiaryStatistics). */
     contents: {
       heading: 'Che cosa contiene il file',
-      intro: 'Tre fogli, ognuno con i numeri e con la spiegazione di come si contano.',
+      intro: 'Quattordici fogli, ognuno con i numeri e con la spiegazione di come si contano.',
       beneficiaries: {
         name: 'Beneficiari attivi',
         counting:
@@ -2311,6 +2311,27 @@ export const it = {
         name: 'Segnalazioni inserite',
         counting:
           'Le segnalazioni del progetto inserite nel periodo, estremi compresi, per lo stato che avevano alla fine dell’ultimo giorno, non quello di oggi.',
+      },
+      /** Gli otto fogli sulle persone (US-1412), con la regola comune (BeneficiaryStatistics). */
+      people: {
+        name: 'Statistiche sui beneficiari',
+        counting:
+          'Otto fogli: sesso, fasce d’età, nazionalità, zona di residenza, titolo di studio, patente e veicolo proprio, Legge 68 del 1999, ente di presa in carico. Le persone in carico almeno un giorno nel periodo, ognuna una volta, con il numero e la percentuale. Chi non ha il dato nella scheda è «Non indicato».',
+      },
+      jobs: {
+        name: 'Mansioni richieste',
+        counting:
+          'Le segnalazioni inserite nel periodo per la mansione richiesta, dalla più richiesta. Una mansione scritta a mano conta solo dopo la conferma del Call Center.',
+      },
+      outcomes: {
+        name: 'Esiti',
+        counting:
+          'Le prese in carico chiuse nel periodo, per esito, e i tirocini conclusi nel periodo, con e senza assunzione, anche se cominciati prima.',
+      },
+      times: {
+        name: 'Tempi',
+        counting:
+          'I giorni di calendario che passano in media dalla segnalazione alla prima proposta dell’azienda e all’inizio del tirocinio, per le proposte e gli inizi avvenuti nel periodo.',
       },
     },
     inactive: '{{name}} (disattivato)',

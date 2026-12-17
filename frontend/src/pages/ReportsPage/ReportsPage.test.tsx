@@ -34,11 +34,11 @@ const renderPage = () =>
   });
 
 const project = () => screen.findByRole('combobox', { name: 'Progetto (obbligatorio)' });
-const date = () => screen.getByLabelText(/^Alla data/);
+const date = () => screen.getByLabelText(/^Al /);
 const from = () => screen.getByLabelText('Dal');
 const submit = () => userEvent.click(screen.getByRole('button', { name: SUBMIT }));
 
-describe('<ReportsPage> (US-1411)', () => {
+describe('<ReportsPage> (US-1411, US-1412)', () => {
   beforeEach(() => {
     vi.mocked(fetchReportProjects).mockReset().mockResolvedValue([GOL, OLD]);
     vi.mocked(downloadProjectReport)
@@ -51,7 +51,7 @@ describe('<ReportsPage> (US-1411)', () => {
     vi.restoreAllMocks();
   });
 
-  it('propone i progetti, con i disattivati segnati, oggi come data e la spiegazione dei tre fogli', async () => {
+  it('propone i progetti, con i disattivati segnati, oggi come data e la spiegazione dei fogli', async () => {
     const { container } = renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Report' })).toBeInTheDocument();
@@ -62,12 +62,19 @@ describe('<ReportsPage> (US-1411)', () => {
         .map((o) => o.textContent),
     ).toEqual(['Scegli il progetto', 'GOL', 'Vecchio progetto (disattivato)']);
     expect(date()).toHaveValue(todayIso());
+    // prima «Dal», poi «Al» (PO, 17/12)
+    expect(from().compareDocumentPosition(date()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(from()).toHaveValue('');
     expect(screen.getAllByRole('term').map((dt) => dt.textContent)).toEqual([
       'Beneficiari attivi',
       'Tirocini attivi',
       'Segnalazioni inserite',
+      'Statistiche sui beneficiari',
+      'Mansioni richieste',
+      'Esiti',
+      'Tempi',
     ]);
+    expect(from()).toHaveAccessibleDescription(/il primo giorno per le segnalazioni e le statistiche/);
     await expectNoAxeViolations(container);
   });
 
@@ -110,23 +117,23 @@ describe('<ReportsPage> (US-1411)', () => {
     const summary = await screen.findByRole('alert');
     expect(summary).toHaveFocus();
     expect(summary).toHaveTextContent('Progetto: Scegli il progetto');
-    expect(summary).toHaveTextContent('Alla data: La data non può essere futura');
+    expect(summary).toHaveTextContent('Al: La data non può essere futura');
     await expectNoAxeViolations(container);
 
     await userEvent.selectOptions(await project(), 'P1');
     fireEvent.change(date(), { target: { value: '2026-10-25' } });
     fireEvent.change(from(), { target: { value: '2026-10-26' } });
     await submit();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Dal: Non può essere dopo la data del report');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Dal: Non può essere dopo «Al»');
     expect(from()).toHaveAttribute('aria-invalid', 'true');
 
-    // corretta la data del report, anche «Dal» torna valido
+    // corretto «Al», anche «Dal» torna valido
     fireEvent.change(date(), { target: { value: '2026-10-27' } });
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     expect(downloadProjectReport).not.toHaveBeenCalled();
 
     fireEvent.change(date(), { target: { value: '' } });
-    expect(await screen.findByRole('alert')).toHaveTextContent('Alla data: Scegli la data');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Al: Scegli la data');
   });
 
   it('«Dal» scritto a metà: lo segnala, invece di contare dall’inizio', async () => {

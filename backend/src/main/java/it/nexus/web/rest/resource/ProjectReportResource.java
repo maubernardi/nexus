@@ -34,8 +34,8 @@ public class ProjectReportResource {
 
     @GetMapping("/projects/{projectId}")
     @PreAuthorize("hasAnyRole(@requestsAuthorizer.SUPERVISOR, @requestsAuthorizer.TUTOR)")
-    @Operation(summary = "Scarica in Excel i numeri di un progetto a una data, solo del Supervisore o del Coordinatore "
-            + "del progetto (US-1411)")
+    @Operation(summary = "Scarica in Excel i numeri di un progetto a una data e le statistiche del periodo, solo del "
+            + "Supervisore o del Coordinatore del progetto (US-1411, US-1412)")
     public ResponseEntity<byte[]> projectReport(@PathVariable String projectId,
             @RequestParam(value = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(value = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from) {

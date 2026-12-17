@@ -8,7 +8,6 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IllformedLocaleException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,11 +36,11 @@ import it.nexus.domain.dto.MunicipalityDTO;
 import it.nexus.domain.dto.ScheduleDayDTO;
 import it.nexus.domain.dto.TrainingProjectDTO;
 import it.nexus.domain.enumeration.CareAgencyKind;
-import it.nexus.domain.enumeration.EducationLevel;
 import it.nexus.domain.enumeration.Gender;
 import it.nexus.domain.workflow.InternshipHours;
 import it.nexus.domain.workflow.InternshipMonths;
 import it.nexus.mapper.MunicipalityMapper;
+import it.nexus.services.ItalianNames;
 
 /**
  * Valori dei segnaposto di {@link DocumentPlaceholders} per un documento del tirocinio (US-1004…US-1011): dati della
@@ -206,8 +205,8 @@ public final class DocumentValues {
         v.put("CODICE_FISCALE_TIROCINANTE", s.fiscalCode());
         v.put("DATA_NASCITA_TIROCINANTE", day(s.birthDate()));
         v.put("LUOGO_NASCITA_TIROCINANTE", s.birthPlace());
-        v.put("CITTADINANZA_TIROCINANTE", country(b.getCitizenship()));
-        v.put("TITOLO_STUDIO_TIROCINANTE", education(b.getEducationLevel()));
+        v.put("CITTADINANZA_TIROCINANTE", ItalianNames.country(b.getCitizenship()));
+        v.put("TITOLO_STUDIO_TIROCINANTE", ItalianNames.education(b.getEducationLevel()));
         v.put("TELEFONO_TIROCINANTE", b.getPhone());
         v.put("EMAIL_TIROCINANTE", b.getEmail());
         MunicipalityDTO residence = s.residenceMunicipality();
@@ -354,34 +353,6 @@ public final class DocumentValues {
 
     private static String ateco(AtecoCodeDTO a) {
         return a.description() == null ? a.code() : a.code() + " – " + a.description();
-    }
-
-    /** Il Paese dal codice ISO 3166-1 alpha-2 dell'anagrafica, in italiano: «IT» → «Italia». */
-    private static String country(String code) {
-        if (code == null || code.isBlank()) {
-            return null;
-        }
-        try {
-            String name = new Locale.Builder().setRegion(code.strip()).build().getDisplayCountry(Locale.ITALIAN);
-            return name.isBlank() ? code : name;
-        } catch (IllformedLocaleException e) {
-            return code;
-        }
-    }
-
-    /** Il titolo di studio come nell'anagrafica del beneficiario. */
-    private static String education(EducationLevel level) {
-        return level == null ? null : switch (level) {
-            case NESSUN_TITOLO -> "Nessun titolo";
-            case LICENZA_ELEMENTARE -> "Licenza elementare";
-            case LICENZA_MEDIA -> "Licenza media";
-            case QUALIFICA_PROFESSIONALE -> "Qualifica professionale";
-            case DIPLOMA -> "Diploma di scuola superiore";
-            case ITS -> "Diploma ITS";
-            case LAUREA_TRIENNALE -> "Laurea triennale";
-            case LAUREA_MAGISTRALE -> "Laurea magistrale";
-            case DOTTORATO -> "Dottorato";
-        };
     }
 
     private static String name(AbstractReferenceEntity item) {
