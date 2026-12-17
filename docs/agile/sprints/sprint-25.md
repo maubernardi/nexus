@@ -17,7 +17,7 @@ come punti» (PO, 13/12).
 | US-516 | Partita IVA dal Registro Imprese | 5 | 🎉 Done | `add-company-registry-vat` | [#291](https://github.com/maubernardi/nexus/pull/291) |
 | US-1313 | Azzeramento della pre-produzione | 5 | 🎉 Done | `add-preprod-reset` | [#294](https://github.com/maubernardi/nexus/pull/294) |
 | US-1410 | Il ruolo Supervisore | 3 | 🎉 Done | `add-supervisor-role` | [#296](https://github.com/maubernardi/nexus/pull/296) |
-| US-1411 | Report dei numeri del progetto | 5 | 👀 In review | `add-project-report` | |
+| US-1411 | Report dei numeri del progetto | 5 | 👀 In review | `add-project-report` | [#298](https://github.com/maubernardi/nexus/pull/298) |
 | US-1412 | Statistiche sui beneficiari | 5 | ✅ Ready | | |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | ✅ Ready | | |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
