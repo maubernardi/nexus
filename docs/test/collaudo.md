@@ -3212,7 +3212,13 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
 con il collaudo appena avviato e avviato entro il 23/12, con le prove in ordine. Le percentuali hanno la virgola o il
 punto secondo la lingua di Excel.
 
-- [ ] **T-71.1 I fogli nuovi nel report (US-1412)**
+> Nota (17/12): T-71.1 … T-71.3 riuscite dal PO sul suo PC, con il collaudo della PR #300 (`3251827`, nessuna
+> migrazione). Di T-71.4 è fatto il passo 1 (l'approvazione, alle 22:58); la chiusura della presa in carico di Demo
+> Tredici (passi 2 e 3) non risulta nel collaudo: il PO ha chiuso la storia così, la chiusura nei conteggi è coperta
+> dalle prove automatiche. Nel collaudo il PO ha chiesto «Dal» prima di «Al» (`d0580f5`), non riprovato sul PC. Unita
+> con la #300 (`59a1b9a`).
+
+- [x] **T-71.1 I fogli nuovi nel report (US-1412)**
   1. Entra come `supervisore` e apri «Report». **Atteso:** sotto «Progetto» prima «Dal», vuoto, e poi «Al», con la data
      di oggi; in «Che cosa contiene il file» «Quattordici fogli» e, dopo i tre di prima, «Statistiche sui beneficiari»,
      «Mansioni richieste», «Esiti» e «Tempi».
@@ -3220,7 +3226,7 @@ punto secondo la lingua di Excel.
      «Beneficiari» 2, 100%, e le voci con numero e percentuale: per esempio in «Nazionalità» Italia 1, 50%, e Romania 1,
      50%. Nessun nome di persona.
 
-- [ ] **T-71.2 Il periodo (US-1412)**
+- [x] **T-71.2 Il periodo (US-1412)**
   1. Entra come `admin`, apri «Utenti», premi «Progetti» nella riga di «Demo Sara», spunta anche GOL e premi «Salva i
      progetti». Poi rientra come `supervisore`, apri «Report», scegli GOL e scarica il report di oggi. **Atteso:**
      - in «Sesso»: «Beneficiari» 6, «Femmina» 3, 50%;
@@ -3234,7 +3240,7 @@ punto secondo la lingua di Excel.
   3. In «Dal» scrivi 01/10/2026 e in «Al» 31/10/2026, poi scarica. **Atteso:** in «Sesso» una sola persona,
      «Femmina» 1, 100%; in «Esiti» «Tirocini conclusi» 1.
 
-- [ ] **T-71.3 Una persona in più, con i dati che mancano (US-1412)**
+- [x] **T-71.3 Una persona in più, con i dati che mancano (US-1412)**
   1. Entra come `tutor1`, premi «Censisci un beneficiario», scrivi `DMTBFC91T71D612M` e premi «Continua». Scrivi
      «Beneficiaria» in «Nome» e «Demo Tredici» in «Cognome», scegli «Femmina» in «Genere», 31/12/1991 in «Data di
      nascita» e «Comune di Firenze» in «Ente che lo ha in carico». Lascia il resto com'è e premi «Censisci».

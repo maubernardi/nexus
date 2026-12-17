@@ -18,7 +18,7 @@ come punti» (PO, 13/12).
 | US-1313 | Azzeramento della pre-produzione | 5 | 🎉 Done | `add-preprod-reset` | [#294](https://github.com/maubernardi/nexus/pull/294) |
 | US-1410 | Il ruolo Supervisore | 3 | 🎉 Done | `add-supervisor-role` | [#296](https://github.com/maubernardi/nexus/pull/296) |
 | US-1411 | Report dei numeri del progetto | 5 | 🎉 Done | `add-project-report` | [#298](https://github.com/maubernardi/nexus/pull/298) |
-| US-1412 | Statistiche sui beneficiari | 5 | 👀 In review | `add-project-statistics` | #300 |
+| US-1412 | Statistiche sui beneficiari | 5 | 🎉 Done | `add-project-statistics` | [#300](https://github.com/maubernardi/nexus/pull/300) |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | ✅ Ready | | |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
 | US-1301 | Verifica della PWA online | 1 | ✅ Ready | | |
@@ -101,3 +101,4 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | US-1313 Done: collaudo T-68.1 … T-68.4 sul PC (15/12), con due passi coperti dalle prove automatiche (decisione del PO), unita con la #294 (`a0bb9cd`, nessuna migrazione); l'azzeramento in produzione dopo il deploy, nella data scelta dal PO | 22 |
 | US-1410 Done: collaudo T-69.1 … T-69.3 sul PC (15/12), unita con la #296 (`8ceb15c`, V73); durante il collaudo l'utente finto è diventato «Sara Demo»; in produzione, con il deploy, lo script che aggiunge il ruolo a Keycloak | 19 |
 | US-1411 Done: collaudo T-70.1 … T-70.4 sul PC (17/12), unita con la #298 (`1b8745d`, nessuna migrazione); le regole di conteggio confermate dal PO il 17/12 | 14 |
+| US-1412 Done: collaudo T-71.1 … T-71.3 sul PC (17/12) e di T-71.4 l'approvazione della mansione; la chiusura della presa in carico coperta dalle prove automatiche (decisione del PO); unita con la #300 (`59a1b9a`, nessuna migrazione); nel collaudo il PO ha chiesto «Dal» prima di «Al» | 9 |
