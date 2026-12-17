@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import it.nexus.domain.AppUser;
+import it.nexus.domain.Project;
 import it.nexus.domain.UserProject;
 
 @Repository
@@ -38,6 +39,13 @@ public interface UserProjectRepository extends JpaRepository<UserProject, UserPr
             order by lower(up.project.name), up.project.id
             """)
     List<UserProject> findCoordinatedBy(@Param("userId") Long userId);
+
+    /** Progetti che l'utente (per identificativo di Keycloak) coordina: quelli dei suoi report (US-1411). */
+    @Query("""
+            select up.project from UserProject up
+            where up.user.externalId = :externalId and up.coordinator = true
+            """)
+    List<Project> findProjectsCoordinatedBy(@Param("externalId") String externalId);
 
     /** Vero se l'utente (per identificativo di Keycloak) coordina almeno un progetto (US-112). */
     boolean existsByUserExternalIdAndCoordinatorTrue(String externalId);

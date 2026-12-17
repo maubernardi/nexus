@@ -247,11 +247,11 @@ export const routes: RouteObject[] = [
         element: <ProfilePage />,
         handle: { titleKey: 'pages.profile.title' } satisfies RouteHandle,
       },
-      // US-1410: i report dei progetti del Supervisore
+      // i report dei progetti: del Supervisore (US-1410) e di chi coordina (US-1411)
       {
         path: 'report',
         element: (
-          <RoleRoute roles={['SUPERVISOR']}>
+          <RoleRoute roles={['SUPERVISOR']} orCoordinator>
             <ReportsPage />
           </RoleRoute>
         ),

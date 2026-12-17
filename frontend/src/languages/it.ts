@@ -25,7 +25,7 @@ export const it = {
     calendar: 'Calendario',
     users: 'Utenti',
     coordination: 'Coordinamento',
-    /** I report dei progetti del Supervisore (US-1410). */
+    /** I report dei progetti, per il Supervisore (US-1410) e per chi coordina (US-1411). */
     reports: 'Report',
     admin: 'Amministrazione',
     /** Richieste di contatto di un'azienda (US-507). */
@@ -2266,11 +2266,53 @@ export const it = {
     open: 'Apri la scheda',
     openFor: 'Apri la scheda di {{name}}',
   },
-  /** Pagina «Report» del Supervisore (US-1410): i suoi progetti; i report arrivano con US-1411 e US-1412. */
+  /** Pagina «Report» (US-1411): i numeri di un progetto in Excel, per il Supervisore e per chi coordina. */
   reports: {
     heading: 'Report',
-    intro: 'I report hanno solo numeri: mai nomi o dati che riconoscano una persona.',
-    projectsHeading: 'I tuoi progetti',
+    intro:
+      'I numeri di un tuo progetto a una data, in un file Excel. I report hanno solo numeri: mai nomi o dati che riconoscano una persona.',
+    form: {
+      heading: 'Scarica un report',
+      project: 'Progetto',
+      chooseProject: 'Scegli il progetto',
+      date: 'Alla data',
+      dateHint:
+        'Il giorno dei numeri: i beneficiari e i tirocini attivi quel giorno, le segnalazioni inserite fino a quel giorno.',
+      from: 'Dal',
+      fromHint:
+        'Facoltativo: vale solo per le segnalazioni, che si contano da questo giorno. Se lo lasci vuoto si contano dall’inizio.',
+      submit: 'Scarica il report (.xlsx)',
+      preparing: 'Preparazione del report…',
+      downloaded: 'Report scaricato: {{filename}}',
+      error: 'Report non scaricato. Controlla la connessione e riprova.',
+      errors: {
+        project: 'Scegli il progetto',
+        date: 'Scegli la data',
+        future: 'La data non può essere futura',
+        incomplete: 'Completa la data o svuota il campo',
+        order: 'Non può essere dopo la data del report',
+      },
+    },
+    /** I fogli del file: le regole sono le stesse scritte nei fogli (ProjectReportServiceImpl). */
+    contents: {
+      heading: 'Che cosa contiene il file',
+      intro: 'Tre fogli, ognuno con i numeri e con la spiegazione di come si contano.',
+      beneficiaries: {
+        name: 'Beneficiari attivi',
+        counting:
+          'Le persone in carico a un Tutor del progetto alla data, compreso il giorno della chiusura della presa in carico. Ogni persona conta una volta.',
+      },
+      internships: {
+        name: 'Tirocini attivi',
+        counting:
+          'I tirocini già iniziati e non ancora conclusi alla data, compreso l’ultimo giorno. Vale la fine effettiva del report di restituzione, non la fine prevista. I tirocini sospesi quel giorno sono compresi, con il loro numero a parte.',
+      },
+      tickets: {
+        name: 'Segnalazioni inserite',
+        counting:
+          'Le segnalazioni del progetto inserite nel periodo, estremi compresi, per lo stato che avevano alla fine dell’ultimo giorno, non quello di oggi.',
+      },
+    },
     inactive: '{{name}} (disattivato)',
     none: 'Nessun progetto assegnato.',
     loadError: 'Impossibile caricare i tuoi progetti. Controlla la connessione e riprova.',

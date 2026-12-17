@@ -70,4 +70,34 @@ public interface TicketRepository extends JpaRepository<Ticket, Long>, JpaSpecif
 
     /** Candidature in valutazione sugli annunci indicati (US-306). */
     List<Ticket> findByBoardPostIdInAndFastTrackTrue(Collection<Long> boardPostIds);
+
+    /** Quante segnalazioni sono in uno stato (US-1411). */
+    interface StatusCount {
+
+        String getStatus();
+
+        long getTotal();
+    }
+
+    /**
+     * Segnalazioni del progetto inserite tra i due istanti, il secondo escluso, per lo stato che avevano al secondo
+     * (US-1411): l'ultimo cambio fino a lì; se lo storico comincia dopo (dati dimostrativi), il suo primo stato; senza
+     * storico, lo stato di oggi.
+     */
+    @Query(value = """
+            select coalesce(
+                       (select h.to_status from ticket_status_history h
+                        where h.ticket_id = t.id and h.created_at < :until
+                        order by h.created_at desc, h.id desc limit 1),
+                       (select h.to_status from ticket_status_history h
+                        where h.ticket_id = t.id
+                        order by h.created_at, h.id limit 1),
+                       t.status) as status,
+                   count(*) as total
+            from ticket t
+            where t.project_id = :projectId and t.created_at >= :since and t.created_at < :until
+            group by 1
+            """, nativeQuery = true)
+    List<StatusCount> countInsertedByStatus(@Param("projectId") Long projectId, @Param("since") Instant since,
+            @Param("until") Instant until);
 }

@@ -1,5 +1,6 @@
 package it.nexus.repository;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -54,6 +55,16 @@ public interface TutoringRepository extends JpaRepository<Tutoring, Long> {
 
     /** L'ultimo tutoraggio chiuso del beneficiario: il nuovo non si avvia prima della sua chiusura (PO, 03/12). */
     Optional<Tutoring> findFirstByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDesc(Long beneficiaryId);
+
+    /**
+     * Beneficiari attivi del progetto alla data (US-1411): con la presa in carico aperta quel giorno, compreso quello
+     * della chiusura. Ogni persona una volta, anche se quel giorno passa da un Tutor a un altro.
+     */
+    @Query("""
+            select count(distinct t.beneficiary.id) from Tutoring t
+            where t.project.id = :projectId and t.startedAt <= :date and (t.closedAt is null or t.closedAt >= :date)
+            """)
+    long countBeneficiariesInCharge(@Param("projectId") Long projectId, @Param("date") LocalDate date);
 
     /** Il Tutor (per identificativo di Keycloak) ha almeno un tutoraggio aperto: vede «I miei tutoraggi» (US-1408). */
     boolean existsByTutorExternalIdAndClosedAtIsNull(String externalId);

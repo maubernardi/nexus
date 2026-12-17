@@ -76,8 +76,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
     coordinatorOnly: true,
   },
   { to: '/bacheca', labelKey: 'nav.board', icon: Megaphone, roles: ['TUTOR', 'CALL_CENTER'] },
-  // US-1410: il Supervisore ha solo i report dei suoi progetti
+  // i report dei progetti: per il Supervisore (US-1410) e per chi coordina (US-1411); con tutti e due, una voce sola
   { to: '/report', labelKey: 'nav.reports', icon: ChartColumn, roles: ['SUPERVISOR'] },
+  { to: '/report', labelKey: 'nav.reports', icon: ChartColumn, roles: ['TUTOR'], coordinatorOnly: true },
   { to: '/utenti', labelKey: 'nav.users', icon: UserCog, roles: ['ADMIN'], admin: true },
   { to: '/cataloghi', labelKey: 'nav.catalogs', icon: ListTree, roles: ['ADMIN'], admin: true },
   { to: '/modelli', labelKey: 'nav.documentTemplates', icon: FileText, roles: ['ADMIN'], admin: true },

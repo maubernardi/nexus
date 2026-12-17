@@ -1,6 +1,6 @@
-# Sprint 25 — 14 – 16 dicembre 2026
+# Sprint 25 — 14 – 19 dicembre 2026
 
-**Stato:** 🔨 in corso dal 14/12; pianificato il 13/12.
+**Stato:** 🔨 in corso dal 14/12; pianificato il 13/12 fino al 16/12, prolungato fino al 19/12 (PO, 17/12).
 **Planning:** 13/12, dalla [review dello Sprint 24](sprint-24-review.md) (§8.5, §9): «Possiamo anche spingere un po'
 come punti» (PO, 13/12).
 
@@ -17,7 +17,7 @@ come punti» (PO, 13/12).
 | US-516 | Partita IVA dal Registro Imprese | 5 | 🎉 Done | `add-company-registry-vat` | [#291](https://github.com/maubernardi/nexus/pull/291) |
 | US-1313 | Azzeramento della pre-produzione | 5 | 🎉 Done | `add-preprod-reset` | [#294](https://github.com/maubernardi/nexus/pull/294) |
 | US-1410 | Il ruolo Supervisore | 3 | 🎉 Done | `add-supervisor-role` | [#296](https://github.com/maubernardi/nexus/pull/296) |
-| US-1411 | Report dei numeri del progetto | 5 | ✅ Ready | | |
+| US-1411 | Report dei numeri del progetto | 5 | 👀 In review | `add-project-report` | [#298](https://github.com/maubernardi/nexus/pull/298) |
 | US-1412 | Statistiche sui beneficiari | 5 | ✅ Ready | | |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | ✅ Ready | | |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
@@ -29,7 +29,8 @@ come punti» (PO, 13/12).
   le partite IVA sui dati veri. Le storie che seguono non aggiungono tabelle con dati da svuotare.
 - Poi il Supervisore: il ruolo, i report che usa, le statistiche.
 - Poi lo spostamento, che completa la presa in carico.
-- In fondo gli avvisi e la PWA. Se il tempo non basta, sono queste due le prime a passare allo Sprint 26.
+- In fondo gli avvisi e la PWA. Al planning erano le prime a passare allo Sprint 26 se il tempo non bastava; il 17/12
+  il PO ha deciso di tenerle qui.
 
 All'inizio di ogni storia ti riassumo in tre righe i percorsi principali (A49).
 
@@ -47,6 +48,12 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - **L'azzeramento tiene le aziende del database attuale e gli utenti** (PO, 13/12), dopo i conteggi in sola lettura
   sulla produzione: tutto il resto è di prova, comprese l'azienda creata a mano, le 3 partite IVA completate a mano e
   la mansione. Gli utenti restano, in NEXUS e in Keycloak, perché gli account sono già stati dati (US-1313).
+
+## Decisione durante lo sprint (17/12)
+
+- **Sprint prolungato, con tutte le storie** (PO, 17/12): «Prolunghiamo lo sprint, ma lasciamo tutto in questo sprint».
+  Al 16/12 restavano 19 punti su 32; la nuova fine è il 19/12.
+- **Come si contano i numeri dei report** (PO, 17/12, proposta del team): le regole sono nella US-1411 del backlog.
 
 ## Come li faccio
 
