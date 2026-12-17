@@ -1,6 +1,7 @@
 package it.nexus.repository;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -100,4 +101,69 @@ public interface TicketRepository extends JpaRepository<Ticket, Long>, JpaSpecif
             """, nativeQuery = true)
     List<StatusCount> countInsertedByStatus(@Param("projectId") Long projectId, @Param("since") Instant since,
             @Param("until") Instant until);
+
+    /** Quante segnalazioni chiedono una mansione del catalogo (US-1412). */
+    interface JobCount {
+
+        String getName();
+
+        long getTotal();
+    }
+
+    /**
+     * Segnalazioni del progetto inserite tra i due istanti, il secondo escluso, per mansione del catalogo (US-1412).
+     * Restano fuori quelle con la mansione scritta a mano ancora da approvare: il Call Center, approvandola o scegliendone
+     * un'altra, la porta nel catalogo (US-302).
+     */
+    @Query("""
+            select c.name as name, count(t) as total from Ticket t join t.requestedJobCategory c
+            where t.project.id = :projectId and t.createdAt >= :since and t.createdAt < :until
+            group by c.name
+            """)
+    List<JobCount> countInsertedByJob(@Param("projectId") Long projectId, @Param("since") Instant since,
+            @Param("until") Instant until);
+
+    /** Giorni di calendario passati in media dalla segnalazione, e su quante segnalazioni (US-1412); nulla se nessuna. */
+    interface Wait {
+
+        Double getDays();
+
+        long getTickets();
+    }
+
+    /**
+     * Dalla segnalazione alla prima proposta dell'azienda, per le prime proposte fatte nel periodo, estremi compresi
+     * (US-1412). Dopo una riapertura vale sempre la prima.
+     */
+    @Query(value = """
+            select cast(avg(p.proposed - p.inserted) as double precision) as days, count(*) as tickets
+            from (select (t.created_at at time zone 'Europe/Rome')::date as inserted,
+                         min((h.created_at at time zone 'Europe/Rome')::date) as proposed
+                  from ticket t
+                           join ticket_status_history h on h.ticket_id = t.id and h.to_status = 'PROPOSTA_AZIENDA'
+                  where t.project_id = :projectId
+                  group by t.id) p
+            where p.proposed between :since and :until
+            """, nativeQuery = true)
+    Wait waitForProposal(@Param("projectId") Long projectId, @Param("since") LocalDate since,
+            @Param("until") LocalDate until);
+
+    /**
+     * Dalla segnalazione all'inizio del tirocinio, per i tirocini iniziati nel periodo, estremi compresi (US-1412).
+     * L'inizio è quello dei tirocini attivi ({@link InternshipRepository#countActiveOn}); un tirocinio registrato dopo
+     * che era già iniziato vale zero giorni.
+     */
+    @Query(value = """
+            select cast(avg(greatest(p.started - p.inserted, 0)) as double precision) as days, count(*) as tickets
+            from (select (t.created_at at time zone 'Europe/Rome')::date as inserted,
+                         coalesce(i.start_date, (
+                             select min((h.created_at at time zone 'Europe/Rome')::date) from ticket_status_history h
+                             where h.ticket_id = t.id and h.to_status = 'IN_TIROCINIO')) as started
+                  from ticket t
+                           join internship i on i.ticket_id = t.id
+                  where t.project_id = :projectId and t.status in ('IN_TIROCINIO', 'FORM_RESTITUZIONE')) p
+            where p.started between :since and :until
+            """, nativeQuery = true)
+    Wait waitForInternship(@Param("projectId") Long projectId, @Param("since") LocalDate since,
+            @Param("until") LocalDate until);
 }

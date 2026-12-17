@@ -28,7 +28,7 @@ const isIncomplete = (id: string): boolean =>
   (document.getElementById(id) as HTMLInputElement | null)?.validity.badInput ?? false;
 
 /**
- * Scelta del report di un progetto (US-1411): progetto, data e, facoltativo, il giorno da cui contare le segnalazioni.
+ * Scelta del report di un progetto (US-1411): progetto, data e, facoltativo, il primo giorno del periodo.
  * Con un solo progetto è già scelto. L'esito si annuncia nella regione di stato e il focus resta sul pulsante.
  */
 export const ProjectReportForm = ({ projects }: { projects: readonly ReportProject[] }) => {

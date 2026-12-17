@@ -38,7 +38,7 @@ const date = () => screen.getByLabelText(/^Alla data/);
 const from = () => screen.getByLabelText('Dal');
 const submit = () => userEvent.click(screen.getByRole('button', { name: SUBMIT }));
 
-describe('<ReportsPage> (US-1411)', () => {
+describe('<ReportsPage> (US-1411, US-1412)', () => {
   beforeEach(() => {
     vi.mocked(fetchReportProjects).mockReset().mockResolvedValue([GOL, OLD]);
     vi.mocked(downloadProjectReport)
@@ -51,7 +51,7 @@ describe('<ReportsPage> (US-1411)', () => {
     vi.restoreAllMocks();
   });
 
-  it('propone i progetti, con i disattivati segnati, oggi come data e la spiegazione dei tre fogli', async () => {
+  it('propone i progetti, con i disattivati segnati, oggi come data e la spiegazione dei fogli', async () => {
     const { container } = renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Report' })).toBeInTheDocument();
@@ -67,7 +67,12 @@ describe('<ReportsPage> (US-1411)', () => {
       'Beneficiari attivi',
       'Tirocini attivi',
       'Segnalazioni inserite',
+      'Statistiche sui beneficiari',
+      'Mansioni richieste',
+      'Esiti',
+      'Tempi',
     ]);
+    expect(from()).toHaveAccessibleDescription(/il primo giorno per le segnalazioni e le statistiche/);
     await expectNoAxeViolations(container);
   });
 

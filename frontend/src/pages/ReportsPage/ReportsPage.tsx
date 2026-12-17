@@ -6,12 +6,12 @@ import { useReportProjects } from '@/config/hooks/useReferenceData';
 import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
 import { ProjectReportForm } from '@/organisms/ProjectReportForm/ProjectReportForm';
 
-/** I fogli del file, nell'ordine: gli stessi nomi e le stesse regole scritte nel foglio. */
-const SHEETS = ['beneficiaries', 'internships', 'tickets'] as const;
+/** I fogli del file, nell'ordine, con le regole scritte nel foglio; gli otto sulle persone sono una voce sola. */
+const SHEETS = ['beneficiaries', 'internships', 'tickets', 'people', 'jobs', 'outcomes', 'times'] as const;
 
 /**
- * Report di un progetto (US-1411), per il Supervisore (US-1410) e per il Coordinatore: si scelgono progetto e date e si
- * scarica un Excel con i soli numeri, mai le persone.
+ * Report di un progetto (US-1411, US-1412), per il Supervisore (US-1410) e per il Coordinatore: si scelgono progetto e date e si
+ * scarica un Excel con i soli numeri, mai i nomi.
  */
 export const ReportsPage = () => {
   const { t } = useTranslation();

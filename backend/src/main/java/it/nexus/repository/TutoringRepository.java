@@ -13,6 +13,9 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import it.nexus.domain.Tutoring;
+import it.nexus.domain.enumeration.EducationLevel;
+import it.nexus.domain.enumeration.Gender;
+import it.nexus.domain.enumeration.TutoringOutcome;
 
 @Repository
 public interface TutoringRepository extends JpaRepository<Tutoring, Long> {
@@ -65,6 +68,46 @@ public interface TutoringRepository extends JpaRepository<Tutoring, Long> {
             where t.project.id = :projectId and t.startedAt <= :date and (t.closedAt is null or t.closedAt >= :date)
             """)
     long countBeneficiariesInCharge(@Param("projectId") Long projectId, @Param("date") LocalDate date);
+
+    /**
+     * Le caratteristiche di una persona in carico (US-1412), per contarle: mai nome, codice fiscale o identificativo. Il
+     * dato mancante è nullo.
+     */
+    record PersonInCharge(Gender gender, Integer birthYear, LocalDate birthDate, String nationality, String zone,
+            Boolean drivingLicense, Boolean vehicle, Boolean law68, EducationLevel educationLevel, String careAgency) {
+    }
+
+    /**
+     * Le persone in carico sul progetto almeno un giorno del periodo, estremi compresi (US-1412; PO, 17/12): anche chi lo
+     * era già prima e chi ha chiuso. Una riga per persona, anche con più prese in carico.
+     */
+    @Query("""
+            select new it.nexus.repository.TutoringRepository$PersonInCharge(b.gender, b.birthYear, b.birthDate,
+                       b.nationality, z.name, b.hasDrivingLicense, b.hasVehicle, b.hasLaw68, b.educationLevel, a.name)
+            from Beneficiary b left join b.residenceZone z left join b.careAgency a
+            where exists (select 1 from Tutoring t
+                          where t.beneficiary = b and t.project.id = :projectId and t.startedAt <= :until
+                            and (t.closedAt is null or t.closedAt >= :since))
+            """)
+    List<PersonInCharge> findPeopleInCharge(@Param("projectId") Long projectId, @Param("since") LocalDate since,
+            @Param("until") LocalDate until);
+
+    /** Quante prese in carico si sono chiuse con un esito (US-1412). */
+    interface OutcomeCount {
+
+        TutoringOutcome getOutcome();
+
+        long getTotal();
+    }
+
+    /** Prese in carico del progetto chiuse nel periodo, estremi compresi, per esito (US-1412). */
+    @Query("""
+            select t.outcome as outcome, count(t) as total from Tutoring t
+            where t.project.id = :projectId and t.closedAt between :since and :until
+            group by t.outcome
+            """)
+    List<OutcomeCount> countClosedByOutcome(@Param("projectId") Long projectId, @Param("since") LocalDate since,
+            @Param("until") LocalDate until);
 
     /** Il Tutor (per identificativo di Keycloak) ha almeno un tutoraggio aperto: vede «I miei tutoraggi» (US-1408). */
     boolean existsByTutorExternalIdAndClosedAtIsNull(String externalId);

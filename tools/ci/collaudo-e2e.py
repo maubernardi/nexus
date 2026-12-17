@@ -7,8 +7,8 @@ Con il collaudo già avviato (infra/collaudo/collaudo.sh avvia ...) fa da utente
   4. correzione dei dati (US-116): l'ADMIN crea un utente con username ed email sbagliati e li corregge prima che entri;
      l'invito ripartito arriva al nuovo indirizzo e il collegamento di quello vecchio non vale più.
   5. il Supervisore (US-1410): entra dalla pagina di Keycloak con il ruolo SUPERVISOR, vede POLIS tra i progetti dei
-     report e riceve 403 sulle segnalazioni; scarica il report di POLIS (US-1411), un Excel con i tre fogli scritto nel
-     container vero, che non ha i font di sistema.
+     report e riceve 403 sulle segnalazioni; scarica il report di POLIS (US-1411, US-1412), un Excel con 14 fogli scritto
+     nel container vero, che non ha i font di sistema, con i Paesi in italiano.
 Nessuna email esce: Mailpit le tiene tutte. Il passo 4 lascia nel collaudo un utente finto nuovo a ogni giro.
 
 Con «azzerato», dopo infra/collaudo/collaudo.sh azzera (US-1313): gli utenti entrano ancora e delle aziende restano
@@ -18,6 +18,7 @@ Uso: python3 -I collaudo-e2e.py <password del collaudo> [azzerato]
 """
 
 import base64
+import datetime
 import hashlib
 import html
 import io
@@ -38,6 +39,10 @@ MAIL = "http://localhost:8025"
 # pagine di Keycloak aperte dal collegamento dell'invito (in italiano, la lingua del realm)
 VALID_INVITATION = "Esegui la/le seguenti azione/i"
 STALE_INVITATION = "Indirizzo email non valido"
+# i fogli del report di un progetto, nell'ordine (US-1411, US-1412)
+REPORT_SHEETS = ["Beneficiari attivi", "Tirocini attivi", "Segnalazioni inserite", "Sesso", "Fasce d’età", "Nazionalità",
+                 "Zona di residenza", "Titolo di studio", "Patente e veicolo proprio", "Legge 68 del 1999",
+                 "Ente di presa in carico", "Mansioni richieste", "Esiti", "Tempi"]
 
 
 class LocalhostPolicy(DefaultCookiePolicy):
@@ -238,16 +243,21 @@ def main() -> None:
     status, body = call("GET", f"{APP}/api/v1/tickets", supervisor)
     if status != 403:
         sys.exit(f"Segnalazioni per il Supervisore: {status} invece di 403")
-    # una data passata: «oggi» dipende dal fuso del PC
+    # ieri, quando le persone finte di POLIS erano già in carico: «oggi» dipende dal fuso del PC
+    day = datetime.date.today() - datetime.timedelta(days=1)
     status, disposition, content = download(
-        f"{APP}/api/v1/reports/projects/{projects[0]['id']}?date=2026-12-01", supervisor)
-    if status != 200 or 'filename="report-POLIS-2026-12-01.xlsx"' not in disposition:
+        f"{APP}/api/v1/reports/projects/{projects[0]['id']}?date={day}", supervisor)
+    if status != 200 or f'filename="report-POLIS-{day}.xlsx"' not in disposition:
         sys.exit(f"Report di POLIS: {status} {disposition} {content[:500]!r}")
     with zipfile.ZipFile(io.BytesIO(content)) as workbook:
         sheets = re.findall(r'<sheet name="([^"]+)"', workbook.read("xl/workbook.xml").decode())
-    if sheets != ["Beneficiari attivi", "Tirocini attivi", "Segnalazioni inserite"]:
+        texts = workbook.read("xl/sharedStrings.xml").decode()
+    if sheets != REPORT_SHEETS:
         sys.exit(f"Fogli del report di POLIS: {sheets}")
-    print("5. Supervisore: ruolo SUPERVISOR, report di POLIS in Excel con i tre fogli, 403 sulle segnalazioni")
+    # i nomi dei Paesi vengono dai dati di Java, che nell'immagine potrebbero mancare: resterebbero in inglese
+    if ">Italia<" not in texts:
+        sys.exit("Report di POLIS: manca «Italia» tra le nazionalità")
+    print("5. Supervisore: ruolo SUPERVISOR, report di POLIS in Excel con i 14 fogli, 403 sulle segnalazioni")
     print("Ambiente di collaudo: OK")
 
 

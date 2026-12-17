@@ -1,5 +1,6 @@
 package it.nexus.repository;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -42,4 +43,26 @@ public interface ClosureReportRepository extends JpaRepository<ClosureReport, Lo
             group by r.company.id
             """)
     List<Object[]> companyReviewSummaries(@Param("companyIds") Collection<Long> companyIds);
+
+    /** Tirocini conclusi, e quanti di questi con l'assunzione (US-1412). */
+    interface Concluded {
+
+        long getTotal();
+
+        long getHired();
+    }
+
+    /**
+     * Tirocini del progetto conclusi nel periodo, estremi compresi (US-1412): vale la fine effettiva; nei report di prima
+     * di US-1009, che non l'hanno, il giorno dell'invio.
+     */
+    @Query(value = """
+            select count(*) as total, count(*) filter (where c.hired) as hired
+            from closure_report c
+                     join ticket t on t.id = c.ticket_id
+            where t.project_id = :projectId
+              and coalesce(c.actual_end_date, (c.created_at at time zone 'Europe/Rome')::date) between :since and :until
+            """, nativeQuery = true)
+    Concluded countConcluded(@Param("projectId") Long projectId, @Param("since") LocalDate since,
+            @Param("until") LocalDate until);
 }
