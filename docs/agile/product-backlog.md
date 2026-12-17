@@ -203,7 +203,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1409](#us-1409) | E14 | Spostamento della presa in carico tra Tutor | Should | 5 | R5 | ✅ Ready |
-| [US-1410](#us-1410) | E14 | Il ruolo Supervisore | Must | 3 | R5 | 👀 In review |
+| [US-1410](#us-1410) | E14 | Il ruolo Supervisore | Must | 3 | R5 | 🎉 Done (Sprint 25) |
 | [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | ✅ Ready |
 | [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | ✅ Ready |
 | [US-1413](#us-1413) | E14 | La presa in carico in tutti i progetti | Must | 5 | R5 | 🎉 Done (Sprint 24) |
@@ -2566,7 +2566,7 @@ Criteri di accettazione:
 Dipendenze: US-111, US-1405, US-1414
 
 #### US-1410
-**Il ruolo Supervisore** · Must · 3 punti · R5 · 👀 In review
+**Il ruolo Supervisore** · Must · 3 punti · R5 · 🎉 Done (Sprint 25)
 
 Come **ADMIN** voglio dare a un utente il ruolo **Supervisore** su uno o più progetti, perché scarichi i report
 quantitativi dei suoi progetti (PO, 09/12). Sostituisce in toto il Controllore, proposto lo stesso giorno, che non serve
@@ -2580,6 +2580,10 @@ Criteri di accettazione:
 - Nella Home e nel menu solo «Report».
 - **Keycloak**: il ruolo nuovo nei realm di produzione, di sviluppo e del collaudo; la CI verifica il realm. In
   produzione lo aggiunge uno script una tantum lanciato dal PO, come `keycloak-user-profile.sh`.
+- Change `add-supervisor-role`, migrazione V73. I progetti del Supervisore sono a parte da quelli del Tutor: essere
+  Supervisore di un progetto non fa vedere le sue segnalazioni. Collaudo T-69.1 … T-69.3 sul PC del PO il 15/12; unita
+  con la PR #296 (`8ceb15c`). Lo script in produzione (`keycloak-realm-roles.sh`) si lancia una volta, prima o dopo il
+  deploy (T-69.4).
 
 Dipendenze: US-104, US-117
 

@@ -3112,7 +3112,12 @@ due aziende inventate «del database attuale»:
 Utente finto `supervisore` («Sara Demo»), con il solo ruolo Supervisore, Supervisore di POLIS. I report
 arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti.
 
-- [ ] **T-69.1 Il Supervisore non vede le persone (US-1410)**
+> Nota (15/12): T-69.1 … T-69.3 provate dal PO sul suo PC, con il collaudo della PR #296 (`be2b2a5`, V73). Durante la
+> prova l'utente finto si chiamava «Supervisore Progetti» e il titolo «Progetti di Supervisore Progetti come
+> Supervisore» non si capiva: ora si chiama «Sara Demo» (`1f6c61f`, cambia solo il nome), e i testi qui sotto hanno il
+> nome nuovo. Unita con la #296 (`8ceb15c`). T-69.4 in produzione, dopo il deploy.
+
+- [x] **T-69.1 Il Supervisore non vede le persone (US-1410)**
   1. Entra come `supervisore`. **Atteso:** nel menu solo «Home» e «Report»; nella Home, sotto «Funzioni principali»,
      il solo pulsante «Report» e nessun elenco «Segnalazioni».
   2. Premi «Report». **Atteso:** il titolo «Report», la frase «I report hanno solo numeri: mai nomi o dati che
@@ -3122,7 +3127,7 @@ arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti.
   4. In alto premi il tuo nome, «Sara Demo». **Atteso:** «Il mio profilo» con «Dati dell’account» (in
      «Ruolo» «Supervisore») e «I miei accessi», come per gli altri utenti.
 
-- [ ] **T-69.2 I progetti del Supervisore (US-1410)**
+- [x] **T-69.2 I progetti del Supervisore (US-1410)**
   1. Entra come `admin` e apri «Utenti». **Atteso:** nella riga di «Demo Sara», in «Ruoli» «Supervisore» e
      in «Progetti» «POLIS (Supervisore)»; tra i pulsanti «Progetti», ma non «Segnalazioni».
   2. Premi «Progetti» nella sua riga. **Atteso:** il titolo «Progetti di Sara Demo» e la sola sezione
@@ -3131,7 +3136,7 @@ arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti.
      «Progetti», «GOL (Supervisore), POLIS (Supervisore)».
   4. Entra come `supervisore` e premi «Report». **Atteso:** in «I tuoi progetti» GOL e POLIS.
 
-- [ ] **T-69.3 Tutor e Supervisore insieme (US-1410)**
+- [x] **T-69.3 Tutor e Supervisore insieme (US-1410)**
   1. Come `admin`, in «Utenti» premi «Accesso e ruoli» nella riga di «Uno Tutor», spunta «Supervisore» e premi «Salva
      i ruoli». **Atteso:** «I ruoli di Tutor Uno ora sono: Tutor territoriale, Supervisore. Valgono dal prossimo
      accesso.»
