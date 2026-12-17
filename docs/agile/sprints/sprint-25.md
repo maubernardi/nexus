@@ -54,6 +54,8 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - **Sprint prolungato, con tutte le storie** (PO, 17/12): «Prolunghiamo lo sprint, ma lasciamo tutto in questo sprint».
   Al 16/12 restavano 19 punti su 32; la nuova fine è il 19/12.
 - **Come si contano i numeri dei report** (PO, 17/12, proposta del team): le regole sono nella US-1411 del backlog.
+- **Le date del report** (PO, 17/12, nel collaudo della #300): sempre «Dal» prima e «Al» dopo. «Alla data» diventa «Al»
+  nel modulo; nei fogli di un giorno solo resta «Alla data».
 - **Come si contano le statistiche** (PO, 17/12): le regole sono nella US-1412 del backlog. Due scelte sono diverse
   dalla proposta del team: contano tutte le persone in carico nel periodo, non solo le nuove, e i numeri si riportano
   anche con pochissime persone.

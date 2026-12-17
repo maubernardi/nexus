@@ -8,7 +8,7 @@ import java.util.List;
  * Un foglio del report del progetto (US-1411, US-1412).
  *
  * @param name nome del foglio e suo titolo; Excel non ammette «/» né più di 31 caratteri
- * @param period vero se i numeri sono di un periodo («Dal» e «Al»), falso se sono alla data («Alla data»)
+ * @param period vero se i numeri sono di un periodo («Dal» e «Al»), falso se sono a un giorno solo («Alla data»)
  * @param counting come si conta, scritto sotto i numeri
  * @param columns le colonne dopo la voce
  * @param lines le voci, con un valore per colonna

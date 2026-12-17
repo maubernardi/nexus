@@ -3213,8 +3213,9 @@ con il collaudo appena avviato e avviato entro il 23/12, con le prove in ordine.
 punto secondo la lingua di Excel.
 
 - [ ] **T-71.1 I fogli nuovi nel report (US-1412)**
-  1. Entra come `supervisore` e apri «Report». **Atteso:** in «Che cosa contiene il file» «Quattordici fogli» e, dopo i
-     tre di prima, «Statistiche sui beneficiari», «Mansioni richieste», «Esiti» e «Tempi».
+  1. Entra come `supervisore` e apri «Report». **Atteso:** sotto «Progetto» prima «Dal», vuoto, e poi «Al», con la data
+     di oggi; in «Che cosa contiene il file» «Quattordici fogli» e, dopo i tre di prima, «Statistiche sui beneficiari»,
+     «Mansioni richieste», «Esiti» e «Tempi».
   2. Scarica il report di POLIS di oggi e aprilo. **Atteso:** 14 fogli; da «Sesso» a «Ente di presa in carico» ognuno ha
      «Beneficiari» 2, 100%, e le voci con numero e percentuale: per esempio in «Nazionalità» Italia 1, 50%, e Romania 1,
      50%. Nessun nome di persona.
@@ -3230,7 +3231,7 @@ punto secondo la lingua di Excel.
   2. In «Dal» scrivi 01/12/2026 e scarica. **Atteso:** in «Sesso» ancora 6, perché conta anche chi era in carico da
      prima; in «Esiti» «Tirocini conclusi» 0; in «Tempi» 8,5 giorni su 2 segnalazioni per la proposta, e per l'inizio
      del tirocinio la media vuota e 0 segnalazioni.
-  3. In «Dal» scrivi 01/10/2026 e in «Alla data» 31/10/2026, poi scarica. **Atteso:** in «Sesso» una sola persona,
+  3. In «Dal» scrivi 01/10/2026 e in «Al» 31/10/2026, poi scarica. **Atteso:** in «Sesso» una sola persona,
      «Femmina» 1, 100%; in «Esiti» «Tirocini conclusi» 1.
 
 - [ ] **T-71.3 Una persona in più, con i dati che mancano (US-1412)**

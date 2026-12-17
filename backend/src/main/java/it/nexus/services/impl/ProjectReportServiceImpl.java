@@ -88,7 +88,7 @@ public class ProjectReportServiceImpl implements ProjectReportService {
             throw new FieldValidationException("date", "La data non può essere futura");
         }
         if (from != null && from.isAfter(date)) {
-            throw new FieldValidationException("from", "«Dal» non può essere dopo la data del report");
+            throw new FieldValidationException("from", "«Dal» non può essere dopo «Al»");
         }
     }
 

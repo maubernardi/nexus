@@ -2275,9 +2275,9 @@ export const it = {
       heading: 'Scarica un report',
       project: 'Progetto',
       chooseProject: 'Scegli il progetto',
-      date: 'Alla data',
+      date: 'Al',
       dateHint:
-        'Il giorno dei numeri: i beneficiari e i tirocini attivi quel giorno, le segnalazioni e le statistiche fino a quel giorno.',
+        'L’ultimo giorno dei numeri: i beneficiari e i tirocini attivi quel giorno, le segnalazioni e le statistiche fino a quel giorno.',
       from: 'Dal',
       fromHint:
         'Facoltativo: il primo giorno per le segnalazioni e le statistiche. Se lo lasci vuoto si contano dall’inizio.',
@@ -2290,7 +2290,7 @@ export const it = {
         date: 'Scegli la data',
         future: 'La data non può essere futura',
         incomplete: 'Completa la data o svuota il campo',
-        order: 'Non può essere dopo la data del report',
+        order: 'Non può essere dopo «Al»',
       },
     },
     /** I fogli del file: le regole sono quelle scritte nei fogli (ProjectReportServiceImpl, BeneficiaryStatistics). */

@@ -1,17 +1,17 @@
 ## MODIFIED Requirements
 
 ### Requirement: Scelta del periodo
-La pagina «Report» SHALL chiedere il progetto, la data («Alla data», oggi se non si cambia) e, facoltativo, il giorno da
-cui contare le segnalazioni e le statistiche («Dal»). Con un solo progetto SHALL proporlo già scelto. La data MUST NOT
-essere nel futuro e «Dal» MUST NOT essere dopo la data: il modulo e l'API SHALL segnalarlo sul campo. Dopo lo
-scaricamento la pagina SHALL dirlo con il nome del file.
+La pagina «Report» SHALL chiedere il progetto, poi, facoltativo, il giorno da cui contare le segnalazioni e le
+statistiche («Dal») e infine la data dei numeri («Al», oggi se non si cambia): «Dal» SHALL venire sempre prima di «Al».
+Con un solo progetto SHALL proporlo già scelto. La data MUST NOT essere nel futuro e «Dal» MUST NOT essere dopo «Al»: il
+modulo e l'API SHALL segnalarlo sul campo. Dopo lo scaricamento la pagina SHALL dirlo con il nome del file.
 
 #### Scenario: Report di oggi
 - **WHEN** il Supervisore con il solo progetto POLIS apre «Report» e preme «Scarica il report (.xlsx)»
 - **THEN** riceve il file di POLIS alla data di oggi e la pagina ne dice il nome
 
 #### Scenario: Date non valide
-- **WHEN** la data manca o è domani, o «Dal» è dopo la data
+- **WHEN** «Al» manca o è domani, o «Dal» è dopo «Al»
 - **THEN** il campo segnala il problema e nessun file si scarica
 
 ### Requirement: Il file del report

@@ -16,7 +16,7 @@ import { FormField } from '@/molecules/FormField/FormField';
 
 type Values = { projectId: string; date: string; from: string };
 
-const FIELDS = ['projectId', 'date', 'from'] as const satisfies readonly (keyof Values)[];
+const FIELDS = ['projectId', 'from', 'date'] as const satisfies readonly (keyof Values)[];
 const fieldId = (name: keyof Values): string => `project-report-${name}`;
 
 /** Il nome del file, come lo scrive il server: «report-POLIS-2026-12-17.xlsx». */
@@ -28,8 +28,9 @@ const isIncomplete = (id: string): boolean =>
   (document.getElementById(id) as HTMLInputElement | null)?.validity.badInput ?? false;
 
 /**
- * Scelta del report di un progetto (US-1411): progetto, data e, facoltativo, il primo giorno del periodo.
- * Con un solo progetto è già scelto. L'esito si annuncia nella regione di stato e il focus resta sul pulsante.
+ * Scelta del report di un progetto (US-1411): progetto, facoltativo il primo giorno («Dal») e poi l'ultimo («Al»),
+ * sempre in quest'ordine (PO, 17/12). Con un solo progetto è già scelto. L'esito si annuncia nella regione di stato
+ * e il focus resta sul pulsante.
  */
 export const ProjectReportForm = ({ projects }: { projects: readonly ReportProject[] }) => {
   const { t } = useTranslation();
@@ -104,26 +105,6 @@ export const ProjectReportForm = ({ projects }: { projects: readonly ReportProje
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
-            id={fieldId('date')}
-            label={labels.date}
-            required
-            hint={t('reports.form.dateHint')}
-            error={errors.date?.message}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                max={todayIso()}
-                {...register('date', {
-                  required: t('reports.form.errors.date'),
-                  validate: (v) => v <= todayIso() || t('reports.form.errors.future'),
-                  deps: 'from',
-                })}
-              />
-            )}
-          </FormField>
-          <FormField
             id={fieldId('from')}
             label={labels.from}
             hint={t('reports.form.fromHint')}
@@ -139,6 +120,26 @@ export const ProjectReportForm = ({ projects }: { projects: readonly ReportProje
                     complete: () => !isIncomplete(fieldId('from')) || t('reports.form.errors.incomplete'),
                     order: (v, { date }) => !v || !date || v <= date || t('reports.form.errors.order'),
                   },
+                })}
+              />
+            )}
+          </FormField>
+          <FormField
+            id={fieldId('date')}
+            label={labels.date}
+            required
+            hint={t('reports.form.dateHint')}
+            error={errors.date?.message}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                type="date"
+                max={todayIso()}
+                {...register('date', {
+                  required: t('reports.form.errors.date'),
+                  validate: (v) => v <= todayIso() || t('reports.form.errors.future'),
+                  deps: 'from',
                 })}
               />
             )}

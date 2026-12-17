@@ -8,7 +8,7 @@
 
 ## 2. Frontend
 
-- [x] 2.1 Testi della pagina «Report» (frase iniziale, «Alla data», «Dal», elenco dei fogli); test
+- [x] 2.1 Testi della pagina «Report» (frase iniziale, «Dal» prima di «Al», elenco dei fogli); test
 
 ## 3. CI e collaudo
 
