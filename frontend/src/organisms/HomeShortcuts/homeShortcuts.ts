@@ -89,6 +89,8 @@ export const HOME_SHORTCUTS: readonly RoleShortcuts[] = [
       { to: '/aziende', label: 'companies', icon: Building2 },
       { to: '/richieste', label: 'myContactRequests', icon: PhoneOutgoing },
       { to: '/coordinamento', label: 'coordination', icon: ArrowLeftRight, coordinatorOnly: true },
+      // US-1411: i numeri dei progetti che coordina
+      { to: '/report', label: 'reports', icon: ChartColumn, coordinatorOnly: true },
     ],
   },
   {

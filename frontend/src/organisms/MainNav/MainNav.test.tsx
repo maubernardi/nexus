@@ -30,6 +30,17 @@ describe('<MainNav>', () => {
     expect(screen.getAllByRole('link', { name: 'Coordinamento' }).length).toBeGreaterThan(0);
   });
 
+  it('Report per chi coordina (US-1411), una voce sola se è anche Supervisore', () => {
+    const { unmount } = renderWithProviders(<MainNav roles={['TUTOR']} />);
+    expect(screen.queryByRole('link', { name: 'Report' })).not.toBeInTheDocument();
+    unmount();
+    const coordinator = renderWithProviders(<MainNav roles={['TUTOR']} coordinator />);
+    expect(screen.getByRole('link', { name: 'Report' })).toHaveAttribute('href', '/report');
+    coordinator.unmount();
+    renderWithProviders(<MainNav roles={['TUTOR', 'SUPERVISOR']} coordinator />);
+    expect(screen.getAllByRole('link', { name: 'Report' })).toHaveLength(1);
+  });
+
   it('apre e chiude il menu mobile da tastiera, restituendo il focus al pulsante', async () => {
     renderWithProviders(<MainNav roles={['TUTOR']} />);
     const user = userEvent.setup();

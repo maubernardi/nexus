@@ -93,8 +93,8 @@ class SupervisorAccessIT {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"tutor1", "operatore.cc", "admin"})
-    void progettiDeiReport_soloAlSupervisore(String user) throws Exception {
+    @ValueSource(strings = {"operatore.cc", "admin"})
+    void progettiDeiReport_soloAlSupervisoreEAlTutor(String user) throws Exception {
         mockMvc.perform(get("/api/v1/me/report-projects").header(USER, user)).andExpect(status().isForbidden());
     }
 }

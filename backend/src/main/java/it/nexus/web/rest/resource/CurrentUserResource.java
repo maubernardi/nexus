@@ -52,8 +52,9 @@ public class CurrentUserResource {
     }
 
     @GetMapping("/report-projects")
-    @PreAuthorize("hasRole(@requestsAuthorizer.SUPERVISOR)")
-    @Operation(summary = "Progetti di cui l'utente autenticato scarica i report, come Supervisore (US-1410)")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.SUPERVISOR, @requestsAuthorizer.TUTOR)")
+    @Operation(summary = "Progetti di cui l'utente autenticato scarica i report: come Supervisore (US-1410) o perché li "
+            + "coordina (US-1411)")
     public ResponseEntity<List<ReportProjectDTO>> getReportProjects() {
         return ResponseEntity.ok(currentUserService.reportProjects());
     }

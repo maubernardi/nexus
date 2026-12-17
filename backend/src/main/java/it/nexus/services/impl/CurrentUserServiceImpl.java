@@ -1,11 +1,17 @@
 package it.nexus.services.impl;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.nexus.config.security.AuthenticatedUser;
 import it.nexus.config.security.SecurityUtils;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.Project;
@@ -47,14 +53,20 @@ public class CurrentUserServiceImpl implements CurrentUserService {
     @Override
     @Transactional(readOnly = true)
     public List<ReportProjectDTO> reportProjects() {
-        String externalId = SecurityUtils.getCurrentUser()
-                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Nessun utente autenticato")).id();
-        return supervisorProjectRepository.findByUserExternalId(externalId).stream()
-                .map(sp -> {
-                    Project p = sp.getProject();
-                    return new ReportProjectDTO(TsidMapper.toExternal(p.getId()), p.getCode(), p.getName(),
-                            p.isActive());
-                })
+        AuthenticatedUser user = SecurityUtils.getCurrentUser()
+                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Nessun utente autenticato"));
+        // chi perde un ruolo tiene i progetti (US-1410): contano solo con il ruolo
+        Stream<Project> supervised = user.roles().contains(Role.SUPERVISOR)
+                ? supervisorProjectRepository.findProjectsSupervisedBy(user.id()).stream() : Stream.empty();
+        Stream<Project> coordinated = user.roles().contains(Role.TUTOR)
+                ? userProjectRepository.findProjectsCoordinatedBy(user.id()).stream() : Stream.empty();
+        Map<Long, Project> byId = Stream.concat(supervised, coordinated)
+                .collect(Collectors.toMap(Project::getId, Function.identity(), (first, same) -> first));
+        return byId.values().stream()
+                .sorted(Comparator.comparing(Project::getName, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(Project::getId))
+                .map(p -> new ReportProjectDTO(TsidMapper.toExternal(p.getId()), p.getCode(), p.getName(),
+                        p.isActive()))
                 .toList();
     }
 }

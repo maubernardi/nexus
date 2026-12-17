@@ -56,9 +56,23 @@ describe('<HomeShortcuts> (US-1315)', () => {
     await expectNoAxeViolations();
   });
 
-  it('Tutor che coordina: anche il Coordinamento', () => {
+  it('Tutor che coordina: anche il Coordinamento e i Report (US-1411)', () => {
     render(['TUTOR'], true);
     expect(link('Coordinamento')).toHaveAttribute('href', '/coordinamento');
+    expect(link('Report')).toHaveAttribute('href', '/report');
+    expect(
+      within(screen.getByRole('list', { name: 'Altre funzioni' }))
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Aziende', 'Le mie richieste di contatto', 'Coordinamento', 'Report']);
+  });
+
+  it('Tutor che coordina e Supervisore: «Report» una volta sola, grande nel gruppo del Supervisore', () => {
+    render(['TUTOR', 'SUPERVISOR'], true);
+    expect(screen.getAllByRole('link', { name: 'Report' })).toHaveLength(1);
+    expect(screen.getByRole('list', { name: 'Altre funzioni: Tutor territoriale' })).not.toHaveTextContent(
+      'Report',
+    );
   });
 
   it('Tutor con un progetto attivo: «Censisci un beneficiario» e «I miei beneficiari in carico» (US-1413, US-208)', () => {

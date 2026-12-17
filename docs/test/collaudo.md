@@ -1655,7 +1655,8 @@ Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-
   3. Scegli «Ottima», «Ottima», «Buona». **Atteso:** «Media: Ottima · 4,7»; la nota resta (dal 26/11, richiesta del PO
      dopo il collaudo).
   4. Torna a «Buona», «Ottima», «Buona», scrivi una nota (senza dati personali), compila il resto e invia. La «Fine
-     effettiva del tirocinio» parte vuota, perché questo tirocinio dimostrativo non ha la scheda: scrivi una data.
+     effettiva del tirocinio» parte vuota, perché questo tirocinio dimostrativo non ha la scheda: scrivi una data
+     (dal 17/12 la scheda c'è, con le date: la chiusura anticipata chiede anche il motivo).
      **Atteso:** il report inviato mostra le tre faccine, la media e la nota.
   5. Prova a inviare un report senza una delle tre faccine (puoi farlo prima del passo 4). **Atteso:** il riepilogo
      degli errori indica la domanda senza risposta.
@@ -3110,7 +3111,7 @@ due aziende inventate «del database attuale»:
 ## 69. Il ruolo Supervisore (Sprint 25)
 
 Utente finto `supervisore` («Sara Demo»), con il solo ruolo Supervisore, Supervisore di POLIS. I report
-arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti.
+arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti (dalla sezione 70 li fa scegliere).
 
 > Nota (15/12): T-69.1 … T-69.3 provate dal PO sul suo PC, con il collaudo della PR #296 (`be2b2a5`, V73). Durante la
 > prova l'utente finto si chiamava «Supervisore Progetti» e il titolo «Progetti di Supervisore Progetti come
@@ -3152,3 +3153,51 @@ arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti.
   1. Sul server, lo script come nel README («Ruoli del realm»). **Atteso:** «SUPERVISOR: aggiunto (Supervisore)» e
      «4 ruoli di NEXUS nel realm, 1 aggiunti ora».
   2. Rilancialo. **Atteso:** «SUPERVISOR: c'è già» e «Nessun ruolo da aggiungere: il realm era già a posto.»
+
+## 70. I report del progetto (Sprint 25)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`). Il file si apre con Excel
+o LibreOffice. I numeri attesi valgono con il collaudo appena avviato e avviato entro il 23/12: le date dei dati finti
+si contano dal giorno dell'avvio.
+
+- [ ] **T-70.1 Il Supervisore scarica il report di oggi (US-1411)**
+  1. Entra come `supervisore` e premi «Report». **Atteso:** in «Scarica un report», «Progetto» è già su «POLIS -
+     Progetto di inclusione sociale», l'unico, e «Alla data» è oggi. Sotto, «Che cosa contiene il file» spiega i tre
+     fogli.
+  2. Premi «Scarica il report (.xlsx)». **Atteso:** il file si scarica e sotto il pulsante compare «Report scaricato:»
+     con il suo nome, `report-POLIS-` e la data di oggi.
+  3. Apri il file. **Atteso:** tre fogli, ognuno con il progetto, la data, i numeri e «Come si conta»; nessun nome di
+     persona:
+     - «Beneficiari attivi»: 2;
+     - «Tirocini attivi»: 0, di cui sospesi 0;
+     - «Segnalazioni inserite»: 2, cioè «In lavorazione» 1 e «Proposta accolta» 1; gli altri stati a 0.
+
+- [ ] **T-70.2 Una data passata e il periodo (US-1411)**
+  1. Entra come `admin`, apri «Utenti», premi «Progetti» nella riga di «Demo Sara», spunta anche GOL e premi «Salva i
+     progetti». Poi rientra come `supervisore` e apri «Report». **Atteso:** «Progetto» è su «Scegli il progetto», con
+     GOL e POLIS.
+  2. Scegli GOL e scarica il report di oggi. **Atteso:** beneficiari attivi 6; tirocini attivi 1, di cui sospesi 1;
+     segnalazioni 8, di cui «Report di restituzione» 2.
+  3. In «Dal» scrivi 01/10/2026 e scarica. **Atteso:** le segnalazioni sono 5 e il foglio riporta «Dal» 01/10/2026;
+     beneficiari e tirocini non cambiano.
+  4. Svuota «Dal», in «Alla data» scrivi 25/10/2026 e scarica. **Atteso:** i numeri di quel giorno, non di oggi:
+     beneficiari attivi 1; tirocini attivi 1, di cui sospesi 0; segnalazioni 3, cioè «In lavorazione» 1, «In tirocinio»
+     1 e «Report di restituzione» 1.
+  5. In «Alla data» scrivi 31/10/2026 e scarica, poi 01/11/2026 e scarica. **Atteso:** tirocini attivi 1 nel primo
+     file e 0 nel secondo: il tirocinio si è concluso il 31/10, e l'ultimo giorno conta.
+
+- [ ] **T-70.3 Le date sbagliate (US-1411)**
+  1. Sempre in «Report», scegli GOL, in «Alla data» scrivi la data di domani e premi «Scarica il report (.xlsx)».
+     **Atteso:** «Correggi 1 errore prima di continuare», «La data non può essere futura» sotto il campo, e nessun
+     file.
+  2. In «Alla data» scrivi 25/10/2026 e in «Dal» 26/10/2026, poi premi di nuovo. **Atteso:** «Non può essere dopo la
+     data del report» sotto «Dal», e nessun file.
+
+- [ ] **T-70.4 Il Coordinatore (US-1411)**
+  1. Entra come `tutor2`. **Atteso:** nessuna voce «Report», né nel menu né nella Home.
+  2. Come `admin`, in «Utenti» premi «Progetti» nella riga di «Due Tutor», spunta «Coordinatore» accanto a GOL e premi
+     «Salva i progetti».
+  3. Rientra come `tutor2`. **Atteso:** «Report» nel menu e nella Home, accanto a «Coordinamento».
+  4. Premi «Report». **Atteso:** «Progetto» è già su GOL, l'unico che coordina: POLIS, di cui è solo Tutor, non c'è. Il
+     report di oggi ha gli stessi numeri di T-70.2, passo 2.
+  5. Entra come `tutor1` e apri `http://localhost:8090/report`. **Atteso:** «Accesso non consentito».

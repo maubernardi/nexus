@@ -36,6 +36,38 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
     List<Internship> findWithExtensionsByTicketStatusAndTutorId(@Param("status") TicketStatus status,
             @Param("tutorId") Long tutorId);
 
+    /** Tirocini attivi a una data, e quanti di questi sono sospesi quel giorno (US-1411). */
+    interface ActiveInternships {
+
+        long getActive();
+
+        long getSuspended();
+    }
+
+    /**
+     * Tirocini del progetto avviati e non ancora conclusi alla data (US-1411), compreso l'ultimo giorno. Valgono le date
+     * vere, non il momento in cui si registrano: l'inizio della scheda (se il Tutor l'ha svuotato dopo l'avvio, il giorno
+     * del passaggio a «In tirocinio») e la fine effettiva del report di restituzione (nei report di prima di US-1009, che
+     * non l'hanno, il giorno dell'invio). La fine prevista non conta.
+     */
+    @Query(value = """
+            select count(*) as active,
+                   count(*) filter (where exists (
+                       select 1 from internship_suspension s
+                       where s.internship_id = i.id and :date between s.date_from and s.date_to)) as suspended
+            from ticket t
+                     join internship i on i.ticket_id = t.id
+                     left join closure_report c on c.ticket_id = t.id
+            where t.project_id = :projectId
+              and t.status in ('IN_TIROCINIO', 'FORM_RESTITUZIONE')
+              and coalesce(i.start_date, (
+                      select min((h.created_at at time zone 'Europe/Rome')::date) from ticket_status_history h
+                      where h.ticket_id = t.id and h.to_status = 'IN_TIROCINIO')) <= :date
+              and (t.status = 'IN_TIROCINIO'
+                   or coalesce(c.actual_end_date, (c.created_at at time zone 'Europe/Rome')::date) >= :date)
+            """, nativeQuery = true)
+    ActiveInternships countActiveOn(@Param("projectId") Long projectId, @Param("date") LocalDate date);
+
     /**
      * Segna l'ultimo avviso di fine tirocinio partito (US-1203) senza toccare la versione della scheda: il controllo
      * delle 8 non deve far fallire il salvataggio di un Tutor che la sta modificando.

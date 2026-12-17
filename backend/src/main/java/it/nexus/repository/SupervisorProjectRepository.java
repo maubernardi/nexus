@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import it.nexus.domain.Project;
 import it.nexus.domain.SupervisorProject;
 
 @Repository
@@ -20,11 +21,7 @@ public interface SupervisorProjectRepository extends JpaRepository<SupervisorPro
     @Query("select sp from SupervisorProject sp join fetch sp.project where sp.user.id = :userId")
     List<SupervisorProject> findByUserIdWithProject(@Param("userId") Long userId);
 
-    /** Progetti di un Supervisore (per identificativo di Keycloak), per nome: quelli dei suoi report (US-1410). */
-    @Query("""
-            select sp from SupervisorProject sp join fetch sp.project
-            where sp.user.externalId = :externalId
-            order by lower(sp.project.name), sp.project.id
-            """)
-    List<SupervisorProject> findByUserExternalId(@Param("externalId") String externalId);
+    /** Progetti di un Supervisore (per identificativo di Keycloak): quelli dei suoi report (US-1410). */
+    @Query("select sp.project from SupervisorProject sp where sp.user.externalId = :externalId")
+    List<Project> findProjectsSupervisedBy(@Param("externalId") String externalId);
 }

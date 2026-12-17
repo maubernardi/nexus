@@ -17,7 +17,7 @@ come punti» (PO, 13/12).
 | US-516 | Partita IVA dal Registro Imprese | 5 | 🎉 Done | `add-company-registry-vat` | [#291](https://github.com/maubernardi/nexus/pull/291) |
 | US-1313 | Azzeramento della pre-produzione | 5 | 🎉 Done | `add-preprod-reset` | [#294](https://github.com/maubernardi/nexus/pull/294) |
 | US-1410 | Il ruolo Supervisore | 3 | 🎉 Done | `add-supervisor-role` | [#296](https://github.com/maubernardi/nexus/pull/296) |
-| US-1411 | Report dei numeri del progetto | 5 | ✅ Ready | | |
+| US-1411 | Report dei numeri del progetto | 5 | 👀 In review | `add-project-report` | |
 | US-1412 | Statistiche sui beneficiari | 5 | ✅ Ready | | |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | ✅ Ready | | |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
@@ -53,6 +53,7 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 
 - **Sprint prolungato, con tutte le storie** (PO, 17/12): «Prolunghiamo lo sprint, ma lasciamo tutto in questo sprint».
   Al 16/12 restavano 19 punti su 32; la nuova fine è il 19/12.
+- **Come si contano i numeri dei report** (PO, 17/12, proposta del team): le regole sono nella US-1411 del backlog.
 
 ## Come li faccio
 

@@ -4,6 +4,7 @@ export const ENDPOINTS = {
   currentUser: '/me',
   myProjects: '/me/projects',
   myReportProjects: '/me/report-projects',
+  projectReports: '/reports/projects',
   myEmail: '/me/email',
   myCoordination: '/me/coordination',
   myAccessLog: '/me/access-log',

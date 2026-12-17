@@ -7,7 +7,8 @@ Con il collaudo già avviato (infra/collaudo/collaudo.sh avvia ...) fa da utente
   4. correzione dei dati (US-116): l'ADMIN crea un utente con username ed email sbagliati e li corregge prima che entri;
      l'invito ripartito arriva al nuovo indirizzo e il collegamento di quello vecchio non vale più.
   5. il Supervisore (US-1410): entra dalla pagina di Keycloak con il ruolo SUPERVISOR, vede POLIS tra i progetti dei
-     report e riceve 403 sulle segnalazioni.
+     report e riceve 403 sulle segnalazioni; scarica il report di POLIS (US-1411), un Excel con i tre fogli scritto nel
+     container vero, che non ha i font di sistema.
 Nessuna email esce: Mailpit le tiene tutte. Il passo 4 lascia nel collaudo un utente finto nuovo a ogni giro.
 
 Con «azzerato», dopo infra/collaudo/collaudo.sh azzera (US-1313): gli utenti entrano ancora e delle aziende restano
@@ -19,6 +20,7 @@ Uso: python3 -I collaudo-e2e.py <password del collaudo> [azzerato]
 import base64
 import hashlib
 import html
+import io
 import json
 import re
 import secrets
@@ -27,6 +29,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 
 APP = "http://localhost:8090"
@@ -74,6 +77,16 @@ def call(method: str, url: str, token: str | None = None, data: dict | None = No
             return response.status, response.read().decode()
     except urllib.error.HTTPError as error:
         return error.code, error.read().decode()
+
+
+def download(url: str, token: str) -> tuple[int, str, bytes]:
+    """Un file: stato, intestazione Content-Disposition e byte."""
+    request = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+    try:
+        with urllib.request.urlopen(request) as response:
+            return response.status, response.headers.get("Content-Disposition", ""), response.read()
+    except urllib.error.HTTPError as error:
+        return error.code, "", error.read()
 
 
 def login(username: str, password: str) -> str:
@@ -219,12 +232,22 @@ def main() -> None:
     if status != 200 or json.loads(body).get("roles") != ["SUPERVISOR"]:
         sys.exit(f"/api/v1/me per supervisore: {status} {body[:500]}")
     status, body = call("GET", f"{APP}/api/v1/me/report-projects", supervisor)
-    if status != 200 or [p["code"] for p in json.loads(body)] != ["POLIS"]:
+    projects = json.loads(body) if status == 200 else []
+    if [p["code"] for p in projects] != ["POLIS"]:
         sys.exit(f"Progetti dei report del Supervisore: {status} {body[:500]}")
     status, body = call("GET", f"{APP}/api/v1/tickets", supervisor)
     if status != 403:
         sys.exit(f"Segnalazioni per il Supervisore: {status} invece di 403")
-    print("5. Supervisore: ruolo SUPERVISOR, POLIS tra i progetti dei report, 403 sulle segnalazioni")
+    # una data passata: «oggi» dipende dal fuso del PC
+    status, disposition, content = download(
+        f"{APP}/api/v1/reports/projects/{projects[0]['id']}?date=2026-12-01", supervisor)
+    if status != 200 or 'filename="report-POLIS-2026-12-01.xlsx"' not in disposition:
+        sys.exit(f"Report di POLIS: {status} {disposition} {content[:500]!r}")
+    with zipfile.ZipFile(io.BytesIO(content)) as workbook:
+        sheets = re.findall(r'<sheet name="([^"]+)"', workbook.read("xl/workbook.xml").decode())
+    if sheets != ["Beneficiari attivi", "Tirocini attivi", "Segnalazioni inserite"]:
+        sys.exit(f"Fogli del report di POLIS: {sheets}")
+    print("5. Supervisore: ruolo SUPERVISOR, report di POLIS in Excel con i tre fogli, 403 sulle segnalazioni")
     print("Ambiente di collaudo: OK")
 
 

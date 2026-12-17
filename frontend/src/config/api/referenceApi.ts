@@ -23,7 +23,7 @@ export const fetchMyProjects = async (): Promise<MyProject[]> => {
   return data;
 };
 
-/** Progetto dei report del Supervisore (US-1410): anche disattivato, finché l'ADMIN non lo toglie. */
+/** Progetto dei report (US-1410, US-1411): anche disattivato, finché l'ADMIN non lo toglie. */
 export type ReportProject = ReferenceItem & { active: boolean };
 
 /** Progetti di cui l'utente corrente scarica i report, per nome. */

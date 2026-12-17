@@ -1,19 +1,21 @@
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PageHeading } from '@/atoms/PageHeading/PageHeading';
 import { Button } from '@/components/ui/button';
 import { useReportProjects } from '@/config/hooks/useReferenceData';
 import { HomeBackLink } from '@/molecules/HomeBackLink/HomeBackLink';
+import { ProjectReportForm } from '@/organisms/ProjectReportForm/ProjectReportForm';
+
+/** I fogli del file, nell'ordine: gli stessi nomi e le stesse regole scritte nel foglio. */
+const SHEETS = ['beneficiaries', 'internships', 'tickets'] as const;
 
 /**
- * Report del Supervisore (US-1410): i suoi progetti, solo numeri e mai le persone. La scelta del progetto e lo
- * scaricamento dei report arrivano con US-1411 e US-1412.
+ * Report di un progetto (US-1411), per il Supervisore (US-1410) e per il Coordinatore: si scelgono progetto e date e si
+ * scarica un Excel con i soli numeri, mai le persone.
  */
 export const ReportsPage = () => {
   const { t } = useTranslation();
   const projects = useReportProjects();
-  const projectsHeadingId = useId();
 
   return (
     <div className="space-y-6">
@@ -22,31 +24,36 @@ export const ReportsPage = () => {
         <PageHeading>{t('reports.heading')}</PageHeading>
       </div>
       <p className="text-muted-foreground">{t('reports.intro')}</p>
-      <section aria-labelledby={projectsHeadingId} className="space-y-3">
-        <h2 id={projectsHeadingId} className="text-lg font-semibold text-primary">
-          {t('reports.projectsHeading')}
-        </h2>
-        {projects.isError && !projects.data ? (
-          <div role="alert" className="space-y-3 rounded-md border-2 border-destructive bg-card p-4">
-            <p className="font-medium text-destructive">{t('reports.loadError')}</p>
-            <Button variant="outline" onClick={() => void projects.refetch()}>
-              {t('common.retry')}
-            </Button>
-          </div>
-        ) : !projects.data ? (
-          <p>{t('common.loading')}</p>
-        ) : projects.data.length === 0 ? (
-          <p>{t('reports.none')}</p>
-        ) : (
-          <ul className="max-w-xl space-y-2">
-            {projects.data.map((p) => (
-              <li key={p.id} className="rounded-md border border-border bg-card px-3 py-2">
-                {p.active ? p.name : t('reports.inactive', { name: p.name })}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {projects.isError && !projects.data ? (
+        <div role="alert" className="space-y-3 rounded-md border-2 border-destructive bg-card p-4">
+          <p className="font-medium text-destructive">{t('reports.loadError')}</p>
+          <Button variant="outline" onClick={() => void projects.refetch()}>
+            {t('common.retry')}
+          </Button>
+        </div>
+      ) : !projects.data ? (
+        <p>{t('common.loading')}</p>
+      ) : projects.data.length === 0 ? (
+        <p>{t('reports.none')}</p>
+      ) : (
+        <>
+          <ProjectReportForm projects={projects.data} />
+          <section aria-labelledby="report-contents" className="space-y-3">
+            <h2 id="report-contents" className="text-lg font-semibold text-primary">
+              {t('reports.contents.heading')}
+            </h2>
+            <p>{t('reports.contents.intro')}</p>
+            <dl className="max-w-3xl space-y-3">
+              {SHEETS.map((sheet) => (
+                <div key={sheet}>
+                  <dt className="font-semibold">{t(`reports.contents.${sheet}.name`)}</dt>
+                  <dd>{t(`reports.contents.${sheet}.counting`)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </>
+      )}
     </div>
   );
 };

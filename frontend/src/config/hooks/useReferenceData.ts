@@ -70,7 +70,7 @@ export const useProjects = (enabled = true): UseQueryResult<ReferenceItem[]> =>
 export const useMyProjects = (enabled = true): UseQueryResult<MyProject[]> =>
   useQuery({ queryKey: ['me', 'projects'], queryFn: fetchMyProjects, enabled });
 
-/** Progetti dei report del Supervisore (US-1410); anche questi li cambia l'ADMIN. */
+/** Progetti dei report: del Supervisore (US-1410) e di chi coordina (US-1411); anche questi li cambia l'ADMIN. */
 export const useReportProjects = (): UseQueryResult<ReportProject[]> =>
   useQuery({ queryKey: ['me', 'reportProjects'], queryFn: fetchReportProjects });
 
