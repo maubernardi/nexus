@@ -19,4 +19,4 @@
 
 - [x] 4.1 Collaudo: sezione in `docs/test/collaudo.md`
 - [x] 4.2 Backlog e sprint aggiornati; verifiche (`./mvnw verify`, lint, format, test, build del frontend)
-- [ ] 4.3 Collaudo del PO sul PC prima del merge
+- [x] 4.3 Collaudo del PO sul PC prima del merge

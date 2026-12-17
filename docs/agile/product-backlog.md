@@ -205,7 +205,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1409](#us-1409) | E14 | Spostamento della presa in carico tra Tutor | Should | 5 | R5 | ✅ Ready |
 | [US-1410](#us-1410) | E14 | Il ruolo Supervisore | Must | 3 | R5 | 🎉 Done (Sprint 25) |
 | [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | 🎉 Done (Sprint 25) |
-| [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | 👀 In review |
+| [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | 🎉 Done (Sprint 25) |
 | [US-1413](#us-1413) | E14 | La presa in carico in tutti i progetti | Must | 5 | R5 | 🎉 Done (Sprint 24) |
 | [US-1414](#us-1414) | E14 | Le segnalazioni partono dalla presa in carico | Must | 5 | R5 | 🎉 Done (Sprint 24) |
 
@@ -2614,7 +2614,7 @@ Criteri di accettazione:
 Dipendenze: US-1410, US-1413
 
 #### US-1412
-**Statistiche sui beneficiari** · Must · 5 punti · R5 · 👀 In review
+**Statistiche sui beneficiari** · Must · 5 punti · R5 · 🎉 Done (Sprint 25)
 
 Come **Supervisore** o **Coordinatore** voglio le statistiche dei beneficiari di un mio progetto, nello stesso Excel dei
 report (PO, 09/12).
@@ -2638,6 +2638,10 @@ Criteri di accettazione:
   - esiti e tempi sono dei fatti avvenuti nel periodo, anche se cominciati prima; i giorni sono di calendario e la
     proposta è la prima;
   - i numeri si riportano sempre, anche con pochissime persone: «Sempre tutto».
+- Nel modulo «Dal» viene prima di «Al» (PO, 17/12, nel collaudo).
+- Change `add-project-statistics`, nessuna migrazione. Collaudo T-71.1 … T-71.3 sul PC del PO il 17/12; di T-71.4 solo
+  l'approvazione della mansione: la chiusura della presa in carico è coperta dalle prove automatiche (decisione del
+  PO). Unita con la PR #300 (`59a1b9a`).
 
 Dipendenze: US-1411
 
