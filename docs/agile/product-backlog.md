@@ -2570,7 +2570,7 @@ Criteri di accettazione:
   - la **disattivazione di un Tutor** con beneficiari in carico resta com'è.
 - L'avviso al nuovo Tutor dice il progetto e la data, mai il nome, e porta alla scheda; dalle pagine delle segnalazioni
   resta l'avviso della segnalazione, uno per azione. Gli spostamenti non contano negli «Esiti» del report (US-1412).
-- Change `add-tutoring-transfer`, migrazione V74.
+- Change `add-tutoring-transfer`, migrazione V74, in review nella PR #302.
 
 Dipendenze: US-111, US-1405, US-1414
 
