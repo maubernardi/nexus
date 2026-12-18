@@ -40,6 +40,28 @@ public record NotificationEmail(String subject, String body) {
     }
 
     /**
+     * Email dell'avviso di una presa in carico spostata (US-1409): oggetto «PORTALE NEXUS - Presa in carico - » più la
+     * parte distintiva, il testo con {@code progetto} e {@code data} e il collegamento alla scheda del beneficiario, mai
+     * il suo nome.
+     */
+    public static NotificationEmail ofTutoring(MessageTexts texts, NotificationType type, String beneficiaryId,
+            Map<String, ?> values, String appUrl) {
+        MessageKey key = MessageKey.of(type);
+        String text = texts.render(key, MessagePart.EMAIL_BODY, values);
+        String body = """
+                %s
+
+                Apri la scheda del beneficiario: %s/beneficiari/%s
+
+                Messaggio automatico di NEXUS, non rispondere. Trovi tutte le notifiche anche nell'app, alla voce \
+                Notifiche.
+                """.formatted(text, appUrl, beneficiaryId) + EmailSignature.BLOCK;
+        String subject = EmailSignature.SUBJECT_PREFIX + "Presa in carico - "
+                + texts.render(key, MessagePart.EMAIL_SUBJECT, values);
+        return new NotificationEmail(subject, body);
+    }
+
+    /**
      * Email di un avviso sulla richiesta di contatto (US-512): oggetto «PORTALE NEXUS - Richiesta di contatto n. N - »
      * più la parte distintiva, il testo con i segnaposto ({@code numero}, {@code esito}, {@code nota}) e il collegamento
      * alla richiesta.

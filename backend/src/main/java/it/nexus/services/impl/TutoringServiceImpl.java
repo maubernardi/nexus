@@ -24,17 +24,23 @@ import it.nexus.domain.CareAgency;
 import it.nexus.domain.Project;
 import it.nexus.domain.Ticket;
 import it.nexus.domain.Tutoring;
+import it.nexus.domain.UserProject;
 import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.ReferenceItemDTO;
+import it.nexus.domain.dto.TutorOptionDTO;
 import it.nexus.domain.dto.TutoringCloseDTO;
 import it.nexus.domain.dto.TutoringItemDTO;
 import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
 import it.nexus.domain.dto.TutoringStartedDTO;
+import it.nexus.domain.dto.TutoringTransferDTO;
 import it.nexus.domain.enumeration.AuditEntityType;
+import it.nexus.domain.enumeration.NotificationType;
+import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.enumeration.TicketStatus;
 import it.nexus.mapper.ReferenceMapper;
 import it.nexus.mapper.TsidMapper;
+import it.nexus.repository.AppUserRepository;
 import it.nexus.repository.BeneficiaryRepository;
 import it.nexus.repository.CareAgencyRepository;
 import it.nexus.repository.TicketRepository;
@@ -44,8 +50,10 @@ import it.nexus.repository.UserProjectRepository;
 import it.nexus.services.AuditService;
 import it.nexus.services.BeneficiaryVisibility;
 import it.nexus.services.CurrentAppUserService;
+import it.nexus.services.NotificationService;
 import it.nexus.services.TutoringRules;
 import it.nexus.services.TutoringService;
+import it.nexus.services.TutoringTransfer;
 import it.nexus.web.errors.BadRequestException;
 import it.nexus.web.errors.ConflictException;
 import it.nexus.web.errors.FieldValidationException;
@@ -74,6 +82,9 @@ public class TutoringServiceImpl implements TutoringService {
     private final ReferenceMapper referenceMapper;
     private final AuditService auditService;
     private final BeneficiaryVisibility beneficiaryVisibility;
+    private final AppUserRepository appUserRepository;
+    private final TutoringTransfer tutoringTransfer;
+    private final NotificationService notificationService;
     private final Clock clock;
 
     @Override
@@ -210,17 +221,11 @@ public class TutoringServiceImpl implements TutoringService {
         if (!tutoring.isOpen()) {
             throw new ConflictException("La presa in carico è già chiusa");
         }
-        LocalDate closeDate = notFuture("closeDate", dto.closeDate(), "La data di chiusura non può essere futura");
-        if (closeDate.isBefore(tutoring.getStartedAt())) {
-            throw new FieldValidationException("closeDate",
-                    "La data di chiusura non può essere prima dell'avvio (" + DATE.format(tutoring.getStartedAt())
-                            + ")");
+        if (!dto.outcome().isChoosable()) {
+            throw new FieldValidationException("outcome",
+                    "«Spostato a un altro Tutor» non si sceglie: usa «Sposta a un altro Tutor»");
         }
-        LocalDate lastMeeting = meetingRepository.lastDate(tutoring.getId());
-        if (lastMeeting != null && closeDate.isBefore(lastMeeting)) {
-            throw new FieldValidationException("closeDate",
-                    "La data di chiusura non può essere prima dell'ultimo incontro (" + DATE.format(lastMeeting) + ")");
-        }
+        LocalDate closeDate = endDate(tutoring, "closeDate", dto.closeDate(), "La data di chiusura");
         tutoring.close(closeDate, dto.outcome());
         tutoringRepository.saveAndFlush(tutoring);
         auditService.record(AuditEntityType.BENEFICIARY, tutoring.getBeneficiary().getId(), "TUTORING_CLOSED",
@@ -229,6 +234,66 @@ public class TutoringServiceImpl implements TutoringService {
                         .value("outcome", null, dto.outcome().name())
                         .value("closeDate", null, closeDate.toString()),
                 null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TutorOptionDTO> transferTargets(String tutoringId) {
+        Tutoring tutoring = transferable(tutoringId);
+        return userProjectRepository.findActiveTutorsOf(tutoring.getProject().getId()).stream()
+                .filter(u -> !u.getId().equals(tutoring.getTutor().getId()))
+                .map(u -> new TutorOptionDTO(TsidMapper.toExternal(u.getId()), u.getFirstName() + " " + u.getLastName()))
+                .toList();
+    }
+
+    @Override
+    public void transfer(String tutoringId, TutoringTransferDTO dto) {
+        Tutoring tutoring = transferable(tutoringId);
+        AppUser target = Optional.ofNullable(TsidMapper.toInternal(dto.tutorId())).flatMap(appUserRepository::findById)
+                .filter(u -> u.hasRole(Role.TUTOR) && u.isActive())
+                .orElseThrow(() -> new FieldValidationException("tutorId", "Scegli un Tutor attivo"));
+        if (target.getId().equals(tutoring.getTutor().getId())) {
+            throw new FieldValidationException("tutorId", "È già il Tutor della presa in carico: scegline un altro");
+        }
+        if (!userProjectRepository.existsById(new UserProject.Id(target.getId(), tutoring.getProject().getId()))) {
+            throw new FieldValidationException("tutorId",
+                    "Il Tutor scelto non è assegnato al progetto " + tutoring.getProject().getName());
+        }
+        LocalDate on = endDate(tutoring, "transferDate", dto.transferDate(), "La data dello spostamento");
+        Tutoring next = tutoringTransfer.transfer(tutoring, target, on);
+        notificationService.notify(target, NotificationType.TUTORING_TRANSFERRED, next);
+    }
+
+    /** La presa in carico aperta che l'utente corrente può spostare (US-1409). */
+    private Tutoring transferable(String tutoringId) {
+        Tutoring tutoring = Optional.ofNullable(TsidMapper.toInternal(tutoringId))
+                .flatMap(tutoringRepository::findById)
+                .orElseThrow(() -> new NotFoundException("Presa in carico non trovata"));
+        if (!tutoringRules.canTransfer(tutoring)) {
+            throw new AccessDeniedException("La presa in carico la sposta il Coordinatore del progetto o l'ADMIN");
+        }
+        if (!tutoring.isOpen()) {
+            throw new ConflictException("La presa in carico è già chiusa");
+        }
+        return tutoring;
+    }
+
+    /**
+     * Il giorno in cui la presa in carico finisce, per chiusura o spostamento (PO, 03/12; US-1409): non futuro, non
+     * prima dell'avvio né dell'ultimo incontro del diario.
+     */
+    private LocalDate endDate(Tutoring tutoring, String field, LocalDate date, String what) {
+        notFuture(field, date, what + " non può essere futura");
+        if (date.isBefore(tutoring.getStartedAt())) {
+            throw new FieldValidationException(field,
+                    what + " non può essere prima dell'avvio (" + DATE.format(tutoring.getStartedAt()) + ")");
+        }
+        LocalDate lastMeeting = meetingRepository.lastDate(tutoring.getId());
+        if (lastMeeting != null && date.isBefore(lastMeeting)) {
+            throw new FieldValidationException(field,
+                    what + " non può essere prima dell'ultimo incontro (" + DATE.format(lastMeeting) + ")");
+        }
+        return date;
     }
 
     @Override

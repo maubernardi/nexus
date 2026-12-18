@@ -10,5 +10,7 @@ import it.nexus.domain.enumeration.NotificationType;
  */
 public record NotificationDTO(String id, NotificationType type, String ticketId, Long ticketNumber, String companyId,
         /** Richiesta di contatto a cui porta l'avviso (US-512). */
-        String contactRequestId, Long contactRequestNumber, Instant createdAt, boolean read, String text) {
+        String contactRequestId, Long contactRequestNumber,
+        /** Beneficiario della presa in carico spostata, per aprirne la scheda (US-1409). */
+        String beneficiaryId, Instant createdAt, boolean read, String text) {
 }

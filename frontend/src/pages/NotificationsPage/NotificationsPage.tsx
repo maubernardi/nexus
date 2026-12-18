@@ -111,8 +111,17 @@ export const NotificationsPage = () => {
                   <time dateTime={n.createdAt}>{dateTime.format(new Date(n.createdAt))}</time>
                 </p>
                 {/* la proposta di nave scuola porta alla scheda dell'azienda (US-515), la chiusura della richiesta
-                    di contatto alla richiesta (US-512) */}
-                {n.contactRequestId ? (
+                    di contatto alla richiesta (US-512), la presa in carico spostata alla scheda del beneficiario
+                    (US-1409) */}
+                {n.beneficiaryId ? (
+                  <Link
+                    to={`/beneficiari/${n.beneficiaryId}`}
+                    onClick={() => !n.read && markRead.mutate(n.id)}
+                    className="inline-block font-medium text-primary underline underline-offset-4"
+                  >
+                    {t('notifications.openBeneficiary')}
+                  </Link>
+                ) : n.contactRequestId ? (
                   <Link
                     to={`/richieste/${n.contactRequestId}`}
                     onClick={() => !n.read && markRead.mutate(n.id)}

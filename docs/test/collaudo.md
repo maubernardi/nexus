@@ -3259,3 +3259,81 @@ punto secondo la lingua di Excel.
   3. Come `supervisore` scarica di nuovo il report di GOL di oggi. **Atteso:** in «Mansioni richieste» «Segnalazioni» 8,
      con «Tecnico del suono» 1; in «Esiti» «Prese in carico chiuse» 1 e «Inserito al lavoro» 1, 100%; in «Sesso»
      «Beneficiari» ancora 7, perché è stata in carico nel periodo.
+
+## 72. Lo spostamento della presa in carico (Sprint 25)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`; le email in Mailpit,
+http://localhost:8025). L'ADMIN, o il Coordinatore del progetto, sposta la presa in carico a un altro Tutor dello stesso
+progetto dalla scheda del beneficiario: la presa in carico si chiude con l'esito «Spostato a un altro Tutor» e ne parte
+una nuova dalla stessa data, con le segnalazioni aperte collegate (PO, 09/12 e 17/12). Nei dati finti GOL ha `tutor1`,
+`tutor2` e `tutor.operatore`; `tutor1` ha in carico in GOL Demo Uno, Demo Due e Demo Tre, ognuno con una segnalazione
+aperta.
+
+- [ ] **T-72.1 Chi vede il pulsante (US-1409)**
+  1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» accendi «Tutoraggio con diario»
+     per GOL.
+  2. Entra come `tutor1` e apri la scheda di «Demo Uno Beneficiario». Premi «Registra un incontro», scegli «Pregresso»,
+     scrivi la nota «Prova dello spostamento» e salva. **Atteso:** «Chiudi la presa in carico», ma nessun «Sposta a un
+     altro Tutor».
+  3. Entra come `tutor2`; in «I miei beneficiari», in «Trova con il codice fiscale», scrivi `DMNBFC98A01D612F` (Demo
+     Uno) e premi «Apri la scheda». **Atteso:** «In carico a Tutor Uno …» e nessun «Sposta a un altro Tutor».
+
+- [ ] **T-72.2 L'ADMIN sposta (US-1409)**
+  1. Entra come `admin`, apri «Tutti i beneficiari» e la scheda di Demo Uno. **Atteso:** il pulsante «Sposta a un altro
+     Tutor».
+  2. Premi «Sposta a un altro Tutor». **Atteso:** la finestra «Sposta a un altro Tutor la presa in carico di
+     Beneficiario Demo Uno»; in «Nuovo Tutor» «Tutor Due» e «Tutor Operatore», non Tutor Uno; «Data dello spostamento»
+     con la data di oggi.
+  3. Premi «Sposta la presa in carico» senza scegliere il Tutor. **Atteso:** «Scegli il Tutor».
+  4. Scegli «Tutor Due», scrivi la data di domani e premi «Sposta la presa in carico». **Atteso:** «La data dello
+     spostamento non può essere futura».
+  5. Rimetti la data di oggi e premi «Sposta la presa in carico». **Atteso:** «Presa in carico spostata a Tutor Due dal
+     …» con la data di oggi; sotto «Prese in carico precedenti» quella di GOL «Con Tutor Uno, dal … al …» ed «Esito:
+     Spostato a un altro Tutor.».
+
+- [ ] **T-72.3 Il nuovo Tutor (US-1409)**
+  1. Entra come `tutor2` e apri «Notifiche». **Atteso:** «Ti è stata affidata la presa in carico di un beneficiario nel
+     progetto GOL - Garanzia Occupabilità dei Lavoratori, dal …: prima lo seguiva un altro Tutor.», con la data di
+     oggi e il collegamento «Apri la scheda del beneficiario»; nessun nome. In Mailpit l'email a `tutor2` con l'oggetto
+     «PORTALE NEXUS - Presa in carico - Beneficiario affidato a te».
+  2. Premi «Apri la scheda del beneficiario». **Atteso:** la scheda di Demo Uno con «Lo hai in carico tu, nel progetto
+     GOL …, dal …» con la data di oggi, «Modifica», il «Diario degli incontri» con «Registra un incontro» e la
+     «Segnalazione collegata».
+  3. In «Prese in carico precedenti» premi «Mostra gli incontri». **Atteso:** l'incontro «Pregresso» con la nota «Prova
+     dello spostamento», senza pulsanti per correggerlo.
+  4. Apri la segnalazione collegata. **Atteso:** nella cronologia «Passata a un altro Tutor» con «Tutor Uno → Tutor
+     Due».
+
+- [ ] **T-72.4 Il Tutor di prima (US-1409)**
+  1. Entra come `tutor1` e apri «I miei beneficiari in carico». **Atteso:** Demo Uno non c'è più.
+  2. Apri la scheda di Demo Uno da «Trova con il codice fiscale» (`DMNBFC98A01D612F`). **Atteso:** «In carico a Tutor
+     Due …», nessun «Modifica»; in «Prese in carico precedenti» la sua, con «Mostra gli incontri» e la nota.
+
+- [ ] **T-72.5 Il Coordinatore sposta, anche a sé (US-1409)**
+  1. Come `admin`, in «Utenti» premi «Progetti» nella riga di «Due Tutor», spunta «Coordinatore» accanto a GOL e premi
+     «Salva i progetti».
+  2. Entra come `tutor2`; in «Trova con il codice fiscale» scrivi `DMDBFC01A41D612V` (Demo Due, di `tutor1`) e premi
+     «Apri la scheda». Premi «Chiudi la presa in carico». **Atteso:** in «Esito» solo Concluso, Abbandono e Inserito al
+     lavoro. Premi «Annulla».
+  3. Premi «Sposta a un altro Tutor». **Atteso:** in «Nuovo Tutor» «Tutor Due», cioè tu, e «Tutor Operatore».
+  4. Scegli «Tutor Due» e premi «Sposta la presa in carico». **Atteso:** «Presa in carico spostata a Tutor Due dal …»
+     e «Lo hai in carico tu …»; in «Notifiche» nessun avviso nuovo: lo spostamento l'hai fatto tu.
+
+- [ ] **T-72.6 Dallo spostamento delle segnalazioni (US-111, US-1409)**
+  1. Come `admin`, apri «Utenti» e premi «Segnalazioni» su `tutor1`.
+  2. Lascia selezionata solo la segnalazione di Demo Tre, scegli `tutor2` come «Tutor che le riceve» e sposta.
+     **Atteso:** «1 segnalazione spostata a Tutor Due, con il beneficiario.».
+  3. Entra come `tutor2`. **Atteso:** in «Notifiche» «Ti è stata affidata la segnalazione n. …, con il suo
+     beneficiario: prima la seguiva un altro Tutor.», senza l'avviso della presa in carico; nella scheda di Demo Tre
+     «Lo hai in carico tu …» con la data di oggi e in «Prese in carico precedenti» quella di Tutor Uno con «Esito:
+     Spostato a un altro Tutor.».
+
+- [ ] **T-72.7 Gli spostamenti non sono esiti (US-1409, US-1412)**
+  1. Come `tutor2`, Coordinatore di GOL, apri «Report» e scarica il report di GOL di oggi. **Atteso:** in «Esiti»
+     «Prese in carico chiuse» 0: i tre spostamenti non contano; in «Che cosa contiene il file», per «Esiti», «Lo
+     spostamento a un altro Tutor non è un esito e non conta.».
+
+- [ ] **T-72.8 Smartphone e tema scuro (US-1409)**
+  1. Come `admin`, apri la scheda di Demo Uno e premi «Sposta a un altro Tutor», con la finestra stretta come uno
+     smartphone e con il tema scuro (🌙). **Atteso:** la finestra leggibile, «Nuovo Tutor» e la data interi; la pagina
+     non scorre di lato. Chiudi con «Annulla».

@@ -2,6 +2,7 @@ import { axiosInstance } from '@/config/api/axiosInstance';
 import { ENDPOINTS } from '@/config/api/Endpoint';
 import type { TutoringOutcome } from '@/config/api/beneficiaryApi';
 import type { ReferenceItem } from '@/config/api/referenceApi';
+import type { TutorOption } from '@/config/api/ticketTransferApi';
 
 /** Avvio del tutoraggio (US-1403): il beneficiario si indica con il codice fiscale, nel corpo della richiesta. */
 export type TutoringStart = {
@@ -106,4 +107,20 @@ export type TutoringCloseForm = { outcome: TutoringOutcome; closeDate: string };
 /** Chiusura del tutoraggio (US-1405): il suo Tutor o il Coordinatore del progetto. */
 export const closeTutoring = async (tutoringId: string, form: TutoringCloseForm): Promise<void> => {
   await axiosInstance.post(`${ENDPOINTS.tutorings}/${tutoringId}/close`, form);
+};
+
+/** I Tutor attivi del progetto a cui spostare la presa in carico, tranne il suo (US-1409). */
+export const fetchTransferTargets = async (tutoringId: string): Promise<TutorOption[]> => {
+  const { data } = await axiosInstance.get<TutorOption[]>(
+    `${ENDPOINTS.tutorings}/${tutoringId}/transfer-targets`,
+  );
+  return data;
+};
+
+/** Spostamento con il Tutor che la riceve e il giorno (ISO) scelto da chi sposta (US-1409). */
+export type TutoringTransferForm = { tutorId: string; transferDate: string };
+
+/** Sposta la presa in carico a un altro Tutor (US-1409): l’ADMIN o il Coordinatore del progetto. */
+export const transferTutoring = async (tutoringId: string, form: TutoringTransferForm): Promise<void> => {
+  await axiosInstance.post(`${ENDPOINTS.tutorings}/${tutoringId}/transfer`, form);
 };
