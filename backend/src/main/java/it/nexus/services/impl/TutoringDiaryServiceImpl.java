@@ -41,7 +41,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Diario degli incontri (US-1404). Lo scrive e lo corregge il Tutor del tutoraggio finché è aperto (Q17); le note le
- * leggono lui e il Coordinatore del progetto, gli altri Tutor del progetto vedono date e tipologie (Q20); chi non è del
+ * leggono lui, il Coordinatore del progetto e il Tutor a cui è stato spostato (US-1409), gli altri Tutor del progetto
+ * vedono date e tipologie (Q20); chi non è del
  * progetto non lo vede, e nemmeno il Call Center (PO, 30/11), tranne i tutoraggi chiusi: date e tipologie a ogni Tutor
  * che vede la scheda (US-1406). Le note non vanno mai nell'audit né nei log.
  */
@@ -138,6 +139,9 @@ public class TutoringDiaryServiceImpl implements TutoringDiaryService {
         if (tutoring.getTutor().getId().equals(me.getId())) {
             return new Access(true, tutoring.isOpen());
         }
+        if (continuedBy(tutoring, me)) {
+            return new Access(true, false);
+        }
         Optional<UserProject> assignment = userProjectRepository
                 .findById(new UserProject.Id(me.getId(), tutoring.getProject().getId()));
         if (assignment.isPresent()) {
@@ -148,6 +152,21 @@ public class TutoringDiaryServiceImpl implements TutoringDiaryService {
             return new Access(false, false);
         }
         throw new NotFoundException("Presa in carico non trovata");
+    }
+
+    /**
+     * Il Tutor segue una presa in carico nata da questa per spostamento, anche a catena (US-1409; PO, 09/12): continua
+     * lo stesso lavoro e ne legge le note. Ogni presa in carico ne continua al più una, e le catene sono corte.
+     */
+    private boolean continuedBy(Tutoring tutoring, AppUser me) {
+        Optional<Tutoring> next = tutoringRepository.findByTransferredFromId(tutoring.getId());
+        while (next.isPresent()) {
+            if (next.get().getTutor().getId().equals(me.getId())) {
+                return true;
+            }
+            next = tutoringRepository.findByTransferredFromId(next.get().getId());
+        }
+        return false;
     }
 
     private Tutoring findTutoring(String tutoringId) {

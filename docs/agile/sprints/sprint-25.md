@@ -19,7 +19,7 @@ come punti» (PO, 13/12).
 | US-1410 | Il ruolo Supervisore | 3 | 🎉 Done | `add-supervisor-role` | [#296](https://github.com/maubernardi/nexus/pull/296) |
 | US-1411 | Report dei numeri del progetto | 5 | 🎉 Done | `add-project-report` | [#298](https://github.com/maubernardi/nexus/pull/298) |
 | US-1412 | Statistiche sui beneficiari | 5 | 🎉 Done | `add-project-statistics` | [#300](https://github.com/maubernardi/nexus/pull/300) |
-| US-1409 | Spostamento della presa in carico tra Tutor | 5 | ✅ Ready | | |
+| US-1409 | Spostamento della presa in carico tra Tutor | 5 | 👀 In review | `add-tutoring-transfer` | |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
 | US-1301 | Verifica della PWA online | 1 | ✅ Ready | | |
 
@@ -49,7 +49,7 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
   sulla produzione: tutto il resto è di prova, comprese l'azienda creata a mano, le 3 partite IVA completate a mano e
   la mansione. Gli utenti restano, in NEXUS e in Keycloak, perché gli account sono già stati dati (US-1313).
 
-## Decisione durante lo sprint (17/12)
+## Decisioni durante lo sprint
 
 - **Sprint prolungato, con tutte le storie** (PO, 17/12): «Prolunghiamo lo sprint, ma lasciamo tutto in questo sprint».
   Al 16/12 restavano 19 punti su 32; la nuova fine è il 19/12.
@@ -59,6 +59,9 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - **Come si contano le statistiche** (PO, 17/12): le regole sono nella US-1412 del backlog. Due scelte sono diverse
   dalla proposta del team: contano tutte le persone in carico nel periodo, non solo le nuove, e i numeri si riportano
   anche con pochissime persone.
+- **Lo spostamento della presa in carico** (PO, 18/12, tre proposte del team): la presa in carico si chiude e si
+  riapre sul nuovo Tutor sempre, anche senza diario; si sposta dalla scheda del beneficiario, una persona alla volta,
+  per il Coordinatore del progetto e l'ADMIN; la disattivazione di un Tutor con beneficiari in carico resta com'è.
 
 ## Come li faccio
 
@@ -71,7 +74,8 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
   - il ruolo Supervisore tra i ruoli degli utenti (US-1410);
   - l'esito «Spostato a un altro Tutor» (US-1409).
 
-  I numeri si fissano quando le PR arrivano su `main`.
+  I numeri si fissano quando le PR arrivano su `main`: V72 per la partita IVA, V73 per il Supervisore, V74 per lo
+  spostamento.
 - Valgono A61 (i fatti sui dati controllati prima di scriverli) e A62 (i dati delle migrazioni provati anche sulle
   schermate); le date le sceglie chi le registra (A59); i testi nuovi li vedi nel collaudo (A57).
 

@@ -66,6 +66,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long>, JpaSpecif
     /** Segnalazioni del beneficiario collegate a un tutoraggio (US-1407), per numero. */
     List<Ticket> findByBeneficiaryIdAndTutoringIsNotNullOrderByNumberAsc(Long beneficiaryId);
 
+    /** Segnalazioni non chiuse collegate alla presa in carico, che passano con lei al nuovo Tutor (US-1409). */
+    List<Ticket> findByTutoringIdAndStatusNot(Long tutoringId, TicketStatus closed);
+
     /** Candidatura in valutazione sull'annuncio: al più una ({@code uq_ticket_fast_track_board_post}, US-306). */
     Optional<Ticket> findFirstByBoardPostIdAndFastTrackTrue(Long boardPostId);
 

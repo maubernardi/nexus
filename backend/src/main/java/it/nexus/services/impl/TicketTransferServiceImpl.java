@@ -1,5 +1,7 @@
 package it.nexus.services.impl;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -14,19 +16,17 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.nexus.config.TimeConfig;
 import it.nexus.domain.AppUser;
-import it.nexus.domain.Beneficiary;
 import it.nexus.domain.Project;
 import it.nexus.domain.Ticket;
 import it.nexus.domain.Tutoring;
 import it.nexus.domain.UserProject;
-import it.nexus.domain.audit.AuditChanges;
 import it.nexus.domain.dto.ReferenceItemDTO;
 import it.nexus.domain.dto.TicketTransferDTO;
 import it.nexus.domain.dto.TicketTransferResultDTO;
 import it.nexus.domain.dto.TransferGroupDTO;
 import it.nexus.domain.dto.TutorOptionDTO;
-import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.domain.enumeration.NotificationType;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.enumeration.TicketStatus;
@@ -35,10 +35,10 @@ import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.AppUserRepository;
 import it.nexus.repository.TicketRepository;
 import it.nexus.repository.UserProjectRepository;
-import it.nexus.services.AuditService;
 import it.nexus.services.CurrentAppUserService;
 import it.nexus.services.NotificationService;
 import it.nexus.services.TicketTransferService;
+import it.nexus.services.TutoringTransfer;
 import it.nexus.web.errors.BadRequestException;
 import it.nexus.web.errors.FieldValidationException;
 import it.nexus.web.errors.NotFoundException;
@@ -51,15 +51,14 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class TicketTransferServiceImpl implements TicketTransferService {
 
-    static final String ACTION = "TRANSFER";
-
     private final AppUserRepository appUserRepository;
     private final TicketRepository ticketRepository;
     private final UserProjectRepository userProjectRepository;
-    private final AuditService auditService;
     private final NotificationService notificationService;
     private final TicketMapper ticketMapper;
     private final CurrentAppUserService currentAppUserService;
+    private final TutoringTransfer tutoringTransfer;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -135,30 +134,15 @@ public class TicketTransferServiceImpl implements TicketTransferService {
                     "Il Tutor scelto non è assegnato al progetto " + project.getName());
         }
 
-        String targetId = TsidMapper.toExternal(target.getId());
+        // la presa in carico da cui nasce la segnalazione va con lei (US-1414): si chiude e riparte oggi (US-1409)
+        LocalDate today = LocalDate.now(clock.withZone(TimeConfig.ZONE));
         tickets.sort(Comparator.comparing(Ticket::getNumber));
         for (Ticket ticket : tickets) {
-            String previous = TsidMapper.toExternal(ticket.getTutor().getId());
-            Long previousTutor = ticket.getTutor().getId();
-            ticket.setTutor(target);
-            auditService.record(AuditEntityType.TICKET, ticket.getId(), ACTION,
-                    AuditChanges.of().value("tutorId", previous, targetId), null);
-            // la presa in carico da cui nasce la segnalazione va con lei (US-1414); con il diario, US-1409
             Tutoring tutoring = ticket.getTutoring();
-            if (tutoring != null && tutoring.isOpen() && tutoring.getTutor().getId().equals(previousTutor)) {
-                tutoring.transferTo(target);
-                auditService.record(AuditEntityType.BENEFICIARY, ticket.getBeneficiary().getId(), ACTION,
-                        AuditChanges.of().value("tutoring", null, TsidMapper.toExternal(tutoring.getId()))
-                                .value("tutoringTutorId", previous, targetId),
-                        null);
-            }
-            // il beneficiario segue la segnalazione aperta (decisione del PO, 06/11); le chiuse restano nello storico
-            Beneficiary beneficiary = ticket.getBeneficiary();
-            if (!beneficiary.getOwnerTutor().getId().equals(target.getId())) {
-                String owner = TsidMapper.toExternal(beneficiary.getOwnerTutor().getId());
-                beneficiary.setOwnerTutor(target);
-                auditService.record(AuditEntityType.BENEFICIARY, beneficiary.getId(), ACTION,
-                        AuditChanges.of().value("ownerTutorId", owner, targetId), null);
+            if (tutoring != null && tutoring.isOpen() && tutoring.getTutor().getId().equals(ticket.getTutor().getId())) {
+                tutoringTransfer.transfer(tutoring, target, today);
+            } else {
+                tutoringTransfer.moveTicket(ticket, target);
             }
         }
         ticketRepository.saveAllAndFlush(tickets);

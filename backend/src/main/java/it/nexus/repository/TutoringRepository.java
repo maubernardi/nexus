@@ -56,6 +56,9 @@ public interface TutoringRepository extends JpaRepository<Tutoring, Long> {
     @EntityGraph(attributePaths = {"project", "tutor"})
     List<Tutoring> findByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDescIdDesc(Long beneficiaryId);
 
+    /** La presa in carico nata da questa per spostamento (US-1409), se c'è: al più una ({@code uq_tutoring_transferred_from}). */
+    Optional<Tutoring> findByTransferredFromId(Long tutoringId);
+
     /** L'ultimo tutoraggio chiuso del beneficiario: il nuovo non si avvia prima della sua chiusura (PO, 03/12). */
     Optional<Tutoring> findFirstByBeneficiaryIdAndClosedAtIsNotNullOrderByClosedAtDesc(Long beneficiaryId);
 
@@ -100,10 +103,14 @@ public interface TutoringRepository extends JpaRepository<Tutoring, Long> {
         long getTotal();
     }
 
-    /** Prese in carico del progetto chiuse nel periodo, estremi compresi, per esito (US-1412). */
+    /**
+     * Prese in carico del progetto chiuse nel periodo, estremi compresi, per esito (US-1412). Lo spostamento a un altro
+     * Tutor non è un esito: il percorso continua (US-1409).
+     */
     @Query("""
             select t.outcome as outcome, count(t) as total from Tutoring t
             where t.project.id = :projectId and t.closedAt between :since and :until
+              and t.outcome <> it.nexus.domain.enumeration.TutoringOutcome.TRANSFERRED
             group by t.outcome
             """)
     List<OutcomeCount> countClosedByOutcome(@Param("projectId") Long projectId, @Param("since") LocalDate since,

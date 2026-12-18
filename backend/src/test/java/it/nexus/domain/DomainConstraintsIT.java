@@ -1923,6 +1923,14 @@ class DomainConstraintsIT {
                     "INSERT INTO notification (id, recipient_id, type, company_id, created_at, created_by)"
                             + " VALUES (1, ?, 'TRAINING_SHIP_PROPOSED', -5, now(), 'test')", userId));
         }
+
+        @Test
+        void presaInCaricoInesistente() {
+            Long userId = fixtures.graph().tutor().getId();
+            assertViolates("fk_notification_tutoring", () -> jdbc.update(
+                    "INSERT INTO notification (id, recipient_id, type, tutoring_id, created_at, created_by)"
+                            + " VALUES (1, ?, 'TUTORING_TRANSFERRED', -5, now(), 'test')", userId));
+        }
     }
 
     @Nested
@@ -2234,6 +2242,36 @@ class DomainConstraintsIT {
             Graph g = fixtures.graph();
             assertViolates("ck_tutoring_closed_outcome", () -> insert(915606978083600111L, g.beneficiary().getId(),
                     g.project().getId(), g.tutor().getId(), "NULL", "CONCLUDED"));
+        }
+
+        @Test
+        void spostatoAUnAltroTutor() {
+            Graph g = fixtures.graph();
+            insert(915606978083600112L, g.beneficiary().getId(), g.project().getId(), g.tutor().getId(),
+                    "now() + interval '1 minute'", "TRANSFERRED");
+            assertThat(jdbc.queryForObject("SELECT outcome FROM tutoring WHERE id = 915606978083600112", String.class))
+                    .isEqualTo("TRANSFERRED");
+        }
+
+        @Test
+        void spostataDaUnaPresaInCaricoInesistente() {
+            Graph g = fixtures.graph();
+            insert(915606978083600113L, g.beneficiary().getId(), g.project().getId(), g.tutor().getId(), "NULL");
+            assertViolates("fk_tutoring_transferred_from", () -> jdbc.update(
+                    "UPDATE tutoring SET transferred_from_id = -1 WHERE id = 915606978083600113"));
+        }
+
+        @Test
+        void spostataDueVolteDallaStessa() {
+            Graph g = fixtures.graph();
+            insert(915606978083600114L, g.beneficiary().getId(), g.project().getId(), g.tutor().getId(),
+                    "now() + interval '1 minute'", "TRANSFERRED");
+            insert(915606978083600115L, g.beneficiary().getId(), g.project().getId(), g.tutor().getId(),
+                    "now() + interval '1 minute'", "TRANSFERRED");
+            insert(915606978083600116L, g.beneficiary().getId(), g.project().getId(), g.tutor().getId(), "NULL");
+            jdbc.update("UPDATE tutoring SET transferred_from_id = 915606978083600114 WHERE id = 915606978083600115");
+            assertViolates("uq_tutoring_transferred_from", () -> jdbc.update(
+                    "UPDATE tutoring SET transferred_from_id = 915606978083600114 WHERE id = 915606978083600116"));
         }
     }
 

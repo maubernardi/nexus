@@ -1,6 +1,7 @@
 package it.nexus.services.impl;
 
 import java.time.Clock;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +17,7 @@ import it.nexus.domain.Company;
 import it.nexus.domain.ContactRequest;
 import it.nexus.domain.Notification;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.dto.NotificationDTO;
 import it.nexus.domain.dto.NotificationsDTO;
 import it.nexus.domain.enumeration.MessageKey;
@@ -38,6 +40,8 @@ public class NotificationServiceImpl implements NotificationService {
 
     /** Notifiche mostrate nell'elenco: le più recenti. */
     static final int LIST_SIZE = 50;
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final NotificationRepository repository;
     private final CurrentAppUserService currentAppUserService;
@@ -72,6 +76,24 @@ public class NotificationServiceImpl implements NotificationService {
         events.publishEvent(new NotificationCreatedEvent(saved.getId(), recipient.getEmail(), type, null, null, null,
                 new NotificationCreatedEvent.ContactRequestTarget(TsidMapper.toExternal(contactRequest.getId()),
                         contactRequest.getNumber(), contactRequestValues(contactRequest))));
+    }
+
+    @Override
+    public void notify(AppUser recipient, NotificationType type, Tutoring tutoring) {
+        boolean byRecipient = SecurityUtils.getCurrentUser().isPresent()
+                && recipient != null && recipient.getId().equals(currentAppUserService.getCurrentAppUser().getId());
+        if (recipient == null || byRecipient) {
+            return;
+        }
+        Notification saved = repository.save(Notification.forTutoring(recipient, type, tutoring));
+        events.publishEvent(new NotificationCreatedEvent(saved.getId(), recipient.getEmail(), type, null, null, null,
+                null, new NotificationCreatedEvent.TutoringTarget(
+                        TsidMapper.toExternal(tutoring.getBeneficiary().getId()), tutoringValues(tutoring))));
+    }
+
+    /** Segnaposto dei testi sulla presa in carico spostata (US-1409): progetto e giorno di avvio, mai il beneficiario. */
+    private static Map<String, Object> tutoringValues(Tutoring t) {
+        return Map.of("progetto", t.getProject().getName(), "data", DATE.format(t.getStartedAt()));
     }
 
     /** Segnaposto dei testi sulla richiesta di contatto (US-512): numero, esito e nota della chiusura. */
@@ -119,9 +141,12 @@ public class NotificationServiceImpl implements NotificationService {
     private static NotificationDTO toDto(Notification n, MessageTexts texts) {
         Ticket t = n.getTicket();
         ContactRequest r = n.getContactRequest();
+        Tutoring tutoring = n.getTutoring();
         Map<String, Object> values;
         if (r != null) {
             values = contactRequestValues(r);
+        } else if (tutoring != null) {
+            values = tutoringValues(tutoring);
         } else {
             values = new HashMap<>();
             values.put("numero", t == null ? null : t.getNumber());
@@ -131,7 +156,7 @@ public class NotificationServiceImpl implements NotificationService {
                 t == null ? null : TsidMapper.toExternal(t.getId()), t == null ? null : t.getNumber(),
                 c == null ? null : TsidMapper.toExternal(c.getId()),
                 r == null ? null : TsidMapper.toExternal(r.getId()), r == null ? null : r.getNumber(),
-                n.getCreatedAt(), n.getReadAt() != null,
+                tutoring == null ? null : TsidMapper.toExternal(tutoring.getBeneficiary().getId()), n.getCreatedAt(), n.getReadAt() != null,
                 texts.render(MessageKey.of(n.getType()), MessagePart.APP, values));
     }
 }
