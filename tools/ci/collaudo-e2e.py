@@ -9,6 +9,7 @@ Con il collaudo già avviato (infra/collaudo/collaudo.sh avvia ...) fa da utente
   5. il Supervisore (US-1410): entra dalla pagina di Keycloak con il ruolo SUPERVISOR, vede POLIS tra i progetti dei
      report e riceve 403 sulle segnalazioni; scarica il report di POLIS (US-1411, US-1412), un Excel con 14 fogli scritto
      nel container vero, che non ha i font di sistema, con i Paesi in italiano.
+  6. l'indirizzo di stato (US-1311): dal Caddy del collaudo, senza accesso, solo «attivo», in testo e senza cache.
 Nessuna email esce: Mailpit le tiene tutte. Il passo 4 lascia nel collaudo un utente finto nuovo a ogni giro.
 
 Con «azzerato», dopo infra/collaudo/collaudo.sh azzera (US-1313): gli utenti entrano ancora e delle aziende restano
@@ -258,6 +259,15 @@ def main() -> None:
     if ">Italia<" not in texts:
         sys.exit("Report di POLIS: manca «Italia» tra le nazionalità")
     print("5. Supervisore: ruolo SUPERVISOR, report di POLIS in Excel con i 14 fogli, 403 sulle segnalazioni")
+
+    # 6. l'indirizzo di stato per UptimeRobot: passa da Caddy come le API, senza accesso, una parola sola
+    with urllib.request.urlopen(f"{APP}/api/v1/status") as response:
+        kind = response.headers.get("Content-Type", "")
+        cache = response.headers.get("Cache-Control", "")
+        text = response.read().decode()
+    if text != "attivo" or not kind.startswith("text/plain") or cache != "no-store":
+        sys.exit(f"Indirizzo di stato: «{text[:200]}», {kind}, {cache}")
+    print("6. Indirizzo di stato: «attivo» senza accesso, in testo e senza cache")
     print("Ambiente di collaudo: OK")
 
 

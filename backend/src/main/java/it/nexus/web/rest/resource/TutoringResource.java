@@ -1,6 +1,7 @@
 package it.nexus.web.rest.resource;
 
 import java.net.URI;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,10 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import it.nexus.domain.dto.TutorOptionDTO;
 import it.nexus.domain.dto.TutoringCloseDTO;
 import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
 import it.nexus.domain.dto.TutoringStartedDTO;
+import it.nexus.domain.dto.TutoringTransferDTO;
 import it.nexus.services.TutoringService;
 import it.nexus.web.rest.PathAPI;
 import jakarta.validation.Valid;
@@ -46,6 +49,21 @@ public class TutoringResource {
     @Operation(summary = "Chiude la presa in carico con l'esito: il suo Tutor o il Coordinatore del progetto (US-1405)")
     public ResponseEntity<Void> close(@PathVariable String id, @RequestBody @Valid TutoringCloseDTO dto) {
         tutoringService.close(id, dto);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/transfer-targets")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.ADMIN)")
+    @Operation(summary = "I Tutor del progetto a cui spostare la presa in carico: ADMIN e Coordinatore (US-1409)")
+    public ResponseEntity<List<TutorOptionDTO>> transferTargets(@PathVariable String id) {
+        return ResponseEntity.ok(tutoringService.transferTargets(id));
+    }
+
+    @PostMapping("/{id}/transfer")
+    @PreAuthorize("hasAnyRole(@requestsAuthorizer.TUTOR, @requestsAuthorizer.ADMIN)")
+    @Operation(summary = "Sposta la presa in carico a un altro Tutor del progetto: ADMIN e Coordinatore (US-1409)")
+    public ResponseEntity<Void> transfer(@PathVariable String id, @RequestBody @Valid TutoringTransferDTO dto) {
+        tutoringService.transfer(id, dto);
         return ResponseEntity.noContent().build();
     }
 

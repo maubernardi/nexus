@@ -200,6 +200,9 @@ class TutoringCloseIT {
         close("tutor1", tutoring, "{\"outcome\": \"CONCLUDED\"}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Scrivi la data di chiusura"));
         close("tutor1", tutoring, "{\"outcome\": \"RINUNCIA\"}").andExpect(status().isBadRequest());
+        // «Spostato a un altro Tutor» lo mette solo lo spostamento (US-1409)
+        close("tutor1", tutoring, TutoringOutcome.TRANSFERRED).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("outcome"));
         close("tutor1", tutoring, TutoringOutcome.CONCLUDED).andExpect(status().isNoContent());
         close("tutor1", tutoring, TutoringOutcome.EMPLOYED).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("La presa in carico è già chiusa"));

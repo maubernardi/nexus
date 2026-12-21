@@ -22,6 +22,8 @@ public class RequestsAuthorizer {
         "/actuator/info",
         "/v3/api-docs/**",
         "/swagger-ui/**",
-        "/swagger-ui.html"
+        "/swagger-ui.html",
+        // US-1311: dice solo «attivo» o «non attivo», per il controllo esterno del sito
+        "/api/v1/status"
     };
 }

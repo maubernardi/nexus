@@ -189,7 +189,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1308](#us-1308) | E13 | Recupero password | Should | 2 | R4 | 🎉 Done (Sprint 10) |
 | [US-1309](#us-1309) | E13 | Importazione dal database attuale | Must | 8 | R4 | 🎉 Done (Sprint 15) |
 | [US-1310](#us-1310) | E13 | Sessione attiva finché NEXUS è aperto | Must | 3 | R4 | 🎉 Done (Sprint 17) |
-| [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | ✅ Ready |
+| [US-1311](#us-1311) | E13 | Avvisi affidabili su sito e backup | Must | 3 | R4 | 👀 In review |
 | [US-1312](#us-1312) | E13 | Tema chiaro o scuro a scelta e intestazione fissa delle schede | Must | 3 | R4 | 🎉 Done (Sprint 18) |
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 🎉 Done (Sprint 25) |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
@@ -202,7 +202,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
-| [US-1409](#us-1409) | E14 | Spostamento della presa in carico tra Tutor | Should | 5 | R5 | ✅ Ready |
+| [US-1409](#us-1409) | E14 | Spostamento della presa in carico tra Tutor | Should | 5 | R5 | 🎉 Done (Sprint 25) |
 | [US-1410](#us-1410) | E14 | Il ruolo Supervisore | Must | 3 | R5 | 🎉 Done (Sprint 25) |
 | [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | 🎉 Done (Sprint 25) |
 | [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | 🎉 Done (Sprint 25) |
@@ -2163,7 +2163,7 @@ Criteri di accettazione:
 Dipendenze: US-1307
 
 #### US-1311
-**Avvisi affidabili su sito e backup** · Must · 3 punti · R4 · ✅ Ready
+**Avvisi affidabili su sito e backup** · Must · 3 punti · R4 · 👀 In review (Sprint 25)
 
 Tolta dallo Sprint 19 e rimessa nel backlog dal PO il 27/11: la riprende quando lo dice lui. È già Ready: i servizi
 sono scelti (UptimeRobot e Healthchecks.io) e restano i criteri qui sotto.
@@ -2185,6 +2185,12 @@ Criteri di accettazione:
 - Servizi scelti dal PO il 27/11 (review dello Sprint 18, §8.2): UptimeRobot per il sito e Healthchecks.io per il
   backup, con i piani gratuiti. Se la cooperativa è una non profit, il PO chiede a Healthchecks.io il piano per le non
   profit.
+- Verificato il 21/12 (A61): dai termini del 26/05/2026 il piano gratuito di UptimeRobot si usa anche per lavoro; dalla
+  fine del 2024 era solo per uso personale.
+- L'indirizzo pubblico è `/api/v1/status`: «attivo», oppure «non attivo» con `503` se il backend o il database non
+  rispondono. Il backup manda a Healthchecks.io i segnali di partenza, riuscita e fallimento; Healthchecks.io aspetta
+  quello di riuscita entro le 9 (pianificazione `30 3 * * *`, fuso `Europe/Rome`, tolleranza di 5 ore e 30 minuti).
+- Change `add-external-alerts`, nessuna migrazione, in review nella PR #308.
 
 Dipendenze: US-1302, US-1307
 
@@ -2546,7 +2552,7 @@ Criteri di accettazione:
 Dipendenze: US-1403
 
 #### US-1409
-**Spostamento della presa in carico tra Tutor** · Should · 5 punti · R5 · ✅ Ready
+**Spostamento della presa in carico tra Tutor** · Should · 5 punti · R5 · 🎉 Done (Sprint 25)
 
 Come **Coordinatore** o **ADMIN** voglio spostare la presa in carico di un beneficiario (fino al 09/12: il tutoraggio)
 a un altro Tutor dello stesso progetto, quando chi lo segue non può più farlo (PO, 30/11; Q22).
@@ -2562,6 +2568,16 @@ Criteri di accettazione:
   - la **segnalazione collegata** aperta passa al nuovo Tutor e si collega al nuovo tutoraggio, come nello
     spostamento delle segnalazioni (US-111).
 - Come lo spostamento delle segnalazioni (US-111): audit, cronologia e notifica al nuovo Tutor.
+- Decisioni del PO del 18/12, sulle proposte del team:
+  - **sempre chiusa e riaperta**, anche nei progetti senza diario: lo storico dice chi lo ha seguito e quando;
+  - **dalla scheda del beneficiario**, una persona alla volta, con il pulsante «Sposta a un altro Tutor» per il
+    Coordinatore del progetto, anche verso sé stesso, e per l'ADMIN; dalle pagine dello spostamento delle segnalazioni
+    (US-111, US-112) la presa in carico collegata si sposta con la data di oggi;
+  - la **disattivazione di un Tutor** con beneficiari in carico resta com'è.
+- L'avviso al nuovo Tutor dice il progetto e la data, mai il nome, e porta alla scheda; dalle pagine delle segnalazioni
+  resta l'avviso della segnalazione, uno per azione. Gli spostamenti non contano negli «Esiti» del report (US-1412).
+- Change `add-tutoring-transfer`, migrazione V74. Collaudo T-72.1 … T-72.8 sul PC del PO il 21/12; T-72.6 l'ha segnata
+  come fatta il PO, senza traccia nel DB del collaudo. Unita con la PR #302 (`bd4f51e`).
 
 Dipendenze: US-111, US-1405, US-1414
 

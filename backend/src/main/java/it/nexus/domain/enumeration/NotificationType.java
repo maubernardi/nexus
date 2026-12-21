@@ -48,5 +48,7 @@ public enum NotificationType {
      */
     TRAINING_SHIP_PROPOSED,
     /** Al Tutor: il Call Center ha chiuso la sua richiesta di contatto, con l'esito e la nota (US-512). */
-    CONTACT_REQUEST_CLOSED
+    CONTACT_REQUEST_CLOSED,
+    /** Al Tutor: gli è stata spostata la presa in carico di un beneficiario, dalla scheda (US-1409). */
+    TUTORING_TRANSFERRED
 }

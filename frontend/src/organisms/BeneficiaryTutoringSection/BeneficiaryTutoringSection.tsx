@@ -17,7 +17,12 @@ import {
 import { apiError } from '@/config/api/errors';
 import type { TutoringStarted } from '@/config/api/tutoringApi';
 import { useActiveCareAgencies } from '@/config/hooks/useReferenceData';
-import { useCloseTutoring, useStartTutoring } from '@/config/hooks/useTutoring';
+import {
+  useCloseTutoring,
+  useStartTutoring,
+  useTransferTargets,
+  useTransferTutoring,
+} from '@/config/hooks/useTutoring';
 import { isValidFiscalCode, normalizeFiscalCode } from '@/lib/fiscalCode';
 import { formatIsoDate, formatIsoDateLong, todayIso } from '@/lib/isoDate';
 import { TutoringDiary } from '@/organisms/TutoringDiary/TutoringDiary';
@@ -65,7 +70,8 @@ const useNoticeText = (): ((notice: TutoringNotice, kind: 'open' | 'ticket') => 
 
 /**
  * Presa in carico del beneficiario (US-1403, US-1413; fino al 09/12 «tutoraggio»): quella in corso, con «Chiudi la
- * presa in carico» per il suo Tutor e il Coordinatore (US-1405), le segnalazioni collegate, il diario solo nei progetti
+ * presa in carico» per il suo Tutor e il Coordinatore (US-1405), «Sposta a un altro Tutor» per l'ADMIN e il
+ * Coordinatore nella scheda (US-1409), le segnalazioni collegate, il diario solo nei progetti
  * con il tutoraggio e, per il suo Tutor, «Inserisci una segnalazione» (US-1407); oppure per il Tutor il pulsante
  * «Prendi in carico» o il motivo per cui non si prende (una presa in carico aperta o la segnalazione aperta di un altro
  * Tutor, Q15). Non compare a chi non ha progetti attivi, se il beneficiario non è
@@ -89,6 +95,9 @@ export const BeneficiaryTutoringSection = ({
   const [closeOpen, setCloseOpen] = useState(false);
   const [closed, setClosed] = useState<TutoringOutcome | null>(null);
   const closedRef = useRef<HTMLParagraphElement>(null);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferred, setTransferred] = useState<Transferred | null>(null);
+  const transferredRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (started) startedRef.current?.focus();
@@ -97,6 +106,10 @@ export const BeneficiaryTutoringSection = ({
   useEffect(() => {
     if (closed) closedRef.current?.focus();
   }, [closed]);
+
+  useEffect(() => {
+    if (transferred) transferredRef.current?.focus();
+  }, [transferred]);
 
   const canStartHere = tutoring.startProjects.length > 0;
   // lo storico solo nella scheda (US-1406), anche a chi non avvia tutoraggi (Call Center, ADMIN)
@@ -132,6 +145,15 @@ export const BeneficiaryTutoringSection = ({
           {t('tutoring.closed', { outcome: t(`tutoring.outcomes.${closed}`) })}
         </p>
       )}
+      {transferred && (
+        <p
+          ref={transferredRef}
+          tabIndex={-1}
+          className="rounded-md border-l-4 border-primary bg-muted p-3 font-medium"
+        >
+          {t('tutoring.transferred', { tutor: transferred.tutor, date: formatIsoDateLong(transferred.date) })}
+        </p>
+      )}
       <p>{status}</p>
       {diary && tutoring.open?.tickets && <LinkedTickets tickets={tutoring.open.tickets} />}
       {diary && beneficiaryId && tutoring.ticketProjectId && (
@@ -151,6 +173,7 @@ export const BeneficiaryTutoringSection = ({
             type="button"
             size="lg"
             variant="outline"
+            className="mr-3"
             aria-label={t('tutoring.closeFor', { name })}
             onClick={() => setCloseOpen(true)}
           >
@@ -165,7 +188,36 @@ export const BeneficiaryTutoringSection = ({
             onClosed={(outcome) => {
               setCloseOpen(false);
               setStarted(false);
+              setTransferred(null);
               setClosed(outcome);
+            }}
+          />
+        </>
+      )}
+      {diary && tutoring.open && tutoring.transferableId && (
+        <>
+          <Button
+            type="button"
+            size="lg"
+            variant="outline"
+            aria-label={t('tutoring.transferFor', { name })}
+            onClick={() => setTransferOpen(true)}
+          >
+            {t('tutoring.transfer')}
+          </Button>
+          <TransferDialog
+            // una finestra nuova per ogni presa in carico: dopo lo spostamento riparte vuota
+            key={tutoring.transferableId}
+            open={transferOpen}
+            name={name}
+            tutoringId={tutoring.transferableId}
+            startedAt={tutoring.open.startedAt}
+            onClose={() => setTransferOpen(false)}
+            onTransferred={(result) => {
+              setTransferOpen(false);
+              setStarted(false);
+              setClosed(null);
+              setTransferred(result);
             }}
           />
         </>
@@ -627,6 +679,158 @@ const CloseDialog = ({ open, name, tutoringId, startedAt, onClose, onClosed }: C
             </DialogClose>
             <Button type="submit" disabled={close.isPending}>
               {t('tutoring.closeConfirm')}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+/** Lo spostamento appena fatto, per il messaggio di esito (US-1409). */
+type Transferred = { tutor: string; date: string };
+
+type TransferDialogProps = {
+  open: boolean;
+  name: string;
+  tutoringId: string;
+  /** Giorno di avvio, lo spostamento non va prima. */
+  startedAt?: string;
+  onClose: () => void;
+  onTransferred: (result: Transferred) => void;
+};
+
+/**
+ * Spostamento della presa in carico a un altro Tutor del progetto (US-1409): il Tutor e il giorno, oggi se non si
+ * cambia; i Tutor arrivano all'apertura della finestra.
+ */
+const TransferDialog = ({
+  open,
+  name,
+  tutoringId,
+  startedAt,
+  onClose,
+  onTransferred,
+}: TransferDialogProps) => {
+  const { t } = useTranslation();
+  const transfer = useTransferTutoring();
+  const targets = useTransferTargets(tutoringId, open);
+  const errorId = useId();
+  const tutorFieldId = useId();
+  const dateId = useId();
+  const [tutorId, setTutorId] = useState('');
+  const [transferDate, setTransferDate] = useState(todayIso);
+  const [error, setError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<'tutor' | 'date' | null>(null);
+  const today = todayIso();
+  const options = targets.data ?? [];
+  const noTargets = targets.isSuccess && options.length === 0;
+
+  /** Il primo problema della data: vuota, futura, prima dell'avvio. */
+  const dateProblem = (): string | null => {
+    if (!transferDate) return t('tutoring.transferDateRequired');
+    if (transferDate > today) return t('tutoring.transferDateFuture');
+    if (startedAt && transferDate < startedAt) {
+      return t('tutoring.transferDateBeforeStart', { date: formatIsoDate(startedAt) });
+    }
+    return null;
+  };
+
+  const fail = (field: 'tutor' | 'date' | null, message: string): void => {
+    setErrorField(field);
+    setError(message || null);
+  };
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (!tutorId) {
+      fail('tutor', t('tutoring.transferTutorRequired'));
+      return;
+    }
+    const problem = dateProblem();
+    if (problem) {
+      fail('date', problem);
+      return;
+    }
+    fail(null, '');
+    try {
+      await transfer.mutateAsync({ tutoringId, tutorId, transferDate });
+      onTransferred({ tutor: options.find((o) => o.id === tutorId)?.name ?? '', date: transferDate });
+    } catch (e) {
+      const field = apiError(e)?.fieldErrors?.[0]?.field;
+      fail(
+        field === 'tutorId' ? 'tutor' : field === 'transferDate' ? 'date' : null,
+        failure(e, t('tutoring.transferError')),
+      );
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) {
+          setError(null);
+          setErrorField(null);
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-xl">
+        <DialogTitle>{t('tutoring.transferTitle', { name })}</DialogTitle>
+        <DialogDescription>{t('tutoring.transferDescription')}</DialogDescription>
+        <form noValidate onSubmit={(e) => void onSubmit(e)} className="space-y-4">
+          <div className="space-y-1">
+            <label htmlFor={tutorFieldId} className="block text-sm font-medium">
+              {t('tutoring.transferTutor')}
+            </label>
+            <NativeSelect
+              id={tutorFieldId}
+              value={tutorId}
+              onChange={(e) => setTutorId(e.target.value)}
+              // attivo anche mentre i Tutor arrivano: all'apertura il focus va qui, sul primo campo
+              disabled={noTargets}
+              aria-invalid={errorField === 'tutor' || undefined}
+              aria-describedby={errorField === 'tutor' ? errorId : undefined}
+              className="max-w-md"
+            >
+              <option value="">{t('form.select')}</option>
+              {options.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </NativeSelect>
+            {targets.isPending && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
+            {targets.isError && (
+              <p role="alert" className="font-medium text-destructive">
+                {t('tutoring.transferTargetsError')}
+              </p>
+            )}
+            {noTargets && <p>{t('tutoring.transferNoTargets')}</p>}
+          </div>
+          <DateField
+            id={dateId}
+            label={t('tutoring.transferDate')}
+            value={transferDate}
+            min={startedAt}
+            max={today}
+            onChange={setTransferDate}
+            errorId={errorField === 'date' ? errorId : undefined}
+          />
+          {error && (
+            <p id={errorId} role="alert" className="font-medium text-destructive">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-3">
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                {t('common.cancel')}
+              </Button>
+            </DialogClose>
+            <Button type="submit" disabled={transfer.isPending || noTargets}>
+              {t('tutoring.transferConfirm')}
             </Button>
           </div>
         </form>

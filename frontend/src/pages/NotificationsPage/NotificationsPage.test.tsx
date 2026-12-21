@@ -122,6 +122,32 @@ describe('<NotificationsPage>', () => {
     );
   });
 
+  it('presa in carico spostata: il link porta alla scheda del beneficiario, senza nomi (US-1409)', async () => {
+    vi.mocked(fetchNotifications).mockResolvedValue({
+      unread: 1,
+      items: [
+        {
+          id: 'N7',
+          type: 'TUTORING_TRANSFERRED',
+          ticketId: null,
+          ticketNumber: null,
+          beneficiaryId: 'B5',
+          createdAt: '2026-12-18T09:00:00Z',
+          read: false,
+          text: 'Ti è stata affidata la presa in carico di un beneficiario nel progetto GOL, dal 18/12/2026: prima lo seguiva un altro Tutor.',
+        },
+      ],
+    });
+    renderPage();
+    const [item] = await screen.findAllByRole('listitem');
+    expect(within(item).getByRole('link', { name: 'Apri la scheda del beneficiario' })).toHaveAttribute(
+      'href',
+      '/beneficiari/B5',
+    );
+    expect(within(item).queryByRole('link', { name: /Apri la segnalazione/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations();
+  });
+
   it('segna come letta una notifica o tutte', async () => {
     const user = userEvent.setup();
     renderPage();
