@@ -1227,12 +1227,14 @@ chiavi age, variabili nel `.env` e `nexus-deploy` aggiornato. Sulla demo ci sono
   3. Ripeti con una chiave diversa (`age-keygen -o /tmp/altra.txt`, poi `/tmp/altra.txt` al posto della tua).
      **Atteso:** «non riesco a decifrare l'archivio», e nessun database ripristinato.
 
-- [ ] **T-26.3 Controllo del mattino (US-1302)**
-  1. Il giorno dopo il deploy, verso le 9:30, apri Actions → «Backup del database». **Atteso:** c'è un run delle
-     9:07, verde, con l'esito del backup delle 3:30. GitHub può ritardarlo: il 22/11 è partito alle 17:06.
-  2. Nello stesso giorno c'è un solo run pianificato che ha controllato davvero; l'altro, se c'è, dice «Cron
-     dell'altra stagione».
-  3. Facoltativo: se un giorno il run fallisce, arriva l'email di GitHub, come per «Controllo del sito».
+- [ ] **T-26.3 Controllo del mattino (US-1302, US-1311)**
+
+  Riscritta con US-1311: il controllo delle 9 lo fa Healthchecks.io, GitHub resta come seconda rete. Si fa il giorno
+  dopo T-73.3.
+  1. Dopo le 9, su Healthchecks.io apri il controllo «Backup NEXUS». **Atteso:** i segnali di partenza e di riuscita
+     della notte, verso le 3:30; il controllo risulta riuscito e non è arrivata nessuna email.
+  2. Apri Actions → «Backup del database». **Atteso:** un run pianificato verde con l'esito del backup delle 3:30 e
+     «Segnale a Healthchecks.io: inviato». GitHub può ritardarlo di ore: il 22/11 è partito alle 17:06.
 
 ## 27. Passaggio in produzione (Sprint 16)
 
@@ -3344,3 +3346,35 @@ aperta.
   1. Come `admin`, apri la scheda di Demo Uno e premi «Sposta a un altro Tutor», con la finestra stretta come uno
      smartphone e con il tema scuro (🌙). **Atteso:** la finestra leggibile, «Nuovo Tutor» e la data interi; la pagina
      non scorre di lato. Chiudi con «Annulla».
+
+## 73. Gli avvisi su sito e backup (Sprint 25)
+
+T-73.1 sul collaudo del PC, prima del merge (http://localhost:8090). T-73.2 e T-73.3 dopo il deploy, con la
+preparazione del README, «Avvisi: sito e backup»: gli account di UptimeRobot e Healthchecks.io li crei tu. Il collaudo
+sul PC non fa partire il backup: i segnali a Healthchecks.io li prova la CI («Backup e ripristino») con un ricevitore
+finto.
+
+- [ ] **T-73.1 L'indirizzo di stato (US-1311)**
+  1. Senza entrare in NEXUS, apri http://localhost:8090/api/v1/status. **Atteso:** solo la parola «attivo».
+  2. In WSL: `docker stop nexus-collaudo-postgres-1`, poi ricarica la pagina. **Atteso:** dopo circa 30 secondi
+     «non attivo».
+  3. In WSL: `docker start nexus-collaudo-postgres-1`, aspetta qualche secondo e ricarica. **Atteso:** di nuovo
+     «attivo».
+
+- [ ] **T-73.2 UptimeRobot (US-1311)**
+  1. Su UptimeRobot, dopo il deploy e il punto 1 della preparazione. **Atteso:** i controlli «NEXUS - sito», «NEXUS -
+     accesso» e «NEXUS - backend» sono attivi e risultano su.
+  2. Per provare l'email aggiungi un controllo di tipo HTTP(s), ogni 5 minuti, su
+     `https://portalenexus.it/api/v1/inesistente`, che senza accesso risponde 401. **Atteso:** entro una decina di
+     minuti il controllo risulta giù e arriva l'email di UptimeRobot. Poi cancella il controllo.
+
+- [ ] **T-73.3 Healthchecks.io (US-1311)**
+  1. Dopo i punti 2–4 della preparazione, apri Actions → «Backup del database» → *Run workflow* → «backup adesso».
+     **Atteso:** nel log «Segnale «partenza» inviato a Healthchecks.io», poi «Segnale «riuscita» inviato a
+     Healthchecks.io»; l'indirizzo `hc-ping.com` non compare.
+  2. Su Healthchecks.io apri il controllo «Backup NEXUS». **Atteso:** i segnali di partenza e di riuscita del punto 1;
+     il controllo risulta riuscito.
+  3. Per provare l'email, dal PC in WSL: `curl -fsS https://hc-ping.com/<chiave del controllo>/fail`. **Atteso:** il
+     controllo risulta fallito e arriva l'email di Healthchecks.io. Poi rilancia «backup adesso»: il controllo torna
+     riuscito.
+  4. Rilancia il workflow con «stato». **Atteso:** «Segnale a Healthchecks.io: inviato».
