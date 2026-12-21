@@ -158,7 +158,7 @@ Gli aggiornamenti arrivano con le PR di Dependabot, le versioni principali in PR
 
 | Java | Spring Boot | Node | pnpm | React | Vite | TypeScript | PostgreSQL | Keycloak |
 |---|---|---|---|---|---|---|---|---|
-| 25.0.5 | 4.1.2 | 26.13.0 | 12.18.0 | 19.3.1 | 8.3.6 | 7.0.2 (API 6.0 per typescript-eslint) | 19.0 | 26.8.2 |
+| 25.0.5 | 4.1.2 | 26.13.0 | 12.18.0 | 19.3.1 | 8.3.6 | 7.0.2 (API 6.0 per typescript-eslint) | 19.0 | 26.8.4 |
 
 ## Produzione online
 
