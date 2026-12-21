@@ -3271,7 +3271,14 @@ una nuova dalla stessa data, con le segnalazioni aperte collegate (PO, 09/12 e 1
 `tutor2` e `tutor.operatore`; `tutor1` ha in carico in GOL Demo Uno, Demo Due e Demo Tre, ognuno con una segnalazione
 aperta.
 
-- [ ] **T-72.1 Chi vede il pulsante (US-1409)**
+> Nota (21/12): T-72.1 … T-72.8 riuscite dal PO sul suo PC, con il collaudo della PR #302 (`121e694`, V74). Nel DB
+> del collaudo risultano il diario acceso in GOL e l'incontro con la nota, lo spostamento di Demo Uno fatto
+> dall'ADMIN con l'avviso e l'email a `tutor2`, e lo spostamento di Demo Due fatto da `tutor2`, Coordinatore di GOL,
+> a sé stesso, senza avvisi. T-72.6 l'ha segnata come fatta il PO: lo spostamento della segnalazione di Demo Tre non
+> risulta nel DB del collaudo; il caso è coperto anche dalla prova automatica `TicketTransferIT`. Unita con la #302
+> (`bd4f51e`).
+
+- [x] **T-72.1 Chi vede il pulsante (US-1409)**
   1. Entra come `admin`, apri «Cataloghi» e nella sezione «Funzionalità dei progetti» accendi «Tutoraggio con diario»
      per GOL.
   2. Entra come `tutor1` e apri la scheda di «Demo Uno Beneficiario». Premi «Registra un incontro», scegli «Pregresso»,
@@ -3280,7 +3287,7 @@ aperta.
   3. Entra come `tutor2`; in «I miei beneficiari», in «Trova con il codice fiscale», scrivi `DMNBFC98A01D612F` (Demo
      Uno) e premi «Apri la scheda». **Atteso:** «In carico a Tutor Uno …» e nessun «Sposta a un altro Tutor».
 
-- [ ] **T-72.2 L'ADMIN sposta (US-1409)**
+- [x] **T-72.2 L'ADMIN sposta (US-1409)**
   1. Entra come `admin`, apri «Tutti i beneficiari» e la scheda di Demo Uno. **Atteso:** il pulsante «Sposta a un altro
      Tutor».
   2. Premi «Sposta a un altro Tutor». **Atteso:** la finestra «Sposta a un altro Tutor la presa in carico di
@@ -3293,7 +3300,7 @@ aperta.
      …» con la data di oggi; sotto «Prese in carico precedenti» quella di GOL «Con Tutor Uno, dal … al …» ed «Esito:
      Spostato a un altro Tutor.».
 
-- [ ] **T-72.3 Il nuovo Tutor (US-1409)**
+- [x] **T-72.3 Il nuovo Tutor (US-1409)**
   1. Entra come `tutor2` e apri «Notifiche». **Atteso:** «Ti è stata affidata la presa in carico di un beneficiario nel
      progetto GOL - Garanzia Occupabilità dei Lavoratori, dal …: prima lo seguiva un altro Tutor.», con la data di
      oggi e il collegamento «Apri la scheda del beneficiario»; nessun nome. In Mailpit l'email a `tutor2` con l'oggetto
@@ -3306,12 +3313,12 @@ aperta.
   4. Apri la segnalazione collegata. **Atteso:** nella cronologia «Passata a un altro Tutor» con «Tutor Uno → Tutor
      Due».
 
-- [ ] **T-72.4 Il Tutor di prima (US-1409)**
+- [x] **T-72.4 Il Tutor di prima (US-1409)**
   1. Entra come `tutor1` e apri «I miei beneficiari in carico». **Atteso:** Demo Uno non c'è più.
   2. Apri la scheda di Demo Uno da «Trova con il codice fiscale» (`DMNBFC98A01D612F`). **Atteso:** «In carico a Tutor
      Due …», nessun «Modifica»; in «Prese in carico precedenti» la sua, con «Mostra gli incontri» e la nota.
 
-- [ ] **T-72.5 Il Coordinatore sposta, anche a sé (US-1409)**
+- [x] **T-72.5 Il Coordinatore sposta, anche a sé (US-1409)**
   1. Come `admin`, in «Utenti» premi «Progetti» nella riga di «Due Tutor», spunta «Coordinatore» accanto a GOL e premi
      «Salva i progetti».
   2. Entra come `tutor2`; in «Trova con il codice fiscale» scrivi `DMDBFC01A41D612V` (Demo Due, di `tutor1`) e premi
@@ -3321,7 +3328,7 @@ aperta.
   4. Scegli «Tutor Due» e premi «Sposta la presa in carico». **Atteso:** «Presa in carico spostata a Tutor Due dal …»
      e «Lo hai in carico tu …»; in «Notifiche» nessun avviso nuovo: lo spostamento l'hai fatto tu.
 
-- [ ] **T-72.6 Dallo spostamento delle segnalazioni (US-111, US-1409)**
+- [x] **T-72.6 Dallo spostamento delle segnalazioni (US-111, US-1409)**
   1. Come `admin`, apri «Utenti» e premi «Segnalazioni» su `tutor1`.
   2. Lascia selezionata solo la segnalazione di Demo Tre, scegli `tutor2` come «Tutor che le riceve» e sposta.
      **Atteso:** «1 segnalazione spostata a Tutor Due, con il beneficiario.».
@@ -3330,12 +3337,12 @@ aperta.
      «Lo hai in carico tu …» con la data di oggi e in «Prese in carico precedenti» quella di Tutor Uno con «Esito:
      Spostato a un altro Tutor.».
 
-- [ ] **T-72.7 Gli spostamenti non sono esiti (US-1409, US-1412)**
+- [x] **T-72.7 Gli spostamenti non sono esiti (US-1409, US-1412)**
   1. Come `tutor2`, Coordinatore di GOL, apri «Report» e scarica il report di GOL di oggi. **Atteso:** in «Esiti»
      «Prese in carico chiuse» 0: i tre spostamenti non contano; in «Che cosa contiene il file», per «Esiti», «Lo
      spostamento a un altro Tutor non è un esito e non conta.».
 
-- [ ] **T-72.8 Smartphone e tema scuro (US-1409)**
+- [x] **T-72.8 Smartphone e tema scuro (US-1409)**
   1. Come `admin`, apri la scheda di Demo Uno e premi «Sposta a un altro Tutor», con la finestra stretta come uno
      smartphone e con il tema scuro (🌙). **Atteso:** la finestra leggibile, «Nuovo Tutor» e la data interi; la pagina
      non scorre di lato. Chiudi con «Annulla».
