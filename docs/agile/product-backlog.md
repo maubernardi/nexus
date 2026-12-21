@@ -202,7 +202,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1406](#us-1406) | E14 | Storico dei tutoraggi nella scheda del beneficiario | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1407](#us-1407) | E14 | Segnalazione collegata al tutoraggio | Must | 3 | R5 | 🎉 Done (Sprint 23) |
 | [US-1408](#us-1408) | E14 | I miei tutoraggi | Must | 3 | R5 | 🎉 Done (Sprint 23) |
-| [US-1409](#us-1409) | E14 | Spostamento della presa in carico tra Tutor | Should | 5 | R5 | 👀 In review |
+| [US-1409](#us-1409) | E14 | Spostamento della presa in carico tra Tutor | Should | 5 | R5 | 🎉 Done (Sprint 25) |
 | [US-1410](#us-1410) | E14 | Il ruolo Supervisore | Must | 3 | R5 | 🎉 Done (Sprint 25) |
 | [US-1411](#us-1411) | E14 | Report dei numeri del progetto | Must | 5 | R5 | 🎉 Done (Sprint 25) |
 | [US-1412](#us-1412) | E14 | Statistiche sui beneficiari | Must | 5 | R5 | 🎉 Done (Sprint 25) |
@@ -2546,7 +2546,7 @@ Criteri di accettazione:
 Dipendenze: US-1403
 
 #### US-1409
-**Spostamento della presa in carico tra Tutor** · Should · 5 punti · R5 · 👀 In review (Sprint 25)
+**Spostamento della presa in carico tra Tutor** · Should · 5 punti · R5 · 🎉 Done (Sprint 25)
 
 Come **Coordinatore** o **ADMIN** voglio spostare la presa in carico di un beneficiario (fino al 09/12: il tutoraggio)
 a un altro Tutor dello stesso progetto, quando chi lo segue non può più farlo (PO, 30/11; Q22).
@@ -2570,7 +2570,8 @@ Criteri di accettazione:
   - la **disattivazione di un Tutor** con beneficiari in carico resta com'è.
 - L'avviso al nuovo Tutor dice il progetto e la data, mai il nome, e porta alla scheda; dalle pagine delle segnalazioni
   resta l'avviso della segnalazione, uno per azione. Gli spostamenti non contano negli «Esiti» del report (US-1412).
-- Change `add-tutoring-transfer`, migrazione V74, in review nella PR #302.
+- Change `add-tutoring-transfer`, migrazione V74. Collaudo T-72.1 … T-72.8 sul PC del PO il 21/12; T-72.6 l'ha segnata
+  come fatta il PO, senza traccia nel DB del collaudo. Unita con la PR #302 (`bd4f51e`).
 
 Dipendenze: US-111, US-1405, US-1414
 
