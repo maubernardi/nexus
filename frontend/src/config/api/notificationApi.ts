@@ -11,6 +11,8 @@ export type AppNotification = {
   /** Richiesta di contatto a cui porta l'avviso (US-512). */
   contactRequestId?: string | null;
   contactRequestNumber?: number | null;
+  /** Scheda del beneficiario a cui porta l'avviso della presa in carico spostata (US-1409). */
+  beneficiaryId?: string;
   createdAt: string;
   read: boolean;
   /** Testo della notifica, quello dell'ADMIN o il predefinito (US-1204); manca solo nelle risposte vecchie. */

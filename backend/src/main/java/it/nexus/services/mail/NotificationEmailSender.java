@@ -49,11 +49,15 @@ public class NotificationEmailSender {
     /** Invia l'email della notifica, se le email sono accese e la persona ha un indirizzo. */
     void send(NotificationCreatedEvent event) {
         if (!enabled || !StringUtils.hasText(event.recipientEmail())
-                || (event.ticketId() == null && event.contactRequest() == null)) {
+                || (event.ticketId() == null && event.contactRequest() == null && event.tutoring() == null)) {
             return;
         }
         NotificationCreatedEvent.ContactRequestTarget request = event.contactRequest();
-        NotificationEmail email = request != null
+        NotificationCreatedEvent.TutoringTarget tutoring = event.tutoring();
+        NotificationEmail email = tutoring != null
+                ? NotificationEmail.ofTutoring(messageTextService.current(), event.type(), tutoring.beneficiaryId(),
+                        tutoring.values(), properties.getAppUrl())
+                : request != null
                 ? NotificationEmail.ofContactRequest(messageTextService.current(), event.type(), request.id(),
                         request.number(), request.values(), properties.getAppUrl())
                 : NotificationEmail.of(messageTextService.current(), event.type(), event.ticketId(),

@@ -4,6 +4,7 @@ import it.nexus.domain.AppUser;
 import it.nexus.domain.Company;
 import it.nexus.domain.ContactRequest;
 import it.nexus.domain.Ticket;
+import it.nexus.domain.Tutoring;
 import it.nexus.domain.dto.NotificationsDTO;
 import it.nexus.domain.enumeration.NotificationType;
 
@@ -19,6 +20,9 @@ public interface NotificationService {
 
     /** Avviso che porta alla richiesta di contatto (US-512), con numero, esito e nota nei testi. */
     void notify(AppUser recipient, NotificationType type, ContactRequest contactRequest);
+
+    /** Avviso che porta alla scheda del beneficiario della presa in carico (US-1409), con progetto e data nei testi. */
+    void notify(AppUser recipient, NotificationType type, Tutoring tutoring);
 
     /** Le notifiche più recenti dell'utente corrente e il numero delle non lette. */
     NotificationsDTO mine();

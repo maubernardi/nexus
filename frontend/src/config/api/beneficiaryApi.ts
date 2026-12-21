@@ -175,6 +175,11 @@ export type BeneficiaryTutoring = {
   startable: boolean;
   /** Può chiudere il tutoraggio aperto: il suo Tutor o il Coordinatore del progetto (US-1405). */
   closable: boolean;
+  /**
+   * La presa in carico aperta da spostare a un altro Tutor del progetto (US-1409): solo all’ADMIN e al Coordinatore del
+   * progetto, nella scheda. A parte da «open.id», che arriva solo a chi ne vede il diario.
+   */
+  transferableId?: string;
   /** Tutoraggi chiusi, dal più recente (US-1406); vuoto nella ricerca per codice fiscale. */
   history: TutoringHistoryItem[];
   /** Progetto in cui il Tutor del tutoraggio aperto invia da lì una segnalazione collegata (US-1407), se ora può. */
@@ -313,7 +318,11 @@ export const downloadBeneficiaryCv = async (id: string): Promise<Blob> => {
   return data;
 };
 
-/** Esito della chiusura del tutoraggio (US-1405), uguale per tutti i progetti. */
-export type TutoringOutcome = 'CONCLUDED' | 'DROPPED_OUT' | 'EMPLOYED';
+/**
+ * Esito della chiusura del tutoraggio (US-1405), uguale per tutti i progetti; «TRANSFERRED» lo mette solo lo
+ * spostamento a un altro Tutor (US-1409).
+ */
+export type TutoringOutcome = 'CONCLUDED' | 'DROPPED_OUT' | 'EMPLOYED' | 'TRANSFERRED';
 
+/** Gli esiti che si scelgono alla chiusura: non lo spostamento (US-1409). */
 export const TUTORING_OUTCOMES: readonly TutoringOutcome[] = ['CONCLUDED', 'DROPPED_OUT', 'EMPLOYED'];

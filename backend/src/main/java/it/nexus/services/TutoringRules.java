@@ -70,12 +70,15 @@ public class TutoringRules {
         boolean startable = !projects.isEmpty() && open == null && openTicket == null
                 && beneficiary.getAnonymizedAt() == null;
         boolean closable = openTutoring.map(this::canClose).orElse(false);
+        String transferableId = openTutoring.filter(t -> withHistory && canTransfer(t))
+                .map(t -> TsidMapper.toExternal(t.getId()))
+                .orElse(null);
         List<TutoringHistoryDTO> history = withHistory ? history(beneficiary, viewer, tickets) : List.of();
         String ticketProjectId = openTutoring.filter(t -> withHistory && canSendTicket(t, viewer))
                 .map(t -> TsidMapper.toExternal(t.getProject().getId()))
                 .orElse(null);
         return new BeneficiaryTutoringDTO(open, openTicket, projects.stream().map(referenceMapper::toDto).toList(),
-                startable, closable, history, ticketProjectId, beneficiary.getCareAgency() == null);
+                startable, closable, transferableId, history, ticketProjectId, beneficiary.getCareAgency() == null);
     }
 
     /**
@@ -158,6 +161,15 @@ public class TutoringRules {
     }
 
     /** Chiude il tutoraggio (US-1405) il suo Tutor o il Coordinatore del progetto, con il ruolo Tutor. */
+    /** Sposta la presa in carico a un altro Tutor (US-1409): l'ADMIN, o il Coordinatore del progetto con il ruolo Tutor. */
+    public boolean canTransfer(Tutoring tutoring) {
+        AppUser me = currentAppUserService.getCurrentAppUser();
+        return me.hasRole(Role.ADMIN) || me.hasRole(Role.TUTOR) && userProjectRepository
+                .findById(new UserProject.Id(me.getId(), tutoring.getProject().getId()))
+                .map(UserProject::isCoordinator)
+                .orElse(false);
+    }
+
     public boolean canClose(Tutoring tutoring) {
         AppUser me = currentAppUserService.getCurrentAppUser();
         if (!me.hasRole(Role.TUTOR)) {

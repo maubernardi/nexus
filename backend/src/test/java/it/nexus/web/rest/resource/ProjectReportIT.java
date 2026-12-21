@@ -494,6 +494,8 @@ class ProjectReportIT {
         closed("2026-06-01", TutoringOutcome.EMPLOYED);
         closed("2026-06-10", TutoringOutcome.CONCLUDED);
         closed("2026-06-11", TutoringOutcome.CONCLUDED);
+        // lo spostamento a un altro Tutor non è un esito: il percorso continua (US-1409)
+        closed("2026-06-05", TutoringOutcome.TRANSFERRED);
         inCharge(scenarios.beneficiary(actors.tutor1(), place), actors.tutor1(), polis, "2026-06-02", null);
         for (String end : List.of("2026-05-31", "2026-06-01", "2026-06-05", "2026-06-11")) {
             closure(internship(polis, TicketStatus.FORM_RESTITUZIONE, "2026-02-01", "2026-12-31"), end, "2026-06-12T10:00");

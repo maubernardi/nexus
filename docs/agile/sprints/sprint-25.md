@@ -1,6 +1,7 @@
-# Sprint 25 — 14 – 19 dicembre 2026
+# Sprint 25 — 14 – 27 dicembre 2026
 
-**Stato:** 🔨 in corso dal 14/12; pianificato il 13/12 fino al 16/12, prolungato fino al 19/12 (PO, 17/12).
+**Stato:** 🔨 in corso dal 14/12; pianificato il 13/12 fino al 16/12, prolungato fino al 19/12 (PO, 17/12) e poi
+fino al 27/12 (PO, 21/12).
 **Planning:** 13/12, dalla [review dello Sprint 24](sprint-24-review.md) (§8.5, §9): «Possiamo anche spingere un po'
 come punti» (PO, 13/12).
 
@@ -19,7 +20,7 @@ come punti» (PO, 13/12).
 | US-1410 | Il ruolo Supervisore | 3 | 🎉 Done | `add-supervisor-role` | [#296](https://github.com/maubernardi/nexus/pull/296) |
 | US-1411 | Report dei numeri del progetto | 5 | 🎉 Done | `add-project-report` | [#298](https://github.com/maubernardi/nexus/pull/298) |
 | US-1412 | Statistiche sui beneficiari | 5 | 🎉 Done | `add-project-statistics` | [#300](https://github.com/maubernardi/nexus/pull/300) |
-| US-1409 | Spostamento della presa in carico tra Tutor | 5 | ✅ Ready | | |
+| US-1409 | Spostamento della presa in carico tra Tutor | 5 | 🎉 Done | `add-tutoring-transfer` | [#302](https://github.com/maubernardi/nexus/pull/302) |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
 | US-1301 | Verifica della PWA online | 1 | ✅ Ready | | |
 
@@ -49,7 +50,7 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
   sulla produzione: tutto il resto è di prova, comprese l'azienda creata a mano, le 3 partite IVA completate a mano e
   la mansione. Gli utenti restano, in NEXUS e in Keycloak, perché gli account sono già stati dati (US-1313).
 
-## Decisione durante lo sprint (17/12)
+## Decisioni durante lo sprint
 
 - **Sprint prolungato, con tutte le storie** (PO, 17/12): «Prolunghiamo lo sprint, ma lasciamo tutto in questo sprint».
   Al 16/12 restavano 19 punti su 32; la nuova fine è il 19/12.
@@ -59,6 +60,11 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - **Come si contano le statistiche** (PO, 17/12): le regole sono nella US-1412 del backlog. Due scelte sono diverse
   dalla proposta del team: contano tutte le persone in carico nel periodo, non solo le nuove, e i numeri si riportano
   anche con pochissime persone.
+- **Lo spostamento della presa in carico** (PO, 18/12, tre proposte del team): la presa in carico si chiude e si
+  riapre sul nuovo Tutor sempre, anche senza diario; si sposta dalla scheda del beneficiario, una persona alla volta,
+  per il Coordinatore del progetto e l'ADMIN; la disattivazione di un Tutor con beneficiari in carico resta com'è.
+- **Sprint prolungato di nuovo** (PO, 21/12): al 21/12 restavano US-1311 e US-1301, 4 punti su 32; la nuova fine,
+  scelta dal PO, è il 27/12.
 
 ## Come li faccio
 
@@ -71,7 +77,8 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
   - il ruolo Supervisore tra i ruoli degli utenti (US-1410);
   - l'esito «Spostato a un altro Tutor» (US-1409).
 
-  I numeri si fissano quando le PR arrivano su `main`.
+  I numeri si fissano quando le PR arrivano su `main`: V72 per la partita IVA, V73 per il Supervisore, V74 per lo
+  spostamento.
 - Valgono A61 (i fatti sui dati controllati prima di scriverli) e A62 (i dati delle migrazioni provati anche sulle
   schermate); le date le sceglie chi le registra (A59); i testi nuovi li vedi nel collaudo (A57).
 
@@ -102,3 +109,4 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | US-1410 Done: collaudo T-69.1 … T-69.3 sul PC (15/12), unita con la #296 (`8ceb15c`, V73); durante il collaudo l'utente finto è diventato «Sara Demo»; in produzione, con il deploy, lo script che aggiunge il ruolo a Keycloak | 19 |
 | US-1411 Done: collaudo T-70.1 … T-70.4 sul PC (17/12), unita con la #298 (`1b8745d`, nessuna migrazione); le regole di conteggio confermate dal PO il 17/12 | 14 |
 | US-1412 Done: collaudo T-71.1 … T-71.3 sul PC (17/12) e di T-71.4 l'approvazione della mansione; la chiusura della presa in carico coperta dalle prove automatiche (decisione del PO); unita con la #300 (`59a1b9a`, nessuna migrazione); nel collaudo il PO ha chiesto «Dal» prima di «Al» | 9 |
+| US-1409 Done: collaudo T-72.1 … T-72.8 sul PC (21/12), con T-72.6 segnata come fatta dal PO senza traccia nel DB del collaudo; unita con la #302 (`bd4f51e`, V74) | 4 |

@@ -191,7 +191,7 @@ describe('<TutoringDiary> (US-1404)', () => {
     expect(await screen.findByText('1 dicembre 2026: A3')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Le note le leggono solo il Tutor della presa in carico e il Coordinatore del progetto.',
+        'Le note le leggono solo il Tutor della presa in carico, il Tutor a cui è stata spostata e il Coordinatore del progetto.',
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

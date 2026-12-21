@@ -173,6 +173,7 @@ Architettura e decisioni: [`openspec/changes/archive/2026-09-28-add-demo-deploym
 | Preparazione del server (una volta) | `infra/deploy/bootstrap.sh` |
 | Deploy | GitHub → Actions → **Deploy** → *Run workflow* (`.github/workflows/deploy-demo.yml`) |
 | Backup | ogni notte alle 3:30; esito e backup subito: Actions → **Backup del database** ([sotto](#backup-del-database)) |
+| Avvisi | UptimeRobot per il sito, Healthchecks.io per il backup, con gli account del PO ([sotto](#avvisi-sito-e-backup)) |
 
 - **Deploy su comando.** Il workflow costruisce le immagini del commit scelto, le pubblica su GHCR e le installa sul
   server con una chiave SSH che può solo eseguire `nexus-deploy`. Se l'avvio fallisce, torna alla release precedente.
@@ -390,6 +391,52 @@ rm -rf ~/ripristino ~/archivio.tar && $C up -d
 **Privacy:** un dato cancellato o anonimizzato (US-1303) resta nei backup fino a 30 giorni: va scritto nel registro
 dei trattamenti, con il DPO, insieme alla regola di conservazione
 ([docs/security/conservazione-dati.md](docs/security/conservazione-dati.md)).
+
+### Avvisi: sito e backup
+
+US-1311 (spec `deployment`). Due servizi esterni avvisano il PO per email, giorno e notte. Gli account sono del PO, con
+i piani gratuiti (scelta del 27/11), e ricevono solo gli indirizzi pubblici del sito e un segnale senza dati. I
+controlli di GitHub restano come seconda rete: «Controllo del sito», ogni 10 minuti dalle 8 alle 20, e «Backup del
+database», alle 9.
+- **UptimeRobot**, per il sito: ogni 5 minuti controlla la PWA, Keycloak e `https://portalenexus.it/api/v1/status`.
+  Quest'ultimo indirizzo è pubblico e risponde solo «attivo»; se il backend o il database non rispondono, «non attivo»
+  con `503`. Serve perché il piano gratuito non controlla la risposta 401 dell'API.
+- **Healthchecks.io**, per il backup: il servizio `backup` manda un segnale quando parte, quando riesce e quando
+  fallisce. Se entro le 9 non arriva il segnale di riuscita, parte l'email; con il segnale di fallimento parte subito.
+  Un segnale non arrivato non fa fallire il backup: «stato» lo riporta tra gli avvisi.
+
+Piani gratuiti, verificati il 21/12/2026: UptimeRobot ha 50 controlli, ogni 5 minuti, e dai termini del 26/05/2026 si
+usa anche per lavoro (dalla fine del 2024 era solo per uso personale); Healthchecks.io ha 20 controlli.
+
+**Preparazione (una volta, il PO):**
+1. **UptimeRobot** (`uptimerobot.com`): un account con la tua email, poi tre controlli di tipo **HTTP(s)**, ogni
+   **5 minuti**, con l'avviso all'email dell'account:
+
+   | Nome | Indirizzo |
+   |---|---|
+   | NEXUS - sito | `https://portalenexus.it/` |
+   | NEXUS - accesso | `https://auth.portalenexus.it/realms/nexus/.well-known/openid-configuration` |
+   | NEXUS - backend | `https://portalenexus.it/api/v1/status` |
+
+   Il terzo risponde dopo il deploy di US-1311.
+2. **Healthchecks.io** (`healthchecks.io`): un account con la tua email, poi un controllo «Backup NEXUS» con la
+   pianificazione di tipo **Cron**:
+   - espressione `30 3 * * *`, fuso `Europe/Rome`;
+   - tolleranza (*grace time*) **5 ore e 30 minuti**: senza il segnale di riuscita, alle 9:00 il controllo fallisce e
+     parte l'email, anche con l'ora legale.
+
+   L'indirizzo del segnale del controllo (`https://hc-ping.com/…`) è come una password: va solo nel password manager e
+   nel `.env`. Se finisce in mano ad altri, crea un controllo nuovo e cancella quello vecchio.
+3. **Variabile sul server**: `sudo nano /opt/nexus/.env`, in fondo:
+   ```bash
+   NEXUS_BACKUP_PING_URL=https://hc-ping.com/<chiave del controllo>
+   ```
+4. **Deploy** di `main` (il servizio rilegge il `.env`), poi Actions → «Backup del database» → **backup adesso**. Nel
+   log c'è «Segnale «riuscita» inviato a Healthchecks.io» e su Healthchecks.io il controllo risulta riuscito; «stato»
+   dice «Segnale a Healthchecks.io: inviato».
+
+**Quando arriva un avviso:** per il sito, Actions → «Stato del server»; per il backup, Actions → «Backup del database»
+→ «stato», e i log del servizio `backup` in «Stato del server».
 
 ### Aggiornare PostgreSQL
 

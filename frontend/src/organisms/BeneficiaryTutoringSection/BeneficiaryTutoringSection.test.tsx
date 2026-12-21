@@ -5,7 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BeneficiaryTutoring } from '@/config/api/beneficiaryApi';
 import { fetchCareAgencies } from '@/config/api/referenceApi';
-import { closeTutoring, fetchTutoringDiary, startTutoring } from '@/config/api/tutoringApi';
+import {
+  closeTutoring,
+  fetchTransferTargets,
+  fetchTutoringDiary,
+  startTutoring,
+  transferTutoring,
+} from '@/config/api/tutoringApi';
 import { BeneficiaryTutoringSection } from '@/organisms/BeneficiaryTutoringSection/BeneficiaryTutoringSection';
 import { todayIso } from '@/lib/isoDate';
 import { expectNoAxeViolations } from '@/tests/axe';
@@ -20,6 +26,8 @@ vi.mock('@/config/api/tutoringApi', () => ({
   startTutoring: vi.fn(),
   closeTutoring: vi.fn(),
   fetchTutoringDiary: vi.fn(),
+  fetchTransferTargets: vi.fn(),
+  transferTutoring: vi.fn(),
 }));
 
 const GOL = { id: 'P1', code: 'GOL', name: 'GOL' };
@@ -620,6 +628,8 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
             startProjects: [GOL],
             startable: false,
             closable: false,
+            // lo spostamento si fa solo dalla scheda (US-1409)
+            transferableId: 'TU1',
             history: [],
             careAgencyMissing: false,
             ticketProjectId: 'P1',
@@ -629,5 +639,176 @@ describe('<BeneficiaryTutoringSection> segnalazione collegata (US-1407)', () => 
     );
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Sposta a un altro Tutor/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('<BeneficiaryTutoringSection> spostamento a un altro Tutor (US-1409)', () => {
+  // l'ADMIN non vede il diario: senza «id», la presa in carico da spostare arriva in «transferableId»
+  const OPEN = {
+    projectName: 'GOL',
+    tutorName: 'Mario Bianchi',
+    startedAt: '2026-12-02',
+    mine: false,
+    diary: true,
+  };
+
+  const badRequest = (field: string, message: string): AxiosError =>
+    new AxiosError('Bad Request', 'ERR_BAD_REQUEST', undefined, undefined, {
+      status: 400,
+      statusText: 'Bad Request',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+      data: { status: 400, message: 'Dati non validi', fieldErrors: [{ field, message }] },
+    });
+
+  beforeEach(() => {
+    vi.mocked(transferTutoring).mockReset();
+    vi.mocked(fetchTransferTargets).mockResolvedValue([
+      { id: 'U3', name: 'Paolo Bianchi' },
+      { id: 'U2', name: 'Lucia Verdi' },
+    ]);
+    vi.mocked(fetchTutoringDiary).mockResolvedValue({
+      tutoringId: 'TU1',
+      tutorName: 'Mario Bianchi',
+      notesVisible: true,
+      editable: false,
+      meetings: [],
+      types: [],
+    });
+  });
+
+  it('il Tutor si sceglie, la data è oggi; poi l’esito con il focus', async () => {
+    vi.mocked(transferTutoring).mockResolvedValue();
+    const user = userEvent.setup();
+    render({
+      open: OPEN,
+      startProjects: [],
+      startable: false,
+      closable: true,
+      transferableId: 'TU1',
+      history: [],
+    });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Sposta a un altro Tutor la presa in carico di Mario Rossi' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Sposta a un altro Tutor la presa in carico di Mario Rossi',
+    });
+    expect(within(dialog).getByLabelText('Data dello spostamento')).toHaveValue(todayIso());
+    expect(await within(dialog).findByRole('option', { name: 'Paolo Bianchi' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Sposta la presa in carico' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Scegli il Tutor');
+    expect(within(dialog).getByLabelText('Nuovo Tutor')).toHaveAttribute('aria-invalid', 'true');
+    expect(transferTutoring).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+
+    await user.selectOptions(within(dialog).getByLabelText('Nuovo Tutor'), 'Paolo Bianchi');
+    await user.click(within(dialog).getByRole('button', { name: 'Sposta la presa in carico' }));
+
+    expect(fetchTransferTargets).toHaveBeenCalledWith('TU1');
+    expect(transferTutoring).toHaveBeenCalledWith('TU1', { tutorId: 'U3', transferDate: todayIso() });
+    expect(await screen.findByText(/^Presa in carico spostata a Paolo Bianchi dal /)).toHaveFocus();
+    expect(dialog).not.toBeInTheDocument();
+  });
+
+  it('l’errore del server resta nella finestra, sul campo giusto', async () => {
+    vi.mocked(transferTutoring).mockRejectedValue(
+      badRequest(
+        'transferDate',
+        'La data dello spostamento non può essere prima dell’ultimo incontro (10/12/2026)',
+      ),
+    );
+    const user = userEvent.setup();
+    render({
+      open: OPEN,
+      startProjects: [],
+      startable: false,
+      closable: false,
+      transferableId: 'TU1',
+      history: [],
+    });
+
+    await user.click(screen.getByRole('button', { name: /Sposta a un altro Tutor/ }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByRole('option', { name: 'Lucia Verdi' });
+    await user.selectOptions(within(dialog).getByLabelText('Nuovo Tutor'), 'Lucia Verdi');
+    await user.click(within(dialog).getByRole('button', { name: 'Sposta la presa in carico' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'La data dello spostamento non può essere prima dell’ultimo incontro (10/12/2026)',
+    );
+    expect(within(dialog).getByLabelText('Data dello spostamento')).toHaveAttribute('aria-invalid', 'true');
+    expect(within(dialog).getByLabelText('Nuovo Tutor')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('la data: non prima dell’avvio', async () => {
+    const user = userEvent.setup();
+    render({
+      open: OPEN,
+      startProjects: [],
+      startable: false,
+      closable: false,
+      transferableId: 'TU1',
+      history: [],
+    });
+
+    await user.click(screen.getByRole('button', { name: /Sposta a un altro Tutor/ }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByRole('option', { name: 'Lucia Verdi' });
+    await user.selectOptions(within(dialog).getByLabelText('Nuovo Tutor'), 'Lucia Verdi');
+    fireEvent.change(within(dialog).getByLabelText('Data dello spostamento'), {
+      target: { value: '2026-11-30' },
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Sposta la presa in carico' }));
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'La data dello spostamento non può essere prima dell’avvio (02/12/2026)',
+    );
+    expect(transferTutoring).not.toHaveBeenCalled();
+  });
+
+  it('senza altri Tutor attivi nel progetto non si sposta', async () => {
+    vi.mocked(fetchTransferTargets).mockResolvedValue([]);
+    const user = userEvent.setup();
+    render({
+      open: OPEN,
+      startProjects: [],
+      startable: false,
+      closable: false,
+      transferableId: 'TU1',
+      history: [],
+    });
+
+    await user.click(screen.getByRole('button', { name: /Sposta a un altro Tutor/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      await within(dialog).findByText('Nel progetto non ci sono altri Tutor attivi.'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Sposta la presa in carico' })).toBeDisabled();
+    await expectNoAxeViolations();
+  });
+
+  it('senza il diritto di spostare, nessun pulsante; nello storico l’esito dello spostamento', () => {
+    render({
+      open: OPEN,
+      startProjects: [],
+      startable: false,
+      closable: true,
+      history: [
+        {
+          projectName: 'GOL',
+          tutorName: 'Lucia Verdi',
+          startedAt: '2026-11-02',
+          closedAt: '2026-12-02',
+          outcome: 'TRANSFERRED',
+          diary: true,
+        },
+      ],
+    });
+
+    expect(screen.queryByRole('button', { name: /Sposta a un altro Tutor/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Esito: Spostato a un altro Tutor\./)).toBeInTheDocument();
   });
 });
