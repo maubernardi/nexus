@@ -2,10 +2,12 @@
 # US-1302: prova completa del backup, dal database al servizio S3 e poi al ripristino, con l'immagine nexus-backup,
 # PostgreSQL della produzione, VersityGW (S3 compatibile, con il blocco degli oggetti) e una chiave age generata al
 # momento. Gira nella CI (job «Backup») e in locale: richiede Docker; age sul PC oppure, se manca, quello dell'immagine.
+# US-1311: un ricevitore finto, al posto di Healthchecks.io, raccoglie i segnali di partenza, riuscita e fallimento.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 readonly NET=nexus-backup-e2e PG=nexus-backup-e2e-pg S3=nexus-backup-e2e-s3 STATE=nexus-backup-e2e-stato
+readonly HC=nexus-backup-e2e-hc
 readonly IMAGE=nexus-backup:e2e S3_IMAGE=versity/versitygw:v1.11.0 BUCKET=nexus-backup-prova
 readonly S3_KEY=provakey S3_SECRET=provasecret-0123456789
 PG_IMAGE=$(grep -oE 'postgres:[0-9.]+-alpine' infra/deploy/compose.yaml | head -n1)
@@ -15,13 +17,13 @@ export NEXUS_RIPRISTINO_PORT=54330
 tmp=$(mktemp -d)
 chmod 700 "$tmp"
 cleanup() {
-  docker rm -f -v "$PG" "$S3" nexus-ripristino >/dev/null 2>&1 || true
+  docker rm -f -v "$PG" "$S3" "$HC" nexus-ripristino >/dev/null 2>&1 || true
   docker volume rm "$STATE" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
   rm -rf -- "$tmp"
 }
 trap cleanup EXIT
-cleanup_start() { docker rm -f -v "$PG" "$S3" nexus-ripristino >/dev/null 2>&1 || true; }
+cleanup_start() { docker rm -f -v "$PG" "$S3" "$HC" nexus-ripristino >/dev/null 2>&1 || true; }
 
 step() { printf '\n==> %s\n' "$*"; }
 ok() { echo "OK: $*"; }
@@ -108,20 +110,77 @@ nb() { # $@: opzioni di docker run, poi -- e il comando di nexus-backup
   docker run --rm --network "$NET" -v "$STATE:/var/lib/postgresql" "${opts[@]}" "$IMAGE" "$@"
 }
 
+step "Ricevitore finto dei segnali di Healthchecks.io (US-1311)"
+# la chiave del controllo sta nell'indirizzo, come su Healthchecks.io: non deve comparire nei log né nello stato
+readonly PING_KEY=chiave-segreta-del-controllo
+readonly PING_URL="http://$HC:8000/ping/$PING_KEY"
+docker run -d --name "$HC" --network "$NET" --entrypoint python3 "$IMAGE" -I -u -c '
+import http.server
+class Ricevitore(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        print(self.path)
+        self.send_response(200)
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"OK")
+    def log_message(self, *args):
+        pass
+http.server.ThreadingHTTPServer(("", 8000), Ricevitore).serve_forever()' >/dev/null
+for i in $(seq 1 30); do
+  docker run --rm --network "$NET" --entrypoint curl "$IMAGE" -fsS -o /dev/null "http://$HC:8000/pronto" 2>/dev/null \
+    && break
+  [[ $i -eq 30 ]] && ko "il ricevitore finto non parte"
+  sleep 1
+done
+seen=0
+read_signals() { # mette in $got i segnali arrivati dall'ultima lettura, in ordine e separati da spazi
+  local all
+  all=$(docker logs "$HC" 2>/dev/null)
+  got=$(tail -n +"$((seen + 1))" <<<"$all" | sed -e "s|^/ping/$PING_KEY/start$|partenza|" \
+    -e "s|^/ping/$PING_KEY/fail$|fallimento|" -e "s|^/ping/$PING_KEY$|riuscita|" | grep . | paste -sd ' ' || true)
+  seen=$(grep -c . <<<"$all" || true)
+}
+read_signals
+[[ $got == /pronto ]] || ko "ricevitore finto: $got"
+# il ricevitore finto è in HTTP: lo permette la stessa variabile di S3; un -e messo dopo lo toglie
+ping_env=(-e NEXUS_BACKUP_PING_URL="$PING_URL" -e NEXUS_BACKUP_ALLOW_HTTP=true)
+ok "ricevitore finto pronto"
+
 step "Stato prima del primo backup"
 if out=$(nb -- stato); then ko "lo stato deve fallire senza backup"; fi
 grep -q "nessun backup riuscito" <<<"$out" || ko "stato senza backup: $out"
-ok "stato 1: nessun backup riuscito"
+grep -q "Segnale a Healthchecks.io: non configurato" <<<"$out" || ko "stato senza segnale: $out"
+ok "stato 1: nessun backup riuscito, segnale non configurato"
 
 step "Backup senza configurazione"
 if nb "${base_env[@]}" -- backup >"$tmp/log" 2>&1; then ko "senza configurazione il backup deve fallire"; fi
 out=$(nb "${base_env[@]}" -- stato || true)
 grep -q "non configurato, manca NEXUS_BACKUP_S3_ENDPOINT" <<<"$out" || ko "esito senza configurazione: $out"
-ok "non configurato, con la variabile mancante"
-if nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_ALLOW_HTTP=false -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" \
-  -- backup >"$tmp/log" 2>&1; then ko "un endpoint HTTP deve essere rifiutato"; fi
-grep -q "deve cominciare con https://" "$tmp/log" || ko "endpoint HTTP: $(cat "$tmp/log")"
-ok "endpoint senza HTTPS rifiutato"
+read_signals
+[[ -z $got ]] || ko "senza indirizzo non devono partire segnali: $got"
+ok "non configurato, con la variabile mancante, e nessun segnale"
+if nb "${base_env[@]}" "${ping_env[@]}" -- backup >"$tmp/log" 2>&1; then
+  ko "senza configurazione il backup deve fallire anche con il segnale"
+fi
+read_signals
+[[ $got == "partenza fallimento" ]] || ko "segnali del backup non configurato: «$got»"
+grep -q "$PING_KEY" "$tmp/log" && ko "il log contiene l'indirizzo del segnale"
+ok "non configurato: segnali di partenza e di fallimento"
+if nb "${base_env[@]}" "${s3_env[@]}" "${ping_env[@]}" -e NEXUS_BACKUP_ALLOW_HTTP=false \
+  -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" -- backup >"$tmp/log" 2>&1; then
+  ko "un endpoint HTTP deve essere rifiutato"
+fi
+grep -q "NEXUS_BACKUP_S3_ENDPOINT deve cominciare con https://" "$tmp/log" || ko "endpoint HTTP: $(cat "$tmp/log")"
+grep -q "segnale «partenza» a Healthchecks.io non inviato: NEXUS_BACKUP_PING_URL deve cominciare con https://" \
+  "$tmp/log" || ko "segnale in HTTP: $(cat "$tmp/log")"
+grep -q "$PING_KEY" "$tmp/log" && ko "il log contiene l'indirizzo del segnale"
+read_signals
+[[ -z $got ]] || ko "un segnale in HTTP non deve partire: $got"
+out=$(nb "${ping_env[@]}" -e NEXUS_BACKUP_ALLOW_HTTP=false -- stato || true)
+grep -q "Segnale a Healthchecks.io: non inviato: NEXUS_BACKUP_PING_URL deve cominciare con https://" <<<"$out" \
+  || ko "stato con il segnale in HTTP: $out"
+grep -q "$PING_KEY" <<<"$out" && ko "lo stato contiene l'indirizzo del segnale"
+ok "endpoint e segnale senza HTTPS rifiutati"
 if nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_AGE_RECIPIENT="${pq:0:100}" \
   -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" -- backup >"$tmp/log" 2>&1; then
   ko "una chiave pubblica troncata deve essere rifiutata"
@@ -131,21 +190,30 @@ ok "chiave pubblica troncata rifiutata"
 
 step "Caricamento rifiutato (chiave segreta sbagliata)"
 # con la chiave age post-quantistica: la cifratura riesce, il caricamento no
-if nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_AGE_RECIPIENT="$pq" -e NEXUS_BACKUP_S3_SECRET_KEY=sbagliata \
-  -- backup >"$tmp/log" 2>&1; then
+if nb "${base_env[@]}" "${s3_env[@]}" "${ping_env[@]}" -e NEXUS_BACKUP_AGE_RECIPIENT="$pq" \
+  -e NEXUS_BACKUP_S3_SECRET_KEY=sbagliata -- backup >"$tmp/log" 2>&1; then
   ko "con la chiave sbagliata il backup deve fallire"
 fi
-out=$(nb -- stato || true)
+out=$(nb "${ping_env[@]}" -- stato || true)
 grep -q "errore, passo «caricamento»" <<<"$out" || ko "esito del caricamento fallito: $out"
-ok "errore al passo «caricamento»"
+read_signals
+[[ $got == "partenza fallimento" ]] || ko "segnali del caricamento fallito: «$got»"
+grep -q "Segnale a Healthchecks.io: inviato" <<<"$out" || ko "stato del segnale di fallimento: $out"
+ok "errore al passo «caricamento», con il segnale di fallimento"
 
 step "Backup"
-nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" -- backup | tee "$tmp/log"
-out=$(nb -- stato) || ko "stato dopo il backup: $out"
+nb "${base_env[@]}" "${s3_env[@]}" "${ping_env[@]}" -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" -- backup \
+  | tee "$tmp/log"
+out=$(nb "${ping_env[@]}" -- stato) || ko "stato dopo il backup: $out"
 echo "$out"
 grep -q "^OK$" <<<"$out" || ko "stato senza OK"
 grep -q "Blocco: GOVERNANCE fino al" <<<"$out" || ko "il backup risulta senza blocco"
 grep -qi "DATO-IN-CHIARO\|$pw" "$tmp/log" && ko "il log contiene dati o password"
+read_signals
+[[ $got == "partenza riuscita" ]] || ko "segnali del backup riuscito: «$got»"
+grep -q "Segnale a Healthchecks.io: inviato" <<<"$out" || ko "stato del segnale di riuscita: $out"
+grep -qi "segnale" <<<"$(grep '^Avvisi:' <<<"$out")" && ko "avviso sul segnale con il segnale arrivato: $out"
+{ cat "$tmp/log"; echo "$out"; } | grep -q "$PING_KEY" && ko "l'indirizzo del segnale è nel log o nello stato"
 # VersityGW non gestisce il ciclo di vita: si prova così l'avviso che chiede la regola dalla console
 grep -q "regola di conservazione non impostata" <<<"$out" || ko "manca l'avviso sulla regola di conservazione"
 ok "backup riuscito e protetto"
@@ -154,11 +222,13 @@ step "Un backup alla volta"
 docker run -d --name nexus-backup-e2e-lock --network "$NET" -v "$STATE:/var/lib/postgresql" --entrypoint flock \
   "$IMAGE" /var/lib/postgresql/nexus-backup/.lock sleep 20 >/dev/null
 sleep 2
-out=$(nb "${base_env[@]}" "${s3_env[@]}" -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" -- backup 2>&1) \
+out=$(nb "${base_env[@]}" "${s3_env[@]}" "${ping_env[@]}" -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" -- backup 2>&1) \
   || ko "il secondo backup deve uscire senza errore"
 docker rm -f -v nexus-backup-e2e-lock >/dev/null
 grep -q "già in corso" <<<"$out" || ko "backup concorrente: $out"
-ok "il secondo backup non parte"
+read_signals
+[[ -z $got ]] || ko "il secondo backup non deve mandare segnali: $got"
+ok "il secondo backup non parte e non manda segnali"
 
 step "Archivio su S3: cifrato e non cancellabile"
 key=$(aws s3api list-objects-v2 --bucket "$BUCKET" --query 'Contents[0].Key' --output text)
@@ -209,8 +279,21 @@ fi
 grep -q "non riesco a decifrare" "$tmp/log" || ko "chiave sbagliata: $(cat "$tmp/log")"
 ok "archivio alterato e chiave sbagliata rifiutati"
 
+step "Healthchecks.io irraggiungibile (US-1311)"
+# con -v: l'immagine dichiara un volume, e la prova non deve lasciarne (A37)
+docker rm -f -v "$HC" >/dev/null
+nb "${base_env[@]}" "${s3_env[@]}" "${ping_env[@]}" -e NEXUS_BACKUP_S3_SECRET_KEY="$S3_SECRET" -- backup \
+  >"$tmp/log" 2>&1 || ko "senza Healthchecks.io il backup deve riuscire: $(cat "$tmp/log")"
+grep -q "segnale «riuscita» non arrivato a Healthchecks.io" "$tmp/log" || ko "avviso nel log: $(cat "$tmp/log")"
+out=$(nb "${ping_env[@]}" -- stato) || ko "stato senza Healthchecks.io: $out"
+grep -q "^OK$" <<<"$out" || ko "stato senza OK"
+grep -q "Segnale a Healthchecks.io: non inviato" <<<"$out" || ko "stato del segnale non arrivato: $out"
+grep -q "Avvisi:.*segnale di riuscita a Healthchecks.io non inviato" <<<"$out" || ko "avviso nello stato: $out"
+grep -q "$PING_KEY" "$tmp/log" && ko "il log contiene l'indirizzo del segnale"
+ok "backup riuscito, con l'avviso del segnale non arrivato"
+
 step "Nessun volume lasciato sul disco (A37)"
-docker rm -f -v "$PG" "$S3" nexus-ripristino >/dev/null 2>&1 || true
+docker rm -f -v "$PG" "$S3" "$HC" nexus-ripristino >/dev/null 2>&1 || true
 docker volume rm "$STATE" >/dev/null 2>&1 || true
 left=$(comm -13 <(printf '%s\n' "$volumes_before") <(docker volume ls -q | sort))
 [[ -z $left ]] || ko "restano volumi della prova, che possono contenere dati in chiaro: $(tr '\n' ' ' <<<"$left")"

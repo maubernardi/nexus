@@ -6,6 +6,7 @@
 # Il backup salva i database nexus e keycloak con pg_dump, li chiude in un tar con l'indice e le impronte, lo cifra con
 # la chiave pubblica age del PO e lo carica su IONOS Object Storage (S3). La chiave privata non è mai sul server.
 # Nel file di stato e nel log vanno solo date, dimensioni, nomi dei file e il passo fallito: mai dati personali.
+# Segnali a Healthchecks.io (US-1311), se nel .env c'è NEXUS_BACKUP_PING_URL: partenza, riuscita e fallimento.
 set -euo pipefail
 
 readonly STATE_DIR="${NEXUS_BACKUP_STATE_DIR:-/var/lib/postgresql/nexus-backup}"
@@ -63,6 +64,37 @@ config_problem() {
     || echo "NEXUS_BACKUP_S3_ENDPOINT deve cominciare con https://"
 }
 
+# --- segnale a Healthchecks.io (US-1311) ----------------------------------------------------------------------------
+# Facoltativo: senza indirizzo il backup funziona come prima. L'indirizzo contiene la chiave del controllo: mai nel log
+# né nell'esito, quindi l'uscita di curl si butta. Un segnale non arrivato non fa fallire il backup: diventa un avviso.
+
+# stampa perché il segnale non può partire, o niente se è configurato
+ping_problem() {
+  [[ -n ${NEXUS_BACKUP_PING_URL:-} ]] || { echo "non configurato"; return; }
+  # solo HTTPS; HTTP solo per la prova della CI, come per S3
+  [[ $NEXUS_BACKUP_PING_URL == https://* || ${NEXUS_BACKUP_ALLOW_HTTP:-} == true ]] \
+    || echo "non inviato: NEXUS_BACKUP_PING_URL deve cominciare con https://"
+}
+
+signal() { # $1: start (partenza), fail (fallimento) o niente (riuscita); l'esito va in S[segnale]
+  local kind=${1:-} name problem
+  case "$kind" in start) name="partenza" ;; fail) name="fallimento" ;; *) name="riuscita" ;; esac
+  problem="$(ping_problem)"
+  if [[ -n $problem ]]; then
+    S[segnale]="$problem"
+    [[ $problem == "non configurato" ]] || log "AVVISO: segnale «$name» a Healthchecks.io $problem"
+    return 0
+  fi
+  if curl -fsS --max-time 10 --retry 3 --retry-all-errors --retry-delay 2 -o /dev/null \
+    "${NEXUS_BACKUP_PING_URL%/}${kind:+/$kind}" >/dev/null 2>&1; then
+    S[segnale]="inviato"
+    log "Segnale «$name» inviato a Healthchecks.io"
+  else
+    S[segnale]="non inviato"
+    log "AVVISO: segnale «$name» non arrivato a Healthchecks.io"
+  fi
+}
+
 s3() {
   AWS_ACCESS_KEY_ID="$NEXUS_BACKUP_S3_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$NEXUS_BACKUP_S3_SECRET_KEY" \
     aws --endpoint-url "$NEXUS_BACKUP_S3_ENDPOINT" --region "$NEXUS_BACKUP_S3_REGION" --output json s3api "$@"
@@ -82,6 +114,7 @@ print(base64.b64encode(h.digest()).decode())' "$1"
 fail_step() { # $1 passo
   S[tentativo_esito]="errore"
   S[tentativo_passo]="$1"
+  signal fail
   save_state
   log "ERRORE: backup non riuscito al passo «$1». L'ultimo backup riuscito resta quello di prima."
   exit 1
@@ -100,12 +133,14 @@ cmd_backup() {
   S[tentativo_passo]=""
   S[tentativo_dettaglio]=""
   S[avvisi]=""
+  signal start
 
   local problem
   problem="$(config_problem)"
   if [[ -n $problem ]]; then
     S[tentativo_esito]="non configurato"
     S[tentativo_dettaglio]="$problem"
+    signal fail
     save_state
     log "Backup non configurato: $problem."
     exit 1
@@ -175,6 +210,14 @@ EOF
   S[riuscito_durata_s]="$(($(date +%s) - started))"
   S[avvisi]="$(IFS=';'; echo "${warnings[*]}")"
   save_state
+  # il segnale di riuscita parte dopo l'esito scritto: Healthchecks.io dice «riuscito» solo se lo dice anche lo stato
+  signal
+  case "${S[segnale]}" in
+    inviato | "non configurato") ;;
+    *) warnings+=("segnale di riuscita a Healthchecks.io ${S[segnale]}") ;;
+  esac
+  S[avvisi]="$(IFS=';'; echo "${warnings[*]}")"
+  save_state
   log "OK: $key, $size byte, blocco ${S[riuscito_blocco]}"
   local w
   for w in "${warnings[@]}"; do log "AVVISO: $w"; done
@@ -221,6 +264,8 @@ cmd_stato() {
   echo "Backup del database (US-1302): ogni notte alle $RUN_AT, ora italiana"
   problem="$(config_problem)"
   [[ -z $problem ]] && echo "Configurazione: completa" || echo "Configurazione: $problem"
+  problem="$(ping_problem)"
+  echo "Segnale a Healthchecks.io: ${problem:-${S[segnale]:-configurato, nessun backup da allora}}"
   if [[ -n ${S[tentativo_il]:-} ]]; then
     local detail="${S[tentativo_passo]:+, passo «${S[tentativo_passo]}»}"
     detail+="${S[tentativo_dettaglio]:+, ${S[tentativo_dettaglio]}}"
@@ -268,6 +313,8 @@ cmd_pianifica() {
   local problem
   problem="$(config_problem)"
   [[ -z $problem ]] || log "ATTENZIONE: backup non configurato ($problem)"
+  problem="$(ping_problem)"
+  [[ -z $problem ]] || log "Segnale a Healthchecks.io: $problem"
   while true; do
     local next
     next=$(next_run)
