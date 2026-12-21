@@ -16,5 +16,6 @@
 
 ## 4. Chiusura
 
-- [ ] 4.1 Backlog e sprint aggiornati; verifiche (`./mvnw verify`, prova del backup, `openspec validate`)
-- [ ] 4.2 Collaudo del PO sul PC prima del merge; dopo il deploy, i controlli sul server
+- [x] 4.1 Backlog e sprint aggiornati; verifiche (`./mvnw verify`, prova del backup, `openspec validate`)
+- [x] 4.2 Collaudo del PO sul PC prima del merge (T-73.1, 21/12); i controlli sul server dopo il deploy restano in
+  `docs/test/collaudo.md` (T-73.2, T-73.3)

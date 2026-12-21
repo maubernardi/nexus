@@ -3354,7 +3354,12 @@ preparazione del README, «Avvisi: sito e backup»: gli account di UptimeRobot e
 sul PC non fa partire il backup: i segnali a Healthchecks.io li prova la CI («Backup e ripristino») con un ricevitore
 finto.
 
-- [ ] **T-73.1 L'indirizzo di stato (US-1311)**
+> Nota (21/12): T-73.1 riuscita dal PO sul suo PC, con il collaudo della PR #308 (`4fffc42`). Nel collaudo risultano
+> il database fermato alle 18:34:20 e riacceso alle 18:40:27, e nel log del backend le connessioni perse alle
+> 18:34:33; dopo la riaccensione l'indirizzo risponde di nuovo «attivo». T-73.2 e T-73.3 restano da fare dopo il
+> deploy.
+
+- [x] **T-73.1 L'indirizzo di stato (US-1311)**
   1. Senza entrare in NEXUS, apri http://localhost:8090/api/v1/status. **Atteso:** solo la parola «attivo».
   2. In WSL: `docker stop nexus-collaudo-postgres-1`, poi ricarica la pagina. **Atteso:** dopo circa 30 secondi
      «non attivo».
