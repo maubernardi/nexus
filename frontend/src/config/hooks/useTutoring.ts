@@ -12,9 +12,11 @@ import {
   addMeeting,
   closeTutoring,
   correctMeeting,
+  fetchTransferTargets,
   fetchTutoringDiary,
   fetchTutorings,
   startTutoring,
+  transferTutoring,
   type Meeting,
   type MeetingForm,
   type TutoringDiary,
@@ -23,7 +25,9 @@ import {
   type TutoringStart,
   type TutoringStarted,
 } from '@/config/api/tutoringApi';
+import type { TutorOption } from '@/config/api/ticketTransferApi';
 import { BENEFICIARIES_KEY } from '@/config/hooks/useBeneficiaries';
+import { TICKETS_KEY } from '@/config/hooks/useTickets';
 
 export const TUTORINGS_KEY = ['tutorings'] as const;
 
@@ -81,6 +85,34 @@ export const useCloseTutoring = (): UseMutationResult<void, unknown, TutoringClo
       Promise.all([
         queryClient.invalidateQueries({ queryKey: BENEFICIARIES_KEY }),
         queryClient.invalidateQueries({ queryKey: TUTORINGS_KEY }),
+      ]),
+  });
+};
+
+/** I Tutor a cui spostare la presa in carico (US-1409): solo a finestra aperta. */
+export const useTransferTargets = (tutoringId: string, enabled: boolean): UseQueryResult<TutorOption[]> =>
+  useQuery({
+    queryKey: [...TUTORINGS_KEY, tutoringId, 'transfer-targets'],
+    queryFn: () => fetchTransferTargets(tutoringId),
+    enabled,
+  });
+
+export type TutoringTransfer = { tutoringId: string; tutorId: string; transferDate: string };
+
+/**
+ * Spostamento della presa in carico (US-1409): cambiano la scheda, i beneficiari e le prese in carico dei due Tutor e le
+ * segnalazioni che passano con lei.
+ */
+export const useTransferTutoring = (): UseMutationResult<void, unknown, TutoringTransfer> => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ tutoringId, tutorId, transferDate }: TutoringTransfer) =>
+      transferTutoring(tutoringId, { tutorId, transferDate }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: BENEFICIARIES_KEY }),
+        queryClient.invalidateQueries({ queryKey: TUTORINGS_KEY }),
+        queryClient.invalidateQueries({ queryKey: TICKETS_KEY }),
       ]),
   });
 };

@@ -17,8 +17,8 @@ import it.nexus.domain.Notification;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
-    /** Notifiche del destinatario dalla più recente, con la segnalazione collegata. */
-    @EntityGraph(attributePaths = "ticket")
+    /** Notifiche del destinatario dalla più recente, con la segnalazione o la presa in carico collegata. */
+    @EntityGraph(attributePaths = { "ticket", "tutoring", "tutoring.project" })
     List<Notification> findByRecipientIdOrderByCreatedAtDescIdDesc(Long recipientId, Pageable page);
 
     long countByRecipientIdAndReadAtIsNull(Long recipientId);

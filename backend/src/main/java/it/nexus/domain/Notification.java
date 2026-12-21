@@ -59,6 +59,11 @@ public class Notification extends AbstractCreationAuditingEntity {
     @JoinColumn(name = "contact_request_id", updatable = false)
     private ContactRequest contactRequest;
 
+    /** Presa in carico spostata a cui porta l'avviso, con la scheda del beneficiario (US-1409). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tutoring_id", updatable = false)
+    private Tutoring tutoring;
+
     @Column(name = "read_at")
     private Instant readAt;
 
@@ -78,6 +83,13 @@ public class Notification extends AbstractCreationAuditingEntity {
             ContactRequest contactRequest) {
         Notification notification = new Notification(recipient, type, null, null);
         notification.contactRequest = contactRequest;
+        return notification;
+    }
+
+    /** Avviso che porta alla scheda del beneficiario della presa in carico (US-1409). */
+    public static Notification forTutoring(AppUser recipient, NotificationType type, Tutoring tutoring) {
+        Notification notification = new Notification(recipient, type, null, null);
+        notification.tutoring = tutoring;
         return notification;
     }
 

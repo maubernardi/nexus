@@ -153,8 +153,9 @@ public class ProjectReportServiceImpl implements ProjectReportService {
         lines.add(Line.part("Senza assunzione", internships.getTotal() - internships.getHired(), internships.getTotal()));
         return new ReportSheet("Esiti", true,
                 "Le prese in carico chiuse e i tirocini conclusi nel periodo, estremi compresi, anche se cominciati prima. "
-                        + "Per i tirocini vale la fine effettiva del report di restituzione. Le percentuali sono sul totale "
-                        + "delle prese in carico chiuse e su quello dei tirocini conclusi.",
+                        + "Lo spostamento a un altro Tutor non è un esito e non conta. Per i tirocini vale la fine effettiva "
+                        + "del report di restituzione. Le percentuali sono sul totale delle prese in carico chiuse e su "
+                        + "quello dei tirocini conclusi.",
                 WITH_PERCENT, List.copyOf(lines));
     }
 
