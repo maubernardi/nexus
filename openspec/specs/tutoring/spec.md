@@ -152,7 +152,8 @@ ha il diario (nei progetti con il tutoraggio, US-1413): data, tipologia e note, 
 registrazione MUST essere rifiutata e il diario MUST NOT comparire. La data MUST NOT essere futura, in ora italiana; la
 tipologia MUST essere tra quelle attive del progetto della presa in carico o «Pregresso». Un incontro SHALL potersi
 correggere finché la presa in carico è aperta e MUST NOT potersi cancellare. Le note SHALL vederle solo il Tutor della
-presa in carico e il Coordinatore del progetto; gli altri Tutor del progetto SHALL vedere date e tipologie; gli altri
+presa in carico, il Coordinatore del progetto e il Tutor di una presa in carico nata da quella per spostamento, anche a
+catena (US-1409); gli altri Tutor del progetto SHALL vedere date e tipologie; gli altri
 utenti MUST NOT vedere il diario, tranne quello di una presa in carico chiusa: date e tipologie SHALL vederle anche i
 Tutor che vedono la scheda del beneficiario, di qualsiasi progetto. L'aggiunta e la correzione SHALL essere nell'audit
 del beneficiario senza il testo delle note. In «I miei beneficiari in carico» SHALL comparire la data dell'ultimo
@@ -202,9 +203,16 @@ incontro e il numero di incontri; per una presa in carico senza diario, «Senza 
   beneficiari in carico» la riga dice «Senza diario»; quando l'ADMIN accende il tutoraggio del progetto, la stessa presa
   in carico ha il diario e l'incontro si registra
 
+#### Scenario: Il nuovo Tutor dopo lo spostamento
+- **WHEN** la presa in carico di Mario Rossi in GOL è stata spostata a Lucia Verdi, e Lucia Verdi apre il diario di
+  quella chiusa
+- **THEN** vede date, tipologie e note degli incontri di Mario Rossi, senza poterli correggere; nel diario della sua
+  nuova presa in carico scrive lei
+
 ### Requirement: Chiusura del tutoraggio
 Il Tutor della presa in carico o il Coordinatore del progetto SHALL poter chiudere una presa in carico aperta con un
-esito obbligatorio, uguale per tutti i progetti: Concluso, Abbandono, Inserito al lavoro, e con la data di chiusura
+esito obbligatorio, uguale per tutti i progetti: Concluso, Abbandono, Inserito al lavoro (l'esito «Spostato a un altro
+Tutor» lo mette solo lo spostamento e MUST NOT potersi scegliere), e con la data di chiusura
 scelta da chi chiude, che MUST NOT essere futura né precedere l'avvio o l'ultimo incontro del diario. Gli altri utenti
 MUST NOT poterla chiudere. Una presa in carico chiusa MUST NOT riaprirsi né richiudersi; il suo diario MUST NOT
 cambiare. Dopo la chiusura la scheda MUST NOT essere modificabile da nessuno finché un Tutor non riprende in carico il
@@ -238,6 +246,10 @@ avere l'esito se e solo se la presa in carico è chiusa.
 #### Scenario: Con una segnalazione aperta
 - **WHEN** il Tutor chiude la presa in carico di un beneficiario con una sua segnalazione aperta
 - **THEN** la presa in carico è chiusa e la segnalazione resta aperta
+
+#### Scenario: L'esito dello spostamento non si sceglie
+- **WHEN** il Tutor chiude la presa in carico con l'esito «Spostato a un altro Tutor»
+- **THEN** la richiesta è rifiutata con l'errore sull'esito, e la finestra di chiusura non lo propone
 
 ### Requirement: Storico dei tutoraggi
 La scheda del beneficiario SHALL elencare le sue prese in carico chiuse in «Prese in carico precedenti», dal più
@@ -347,4 +359,48 @@ solo che il codice è cambiato. Se la scheda ha già il codice, la finestra MUST
 #### Scenario: Codice già nella scheda
 - **WHEN** il beneficiario ha già il codice fiscale
 - **THEN** la finestra non lo chiede e il codice non cambia
+
+### Requirement: Spostamento della presa in carico tra Tutor
+L'ADMIN, in ogni progetto, e il Coordinatore, nei progetti che coordina, SHALL poter spostare dalla scheda del
+beneficiario la sua presa in carico aperta a un altro Tutor attivo assegnato allo stesso progetto, il Coordinatore anche
+a sé, con la data dello spostamento: oggi se non si cambia, MUST NOT essere futura né precedere l'avvio o l'ultimo
+incontro del diario. La presa in carico SHALL chiudersi con l'esito «Spostato a un altro Tutor» in quella data e una
+nuova SHALL partire sul nuovo Tutor dalla stessa data, nello stesso progetto, con il diario se ce l'aveva quella di
+prima; vale anche senza diario. Le segnalazioni aperte collegate SHALL passare al nuovo Tutor e collegarsi alla nuova
+presa in carico, con le tracce dello spostamento delle segnalazioni. Lo spostamento SHALL essere registrato nell'audit
+del beneficiario con la presa in carico vecchia e nuova, i due Tutor e la data, e il nuovo Tutor SHALL ricevere un
+avviso. Gli altri utenti, compreso il Tutor della presa in carico che non coordina il progetto, MUST NOT spostarla.
+
+#### Scenario: Spostamento dalla scheda
+- **WHEN** Lucia Verdi, Coordinatrice di GOL, sposta a Paolo Bianchi la presa in carico di Mario Rossi in GOL con la
+  data di ieri
+- **THEN** la presa in carico di Mario Rossi è chiusa ieri con «Spostato a un altro Tutor», Paolo Bianchi ha in carico
+  il beneficiario da ieri, lo storico della scheda mostra la presa in carico di Mario Rossi, l'audit registra
+  `TUTORING_TRANSFERRED` e Paolo Bianchi riceve l'avviso
+
+#### Scenario: Con la segnalazione aperta
+- **WHEN** il beneficiario ha una segnalazione aperta collegata alla presa in carico spostata
+- **THEN** la segnalazione è di Paolo Bianchi, collegata alla nuova presa in carico, e la sua cronologia mostra «Passata
+  a un altro Tutor»; le segnalazioni chiuse restano collegate alla presa in carico di prima
+
+#### Scenario: Senza diario
+- **WHEN** l'ADMIN sposta una presa in carico in un progetto con il tutoraggio spento
+- **THEN** la presa in carico si chiude e riparte sul nuovo Tutor allo stesso modo, senza diario
+
+#### Scenario: Data non valida
+- **WHEN** chi sposta sceglie la data di domani, o una data prima dell'avvio o dell'ultimo incontro
+- **THEN** la richiesta è rifiutata con l'errore sulla data e nulla cambia
+
+#### Scenario: Tutor non valido
+- **WHEN** il Tutor scelto è disattivato, non è assegnato al progetto o è già quello della presa in carico
+- **THEN** la richiesta è rifiutata con l'errore sul Tutor e nulla cambia
+
+#### Scenario: Chi non può spostare
+- **WHEN** il Tutor della presa in carico che non coordina il progetto, un collega di GOL, il Coordinatore di un altro
+  progetto o un operatore del Call Center prova a spostarla
+- **THEN** la risposta è `403`, nulla cambia e nella scheda non c'è «Sposta a un altro Tutor»
+
+#### Scenario: Presa in carico chiusa
+- **WHEN** si prova a spostare una presa in carico già chiusa
+- **THEN** la risposta è `409` e nulla cambia
 
