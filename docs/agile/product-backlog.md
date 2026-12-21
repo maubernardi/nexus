@@ -2190,7 +2190,7 @@ Criteri di accettazione:
 - L'indirizzo pubblico è `/api/v1/status`: «attivo», oppure «non attivo» con `503` se il backend o il database non
   rispondono. Il backup manda a Healthchecks.io i segnali di partenza, riuscita e fallimento; Healthchecks.io aspetta
   quello di riuscita entro le 9 (pianificazione `30 3 * * *`, fuso `Europe/Rome`, tolleranza di 5 ore e 30 minuti).
-- Change `add-external-alerts`, nessuna migrazione.
+- Change `add-external-alerts`, nessuna migrazione, in review nella PR #308.
 
 Dipendenze: US-1302, US-1307
 
