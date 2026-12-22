@@ -21,7 +21,7 @@ come punti» (PO, 13/12).
 | US-1411 | Report dei numeri del progetto | 5 | 🎉 Done | `add-project-report` | [#298](https://github.com/maubernardi/nexus/pull/298) |
 | US-1412 | Statistiche sui beneficiari | 5 | 🎉 Done | `add-project-statistics` | [#300](https://github.com/maubernardi/nexus/pull/300) |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | 🎉 Done | `add-tutoring-transfer` | [#302](https://github.com/maubernardi/nexus/pull/302) |
-| US-1311 | Avvisi affidabili su sito e backup | 3 | ✅ Ready | | |
+| US-1311 | Avvisi affidabili su sito e backup | 3 | 🎉 Done | `add-external-alerts` | [#308](https://github.com/maubernardi/nexus/pull/308) |
 | US-1301 | Verifica della PWA online | 1 | ✅ Ready | | |
 
 **Ordine:** come in tabella.
@@ -110,3 +110,4 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | US-1411 Done: collaudo T-70.1 … T-70.4 sul PC (17/12), unita con la #298 (`1b8745d`, nessuna migrazione); le regole di conteggio confermate dal PO il 17/12 | 14 |
 | US-1412 Done: collaudo T-71.1 … T-71.3 sul PC (17/12) e di T-71.4 l'approvazione della mansione; la chiusura della presa in carico coperta dalle prove automatiche (decisione del PO); unita con la #300 (`59a1b9a`, nessuna migrazione); nel collaudo il PO ha chiesto «Dal» prima di «Al» | 9 |
 | US-1409 Done: collaudo T-72.1 … T-72.8 sul PC (21/12), con T-72.6 segnata come fatta dal PO senza traccia nel DB del collaudo; unita con la #302 (`bd4f51e`, V74) | 4 |
+| US-1311 Done: collaudo T-73.1 sul PC (21/12), unita con la #308 (`f0e0018`, nessuna migrazione); T-73.2 e T-73.3 dopo il deploy, con gli account di UptimeRobot e Healthchecks.io creati dal PO | 1 |

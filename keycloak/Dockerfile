@@ -1,6 +1,6 @@
 # Immagine nexus-keycloak: Keycloak ufficiale (ultima versione, EN-6) con il tema di accesso "nexus" e l'elenco delle
 # password comuni (EN-7).
-FROM quay.io/keycloak/keycloak:26.8.3
+FROM quay.io/keycloak/keycloak:26.8.4
 LABEL org.opencontainers.image.source="https://github.com/maubernardi/nexus" \
       org.opencontainers.image.title="nexus-keycloak" \
       org.opencontainers.image.description="NEXUS — Keycloak con il tema di accesso"
