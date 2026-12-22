@@ -179,7 +179,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1202](#us-1202) | E12 | Email transazionali | Must | 5 | R3 | 🎉 Done (Sprint 8) |
 | [US-1203](#us-1203) | E12 | Avvisi di fine tirocinio e blocco delle nuove segnalazioni | Must | 5 | R4 | 🎉 Done (Sprint 16) |
 | [US-1204](#us-1204) | E12 | Testi delle notifiche e delle email modificabili dall'ADMIN | Must | 8 | R4 | 🎉 Done (Sprint 16) |
-| [US-1301](#us-1301) | E13 | Verifica della PWA online | Must | 1 | R1 | ✅ Ready |
+| [US-1301](#us-1301) | E13 | Verifica della PWA online | Must | 2 | R1 | 🔨 In corso |
 | [US-1302](#us-1302) | E13 | Backup del database | Must | 5 | R4 | 🎉 Done (Sprint 16) |
 | [US-1303](#us-1303) | E13 | Anonimizzazione a scadenza | Must | 8 | R4 | 🎉 Done (Sprint 10) |
 | [US-1304](#us-1304) | E13 | Tema di Keycloak | Should | 3 | R4 | 🎉 Done (Sprint 7, fuori piano) |
@@ -1970,12 +1970,18 @@ Criteri di accettazione:
 Dipendenze: US-1306
 
 #### US-1301
-**Verifica della PWA online** · Must · 1 punti · R1 · ✅ Ready
+**Verifica della PWA online** · Must · 2 punti · R1 · 🔨 In corso (Sprint 25)
 
 Come **PO** voglio verificare installazione e service worker su smartphone per confermare il requisito PWA.
 
 Criteri di accettazione:
 - L'app si installa su Android e iOS; offline si apre la shell con l'avviso.
+- Verificato il 22/12 sul sito online: manifest, icone e service worker sono a posto per l'installazione. Dal codice,
+  aperta senza rete NEXUS va subito alla pagina di accesso di Keycloak e il browser mostra il suo errore.
+- Deciso dal PO il 22/12 (da 1 a 2 punti): senza rete all'avvio NEXUS mostra la sua pagina «Sei offline», senza
+  dati, con «Riprova», e riparte da sola quando la rete torna; con l'app aperta resta l'avviso della shell.
+- Change `fix-offline-start`, nessuna migrazione. Collaudo sul PC (T-74.1) prima del merge; T-10.1 sul telefono
+  dopo il deploy.
 
 #### US-1302
 **Backup del database** · Must · 5 punti · R4 · 🎉 Done (Sprint 16)

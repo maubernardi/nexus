@@ -335,9 +335,19 @@ Il documento si aggiorna a ogni storia consegnata: le prove nuove sono segnate c
 ## 10. Prove trasversali
 
 - [ ] **T-10.1 Smartphone e app (PWA, US-1301)**
-  1. Da Android (Chrome) e iPhone (Safari) apri la demo e installala ("Aggiungi a schermata Home").
-  2. Apri l'app installata; poi metti il telefono in modalità aereo e riaprila.
-  3. **Atteso:** l'app si apre a tutto schermo; offline compare l'avviso, senza dati di segnalazioni in memoria.
+  Sul sito online, dopo il deploy con US-1301, su un telefono Android (Chrome) e su un iPhone (Safari), con un tuo
+  utente. La stessa prova sul PC, prima del merge, è T-74.1.
+  1. Apri https://portalenexus.it ed entra. Poi installa NEXUS: su Android menu ⋮ → «Installa app» (in alcune versioni
+     «Aggiungi a schermata Home»); su iPhone Condividi → «Aggiungi alla schermata Home». **Atteso:** sulla schermata
+     Home compare l'icona di NEXUS.
+  2. Apri NEXUS dall'icona. **Atteso:** si apre a tutto schermo, senza la barra degli indirizzi.
+  3. Con NEXUS aperto attiva la modalità aereo. **Atteso:** in alto l'avviso «Sei offline. Alcune funzioni non sono
+     disponibili finché la connessione non torna.»
+  4. Chiudi NEXUS, anche dall'elenco delle app aperte, e riaprilo dall'icona, sempre in modalità aereo. **Atteso:** la
+     pagina «Sei offline» con «Per entrare in NEXUS serve la connessione a Internet.» e il pulsante «Riprova»; nessun
+     dato, nessun errore del browser.
+  5. Togli la modalità aereo. **Atteso:** NEXUS riparte da solo: entra direttamente se la sessione è ancora aperta,
+     altrimenti mostra la pagina di accesso. Se non riparte, «Riprova» fa lo stesso.
 
 - [ ] **T-10.2 Solo tastiera**
   1. Su un computer, senza mouse, percorri con **Tab**, **Invio**, **Esc** una nuova segnalazione e una proposta
@@ -3383,3 +3393,20 @@ finto.
      controllo risulta fallito e arriva l'email di Healthchecks.io. Poi rilancia «backup adesso»: il controllo torna
      riuscito.
   4. Rilancia il workflow con «stato». **Atteso:** «Segnale a Healthchecks.io: inviato».
+
+## 74. NEXUS aperta senza rete (Sprint 25)
+
+Sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`), in Chrome. La rete si
+stacca con gli strumenti per sviluppatori: F12 → scheda «Rete» (Network) → menu della limitazione, «Nessuna
+limitazione» (No throttling) → «Offline». Il collaudo resta raggiungibile: è Chrome a fare come se la rete non ci
+fosse. La prova sul telefono è T-10.1, dopo il deploy.
+
+- [ ] **T-74.1 La pagina «Sei offline» (US-1301)**
+  1. Apri http://localhost:8090 ed entra come `tutor1`. Apri F12 → «Rete» e scegli «Offline». **Atteso:** in alto
+     l'avviso «Sei offline. Alcune funzioni non sono disponibili finché la connessione non torna.»
+  2. Sempre con «Offline», ricarica la pagina (F5). **Atteso:** la pagina «Sei offline» con «Per entrare in NEXUS serve
+     la connessione a Internet.», «Quando la connessione torna, NEXUS si apre da solo.» e il pulsante «Riprova»;
+     nessuna pagina di accesso, nessun errore del browser, nessun dato.
+  3. Premi «Riprova» lasciando «Offline». **Atteso:** ricompare la stessa pagina.
+  4. Rimetti «Nessuna limitazione». **Atteso:** NEXUS riparte da solo ed entra di nuovo come `tutor1`, perché la
+     sessione è ancora aperta.

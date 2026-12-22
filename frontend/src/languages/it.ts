@@ -3010,6 +3010,13 @@ export const it = {
       heading: 'Nuova segnalazione',
       intro: 'Segnala un tuo beneficiario al Call Center per avviare il percorso di tirocinio.',
     },
+    /** US-1301: NEXUS aperta senza rete, prima dell'accesso. */
+    offlineStart: {
+      title: 'Sei offline',
+      heading: 'Sei offline',
+      description: 'Per entrare in NEXUS serve la connessione a Internet.',
+      action: 'Quando la connessione torna, NEXUS si apre da solo.',
+    },
     notEnabled: {
       title: 'Account non abilitato',
       heading: 'Account non abilitato',

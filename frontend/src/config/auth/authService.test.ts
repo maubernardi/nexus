@@ -1,6 +1,7 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  canStartAuth,
   getSessionExpiresAt,
   initAuth,
   keepSessionAlive,
@@ -82,5 +83,19 @@ describe('authService con Keycloak (US-1310)', () => {
   it('il nuovo accesso chiede la password', async () => {
     await reloginNow();
     expect(kc.login).toHaveBeenCalledWith({ prompt: 'login' });
+  });
+});
+
+describe('canStartAuth con Keycloak (US-1301)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("con la rete l'accesso può partire", () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    expect(canStartAuth()).toBe(true);
+  });
+
+  it('senza rete no: la pagina di accesso non si caricherebbe', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    expect(canStartAuth()).toBe(false);
   });
 });
