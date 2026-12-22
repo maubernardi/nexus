@@ -22,7 +22,7 @@ come punti» (PO, 13/12).
 | US-1412 | Statistiche sui beneficiari | 5 | 🎉 Done | `add-project-statistics` | [#300](https://github.com/maubernardi/nexus/pull/300) |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | 🎉 Done | `add-tutoring-transfer` | [#302](https://github.com/maubernardi/nexus/pull/302) |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | 🎉 Done | `add-external-alerts` | [#308](https://github.com/maubernardi/nexus/pull/308) |
-| US-1301 | Verifica della PWA online | 2 | 🔨 In corso | `fix-offline-start` | |
+| US-1301 | Verifica della PWA online | 2 | 👀 In review | `fix-offline-start` | [#311](https://github.com/maubernardi/nexus/pull/311) |
 
 **Ordine:** come in tabella.
 - Prima la partita IVA (PO, 13/12).
