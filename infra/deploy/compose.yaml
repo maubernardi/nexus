@@ -34,7 +34,7 @@ services:
     logging: *logging
 
   keycloak:
-    # Keycloak 26.8.2 con il tema di accesso "nexus" (keycloak/Dockerfile)
+    # Keycloak 26.8.4 con il tema di accesso "nexus" (keycloak/Dockerfile)
     image: ${NEXUS_REGISTRY:-ghcr.io/maubernardi}/nexus-keycloak:${NEXUS_VERSION:?}
     restart: unless-stopped
     command: ["start", "--import-realm"]
@@ -164,6 +164,8 @@ services:
       NEXUS_BACKUP_S3_ACCESS_KEY: ${NEXUS_BACKUP_S3_ACCESS_KEY:-}
       NEXUS_BACKUP_S3_SECRET_KEY: ${NEXUS_BACKUP_S3_SECRET_KEY:-}
       NEXUS_BACKUP_AGE_RECIPIENT: ${NEXUS_BACKUP_AGE_RECIPIENT:-}
+      # US-1311: l'indirizzo del controllo di Healthchecks.io, solo nel .env (README, «Avvisi»). Senza, nessun segnale
+      NEXUS_BACKUP_PING_URL: ${NEXUS_BACKUP_PING_URL:-}
     volumes:
       # esito dei backup e blocco «un backup alla volta»
       - backup-state:/var/lib/postgresql

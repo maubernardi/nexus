@@ -4,10 +4,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 import it.nexus.domain.Beneficiary;
+import it.nexus.domain.dto.TutorOptionDTO;
 import it.nexus.domain.dto.TutoringCloseDTO;
 import it.nexus.domain.dto.TutoringPageDTO;
 import it.nexus.domain.dto.TutoringStartDTO;
 import it.nexus.domain.dto.TutoringStartedDTO;
+import it.nexus.domain.dto.TutoringTransferDTO;
 
 /** Tutoraggio dei beneficiari (US-1403, US-1405, US-1408). */
 public interface TutoringService {
@@ -43,6 +45,20 @@ public interface TutoringService {
      * @throws it.nexus.web.errors.ConflictException se è già chiuso
      */
     void close(String tutoringId, TutoringCloseDTO dto);
+
+    /**
+     * I Tutor a cui spostare la presa in carico aperta (US-1409): gli attivi del progetto, per cognome e nome, tranne il
+     * suo; per l'ADMIN e il Coordinatore del progetto, che si trova anche tra loro.
+     */
+    List<TutorOptionDTO> transferTargets(String tutoringId);
+
+    /**
+     * Sposta la presa in carico aperta a un altro Tutor del progetto (US-1409): si chiude con «Spostato a un altro
+     * Tutor» e ne parte una nuova dalla stessa data, con le segnalazioni aperte collegate; avviso al nuovo Tutor.
+     *
+     * @throws it.nexus.web.errors.ConflictException se è già chiusa
+     */
+    void transfer(String tutoringId, TutoringTransferDTO dto);
 
     /**
      * «I miei tutoraggi» (US-1408): i tutoraggi aperti del Tutor corrente e, se è Coordinatore, quelli dei progetti che

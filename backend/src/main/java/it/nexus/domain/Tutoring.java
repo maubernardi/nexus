@@ -62,6 +62,11 @@ public class Tutoring extends AbstractTsidEntity {
     @Column(name = "with_diary", nullable = false)
     private boolean withDiary;
 
+    /** La presa in carico da cui questa è nata per spostamento (US-1409): il suo Tutor ne legge le note. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "transferred_from_id", updatable = false)
+    private Tutoring transferredFrom;
+
     /** Nuova presa in carico (fino al 09/12: tutoraggio), aperta da adesso, con il diario se il progetto lo prevede. */
     public Tutoring(Beneficiary beneficiary, Project project, AppUser tutor, LocalDate startedAt) {
         this.beneficiary = beneficiary;
@@ -76,11 +81,14 @@ public class Tutoring extends AbstractTsidEntity {
     }
 
     /**
-     * La presa in carico passa a un altro Tutor con la sua segnalazione (US-111, US-1414); con il diario la chiusura e
-     * la riapertura sul nuovo Tutor arrivano con US-1409.
+     * La presa in carico che continua questa sul nuovo Tutor, dallo stesso giorno (US-1409): stesso beneficiario e
+     * progetto, e il diario se lo aveva questa, anche se nel frattempo il tutoraggio è stato spento (PO, 10/12).
      */
-    public void transferTo(AppUser newTutor) {
-        this.tutor = newTutor;
+    public Tutoring continuedBy(AppUser newTutor, LocalDate on) {
+        Tutoring next = new Tutoring(beneficiary, project, newTutor, on);
+        next.withDiary = withDiary;
+        next.transferredFrom = this;
+        return next;
     }
 
     /** Chiusura con l'esito (US-1405): il diario diventa di sola lettura e il beneficiario si può riavviare. */

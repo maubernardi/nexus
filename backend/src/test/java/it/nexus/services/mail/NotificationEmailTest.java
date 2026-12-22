@@ -21,7 +21,9 @@ class NotificationEmailTest {
 
     @ParameterizedTest
     // l'avviso della richiesta di contatto ha il suo oggetto e il suo collegamento (US-512): prova a parte
-    @EnumSource(value = NotificationType.class, mode = EnumSource.Mode.EXCLUDE, names = "CONTACT_REQUEST_CLOSED")
+    // e così quello della presa in carico spostata (US-1409)
+    @EnumSource(value = NotificationType.class, mode = EnumSource.Mode.EXCLUDE,
+            names = { "CONTACT_REQUEST_CLOSED", "TUTORING_TRANSFERRED" })
     void ogniTipoHaIlSuoTesto_conNumeroECollegamento(NotificationType type) {
         NotificationEmail email = NotificationEmail.of(MessageTexts.defaults(), type, "0S2CB3NATG1AY", 34L,
                 null, "https://portalenexus.it");
@@ -72,6 +74,22 @@ class NotificationEmailTest {
                 .startsWith("Nel report di restituzione della segnalazione n. 7 il Tutor propone l'azienda")
                 .contains("Apri la scheda dell'azienda: https://portalenexus.it/aziende/0S2CB3NATG1AZ")
                 .doesNotContain("/segnalazioni/")
+                .endsWith("\n\nPortale Nexus\n");
+    }
+
+    @Test
+    void presaInCaricoSpostata_oggettoECollegamentoAllaScheda_senzaNomi() {
+        NotificationEmail email = NotificationEmail.ofTutoring(MessageTexts.defaults(),
+                NotificationType.TUTORING_TRANSFERRED, "0S2CB3NATG1AB",
+                Map.of("progetto", "GOL - Garanzia Occupabilità dei Lavoratori", "data", "17/12/2026"),
+                "https://portalenexus.it");
+
+        assertThat(email.subject()).isEqualTo("PORTALE NEXUS - Presa in carico - Beneficiario affidato a te");
+        assertThat(email.body())
+                .startsWith("Ti è stata affidata la presa in carico di un beneficiario nel progetto GOL - Garanzia "
+                        + "Occupabilità dei Lavoratori, dal 17/12/2026: prima lo seguiva un altro Tutor.")
+                .contains("Apri la scheda del beneficiario: https://portalenexus.it/beneficiari/0S2CB3NATG1AB")
+                .doesNotContain("/segnalazioni/", "{progetto}", "{data}")
                 .endsWith("\n\nPortale Nexus\n");
     }
 

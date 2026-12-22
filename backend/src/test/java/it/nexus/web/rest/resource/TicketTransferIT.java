@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -26,6 +27,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.nexus.TestcontainersConfiguration;
+import it.nexus.config.TimeConfig;
 import it.nexus.config.security.MockHeaderAuthenticationFilter;
 import it.nexus.domain.AppUser;
 import it.nexus.domain.AuditEvent;
@@ -39,11 +41,13 @@ import it.nexus.domain.enumeration.AuditEntityType;
 import it.nexus.domain.enumeration.NotificationType;
 import it.nexus.domain.enumeration.Role;
 import it.nexus.domain.enumeration.TicketStatus;
+import it.nexus.domain.enumeration.TutoringOutcome;
 import it.nexus.mapper.TsidMapper;
 import it.nexus.repository.AppUserRepository;
 import it.nexus.repository.AuditEventRepository;
 import it.nexus.repository.NotificationRepository;
 import it.nexus.repository.TicketRepository;
+import it.nexus.repository.TutoringRepository;
 import it.nexus.repository.UserProjectRepository;
 import it.nexus.support.WorkflowScenarios;
 import it.nexus.support.WorkflowScenarios.Actors;
@@ -65,6 +69,7 @@ class TicketTransferIT {
     @Autowired MockMvc mockMvc;
     @Autowired WorkflowScenarios scenarios;
     @Autowired TicketRepository tickets;
+    @Autowired TutoringRepository tutorings;
     @Autowired AppUserRepository users;
     @Autowired AuditEventRepository audit;
     @Autowired NotificationRepository notifications;
@@ -160,11 +165,27 @@ class TicketTransferIT {
 
         transfer("admin", actors.tutor2(), a).andExpect(status().isOk());
 
-        // la presa in carico da cui nasce la segnalazione passa con lei (PO, 10/12; US-1414)
-        assertThat(tutoring.getTutor().getId()).isEqualTo(actors.tutor2().getId());
+        // la presa in carico da cui nasce la segnalazione passa con lei (PO, 10/12; US-1414): si chiude e riparte oggi
+        // sul nuovo Tutor (US-1409)
+        Tutoring closed = tutorings.findById(tutoring.getId()).orElseThrow();
+        assertThat(closed.getOutcome()).isEqualTo(TutoringOutcome.TRANSFERRED);
+        assertThat(closed.getClosedAt()).isEqualTo(LocalDate.now(TimeConfig.ZONE));
+        assertThat(closed.getTutor().getId()).isEqualTo(actors.tutor1().getId());
+        Tutoring next = tutorings.findByBeneficiaryIdAndClosedAtIsNull(a.getBeneficiary().getId()).orElseThrow();
+        assertThat(next.getTutor().getId()).isEqualTo(actors.tutor2().getId());
+        assertThat(next.getStartedAt()).isEqualTo(LocalDate.now(TimeConfig.ZONE));
+        assertThat(next.getTransferredFrom().getId()).isEqualTo(tutoring.getId());
+        assertThat(tickets.findById(a.getId()).orElseThrow().getTutoring().getId()).isEqualTo(next.getId());
         assertThat(audit.findByEntityTypeAndEntityIdOrderByCreatedAtAscIdAsc(AuditEntityType.BENEFICIARY,
                 a.getBeneficiary().getId()))
-                .anySatisfy(e -> assertThat(e.getChanges()).containsKey("tutoringTutorId"));
+                .anySatisfy(e -> {
+                    assertThat(e.getAction()).isEqualTo("TUTORING_TRANSFERRED");
+                    assertThat(e.getChanges()).containsKey("tutoringTutorId");
+                });
+        // un avviso solo, quello della segnalazione
+        assertThat(notifications.findByRecipientIdOrderByCreatedAtDescIdDesc(actors.tutor2().getId(),
+                Pageable.unpaged())).extracting(Notification::getType)
+                .containsExactly(NotificationType.TICKET_TRANSFERRED);
         // il nuovo Tutor ne modifica la scheda, il vecchio no
         mockMvc.perform(get("/api/v1/beneficiaries/" + TsidMapper.toExternal(a.getBeneficiary().getId()))
                         .header(USER, "tutor2"))

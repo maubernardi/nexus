@@ -14,6 +14,11 @@ import java.util.List;
  * tutoraggio aperto invia da lì una segnalazione, che nasce collegata (US-1407); assente se ora non può.
  */
 public record BeneficiaryTutoringDTO(TutoringNoticeDTO open, TutoringNoticeDTO openTicket,
-        List<ReferenceItemDTO> startProjects, boolean startable, boolean closable, List<TutoringHistoryDTO> history,
+        List<ReferenceItemDTO> startProjects, boolean startable, boolean closable,
+        /**
+         * La presa in carico aperta che l'utente può spostare a un altro Tutor (US-1409): all'ADMIN e al Coordinatore del
+         * progetto, solo nella scheda; a parte da {@code open.id}, che va solo a chi ne vede il diario.
+         */
+        String transferableId, List<TutoringHistoryDTO> history,
         String ticketProjectId, boolean careAgencyMissing) {
 }

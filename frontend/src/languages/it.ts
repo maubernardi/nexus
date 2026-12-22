@@ -449,6 +449,8 @@ export const it = {
     openCompany: 'Apri la scheda dell’azienda della segnalazione n. {{number}}',
     /** Chiusura della richiesta di contatto (US-512): l'avviso porta alla richiesta. */
     openContactRequest: 'Apri la richiesta di contatto n. {{number}}',
+    /** Presa in carico spostata (US-1409): niente nome nel testo dell'avviso, lo si legge nella scheda. */
+    openBeneficiary: 'Apri la scheda del beneficiario',
     empty: 'Non hai notifiche.',
     listLabel: 'Notifiche dalla più recente',
     generic: 'Aggiornamento sulla segnalazione n. {{number}}.',
@@ -559,6 +561,10 @@ export const it = {
       CONTACT_REQUEST_CLOSED: {
         title: 'Esito della richiesta di contatto',
         when: 'Al Tutor, quando l’operatore chiude la sua richiesta di contatto: con l’esito e la nota, porta alla richiesta.',
+      },
+      TUTORING_TRANSFERRED: {
+        title: 'Beneficiario affidato a te',
+        when: 'Al Tutor, quando gli viene spostata la presa in carico di un beneficiario: con il progetto e la data, porta alla scheda del beneficiario.',
       },
       TRAINING_SHIP_PROPOSED: {
         title: 'Proposta di nave scuola',
@@ -2172,11 +2178,34 @@ export const it = {
     closeDescription:
       'Dopo la chiusura il diario non si modifica più e il beneficiario si può prendere in carico di nuovo.',
     outcome: 'Esito',
-    outcomes: { CONCLUDED: 'Concluso', DROPPED_OUT: 'Abbandono', EMPLOYED: 'Inserito al lavoro' },
+    outcomes: {
+      CONCLUDED: 'Concluso',
+      DROPPED_OUT: 'Abbandono',
+      EMPLOYED: 'Inserito al lavoro',
+      /** Lo mette solo lo spostamento a un altro Tutor (US-1409), non si sceglie alla chiusura. */
+      TRANSFERRED: 'Spostato a un altro Tutor',
+    },
     outcomeRequired: 'Scegli l’esito',
     closeConfirm: 'Chiudi la presa in carico',
     closed: 'Presa in carico chiusa con l’esito «{{outcome}}».',
     closeError: 'La presa in carico non è stata chiusa: riprova.',
+    /** Spostamento a un altro Tutor del progetto (US-1409). */
+    transfer: 'Sposta a un altro Tutor',
+    transferFor: 'Sposta a un altro Tutor la presa in carico di {{name}}',
+    transferTitle: 'Sposta a un altro Tutor la presa in carico di {{name}}',
+    transferDescription:
+      'La presa in carico si chiude con l’esito «Spostato a un altro Tutor» e ne parte una nuova, dalla stessa data, con il Tutor scelto. Passano con lei le segnalazioni aperte collegate.',
+    transferTutor: 'Nuovo Tutor',
+    transferTutorRequired: 'Scegli il Tutor',
+    transferNoTargets: 'Nel progetto non ci sono altri Tutor attivi.',
+    transferTargetsError: 'I Tutor del progetto non sono stati caricati: riprova.',
+    transferDate: 'Data dello spostamento',
+    transferDateRequired: 'Scrivi la data dello spostamento',
+    transferDateFuture: 'La data dello spostamento non può essere futura',
+    transferDateBeforeStart: 'La data dello spostamento non può essere prima dell’avvio ({{date}})',
+    transferConfirm: 'Sposta la presa in carico',
+    transferred: 'Presa in carico spostata a {{tutor}} dal {{date}}.',
+    transferError: 'La presa in carico non è stata spostata: riprova.',
     /** Storico delle prese in carico chiuse (US-1406). */
     historyHeading: 'Prese in carico precedenti',
     historyLine: 'Con {{tutor}}, dal {{from}} al {{to}}. Esito: {{outcome}}.',
@@ -2235,7 +2264,8 @@ export const it = {
     listLabel: 'Incontri, dal più recente',
     meeting: '{{date}}: {{type}}',
     empty: 'Nessun incontro registrato.',
-    notesHidden: 'Le note le leggono solo il Tutor della presa in carico e il Coordinatore del progetto.',
+    notesHidden:
+      'Le note le leggono solo il Tutor della presa in carico, il Tutor a cui è stata spostata e il Coordinatore del progetto.',
     date: 'Data dell’incontro',
     type: 'Tipologia',
     typePlaceholder: 'Da scegliere',
@@ -2326,7 +2356,7 @@ export const it = {
       outcomes: {
         name: 'Esiti',
         counting:
-          'Le prese in carico chiuse nel periodo, per esito, e i tirocini conclusi nel periodo, con e senza assunzione, anche se cominciati prima.',
+          'Le prese in carico chiuse nel periodo, per esito, e i tirocini conclusi nel periodo, con e senza assunzione, anche se cominciati prima. Lo spostamento a un altro Tutor non è un esito e non conta.',
       },
       times: {
         name: 'Tempi',
