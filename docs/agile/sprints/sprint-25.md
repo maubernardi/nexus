@@ -1,7 +1,9 @@
 # Sprint 25 — 14 – 27 dicembre 2026
 
-**Stato:** 🔨 in corso dal 14/12; pianificato il 13/12 fino al 16/12, prolungato fino al 19/12 (PO, 17/12) e poi
-fino al 27/12 (PO, 21/12).
+**Stato:** 🎉 concluso il 23/12: 33 punti su 33 (tutte e otto le storie, con la nuova stima di US-1301); pianificato
+fino al 16/12 e prolungato fino al 19/12 (PO, 17/12) e al 27/12 (PO, 21/12). In produzione la partita IVA dal 14/12
+(`dae118d`, V72), il resto con il prossimo deploy (V73, V74, quando lo chiedi); [review](sprint-25-review.md) del
+23/12, con le decisioni da prendere.
 **Planning:** 13/12, dalla [review dello Sprint 24](sprint-24-review.md) (§8.5, §9): «Possiamo anche spingere un po'
 come punti» (PO, 13/12).
 
@@ -101,7 +103,7 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - [ ] (US-1313) Scegliere la data dell'azzeramento e concordarla con chi usa già la pre-produzione.
 - [ ] (US-1313) Dopo il deploy, nella data scelta, lanciare sul server l'azzeramento (T-68.5).
 - [ ] (US-1301) Provare la PWA sullo smartphone (T-10.1).
-- [ ] Collaudo di ogni storia sul PC prima del merge.
+- [x] Collaudo di ogni storia sul PC prima del merge (14 – 23/12).
 
 ## Burndown
 
