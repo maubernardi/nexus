@@ -179,7 +179,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1202](#us-1202) | E12 | Email transazionali | Must | 5 | R3 | 🎉 Done (Sprint 8) |
 | [US-1203](#us-1203) | E12 | Avvisi di fine tirocinio e blocco delle nuove segnalazioni | Must | 5 | R4 | 🎉 Done (Sprint 16) |
 | [US-1204](#us-1204) | E12 | Testi delle notifiche e delle email modificabili dall'ADMIN | Must | 8 | R4 | 🎉 Done (Sprint 16) |
-| [US-1301](#us-1301) | E13 | Verifica della PWA online | Must | 2 | R1 | 👀 In review |
+| [US-1301](#us-1301) | E13 | Verifica della PWA online | Must | 2 | R1 | 🎉 Done (Sprint 25) |
 | [US-1302](#us-1302) | E13 | Backup del database | Must | 5 | R4 | 🎉 Done (Sprint 16) |
 | [US-1303](#us-1303) | E13 | Anonimizzazione a scadenza | Must | 8 | R4 | 🎉 Done (Sprint 10) |
 | [US-1304](#us-1304) | E13 | Tema di Keycloak | Should | 3 | R4 | 🎉 Done (Sprint 7, fuori piano) |
@@ -1970,7 +1970,7 @@ Criteri di accettazione:
 Dipendenze: US-1306
 
 #### US-1301
-**Verifica della PWA online** · Must · 2 punti · R1 · 👀 In review (Sprint 25)
+**Verifica della PWA online** · Must · 2 punti · R1 · 🎉 Done (Sprint 25)
 
 Come **PO** voglio verificare installazione e service worker su smartphone per confermare il requisito PWA.
 
@@ -1983,8 +1983,8 @@ Criteri di accettazione:
 - Verificato il 22/12 con Playwright sul collaudo e sul sito online: il service worker si attiva ma non salva
   niente, perché il precache ha `manifest.webmanifest` due volte con revisioni diverse e Workbox si ferma.
   Corretto nella storia, con un controllo nuovo nella CI.
-- Change `fix-offline-start`, nessuna migrazione, in review nella PR #311. Collaudo sul PC (T-74.1) prima del merge;
-  T-10.1 sul telefono dopo il deploy.
+- Change `fix-offline-start`, nessuna migrazione. Collaudo T-74.1 sul PC il 23/12, fatto dal PO e prima dal team con
+  Playwright. Unita con la PR #311 (`72577b1`). Done il 23/12 (PO); T-10.1 sul telefono dopo il deploy.
 
 #### US-1302
 **Backup del database** · Must · 5 punti · R4 · 🎉 Done (Sprint 16)

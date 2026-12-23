@@ -15,5 +15,6 @@
 ## 3. Chiusura
 
 - [x] 3.1 Verifiche: `pnpm lint`, `pnpm format:check`, `pnpm test --run`, `pnpm build`; `openspec validate`
-- [ ] 3.2 Prova sul collaudo con la rete staccata (app aperta e app riaperta)
-- [ ] 3.3 Collaudo del PO sul PC prima del merge; T-10.1 sul telefono dopo il deploy
+- [x] 3.2 Prova sul collaudo con la rete staccata (app aperta e app riaperta)
+- [x] 3.3 Collaudo del PO sul PC prima del merge (T-74.1, 23/12); T-10.1 sul telefono dopo il deploy resta in
+  `docs/test/collaudo.md`
