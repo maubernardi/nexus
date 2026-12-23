@@ -4,6 +4,8 @@
 - [x] 1.2 Pagina `OfflineStartPage`: «Sei offline», spiegazione, «Riprova», ricarica sull'evento `online`; focus sul
   titolo, titolo della pagina; prove con axe
 - [x] 1.3 `main.tsx`: senza rete la pagina «Sei offline», altrimenti l'accesso e `<App />` come oggi
+- [x] 1.4 Precache: `webmanifest` fuori da `globPatterns` (voce doppia, service worker fermo); controllo
+  `tools/ci/check-sw-precache.sh` nella CI
 
 ## 2. Documenti
 

@@ -1980,6 +1980,9 @@ Criteri di accettazione:
   aperta senza rete NEXUS va subito alla pagina di accesso di Keycloak e il browser mostra il suo errore.
 - Deciso dal PO il 22/12 (da 1 a 2 punti): senza rete all'avvio NEXUS mostra la sua pagina «Sei offline», senza
   dati, con «Riprova», e riparte da sola quando la rete torna; con l'app aperta resta l'avviso della shell.
+- Verificato il 22/12 con Playwright sul collaudo e sul sito online: il service worker si attiva ma non salva
+  niente, perché il precache ha `manifest.webmanifest` due volte con revisioni diverse e Workbox si ferma.
+  Corretto nella storia, con un controllo nuovo nella CI.
 - Change `fix-offline-start`, nessuna migrazione, in review nella PR #311. Collaudo sul PC (T-74.1) prima del merge;
   T-10.1 sul telefono dopo il deploy.
 

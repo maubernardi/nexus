@@ -68,7 +68,9 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - **US-1301 corregge l'apertura senza rete** (PO, 22/12, proposta del team): preparando la verifica è emerso che
   NEXUS, aperta senza rete, mostra l'errore del browser invece dell'avviso chiesto dalla spec `pwa-shell`, perché
   va subito alla pagina di accesso di Keycloak. Il PO ha scelto di correggerlo dentro US-1301, che passa da 1 a 2
-  punti: senza rete NEXUS mostra la sua pagina «Sei offline» e riparte da sola quando la rete torna.
+  punti: senza rete NEXUS mostra la sua pagina «Sei offline» e riparte da sola quando la rete torna. Nella stessa
+  storia (22/12): il service worker non salvava niente dal 27/09, per una voce doppia nel precache; corretto, con un
+  controllo nuovo nella CI.
 
 ## Come li faccio
 

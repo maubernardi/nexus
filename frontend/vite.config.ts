@@ -30,7 +30,10 @@ export default defineConfig({
         categories: ['productivity', 'business'],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
+        // US-1301: senza webmanifest, che il plugin aggiunge già da solo. Con due voci dello stesso indirizzo e
+        // revisioni diverse Workbox si ferma («add-to-cache-list-conflicting-entries») e il service worker non salva
+        // né serve niente: NEXUS senza rete mostrava l'errore del browser.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/actuator\//],
         cleanupOutdatedCaches: true,

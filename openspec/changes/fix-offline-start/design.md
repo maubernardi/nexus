@@ -8,6 +8,13 @@ callback nell'indirizzo chiama subito `login()`, cioè `window.location.assign` 
 service worker: senza rete compare l'errore del browser. Il service worker si registra in `UpdatePrompt`, dentro
 `<App />`, quindi c'è solo dopo il primo accesso riuscito; da lì serve `index.html` e i file dell'app dalla cache.
 
+Il 22/12, provando con Playwright 1.66.1 (Chromium 161) sul collaudo e sul sito online, il service worker si attiva
+ma la cache resta vuota. Il `sw.js` generato ha `manifest.webmanifest` due volte nel precache: una da
+`globPatterns` (che comprende `webmanifest`), una dal plugin, con revisioni diverse. `precacheAndRoute` lancia
+«add-to-cache-list-conflicting-entries» dentro la promise del caricatore di `sw.js`: nessun errore visibile, ma i
+gestori `install` e `fetch` di Workbox non si registrano. Un service worker minimo nello stesso browser salva
+regolarmente, e senza `webmanifest` nel pattern il precache ha 20 voci, tutte salvate.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -30,6 +37,12 @@ service worker: senza rete compare l'errore del browser. Il service worker si re
 - **Ripresa con `window.location.reload()`**: sull'evento `online` e con «Riprova». Il ricaricamento passa dal service
   worker, quindi senza rete ricompare la stessa pagina; con la rete `main.tsx` riparte con l'accesso. La funzione è
   una prop con valore predefinito, per le prove.
+
+- **`webmanifest` fuori da `globPatterns`**: il manifest resta nel precache una volta sola, quella del plugin (come
+  nella documentazione di vite-plugin-pwa, che elenca i pattern senza `webmanifest`).
+- **Controllo in CI** (`tools/ci/check-sw-precache.sh`, dopo `pnpm build`): fallisce se due voci hanno lo stesso
+  indirizzo, se `index.html` manca o se le voci non si trovano. Con il `sw.js` di prima fallisce, con quello nuovo
+  passa. Non serve un browser nella CI.
 
 ## Risks / Trade-offs
 
