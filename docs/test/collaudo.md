@@ -3401,7 +3401,12 @@ stacca con gli strumenti per sviluppatori: F12 → scheda «Rete» (Network) →
 limitazione» (No throttling) → «Offline». Il collaudo resta raggiungibile: è Chrome a fare come se la rete non ci
 fosse. La prova sul telefono è T-10.1, dopo il deploy.
 
-- [ ] **T-74.1 La pagina «Sei offline» (US-1301)**
+> Nota (23/12): T-74.1 riuscita sul collaudo della PR #311 (`a5feb00`). L'ha fatta il PO sul suo PC; prima il team
+> l'aveva fatta con Playwright (Chromium 161), con tutti i passi riusciti e nessuna violazione di axe sulla pagina
+> «Sei offline». La prova non lascia tracce nel collaudo: la pagina non chiama le API. T-10.1 resta da fare dopo il
+> deploy.
+
+- [x] **T-74.1 La pagina «Sei offline» (US-1301)**
   1. Apri http://localhost:8090 ed entra come `tutor1`. Apri F12 → «Rete» e scegli «Offline». **Atteso:** in alto
      l'avviso «Sei offline. Alcune funzioni non sono disponibili finché la connessione non torna.»
   2. Sempre con «Offline», ricarica la pagina (F5). **Atteso:** la pagina «Sei offline» con «Per entrare in NEXUS serve

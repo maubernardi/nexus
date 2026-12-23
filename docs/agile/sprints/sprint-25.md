@@ -22,7 +22,7 @@ come punti» (PO, 13/12).
 | US-1412 | Statistiche sui beneficiari | 5 | 🎉 Done | `add-project-statistics` | [#300](https://github.com/maubernardi/nexus/pull/300) |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | 🎉 Done | `add-tutoring-transfer` | [#302](https://github.com/maubernardi/nexus/pull/302) |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | 🎉 Done | `add-external-alerts` | [#308](https://github.com/maubernardi/nexus/pull/308) |
-| US-1301 | Verifica della PWA online | 2 | 👀 In review | `fix-offline-start` | [#311](https://github.com/maubernardi/nexus/pull/311) |
+| US-1301 | Verifica della PWA online | 2 | 🎉 Done | `fix-offline-start` | [#311](https://github.com/maubernardi/nexus/pull/311) |
 
 **Ordine:** come in tabella.
 - Prima la partita IVA (PO, 13/12).
@@ -119,3 +119,4 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | US-1311 Done: collaudo T-73.1 sul PC (21/12), unita con la #308 (`f0e0018`, nessuna migrazione); T-73.2 e T-73.3 dopo il deploy, con gli account di UptimeRobot e Healthchecks.io creati dal PO | 1 |
 | Senza punti: Keycloak 26.8.4 ovunque e Mailpit v1.35.1, unita con la #309 (`101471d`, 22/12) al posto delle due PR di Dependabot che il controllo EN-6 fermava | 1 |
 | US-1301 da 1 a 2 punti (PO, 22/12): l'apertura senza rete si corregge nella storia | 2 |
+| US-1301 Done: collaudo T-74.1 sul PC (23/12), fatta dal PO e prima dal team con Playwright; unita con la #311 (`72577b1`, nessuna migrazione), con la correzione del precache del service worker; T-10.1 sul telefono dopo il deploy (PO, 23/12) | 0 |
