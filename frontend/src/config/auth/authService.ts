@@ -11,6 +11,12 @@ export const SESSION_KEEP_ALIVE_MS = 60_000;
 /** Il token si rinnova se scade entro questi secondi: con token da 5 minuti, circa un rinnovo ogni 4 minuti. */
 const KEEP_ALIVE_MIN_VALIDITY_S = 70;
 
+/**
+ * US-1301: falso con Keycloak e senza rete. `initAuth()` andrebbe subito alla pagina di accesso, che senza rete non si
+ * carica: il browser mostrerebbe il suo errore invece della pagina «Sei offline».
+ */
+export const canStartAuth = (): boolean => AUTH_MODE !== 'keycloak' || navigator.onLine;
+
 /** Da chiamare prima del primo render: in modalità keycloak forza il login (PKCE). */
 export const initAuth = async (): Promise<void> => {
   if (AUTH_MODE !== 'keycloak') {

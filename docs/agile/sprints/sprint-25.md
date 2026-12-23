@@ -11,7 +11,7 @@ come punti» (PO, 13/12).
 > Coordinatore scaricano i report, la presa in carico si sposta tra Tutor, la pre-produzione si azzera con un comando
 > e gli avvisi arrivano in pochi minuti.
 
-## Impegno (32 punti)
+## Impegno (32 punti; 33 con la nuova stima di US-1301, PO 22/12)
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ come punti» (PO, 13/12).
 | US-1412 | Statistiche sui beneficiari | 5 | 🎉 Done | `add-project-statistics` | [#300](https://github.com/maubernardi/nexus/pull/300) |
 | US-1409 | Spostamento della presa in carico tra Tutor | 5 | 🎉 Done | `add-tutoring-transfer` | [#302](https://github.com/maubernardi/nexus/pull/302) |
 | US-1311 | Avvisi affidabili su sito e backup | 3 | 🎉 Done | `add-external-alerts` | [#308](https://github.com/maubernardi/nexus/pull/308) |
-| US-1301 | Verifica della PWA online | 1 | ✅ Ready | | |
+| US-1301 | Verifica della PWA online | 2 | 👀 In review | `fix-offline-start` | [#311](https://github.com/maubernardi/nexus/pull/311) |
 
 **Ordine:** come in tabella.
 - Prima la partita IVA (PO, 13/12).
@@ -65,6 +65,12 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
   per il Coordinatore del progetto e l'ADMIN; la disattivazione di un Tutor con beneficiari in carico resta com'è.
 - **Sprint prolungato di nuovo** (PO, 21/12): al 21/12 restavano US-1311 e US-1301, 4 punti su 32; la nuova fine,
   scelta dal PO, è il 27/12.
+- **US-1301 corregge l'apertura senza rete** (PO, 22/12, proposta del team): preparando la verifica è emerso che
+  NEXUS, aperta senza rete, mostra l'errore del browser invece dell'avviso chiesto dalla spec `pwa-shell`, perché
+  va subito alla pagina di accesso di Keycloak. Il PO ha scelto di correggerlo dentro US-1301, che passa da 1 a 2
+  punti: senza rete NEXUS mostra la sua pagina «Sei offline» e riparte da sola quando la rete torna. Nella stessa
+  storia (22/12): il service worker non salvava niente dal 27/09, per una voce doppia nel precache; corretto, con un
+  controllo nuovo nella CI.
 
 ## Come li faccio
 
@@ -111,3 +117,5 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 | US-1412 Done: collaudo T-71.1 … T-71.3 sul PC (17/12) e di T-71.4 l'approvazione della mansione; la chiusura della presa in carico coperta dalle prove automatiche (decisione del PO); unita con la #300 (`59a1b9a`, nessuna migrazione); nel collaudo il PO ha chiesto «Dal» prima di «Al» | 9 |
 | US-1409 Done: collaudo T-72.1 … T-72.8 sul PC (21/12), con T-72.6 segnata come fatta dal PO senza traccia nel DB del collaudo; unita con la #302 (`bd4f51e`, V74) | 4 |
 | US-1311 Done: collaudo T-73.1 sul PC (21/12), unita con la #308 (`f0e0018`, nessuna migrazione); T-73.2 e T-73.3 dopo il deploy, con gli account di UptimeRobot e Healthchecks.io creati dal PO | 1 |
+| Senza punti: Keycloak 26.8.4 ovunque e Mailpit v1.35.1, unita con la #309 (`101471d`, 22/12) al posto delle due PR di Dependabot che il controllo EN-6 fermava | 1 |
+| US-1301 da 1 a 2 punti (PO, 22/12): l'apertura senza rete si corregge nella storia | 2 |

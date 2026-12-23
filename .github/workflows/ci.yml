@@ -68,6 +68,8 @@ jobs:
         run: pnpm test --run
       - name: Build PWA
         run: pnpm build
+      - name: Precache del service worker senza doppioni (US-1301)
+        run: ../tools/ci/check-sw-precache.sh
 
   keycloak-theme:
     name: Tema di Keycloak
