@@ -158,6 +158,8 @@ Da segnalare:
 *Proposta:* Sprint 25 chiuso con velocity **33**: i 32 punti del planning più quello della nuova stima di US-1301. Le
 otto storie sono fatte e collaudate sul PC. La media sale a 21,8.
 
+> ✅ **Deciso (PO, 23/12):** Sprint 25 chiuso con velocity 33.
+
 ### 8.2 Le scelte fatte nelle storie
 Le hai viste nel collaudo, ma non me le hai confermate esplicitamente:
 - **La partita IVA** (US-516):
@@ -178,6 +180,8 @@ Le hai viste nel collaudo, ma non me le hai confermate esplicitamente:
 
 *Proposta:* confermarle tutte. Quella che non va diventa una storia nuova.
 
+> ✅ **Deciso (PO, 23/12):** confermate tutte.
+
 ### 8.3 Il deploy dello Sprint 25
 In produzione mancano sette storie, Keycloak 26.8.4 e due migrazioni (V73, V74).
 
@@ -188,6 +192,9 @@ In produzione mancano sette storie, Keycloak 26.8.4 e due migrazioni (V73, V74).
 3. T-10.1 sul telefono;
 4. l'azzeramento, nella data che concordi con chi usa già la pre-produzione (T-68.5); dopo, le valutazioni a mano
    delle partite IVA.
+
+> ✅ **Deciso (PO, 23/12):** un solo deploy, subito, con i passi sul server in quest'ordine. Il codice è quello di
+> `main` prima del merge di questa PR, che ha solo documenti.
 
 ### 8.4 La cache Maven della CI
 I tre guasti della CI (§1) hanno la stessa causa, verificata nei log del 22/12:
@@ -201,6 +208,8 @@ Maven Central. A volte Maven Central risponde «429, troppe richieste» anche do
 *Proposta:* senza punti (A50), il job di collaudo legge la cache ma non la salva: la salva solo il job Backend, che
 scarica tutto. La cache giusta arriva con la prossima modifica del `pom.xml`, per esempio la prossima PR di
 Dependabot.
+
+> ✅ **Deciso (PO, 23/12):** d'accordo, senza punti, in una PR a parte.
 
 ### 8.5 Che cosa fare nello Sprint 26
 Nel backlog non ci sono storie Ready: resta la revisione UX/UI (US-1305), che hai deciso di fare dopo le prime
@@ -217,7 +226,11 @@ questo (§6): una storia tecnica piccola, se la vuoi.
 
 *Proposta:* **A**, con la correzione della cache Maven (§8.4) e la storia tecnica sulle colonne quando lo decidi.
 
+> ✅ **Deciso (PO, 23/12):** **A**. Lo Sprint 26 si pianifica dopo le prime settimane d'uso vero.
+
 ## 9. Sprint 26 (proposta)
+
+> ✅ **Deciso (PO, 23/12)** con la proposta A (§8.5): nessuno sprint con punti finché non comincia l'uso vero.
 
 Con la proposta A non c'è uno sprint con punti finché non comincia l'uso vero. Intanto, senza punti: la cache Maven
 (§8.4), le PR di Dependabot, il deploy e l'aiuto per i passi sul server (§8.3). Lo Sprint 26 lo pianifichiamo insieme
@@ -226,9 +239,10 @@ dopo le prime settimane d'uso, partendo da US-1305.
 ## 10. Azioni a carico del PO
 
 - [x] Unire le PR dello sprint, fino alla #312 (23/12).
-- [ ] Decidere i punti §8.1 … §8.5.
+- [x] Decidere i punti §8.1 … §8.5 (23/12: tutte le proposte).
 - [ ] Unire questa PR dopo le decisioni.
-- [ ] Chiedermi il deploy (§8.3), poi fare i passi sul server nell'ordine di §8.3.
+- [x] Chiedermi il deploy (§8.3): chiesto il 23/12.
+- [ ] Dopo il deploy, i passi sul server nell'ordine di §8.3.
 - [ ] Cancellare su GitHub i branch già uniti: `chore/keycloak-26.8.4`, `docs/chiusura-us-1311`, `feat/us-1301` e
   `docs/chiusura-us-1301`.
 - [ ] (US-516, facoltativo) I quattro file di Prato che mancano.

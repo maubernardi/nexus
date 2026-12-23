@@ -3,7 +3,7 @@
 **Stato:** 🎉 concluso il 23/12: 33 punti su 33 (tutte e otto le storie, con la nuova stima di US-1301); pianificato
 fino al 16/12 e prolungato fino al 19/12 (PO, 17/12) e al 27/12 (PO, 21/12). In produzione la partita IVA dal 14/12
 (`dae118d`, V72), il resto con il prossimo deploy (V73, V74, quando lo chiedi); [review](sprint-25-review.md) del
-23/12, con le decisioni da prendere.
+23/12: chiuso con velocity 33.
 **Planning:** 13/12, dalla [review dello Sprint 24](sprint-24-review.md) (§8.5, §9): «Possiamo anche spingere un po'
 come punti» (PO, 13/12).
 
