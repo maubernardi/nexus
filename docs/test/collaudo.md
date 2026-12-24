@@ -3129,6 +3129,12 @@ arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti (dall
 > prova l'utente finto si chiamava «Supervisore Progetti» e il titolo «Progetti di Supervisore Progetti come
 > Supervisore» non si capiva: ora si chiama «Sara Demo» (`1f6c61f`, cambia solo il nome), e i testi qui sotto hanno il
 > nome nuovo. Unita con la #296 (`8ceb15c`). T-69.4 in produzione, dopo il deploy.
+>
+> Nota (24/12): T-69.4 fatta dal PO sul server, dopo il deploy di `7d08a34` del 23/12. Primo giro: «SUPERVISOR:
+> aggiunto (Supervisore)» e «4 ruoli di NEXUS nel realm, 1 aggiunti ora»; gli altri tre ruoli «c'è già». Secondo
+> giro: «SUPERVISOR: c'è già», «4 ruoli di NEXUS nel realm, 0 aggiunti ora» e «Nessun ruolo da aggiungere: il realm
+> era già a posto.». Verificato dall'uscita dello script incollata dal PO: il database di Keycloak in produzione non
+> lo leggo.
 
 - [x] **T-69.1 Il Supervisore non vede le persone (US-1410)**
   1. Entra come `supervisore`. **Atteso:** nel menu solo «Home» e «Report»; nella Home, sotto «Funzioni principali»,
@@ -3161,7 +3167,7 @@ arrivano con US-1411 e US-1412: qui la pagina «Report» elenca i progetti (dall
      «Report»; sotto, l'elenco «Segnalazioni» del Tutor e, nel filtro «Progetto», oltre a «Tutti i progetti» solo
      GOL: essere Supervisore di POLIS non fa vedere le segnalazioni di POLIS. In «Report», POLIS.
 
-- [ ] **T-69.4 In produzione, dopo il deploy (US-1410)**
+- [x] **T-69.4 In produzione, dopo il deploy (US-1410)**
   1. Sul server, lo script come nel README («Ruoli del realm»). **Atteso:** «SUPERVISOR: aggiunto (Supervisore)» e
      «4 ruoli di NEXUS nel realm, 1 aggiunti ora».
   2. Rilancialo. **Atteso:** «SUPERVISOR: c'è già» e «Nessun ruolo da aggiungere: il realm era già a posto.»
