@@ -98,7 +98,8 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
 - [x] (US-516) Dopo il deploy, lanciare sul server l'importazione dal Registro Imprese (T-67.6, 14/12).
 - [ ] (US-516, facoltativo) I quattro file di Prato che mancano: le s.a.s. del 591 e le s.r.l., s.n.c. e s.a.s. del
   590.
-- [ ] (US-1410) Dopo il suo deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak.
+- [x] (US-1410) Dopo il suo deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak
+  (T-69.4, 24/12).
 - [ ] (US-1311) Creare gli account di UptimeRobot e Healthchecks.io.
 - [ ] (US-1313) Scegliere la data dell'azzeramento e concordarla con chi usa già la pre-produzione.
 - [ ] (US-1313) Dopo il deploy, nella data scelta, lanciare sul server l'azzeramento (T-68.5).

@@ -2609,7 +2609,7 @@ Criteri di accettazione:
 - Change `add-supervisor-role`, migrazione V73. I progetti del Supervisore sono a parte da quelli del Tutor: essere
   Supervisore di un progetto non fa vedere le sue segnalazioni. Collaudo T-69.1 … T-69.3 sul PC del PO il 15/12; unita
   con la PR #296 (`8ceb15c`). Lo script in produzione (`keycloak-realm-roles.sh`) si lancia una volta, prima o dopo il
-  deploy (T-69.4).
+  deploy (T-69.4): lanciato dal PO il 24/12, dopo il deploy di `7d08a34`.
 
 Dipendenze: US-104, US-117
 
