@@ -3,7 +3,7 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 136 elementi, 558 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-24](sprints/sprint-24.md), il 13/12 ([review](sprints/sprint-24-review.md)); pianificato lo [Sprint 25](sprints/sprint-25.md), dal 14/12.
+**Totale: 137 elementi, 564 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-25](sprints/sprint-25.md), il 23/12 ([review](sprints/sprint-25-review.md)); lo Sprint 26 si decide con la review.
 
 ## Epiche
 
