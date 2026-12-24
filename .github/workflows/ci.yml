@@ -184,6 +184,10 @@ jobs:
           distribution: temurin
           java-version: '25.0.5'
           cache: maven
+          # Review dello Sprint 25, §8.4: qui si compila senza le prove, e la cache salvata da questo job non avrebbe i
+          # plugin delle prove. La salva solo il job Backend, che fa girare tutto: altrimenti ogni CI li scarica da
+          # Maven Central, che a volte risponde 429
+          cache-read-only: true
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: frontend/package.json
