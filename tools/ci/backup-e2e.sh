@@ -266,8 +266,11 @@ ok "righe uguali, trigger e permessi dell'app ripristinati"
 
 step "Archivio alterato e chiave sbagliata"
 cp "$tmp/archivio.tar.age" "$tmp/alterato.tar.age"
-size=$(stat -c %s "$tmp/alterato.tar.age")
-printf 'X' | dd of="$tmp/alterato.tar.age" bs=1 seek=$((size / 2)) conv=notrunc status=none
+# Si invertono i bit del byte centrale: scrivendo un byte fisso, una volta su 256 era già quello e il file non cambiava
+pos=$(($(stat -c %s "$tmp/alterato.tar.age") / 2))
+byte=$(od -An -tu1 -j "$pos" -N1 "$tmp/alterato.tar.age" | tr -d ' ')
+printf "\\$(printf '%03o' $((byte ^ 0xFF)))" | dd of="$tmp/alterato.tar.age" bs=1 seek="$pos" conv=notrunc status=none
+cmp -s "$tmp/archivio.tar.age" "$tmp/alterato.tar.age" && ko "l'archivio alterato è uguale all'originale"
 if backup/ripristino-di-prova.sh "$tmp/alterato.tar.age" "$tmp/chiave.txt" >"$tmp/log" 2>&1; then
   ko "un archivio alterato è stato ripristinato"
 fi
