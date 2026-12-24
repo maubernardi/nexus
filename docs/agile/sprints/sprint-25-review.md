@@ -195,6 +195,9 @@ In produzione mancano sette storie, Keycloak 26.8.4 e due migrazioni (V73, V74).
 
 > ✅ **Deciso (PO, 23/12):** un solo deploy, subito, con i passi sul server in quest'ordine. Il codice è quello di
 > `main` prima del merge di questa PR, che ha solo documenti.
+>
+> 🚀 **Fatto il 23/12 alle 11:40**: `7d08a34`, con V73 e V74. Dall'esterno: l'API senza accesso risponde 401,
+> `/api/v1/status` risponde «attivo», nel sito ci sono i testi nuovi e il precache ha 20 voci, senza doppioni.
 
 ### 8.4 La cache Maven della CI
 I tre guasti della CI (§1) hanno la stessa causa, verificata nei log del 22/12:
@@ -241,7 +244,7 @@ dopo le prime settimane d'uso, partendo da US-1305.
 - [x] Unire le PR dello sprint, fino alla #312 (23/12).
 - [x] Decidere i punti §8.1 … §8.5 (23/12: tutte le proposte).
 - [ ] Unire questa PR dopo le decisioni.
-- [x] Chiedermi il deploy (§8.3): chiesto il 23/12.
+- [x] Chiedermi il deploy (§8.3): fatto il 23/12, `7d08a34`.
 - [ ] Dopo il deploy, i passi sul server nell'ordine di §8.3.
 - [ ] Cancellare su GitHub i branch già uniti: `chore/keycloak-26.8.4`, `docs/chiusura-us-1311`, `feat/us-1301` e
   `docs/chiusura-us-1301`.
