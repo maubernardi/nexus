@@ -3374,6 +3374,23 @@ finto.
 > il database fermato alle 18:34:20 e riacceso alle 18:40:27, e nel log del backend le connessioni perse alle
 > 18:34:33; dopo la riaccensione l'indirizzo risponde di nuovo «attivo». T-73.2 e T-73.3 restano da fare dopo il
 > deploy.
+>
+> Nota (24/12): T-73.2 fatta dal PO dopo il deploy di `7d08a34`. I tre controlli di UptimeRobot risultano attivi e su;
+> gli indirizzi rispondono 200 anche dall'esterno. Con il controllo di prova su `/api/v1/inesistente` (401) è arrivata
+> alle 20:50 l'email «Monitor is DOWN: NEXUS - Prova avviso».
+>
+> Nota (26/12): T-73.3 fatta dal PO con il team, dopo il deploy di `585fdc3` con l'indirizzo del segnale nel `.env`.
+> - «backup adesso» alle 13:54: nel log i segnali «partenza» e «riuscita» inviati, senza l'indirizzo `hc-ping.com`;
+>   su Healthchecks.io i due segnali e il controllo riuscito. «stato»: «Segnale a Healthchecks.io: inviato».
+> - Prova dell'email: il segnale di fallimento delle 19:45 ha messo giù il controllo, ma l'email «down» non è
+>   arrivata, e il dettaglio dell'evento non dice niente. Al ritorno su (backup delle 20:03) è arrivata l'email di
+>   ripresa; al secondo segnale di fallimento l'email «DOWN | Backup NEXUS». Causa del primo avviso mancato non
+>   accertata.
+> - L'indirizzo del segnale è comparso in uno screenshot della conversazione con il team: come dice il README, il PO
+>   ha creato un controllo nuovo, cambiato il `.env` e cancellato il vecchio. Dopo un altro deploy di `585fdc3`,
+>   «backup adesso» alle 20:12 ha mandato i segnali al controllo nuovo, che risulta riuscito.
+>
+> T-26.3 si controlla la mattina dopo, con il backup della notte.
 
 - [x] **T-73.1 L'indirizzo di stato (US-1311)**
   1. Senza entrare in NEXUS, apri http://localhost:8090/api/v1/status. **Atteso:** solo la parola «attivo».
@@ -3382,14 +3399,14 @@ finto.
   3. In WSL: `docker start nexus-collaudo-postgres-1`, aspetta qualche secondo e ricarica. **Atteso:** di nuovo
      «attivo».
 
-- [ ] **T-73.2 UptimeRobot (US-1311)**
+- [x] **T-73.2 UptimeRobot (US-1311)**
   1. Su UptimeRobot, dopo il deploy e il punto 1 della preparazione. **Atteso:** i controlli «NEXUS - sito», «NEXUS -
      accesso» e «NEXUS - backend» sono attivi e risultano su.
   2. Per provare l'email aggiungi un controllo di tipo HTTP(s), ogni 5 minuti, su
      `https://portalenexus.it/api/v1/inesistente`, che senza accesso risponde 401. **Atteso:** entro una decina di
      minuti il controllo risulta giù e arriva l'email di UptimeRobot. Poi cancella il controllo.
 
-- [ ] **T-73.3 Healthchecks.io (US-1311)**
+- [x] **T-73.3 Healthchecks.io (US-1311)**
   1. Dopo i punti 2–4 della preparazione, apri Actions → «Backup del database» → *Run workflow* → «backup adesso».
      **Atteso:** nel log «Segnale «partenza» inviato a Healthchecks.io», poi «Segnale «riuscita» inviato a
      Healthchecks.io»; l'indirizzo `hc-ping.com` non compare.
