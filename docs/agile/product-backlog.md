@@ -2200,7 +2200,7 @@ Criteri di accettazione:
   rispondono. Il backup manda a Healthchecks.io i segnali di partenza, riuscita e fallimento; Healthchecks.io aspetta
   quello di riuscita entro le 9 (pianificazione `30 3 * * *`, fuso `Europe/Rome`, tolleranza di 5 ore e 30 minuti).
 - Change `add-external-alerts`, nessuna migrazione. Collaudo T-73.1 sul PC del PO il 21/12; T-73.2 e T-73.3 dopo il
-  deploy, con gli account creati dal PO. Unita con la PR #308 (`f0e0018`).
+  deploy, con gli account creati dal PO: fatte il 24/12 e il 26/12. Unita con la PR #308 (`f0e0018`).
 
 Dipendenze: US-1302, US-1307
 

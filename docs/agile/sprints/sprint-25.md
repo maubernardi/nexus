@@ -100,7 +100,7 @@ velocity media (21,3). Con i 23 punti dello Sprint 24 abbiamo finito un giorno d
   590.
 - [x] (US-1410) Dopo il suo deploy, lanciare sul server lo script che aggiunge il ruolo Supervisore a Keycloak
   (T-69.4, 24/12).
-- [ ] (US-1311) Creare gli account di UptimeRobot e Healthchecks.io.
+- [x] (US-1311) Creare gli account di UptimeRobot e Healthchecks.io (24/12 e 26/12; T-73.2, T-73.3).
 - [ ] (US-1313) Scegliere la data dell'azzeramento e concordarla con chi usa già la pre-produzione.
 - [ ] (US-1313) Dopo il deploy, nella data scelta, lanciare sul server l'azzeramento (T-68.5).
 - [ ] (US-1301) Provare la PWA sullo smartphone (T-10.1).
