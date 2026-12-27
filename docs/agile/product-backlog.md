@@ -2370,7 +2370,8 @@ Criteri di accettazione:
   riprova a ogni aggiornamento di Keycloak (EN-6).
 - Change `add-login-recaptcha`, nessuna migrazione. Collaudo T-75.1 e T-75.2 sul PC il 27/12, fatto dal PO con le
   chiavi di prova; i passi 7 e 8 di T-75.2 il PO non li ha fatti e li considera riusciti. Unita con la PR #320
-  (`0405bbe`). Done il 27/12. In produzione dopo il deploy: script della CSP, chiavi nel `.env`, altro deploy e T-75.3.
+  (`0405bbe`). Done il 27/12. In produzione dal 27/12 con `b677792`: script della CSP e chiavi nel `.env` messe dal PO,
+  T-75.3 riuscita per il PO.
 
 Dipendenze: US-113 (registro degli accessi), US-1308 (tema ed email di Keycloak). Prima del collaudo: le chiavi di
 Google, create dal PO.
