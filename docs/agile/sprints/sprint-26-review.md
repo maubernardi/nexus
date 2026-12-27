@@ -139,6 +139,8 @@ Da segnalare:
 *Proposta:* Sprint 26 chiuso con velocity **8**: l'impegno del planning, tutto fatto. La media scende a 21,3: lo
 sprint era piccolo per tua scelta.
 
+> ✅ **Deciso (PO, 27/12):** Sprint 26 chiuso con velocity 8.
+
 ### 8.2 Le scelte fatte nella storia
 Le hai viste nel collaudo, ma non me le hai confermate esplicitamente:
 - **Il testo del rifiuto**: «Non siamo riusciti a verificare che sei una persona. Riprova; se succede ancora, scrivi
@@ -151,6 +153,8 @@ Le hai viste nel collaudo, ma non me le hai confermate esplicitamente:
 - **La soglia** si cambia nel `.env` e vale dopo un deploy dello stesso commit, senza un rilascio nuovo.
 
 *Proposta:* confermarle tutte. Quella che non va diventa una storia nuova.
+
+> ✅ **Deciso (PO, 27/12):** confermate tutte.
 
 ### 8.3 Il controllo della chiave segreta di produzione
 Con la chiave segreta giusta, Google risponde e il log di Keycloak non scrive niente: le verifiche riuscite non vanno
@@ -170,6 +174,8 @@ cd /opt/nexus/current && sudo docker compose --env-file /opt/nexus/.env --env-fi
 motivo: con `invalid-input-secret` la chiave segreta nel `.env` è sbagliata, si corregge e si rifà il deploy. Scrivo
 T-75.4 nel collaudo con la decisione.
 
+> ✅ **Deciso (PO, 27/12):** T-75.4 nel collaudo, da fare dopo un tuo accesso.
+
 ### 8.4 Che cosa fare dopo
 Nel backlog non ci sono storie Ready. Resta la revisione UX/UI (US-1305), che hai deciso di fare dopo le prime
 settimane d'uso reale. Il 26/12 hai chiesto più controlli sull'accesso, e reCAPTCHA era il primo.
@@ -183,7 +189,11 @@ settimane d'uso reale. Il 26/12 hai chiesto più controlli sull'accesso, e reCAP
 *Proposta:* **A**, con la sessione B quando hai tempo, senza impegno di sprint: le storie che ne escono restano nel
 backlog finché non le scegli.
 
+> ✅ **Deciso (PO, 27/12):** **A**, prima l'uso vero; la sessione B quando hai tempo.
+
 ## 9. Dopo lo Sprint 26 (proposta)
+
+> ✅ **Deciso (PO, 27/12)** con la proposta A (§8.4): nessuno sprint con punti finché non comincia l'uso vero.
 
 Con la proposta A non c'è uno sprint con punti finché non comincia l'uso vero. Intanto, senza punti: T-75.4 (§8.3), le
 PR di Dependabot e l'aiuto per i passi sul server (T-68.5, T-10.1). Lo Sprint 27 lo pianifichiamo insieme, partendo da
@@ -192,8 +202,8 @@ US-1305 o dalle storie della sessione B.
 ## 10. Azioni a carico del PO
 
 - [x] Unire le PR dello sprint, fino alla #327 (27/12).
-- [ ] Decidere i punti §8.1 … §8.4.
-- [ ] Il controllo della chiave segreta di produzione (§8.3).
+- [x] Decidere i punti §8.1 … §8.4 (27/12: tutte le proposte).
+- [ ] Il controllo della chiave segreta di produzione, dopo un tuo accesso (§8.3, T-75.4).
 - [ ] Unire questa PR dopo le decisioni.
 - [ ] Cancellare su GitHub i branch già uniti: `docs/sprint-26-planning`, `feat/us-1316`, `docs/us-1316-chiusura`,
   `docs/t-75-3-produzione`, `docs/t-26-3-healthchecks`, `fix/permissions-policy-interest-cohort`,
