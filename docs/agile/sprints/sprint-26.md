@@ -1,6 +1,7 @@
 # Sprint 26 — 27 – 29 dicembre 2026
 
-**Stato:** 🔨 in corso dal 27/12; pianificato il 27/12.
+**Stato:** 🎉 concluso il 27/12: 8 punti su 8 (US-1316); pianificato fino al 29/12. In produzione dal 27/12
+(`b677792`), con reCAPTCHA acceso; [review](sprint-26-review.md) del 27/12.
 **Planning:** 27/12. La [review dello Sprint 25](sprint-25-review.md) (§8.5) rimandava lo Sprint 26 a dopo le prime
 settimane d'uso vero; il PO ha chiesto più controlli sull'accesso e ha scelto di anticipare US-1316 (PO, 27/12).
 
