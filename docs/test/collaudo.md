@@ -3456,7 +3456,16 @@ CHIAVE_01_SEGRETA=<sua chiave segreta>
 Poi `chmod 600 ~/.config/nexus-collaudo/recaptcha.env`. T-75.3 in produzione, dopo il deploy, con la preparazione del
 README, «reCAPTCHA sull'accesso (US-1316)».
 
-- [ ] **T-75.1 L'accesso con reCAPTCHA (US-1316)**
+> Nota (27/12): T-75.1 e T-75.2 riuscite per il PO, sul collaudo della PR #320 (`cf01d54`) con le sue due chiavi di
+> prova. Nel database del collaudo avviato alle 12:27 ci sono:
+> - 5 rifiuti `recaptcha_rejected` di `tutor1`, con lo username, tra le 12:30:25 e le 12:30:46;
+> - alle 12:37:50 l'accesso riuscito di `tutor1`, dopo il passaggio alla chiave 0,9.
+>
+> In Mailpit nessuna email (T-75.2, passo 4). Di T-75.1 (passi 4 e 5) in quel collaudo non ci sono tracce. I passi 7 e
+> 8 di T-75.2 il PO non li ha fatti e li considera riusciti; la CI prova il rifiuto nel registro degli accessi e la
+> pagina senza chiavi. T-75.3 resta da fare dopo il deploy.
+
+- [x] **T-75.1 L'accesso con reCAPTCHA (US-1316)**
   1. In WSL: `infra/collaudo/collaudo.sh avvia <PR>`. **Atteso:** nel riepilogo finale «reCAPTCHA: acceso, chiave di
      prova 0,9: l'accesso passa».
   2. Apri http://localhost:8090. **Atteso:** la pagina di accesso come sempre e, in basso a destra, il simbolo di
@@ -3467,7 +3476,7 @@ README, «reCAPTCHA sull'accesso (US-1316)».
   5. Esci; **Password dimenticata?** con `tutor1`. **Atteso:** anche qui il simbolo in basso a destra; l'email
      «PORTALE NEXUS - Reimposta la password» in http://localhost:8025.
 
-- [ ] **T-75.2 Il rifiuto (US-1316)**
+- [x] **T-75.2 Il rifiuto (US-1316)**
   1. In WSL: `infra/collaudo/collaudo.sh recaptcha 0.1`. **Atteso:** Keycloak si riavvia e il riepilogo dice
      «reCAPTCHA: acceso, chiave di prova 0,1: l'accesso è rifiutato».
   2. Entra come `tutor1`, con la password giusta. **Atteso:** resti sulla pagina di accesso con il messaggio «Non

@@ -13,7 +13,7 @@ settimane d'uso vero; il PO ha chiesto più controlli sull'accesso e ha scelto d
 
 | ID | Storia | Punti | Stato | Change OpenSpec | PR |
 |---|---|---|---|---|---|
-| US-1316 | reCAPTCHA sull'accesso e su «Password dimenticata» | 8 | ✅ Ready | | |
+| US-1316 | reCAPTCHA sull'accesso e su «Password dimenticata» | 8 | 🎉 Done | `add-login-recaptcha` | [#320](https://github.com/maubernardi/nexus/pull/320) |
 
 **Perché 8 punti:** lo sprint resta piccolo per scelta del PO (27/12). Per il resto vale la strada A della review: la
 revisione UX/UI (US-1305) aspetta il materiale delle prime settimane d'uso vero.
@@ -46,7 +46,7 @@ revisione UX/UI (US-1305) aspetta il materiale delle prime settimane d'uso vero.
 
 - [x] Contenuto dello sprint: US-1316 da sola (27/12).
 - [x] Le chiavi di Google: una di produzione e due di prova (27/12).
-- [ ] Collaudo sul PC prima del merge.
+- [x] Collaudo sul PC prima del merge (27/12).
 - [ ] Dopo il deploy: la chiave di produzione nel `.env` del server e lo script del realm.
 - [ ] Il parere del DPO della cooperativa e l'informativa aggiornata, dopo l'accensione (PO, 26/12).
 
@@ -55,3 +55,5 @@ revisione UX/UI (US-1305) aspetta il materiale delle prime settimane d'uso vero.
 | Momento | Punti residui |
 |---|---|
 | Inizio (27/12) | 8 |
+| US-1316 Done: collaudo T-75.1 e T-75.2 sul PC (27/12), fatto dal PO con le chiavi di prova; unita con la #320 (`0405bbe`, nessuna migrazione), con il simbolo di reCAPTCHA al posto del testo (PO, 27/12); in produzione dopo il deploy (T-75.3) | 0 |
+| Senza punti: niente `interest-cohort` nella Permissions-Policy (avviso di Chrome trovato dal PO nel collaudo), unita con la #321 (`0fb808d`) | 0 |

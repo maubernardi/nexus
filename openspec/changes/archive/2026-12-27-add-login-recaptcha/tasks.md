@@ -44,6 +44,6 @@
 
 - [x] 6.1 Collaudo: sezione nuova in `docs/test/collaudo.md`, sul PC con le chiavi di prova e in produzione dopo il
   deploy
-- [ ] 6.2 Backlog e sprint aggiornati; verifiche (`./mvnw verify`, frontend, prova sull'immagine, `openspec validate
+- [x] 6.2 Backlog e sprint aggiornati; verifiche (`./mvnw verify`, frontend, prova sull'immagine, `openspec validate
   --strict`)
-- [ ] 6.3 Collaudo del PO sul PC prima del merge
+- [x] 6.3 Collaudo del PO sul PC prima del merge

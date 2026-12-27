@@ -194,7 +194,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1313](#us-1313) | E13 | Azzeramento della pre-produzione | Must | 5 | R4 | 🎉 Done (Sprint 25) |
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🎉 Done (Sprint 22) |
-| [US-1316](#us-1316) | E13 | reCAPTCHA sull'accesso e su «Password dimenticata» | Should | 8 | R4 | ✅ Ready |
+| [US-1316](#us-1316) | E13 | reCAPTCHA sull'accesso e su «Password dimenticata» | Should | 8 | R4 | 🎉 Done (Sprint 26) |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🎉 Done (Sprint 23) |
@@ -2320,7 +2320,7 @@ Criteri di accettazione:
 Dipendenze: US-117. Collegata a US-1305 (revisione UX/UI).
 
 #### US-1316
-**reCAPTCHA sull'accesso e su «Password dimenticata»** · Should · 8 punti · R4 · ✅ Ready
+**reCAPTCHA sull'accesso e su «Password dimenticata»** · Should · 8 punti · R4 · 🎉 Done (Sprint 26)
 
 Come **PO** voglio che la pagina di accesso e quella della password dimenticata riconoscano i programmi automatici, per
 fermare chi prova le password in serie o blocca apposta gli account degli utenti (PO, 26/12).
@@ -2352,10 +2352,10 @@ Criteri di accettazione:
   confermata dal PO il 26/12).
 - **Privacy** (PO, 26/12): Google riceve l'indirizzo IP e i dati del browser di chi apre le due pagine. Il captcha
   si accende in produzione con il deploy; il parere del DPO della cooperativa e l'informativa aggiornata arrivano
-  dopo, per scelta del PO. Sulle pagine c'è l'avviso che Google chiede
-  di mostrare (da verificare nel design).
+  dopo, per scelta del PO. Sulle pagine c'è il simbolo di reCAPTCHA in basso a destra, come lo mostra Google (PO,
+  27/12, al posto del testo «Questo sito è protetto da reCAPTCHA.» della prima versione).
 - **Accessibilità**: nessuna azione in più per l'utente; le due pagine restano conformi alla WCAG 2.2 AA (axe,
-  tastiera, 390 px, tema scuro), e l'avviso di Google non copre i campi.
+  tastiera, 390 px, tema scuro), e il simbolo di Google non copre i campi né il piè di pagina.
 - **Chiavi**: create dal PO il 27/12 in Google Cloud, sul piano gratuito: 10.000 verifiche al mese per
   organizzazione, senza metodo di pagamento (verificato il 26/12). Sono tre:
   - una per la produzione, per `auth.portalenexus.it`;
@@ -2368,6 +2368,9 @@ Criteri di accettazione:
   delle pagine di Keycloak, da aprire a Google come chiede la documentazione di Keycloak per reCAPTCHA.
 - L'estensione è provata nella CI con un Google finto (punteggio alto, basso, nessuna risposta, segno mancante) e si
   riprova a ogni aggiornamento di Keycloak (EN-6).
+- Change `add-login-recaptcha`, nessuna migrazione. Collaudo T-75.1 e T-75.2 sul PC il 27/12, fatto dal PO con le
+  chiavi di prova; i passi 7 e 8 di T-75.2 il PO non li ha fatti e li considera riusciti. Unita con la PR #320
+  (`0405bbe`). Done il 27/12. In produzione dopo il deploy: script della CSP, chiavi nel `.env`, altro deploy e T-75.3.
 
 Dipendenze: US-113 (registro degli accessi), US-1308 (tema ed email di Keycloak). Prima del collaudo: le chiavi di
 Google, create dal PO.
