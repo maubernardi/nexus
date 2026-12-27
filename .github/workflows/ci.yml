@@ -76,6 +76,18 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5'
+          cache: maven
+          # una cache sua, con le dipendenze dell'estensione: quella del backend la salva il job Backend (§8.4)
+          cache-dependency-path: keycloak/extension/pom.xml
+      - name: Prove unitarie dell'estensione (US-1316)
+        run: |
+          # la versione di Keycloak dell'immagine, contro cui il Dockerfile compila il jar vero
+          version=$(grep -oE 'keycloak/keycloak:[0-9.]+' keycloak/Dockerfile | head -n1 | cut -d: -f2)
+          cd backend && ./mvnw -B -f ../keycloak/extension/pom.xml -Dkeycloak.version="$version" verify
       - name: Immagine con il tema
         run: docker build -t nexus-keycloak:ci keycloak
       - name: Pagina di accesso con il tema (realm di sviluppo)
@@ -95,6 +107,8 @@ jobs:
           grep -q '<title>Accedi a NEXUS</title>' <<<"$page"
           grep -q 'class="nexus-header"' <<<"$page"
           if grep -q 'login-select-toggle' <<<"$page"; then echo "C'è il selettore della lingua"; exit 1; fi
+          # US-1316: senza le chiavi di reCAPTCHA la pagina non carica nulla da Google
+          if grep -qi 'recaptcha' <<<"$page"; then echo "Senza chiavi la pagina carica reCAPTCHA"; exit 1; fi
           css=$(grep -oE '/resources/[^"]+/login/nexus/css/nexus\.css' <<<"$page")
           curl -fsS -o /dev/null "http://localhost:8080$css"
           # US-1308: «Password dimenticata?» porta alla pagina di recupero, anche lei con il tema
@@ -150,6 +164,10 @@ jobs:
         run: tools/ci/keycloak-user-profile-e2e.sh nexus-keycloak:ci
       - name: Script una tantum sui ruoli del realm (US-1410)
         run: tools/ci/keycloak-realm-roles-e2e.sh nexus-keycloak:ci
+      - name: reCAPTCHA su accesso e «Password dimenticata», con un Google finto (US-1316)
+        run: tools/ci/keycloak-recaptcha-e2e.sh nexus-keycloak:ci
+      - name: Script una tantum sulla Content-Security-Policy del realm (US-1316)
+        run: tools/ci/keycloak-recaptcha-csp-e2e.sh nexus-keycloak:ci
       - name: Log di Keycloak
         if: failure()
         run: |
