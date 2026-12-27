@@ -203,7 +203,7 @@ US-1305 o dalle storie della sessione B.
 
 - [x] Unire le PR dello sprint, fino alla #327 (27/12).
 - [x] Decidere i punti §8.1 … §8.4 (27/12: tutte le proposte).
-- [ ] Il controllo della chiave segreta di produzione, dopo un tuo accesso (§8.3, T-75.4).
+- [x] Il controllo della chiave segreta di produzione, dopo un tuo accesso (§8.3, T-75.4): fatto il 27/12.
 - [ ] Unire questa PR dopo le decisioni.
 - [ ] Cancellare su GitHub i branch già uniti: `docs/sprint-26-planning`, `feat/us-1316`, `docs/us-1316-chiusura`,
   `docs/t-75-3-produzione`, `docs/t-26-3-healthchecks`, `fix/permissions-policy-interest-cohort`,
