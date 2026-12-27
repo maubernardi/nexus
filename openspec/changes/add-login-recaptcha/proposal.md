@@ -20,8 +20,8 @@ storia nello Sprint 26 (27/12). Keycloak 26.8 ha reCAPTCHA solo nella registrazi
   captcha è spento e tutto funziona come oggi.
 - **La Content-Security-Policy delle pagine di Keycloak** permette il riquadro di Google, nel realm e con uno script
   una tantum per il server.
-- **L'avviso «Questo sito è protetto da reCAPTCHA.»** sotto il pulsante delle due pagine, al posto del riquadro che
-  reCAPTCHA mostra in basso: Google lo permette se il testo c'è (FAQ di reCAPTCHA, verificata il 27/12).
+- **Il simbolo di reCAPTCHA** in basso a destra nelle due pagine, come lo mostra Google (PO, 27/12), senza che copra
+  il modulo o il piè di pagina.
 
 ## Capabilities
 

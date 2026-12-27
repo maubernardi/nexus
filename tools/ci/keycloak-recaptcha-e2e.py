@@ -3,10 +3,11 @@
 Fa da Google (verifica finta, solo libreria standard), da server di posta e da utente. Il segno dice al Google finto
 cosa rispondere: «punteggio-<p>-<azione>» dà il punteggio p per l'azione; «muto-<azione>» non risponde in tempo.
 Prova gli scenari della spec login-page (US-1316):
-  pagina con lo script di Google e l'avviso; 0,9 entra; 0,1 rifiutato con lo username già scritto; segno mancante
-  rifiutato; segno di un'altra azione rifiutato; Google muto, si entra; 6 rifiuti non bloccano l'utente, mentre 5
-  password sbagliate sì; il rifiuto è nel registro degli accessi con lo username e l'utente; «Password dimenticata»
-  con 0,1 senza email e con 0,9 con l'email; il realm master senza controllo né chiamate a Google.
+  pagina con lo script di Google e lo spazio per il suo simbolo; 0,9 entra; 0,1 rifiutato con lo username già scritto;
+  segno mancante rifiutato; segno di un'altra azione rifiutato; Google muto, si entra; 6 rifiuti non bloccano
+  l'utente, mentre 5 password sbagliate sì; il rifiuto è nel registro degli accessi con lo username e l'utente;
+  «Password dimenticata» con 0,1 senza email e con 0,9 con l'email; il realm master senza controllo né chiamate a
+  Google.
 
 Uso: NEXUS_E2E_ADMIN_PASSWORD=<password dell'admin di master> python3 -I keycloak-recaptcha-e2e.py <url keycloak>
      [soglia-0.6]
@@ -36,7 +37,8 @@ SMTP_PORT = 2526
 SECRET = "segreta-e2e"
 SITE_KEY = "sito-e2e"
 REJECTED = "Non siamo riusciti a verificare che sei una persona."
-NOTICE = "Questo sito è protetto da reCAPTCHA."
+BODY_CLASS = "nexus-recaptcha"  # fa posto al simbolo di Google
+
 # utenti del realm di sviluppo, tutti con la password «password»
 USER, BLOCKED_USER, RESET_USER, PASSWORD = "tutor1", "tutor2", "operatore.cc", "password"
 
@@ -100,6 +102,10 @@ class SmtpSink(socketserver.StreamRequestHandler):
                 return
             else:
                 self.reply("250 ok")
+
+
+def has_body_class(page: str) -> bool:
+    return re.search(rf'<body[^>]*class="[^"]*\b{BODY_CLASS}\b', page) is not None
 
 
 def fail(message: str, page: str = "") -> None:
@@ -219,9 +225,9 @@ def main() -> None:
     for expected in ("/js/nexus-recaptcha.js", f'data-site-key="{SITE_KEY}"', 'data-action="login"'):
         if expected not in page:
             fail(f"Manca «{expected}» nella pagina di accesso:", page)
-    if NOTICE not in html.unescape(page):
-        fail(f"Manca l'avviso «{NOTICE}»:", page)
-    print("1. Pagina di accesso con lo script di Google, l'azione login e l'avviso")
+    if not has_body_class(page):
+        fail(f"La pagina di accesso non ha la classe {BODY_CLASS}:", page)
+    print("1. Pagina di accesso con lo script di Google, l'azione login e lo spazio per il simbolo")
 
     # 2. punteggio alto: si entra, e Keycloak ha usato la chiave segreta
     ok, page = attempt(base, USER, PASSWORD, "punteggio-0.9-login")
@@ -298,8 +304,8 @@ def main() -> None:
     if not link:
         fail("Manca «Password dimenticata?» nella pagina di accesso", login)
     reset = browser.get(html.unescape(link.group(1)))
-    if 'data-action="reset_password"' not in reset or NOTICE not in html.unescape(reset):
-        fail("La pagina «Password dimenticata» non ha lo script con l'azione reset_password e l'avviso:", reset)
+    if 'data-action="reset_password"' not in reset or not has_body_class(reset):
+        fail("La pagina «Password dimenticata» non ha lo script con l'azione reset_password e la classe:", reset)
     page = browser.submit(reset, {"username": RESET_USER, "g-recaptcha-response": "punteggio-0.1-reset_password"})
     if not rejected(page):
         fail("«Password dimenticata» con il punteggio 0,1 non è rifiutata:", page)
@@ -317,7 +323,7 @@ def main() -> None:
     # 10. il realm master (console di amministrazione) non ha il controllo e non chiama Google
     calls = len(VERIFICATIONS)
     page = Browser(base).get(login_url("master", base))
-    if "recaptcha" in page.lower() or NOTICE in html.unescape(page):
+    if "recaptcha" in page.lower():
         fail("La pagina di accesso della console carica reCAPTCHA:", page)
     if not attempt(base, "admin", admin_password, None, realm="master")[0]:
         fail("L'amministratore non entra nella console senza il segno")

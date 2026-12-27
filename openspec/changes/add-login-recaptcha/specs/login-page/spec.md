@@ -12,7 +12,8 @@ iniziale SHALL essere 0,4 e MUST potersi cambiare sul server senza un nuovo rila
 Se il server non riesce a verificare il segno con Google (Google non risponde, risponde con un errore o ha esaurito le
 verifiche del mese), la richiesta SHALL proseguire come se il controllo fosse riuscito, e il fatto MUST finire nel log
 di Keycloak (PO, 26/12). Un rifiuto del controllo MUST NOT contare per il blocco dopo i tentativi falliti. Le pagine
-SHALL mostrare sotto il pulsante il testo «Questo sito è protetto da reCAPTCHA.» al posto del riquadro di Google.
+SHALL mostrare in basso a destra il simbolo di reCAPTCHA di Google (PO, 27/12), senza che copra il modulo o il testo
+del piè di pagina.
 
 Senza le chiavi di Google sul server il controllo SHALL essere spento e le due pagine MUST restare come prima. Il
 controllo MUST NOT valere nella console di amministrazione di Keycloak né nelle altre pagine (invito, cambio della
@@ -61,7 +62,7 @@ password, profilo). Le chiavi MUST stare solo nell'ambiente del server, mai nel 
 - **WHEN** un amministratore di Keycloak accede alla console
 - **THEN** la pagina non carica nulla da Google e non fa il controllo
 
-#### Scenario: Avviso al posto del riquadro
+#### Scenario: Simbolo di reCAPTCHA
 - **WHEN** si apre la pagina di accesso con le chiavi di Google
-- **THEN** sotto il pulsante c'è il testo «Questo sito è protetto da reCAPTCHA.», il riquadro di Google non copre la
-  pagina, e la pagina è conforme alla WCAG 2.2 AA in tema chiaro e scuro e a 390 px
+- **THEN** in basso a destra c'è il simbolo di reCAPTCHA, che non copre il modulo né il testo del piè di pagina, e la
+  pagina è conforme alla WCAG 2.2 AA in tema chiaro e scuro e a 390 px

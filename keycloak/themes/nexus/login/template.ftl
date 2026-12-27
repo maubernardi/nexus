@@ -163,7 +163,9 @@
     </script>
 </head>
 
-<body id="keycloak-bg" class="${properties.kcBodyClass!}" data-page-id="login-${pageId}">
+<#-- NEXUS (US-1316): con reCAPTCHA la classe nexus-recaptcha fa posto al simbolo di Google (nexus.css) -->
+<body id="keycloak-bg" data-page-id="login-${pageId}"
+      class="${properties.kcBodyClass!}<#if nexusRecaptchaSiteKey??> nexus-recaptcha</#if>">
 <#-- NEXUS: intestazione come quella del sito, a tutta larghezza -->
 <header id="kc-header" class="nexus-header">
   <div class="nexus-header__inner">
@@ -263,11 +265,6 @@
         </#if>
 
         <#nested "form">
-
-        <#-- NEXUS (US-1316): al posto del riquadro di reCAPTCHA, nascosto dal CSS: Google lo permette con il testo -->
-        <#if nexusRecaptchaSiteKey??>
-            <p class="nexus-recaptcha-notice">${msg("nexusRecaptchaNotice")}</p>
-        </#if>
 
         <#if auth?has_content && auth.showTryAnotherWayLink()>
           <form id="kc-select-try-another-way-form" action="${url.loginAction}" method="post" novalidate="novalidate">

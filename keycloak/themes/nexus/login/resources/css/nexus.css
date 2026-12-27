@@ -319,16 +319,12 @@ html.login-pf {
   text-align: center;
 }
 
-/* US-1316: il riquadro di reCAPTCHA è nascosto, al suo posto il testo sotto il modulo (FAQ di reCAPTCHA) */
-.grecaptcha-badge {
-  visibility: hidden;
-}
-
-.nexus-recaptcha-notice {
-  color: var(--nexus-muted-foreground);
-  font-size: 0.875rem;
-  margin-top: 1rem;
-  text-align: center;
+/* US-1316: il simbolo di reCAPTCHA sta fisso in basso a destra (60 px a 14 px dal fondo). Sugli schermi stretti il
+   testo del piè di pagina arriva fino al bordo: lo spazio in più lo tiene sopra il simbolo (WCAG 2.4.11) */
+@media (max-width: 48rem) {
+  .nexus-recaptcha .nexus-footer {
+    padding-bottom: calc(1rem + 74px);
+  }
 }
 
 /* Movimento ridotto (WCAG 2.3.3) */

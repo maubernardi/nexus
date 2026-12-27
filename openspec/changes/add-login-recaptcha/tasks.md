@@ -16,8 +16,8 @@
 
 ## 2. Tema
 
-- [x] 2.1 `template.ftl`: script di Google e `js/nexus-recaptcha.js` solo con la chiave, testo «Questo sito è protetto
-  da reCAPTCHA.», riquadro di Google nascosto; messaggio `nexusRecaptchaRejected` in `messages_it.properties`
+- [x] 2.1 `template.ftl`: script di Google e `js/nexus-recaptcha.js` solo con la chiave, simbolo di reCAPTCHA in basso
+  a destra con lo spazio per il piè di pagina; messaggio `nexusRecaptchaRejected` in `messages_it.properties`
 - [x] 2.2 `nexus-recaptcha.js`: segno chiesto all'invio di `kc-form-login` e `kc-reset-password-form`, campo
   `g-recaptcha-response`, invio anche se lo script di Google non c'è
 

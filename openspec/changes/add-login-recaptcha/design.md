@@ -96,9 +96,10 @@ nell'esportazione del realm, e la chiave segreta va tenuta fuori.
 - Gli autenticatori mettono nel modulo `nexusRecaptchaSiteKey` e `nexusRecaptchaAction`; senza chiavi non mettono
   niente.
 - `template.ftl` (parte «NEXUS»), se c'è la chiave, carica lo script di Google
-  (`https://www.google.com/recaptcha/api.js?render=<chiave>&hl=it`) e `js/nexus-recaptcha.js` del tema. Mostra anche
-  il testo «Questo sito è protetto da reCAPTCHA.» in fondo al riquadro, e nasconde il riquadro di Google con
-  `.grecaptcha-badge { visibility: hidden; }`, come permette la FAQ di reCAPTCHA (verificata il 27/12).
+  (`https://www.google.com/recaptcha/api.js?render=<chiave>&hl=it`) e `js/nexus-recaptcha.js` del tema. Il simbolo
+  di reCAPTCHA resta visibile, fisso in basso a destra (PO, 27/12: al posto del testo «Questo sito è protetto da
+  reCAPTCHA.», che la FAQ permetteva in alternativa). La pagina ha la classe `nexus-recaptcha`: sugli schermi stretti
+  dà spazio in più sotto il piè di pagina, il cui testo arriva fino al bordo, perché il simbolo non lo copra.
 - `nexus-recaptcha.js` intercetta l'invio di `kc-form-login` o `kc-reset-password-form`. Chiede il segno a Google
   (`grecaptcha.execute` con l'azione) solo in quel momento, perché un segno vale 2 minuti. Lo mette nel campo nascosto
   `g-recaptcha-response` e invia il modulo. Se lo script di Google non si carica, il modulo parte senza segno e il

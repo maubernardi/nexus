@@ -3459,12 +3459,13 @@ README, «reCAPTCHA sull'accesso (US-1316)».
 - [ ] **T-75.1 L'accesso con reCAPTCHA (US-1316)**
   1. In WSL: `infra/collaudo/collaudo.sh avvia <PR>`. **Atteso:** nel riepilogo finale «reCAPTCHA: acceso, chiave di
      prova 0,9: l'accesso passa».
-  2. Apri http://localhost:8090. **Atteso:** la pagina di accesso come sempre e, sotto il modulo, «Questo sito è
-     protetto da reCAPTCHA.»; in basso a destra nessun riquadro di Google. Con F12 → «Console»: nessun errore
-     «Content Security Policy».
-  3. Entra come `tutor1`. **Atteso:** entri come sempre, senza domande né immagini da riconoscere.
-  4. Esci; **Password dimenticata?** con `tutor1`. **Atteso:** l'email «PORTALE NEXUS - Reimposta la password» in
-     http://localhost:8025.
+  2. Apri http://localhost:8090. **Atteso:** la pagina di accesso come sempre e, in basso a destra, il simbolo di
+     reCAPTCHA. Con F12 → «Console»: nessun errore «Content Security Policy».
+  3. Con F12, la vista da telefono (icona del telefono, «Dimensioni: iPhone 12 Pro», 390 px) e la pagina scorsa fino in
+     fondo. **Atteso:** il simbolo non copre il modulo, «Password dimenticata?» né il testo del piè di pagina.
+  4. Entra come `tutor1`. **Atteso:** entri come sempre, senza domande né immagini da riconoscere.
+  5. Esci; **Password dimenticata?** con `tutor1`. **Atteso:** anche qui il simbolo in basso a destra; l'email
+     «PORTALE NEXUS - Reimposta la password» in http://localhost:8025.
 
 - [ ] **T-75.2 Il rifiuto (US-1316)**
   1. In WSL: `infra/collaudo/collaudo.sh recaptcha 0.1`. **Atteso:** Keycloak si riavvia e il riepilogo dice
@@ -3481,8 +3482,8 @@ README, «reCAPTCHA sull'accesso (US-1316)».
      controllo anti-robot», data, ora e IP.
   7. Esci ed entra come `admin`: **Utenti** → **Accessi non riusciti**. **Atteso:** gli stessi 6 tentativi, con il
      nome di `tutor1` e `tutor1` nella colonna «Scritto nel modulo».
-  8. In WSL: `infra/collaudo/collaudo.sh recaptcha spento`, poi esci. **Atteso:** la pagina di accesso senza «Questo
-     sito è protetto da reCAPTCHA.»; entri come sempre.
+  8. In WSL: `infra/collaudo/collaudo.sh recaptcha spento`, poi esci. **Atteso:** la pagina di accesso senza il simbolo
+     di reCAPTCHA; entri come sempre.
 
 - [ ] **T-75.3 reCAPTCHA in produzione (US-1316)**
   1. Dopo il deploy, sul server: `keycloak-recaptcha-csp.sh` (README, punto 1). **Atteso:** «Fatto», con la policy
@@ -3490,6 +3491,6 @@ README, «reCAPTCHA sull'accesso (US-1316)».
   2. Le chiavi di produzione nel `.env` e un altro deploy (README, punti 2 e 3). Poi, sul server:
      `cd /opt/nexus/current && sudo docker compose --env-file /opt/nexus/.env --env-file release.env logs keycloak |
      grep reCAPTCHA`. **Atteso:** «reCAPTCHA acceso nel realm nexus, soglia 0.40».
-  3. Apri https://portalenexus.it. **Atteso:** sotto il modulo «Questo sito è protetto da reCAPTCHA.»; con F12 →
-     «Console» nessun errore «Content Security Policy».
+  3. Apri https://portalenexus.it. **Atteso:** il simbolo di reCAPTCHA in basso a destra; con F12 → «Console» nessun
+     errore «Content Security Policy».
   4. Entra con il tuo utente. **Atteso:** entri come sempre.
