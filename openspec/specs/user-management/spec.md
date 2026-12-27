@@ -129,7 +129,8 @@ MUST restare sempre almeno un ADMIN attivo. Ogni cambio SHALL essere registrato 
 
 ### Requirement: Registro degli accessi
 Ogni accesso a NEXUS, riuscito o fallito, SHALL essere registrato con data, ora, indirizzo IP ed esito; un tentativo
-fallito SHALL riportare il motivo. Il registro SHALL essere conservato 12 mesi e poi cancellato automaticamente.
+fallito SHALL riportare il motivo, anche il rifiuto del controllo anti-robot della pagina di accesso (US-1316). Il
+registro SHALL essere conservato 12 mesi e poi cancellato automaticamente.
 L'ADMIN SHALL consultare il registro di ogni utente e una pagina con i tentativi falliti di tutti, anche con uno
 username inesistente; ogni utente SHALL consultare i propri accessi nel profilo. Data e ora MUST essere italiane.
 
@@ -156,6 +157,11 @@ username inesistente; ogni utente SHALL consultare i propri accessi nel profilo.
 #### Scenario: Solo l'ADMIN
 - **WHEN** un Tutor o un operatore chiede gli accessi di un altro utente o i tentativi falliti
 - **THEN** la risposta è `403`
+
+#### Scenario: Rifiuto del controllo anti-robot
+- **WHEN** il modulo di accesso con lo username di un utente è rifiutato dal controllo anti-robot
+- **THEN** negli accessi dell'utente e nella pagina «Accessi non riusciti» l'ADMIN vede «Non riuscito: controllo
+  anti-robot», con lo username scritto, data, ora e IP
 
 ### Requirement: Correzione dei dati dell'utente
 L'ADMIN SHALL correggere da NEXUS nome, cognome, username, email e telefono di un utente, attivo o disattivato. Ogni
