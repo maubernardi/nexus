@@ -1237,7 +1237,7 @@ chiavi age, variabili nel `.env` e `nexus-deploy` aggiornato. Sulla demo ci sono
   3. Ripeti con una chiave diversa (`age-keygen -o /tmp/altra.txt`, poi `/tmp/altra.txt` al posto della tua).
      **Atteso:** «non riesco a decifrare l'archivio», e nessun database ripristinato.
 
-- [ ] **T-26.3 Controllo del mattino (US-1302, US-1311)**
+- [x] **T-26.3 Controllo del mattino (US-1302, US-1311)**
 
   Riscritta con US-1311: il controllo delle 9 lo fa Healthchecks.io, GitHub resta come seconda rete. Si fa il giorno
   dopo T-73.3.
@@ -1245,6 +1245,14 @@ chiavi age, variabili nel `.env` e `nexus-deploy` aggiornato. Sulla demo ci sono
      della notte, verso le 3:30; il controllo risulta riuscito e non è arrivata nessuna email.
   2. Apri Actions → «Backup del database». **Atteso:** un run pianificato verde con l'esito del backup delle 3:30 e
      «Segnale a Healthchecks.io: inviato». GitHub può ritardarlo di ore: il 22/11 è partito alle 17:06.
+  > Nota (27/12): riuscita.
+  > - Passo 1, dal PO: su Healthchecks.io il controllo è verde, i segnali della notte sono arrivati e non è arrivata
+  >   nessuna email.
+  > - Passo 2, dal team: il controllo l'ha fatto il run pianificato 52128698810 delle 16:16, su `b677792`, con
+  >   «Segnale a Healthchecks.io: inviato», «Ultimo backup riuscito: 27/12/2026 03:30», «Blocco: GOVERNANCE fino al
+  >   26/01/2027 03:30» e «OK». L'indirizzo del segnale non compare nel log.
+  > - L'altro run pianificato, delle 15:27, si è fermato al passo «Solo alle 9, ora italiana», come previsto con l'ora
+  >   solare. GitHub ha fatto partire il run delle 9:07 con circa 7 ore di ritardo.
 
 ## 27. Passaggio in produzione (Sprint 16)
 
