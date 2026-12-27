@@ -3522,3 +3522,18 @@ README, «reCAPTCHA sull'accesso (US-1316)».
   3. Apri https://portalenexus.it. **Atteso:** il simbolo di reCAPTCHA in basso a destra; con F12 → «Console» nessun
      errore «Content Security Policy».
   4. Entra con il tuo utente. **Atteso:** entri come sempre.
+
+- [ ] **T-75.4 La chiave segreta di produzione (US-1316)**
+
+  Aggiunta con la [review dello Sprint 26](../agile/sprints/sprint-26-review.md) (§8.3, PO 27/12). T-75.3 non distingue
+  una chiave segreta giusta da una sbagliata, perché in caso di errore si entra lo stesso. Con la chiave giusta il log
+  di Keycloak non scrive niente; con una sbagliata, a ogni accesso scrive «controllo saltato».
+  1. Entra in https://portalenexus.it con il tuo utente. **Atteso:** entri come sempre.
+  2. Subito dopo, sul server:
+     ```bash
+     cd /opt/nexus/current && sudo docker compose --env-file /opt/nexus/.env --env-file release.env \
+       logs keycloak | grep reCAPTCHA
+     ```
+     **Atteso:** la riga «reCAPTCHA acceso nel realm nexus, soglia 0.40» e nessuna riga «controllo saltato». Le righe
+     «rifiutato», se ci sono, sono richieste respinte e vanno bene. Se compare «controllo saltato» con
+     `invalid-input-secret`, la chiave segreta nel `.env` è sbagliata: si corregge e si rifà il deploy.
