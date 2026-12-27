@@ -1,6 +1,7 @@
 <#--
   NEXUS: copia di keycloak.v2/login/template.ftl di Keycloak 26.8.4. Cambiano solo le parti segnate «NEXUS»:
-  favicon, intestazione verde con logo (fuori dal riquadro, come nel sito) e piè di pagina. Al cambio di versione di
+  favicon, intestazione verde con logo (fuori dal riquadro, come nel sito), piè di pagina e reCAPTCHA
+  (US-1316). Al cambio di versione di
   Keycloak si riparte dal nuovo template e si riapplicano queste parti.
 -->
 <#import "field.ftl" as field>
@@ -105,6 +106,14 @@
         </#list>
     </#if>
     <script type="module" src="${url.resourcesPath}/js/passwordVisibility.js"></script>
+    <#-- NEXUS (US-1316): reCAPTCHA invisibile, solo sulle pagine con il controllo (accesso e «Password dimenticata»).
+         Gli attributi li mette l'estensione di Keycloak, e solo con le chiavi. -->
+    <#if nexusRecaptchaSiteKey?? && nexusRecaptchaAction??>
+        <script src="https://www.google.com/recaptcha/api.js?render=${nexusRecaptchaSiteKey?url('UTF-8')}&amp;hl=it"
+                async defer></script>
+        <script src="${url.resourcesPath}/js/nexus-recaptcha.js" data-site-key="${nexusRecaptchaSiteKey}"
+                data-action="${nexusRecaptchaAction}" defer></script>
+    </#if>
     <script type="module">
         <#outputformat "JavaScript">
         import { startSessionPolling } from ${(url.resourcesPath + "/js/authChecker.js")?c};
@@ -254,6 +263,11 @@
         </#if>
 
         <#nested "form">
+
+        <#-- NEXUS (US-1316): al posto del riquadro di reCAPTCHA, nascosto dal CSS: Google lo permette con il testo -->
+        <#if nexusRecaptchaSiteKey??>
+            <p class="nexus-recaptcha-notice">${msg("nexusRecaptchaNotice")}</p>
+        </#if>
 
         <#if auth?has_content && auth.showTryAnotherWayLink()>
           <form id="kc-select-try-another-way-form" action="${url.loginAction}" method="post" novalidate="novalidate">

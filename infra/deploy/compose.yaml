@@ -61,6 +61,11 @@ services:
       # email del realm (invito dei nuovi utenti, US-103): stesso SMTP IONOS del backend; sui server installati prima
       # la imposta keycloak-email.sh
       NEXUS_SMTP_PASSWORD: ${NEXUS_SMTP_PASSWORD:-}
+      # reCAPTCHA v3 su accesso e «Password dimenticata» (US-1316): acceso solo con le due chiavi; la soglia (0,4 se
+      # vuota) si cambia qui e con un riavvio di Keycloak. Il riquadro di Google richiede keycloak-recaptcha-csp.sh
+      NEXUS_RECAPTCHA_SITE_KEY: ${NEXUS_RECAPTCHA_SITE_KEY:-}
+      NEXUS_RECAPTCHA_SECRET_KEY: ${NEXUS_RECAPTCHA_SECRET_KEY:-}
+      NEXUS_RECAPTCHA_THRESHOLD: ${NEXUS_RECAPTCHA_THRESHOLD:-}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro,Z
     ports:

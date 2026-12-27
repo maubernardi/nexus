@@ -3438,3 +3438,58 @@ fosse. La prova sul telefono è T-10.1, dopo il deploy.
   3. Premi «Riprova» lasciando «Offline». **Atteso:** ricompare la stessa pagina.
   4. Rimetti «Nessuna limitazione». **Atteso:** NEXUS riparte da solo ed entra di nuovo come `tutor1`, perché la
      sessione è ancora aperta.
+
+## 75. reCAPTCHA sull'accesso (Sprint 26)
+
+T-75.1 e T-75.2 sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`, email in
+http://localhost:8025), con le due chiavi di prova che hai creato il 27/12 per `localhost`: una dà sempre 0,9 e una
+sempre 0,1. Le chiavi stanno solo sul tuo PC, nel file `~/.config/nexus-collaudo/recaptcha.env` (in WSL), con quattro
+righe:
+
+```bash
+CHIAVE_09_SITO=<chiave del sito di quella che dà 0,9>
+CHIAVE_09_SEGRETA=<sua chiave segreta>
+CHIAVE_01_SITO=<chiave del sito di quella che dà 0,1>
+CHIAVE_01_SEGRETA=<sua chiave segreta>
+```
+
+Poi `chmod 600 ~/.config/nexus-collaudo/recaptcha.env`. T-75.3 in produzione, dopo il deploy, con la preparazione del
+README, «reCAPTCHA sull'accesso (US-1316)».
+
+- [ ] **T-75.1 L'accesso con reCAPTCHA (US-1316)**
+  1. In WSL: `infra/collaudo/collaudo.sh avvia <PR>`. **Atteso:** nel riepilogo finale «reCAPTCHA: acceso, chiave di
+     prova 0,9: l'accesso passa».
+  2. Apri http://localhost:8090. **Atteso:** la pagina di accesso come sempre e, sotto il modulo, «Questo sito è
+     protetto da reCAPTCHA.»; in basso a destra nessun riquadro di Google. Con F12 → «Console»: nessun errore
+     «Content Security Policy».
+  3. Entra come `tutor1`. **Atteso:** entri come sempre, senza domande né immagini da riconoscere.
+  4. Esci; **Password dimenticata?** con `tutor1`. **Atteso:** l'email «PORTALE NEXUS - Reimposta la password» in
+     http://localhost:8025.
+
+- [ ] **T-75.2 Il rifiuto (US-1316)**
+  1. In WSL: `infra/collaudo/collaudo.sh recaptcha 0.1`. **Atteso:** Keycloak si riavvia e il riepilogo dice
+     «reCAPTCHA: acceso, chiave di prova 0,1: l'accesso è rifiutato».
+  2. Entra come `tutor1`, con la password giusta. **Atteso:** resti sulla pagina di accesso con il messaggio «Non
+     siamo riusciti a verificare che sei una persona. Riprova; se succede ancora, scrivi all'amministratore di
+     NEXUS.»; lo username è ancora scritto, la password no.
+  3. Riprova altre 5 volte, sempre con la password giusta. **Atteso:** ogni volta lo stesso messaggio.
+  4. **Password dimenticata?** con `tutor1`. **Atteso:** lo stesso messaggio; in http://localhost:8025 nessuna email
+     nuova.
+  5. In WSL: `infra/collaudo/collaudo.sh recaptcha 0.9`, poi entra come `tutor1`. **Atteso:** entri: i 6 rifiuti non
+     hanno bloccato l'utente (il blocco scatta dopo 5 password sbagliate).
+  6. In **Il mio profilo**, sezione **I miei accessi**. **Atteso:** i 6 tentativi dei punti 2 e 3 con «Non riuscito:
+     controllo anti-robot», data, ora e IP.
+  7. Esci ed entra come `admin`: **Utenti** → **Accessi non riusciti**. **Atteso:** gli stessi 6 tentativi, con il
+     nome di `tutor1` e `tutor1` nella colonna «Scritto nel modulo».
+  8. In WSL: `infra/collaudo/collaudo.sh recaptcha spento`, poi esci. **Atteso:** la pagina di accesso senza «Questo
+     sito è protetto da reCAPTCHA.»; entri come sempre.
+
+- [ ] **T-75.3 reCAPTCHA in produzione (US-1316)**
+  1. Dopo il deploy, sul server: `keycloak-recaptcha-csp.sh` (README, punto 1). **Atteso:** «Fatto», con la policy
+     nuova che contiene `https://www.google.com`. Rilancialo: **Atteso:** «Niente da cambiare».
+  2. Le chiavi di produzione nel `.env` e un altro deploy (README, punti 2 e 3). Poi, sul server:
+     `cd /opt/nexus/current && sudo docker compose --env-file /opt/nexus/.env --env-file release.env logs keycloak |
+     grep reCAPTCHA`. **Atteso:** «reCAPTCHA acceso nel realm nexus, soglia 0.40».
+  3. Apri https://portalenexus.it. **Atteso:** sotto il modulo «Questo sito è protetto da reCAPTCHA.»; con F12 →
+     «Console» nessun errore «Content Security Policy».
+  4. Entra con il tuo utente. **Atteso:** entri come sempre.

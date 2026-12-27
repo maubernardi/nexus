@@ -22,6 +22,8 @@ const KNOWN_ERRORS = [
   'user_not_found',
   'user_disabled',
   'user_temporarily_disabled',
+  // US-1316: rifiutato da reCAPTCHA, prima del controllo della password
+  'recaptcha_rejected',
 ] as const;
 type KnownError = (typeof KNOWN_ERRORS)[number];
 

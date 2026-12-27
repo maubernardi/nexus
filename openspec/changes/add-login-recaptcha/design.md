@@ -125,11 +125,15 @@ nell'esportazione del realm, e la chiave segreta va tenuta fuori.
 
 ### 7. Costruzione dell'immagine
 
-Il `Dockerfile` diventa a due fasi: Maven con Java 25 compila il modulo `keycloak/extension` con `--release 21` e fa
-girare le prove unitarie; il jar va in `/opt/keycloak/providers/`. Le dipendenze di Keycloak (`keycloak-services`,
-`keycloak-server-spi`, `keycloak-server-spi-private`) sono `provided`, con la stessa versione dell'immagine, scritta in
-un solo punto del `pom.xml` e controllata dalla CI. Dependabot aggiorna il `pom.xml` del modulo e l'immagine di Maven
-del `Dockerfile`.
+Il `Dockerfile` diventa a più fasi: `javac` di Java 25 (`eclipse-temurin`) compila i sorgenti di
+`keycloak/extension` con `--release 21` **contro i jar della stessa immagine di Keycloak** (`/opt/keycloak/lib/lib/`),
+e il jar va in `/opt/keycloak/providers/`. Così la build dell'immagine non scarica nulla da Maven Central (che a volte
+risponde 429) e l'estensione è compilata esattamente contro il Keycloak su cui gira.
+
+Il `pom.xml` del modulo serve alle prove e all'IDE: dipendenze di Keycloak `provided`; la CI fa girare le prove
+unitarie con `-Dkeycloak.version` letto dal `FROM` del `Dockerfile`, quindi sempre con la versione dell'immagine.
+Dependabot aggiorna il `pom.xml` (JUnit, AssertJ, plugin; Keycloak no, lo decide l'immagine) e l'immagine di
+`eclipse-temurin` del `Dockerfile`.
 
 ### 8. CSP del realm
 

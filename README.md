@@ -290,6 +290,30 @@ Architettura e decisioni: [`openspec/changes/archive/2026-09-28-add-demo-deploym
   ```
   Non tocca gli utenti né i loro ruoli e si può rilanciare. Finché manca, dare il ruolo Supervisore non riesce
   (l'ADMIN vede l'errore dell'account di accesso e NEXUS non cambia); il resto funziona.
+- **reCAPTCHA sull'accesso (US-1316).** reCAPTCHA v3, invisibile, controlla l'accesso e «Password dimenticata» del
+  realm `nexus` (la console di amministrazione no). Il controllo è un'estensione nell'immagine `nexus-keycloak`
+  (`keycloak/extension/`) e si accende solo con le due chiavi nel `.env`. Sul server già installato, **una volta,
+  dopo il deploy di US-1316**:
+  1. lo script che lascia passare il riquadro di Google nella Content-Security-Policy del realm:
+     ```bash
+     curl -fsSLO https://raw.githubusercontent.com/maubernardi/nexus/main/infra/deploy/keycloak-recaptcha-csp.sh
+     sudo bash keycloak-recaptcha-csp.sh   # nessun segreto; cambia solo frame-src, si può rilanciare
+     ```
+  2. le chiavi della produzione (console di Google Cloud, «reCAPTCHA»): `sudo nano /opt/nexus/.env`, in fondo
+     ```bash
+     NEXUS_RECAPTCHA_SITE_KEY=<chiave del sito>
+     NEXUS_RECAPTCHA_SECRET_KEY=<chiave segreta, dal password manager>
+     ```
+     La chiave segreta è come una password: solo nel password manager e nel `.env`, mai nel repository né in chat.
+  3. **deploy** di `main` (Keycloak rilegge il `.env`): nel log di Keycloak c'è «reCAPTCHA acceso nel realm nexus,
+     soglia 0.40».
+
+  La **soglia** è 0,4: sotto, l'accesso è rifiutato con «Non siamo riusciti a verificare che sei una persona…» e il
+  registro degli accessi mostra «Non riuscito: controllo anti-robot»; il rifiuto non conta per il blocco dopo 5
+  tentativi. Si cambia con `NEXUS_RECAPTCHA_THRESHOLD=0,5` (da 0 a 1) nel `.env` e un deploy. Se Google non risponde
+  entro 3 secondi, o risponde con un errore suo, si entra lo stesso e il log lo dice. **Per tornare indietro** si
+  tolgono le due chiavi dal `.env` e si rifà il deploy: la pagina non carica più nulla da Google; la policy dello
+  script può restare.
 - **Soggetto promotore e variabili nei documenti (US-1013).** I dati della cooperativa che promuove i tirocini
   (denominazione, sede, codice fiscale, legale rappresentante, contatti, INAIL, polizza RC) stanno nel database, **per
   progetto**: li inserisce l'ADMIN in «Cataloghi» → «Dati dei documenti dei progetti», con intestazione e avviso. Lì

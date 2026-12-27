@@ -2395,6 +2395,7 @@ export const it = {
       user_not_found: 'utente inesistente',
       user_disabled: 'utente disattivato',
       user_temporarily_disabled: 'bloccato per troppi tentativi',
+      recaptcha_rejected: 'controllo anti-robot',
     },
     fields: {
       at: 'Data e ora',
