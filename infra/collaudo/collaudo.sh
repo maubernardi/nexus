@@ -10,12 +10,20 @@
 #   infra/collaudo/collaudo.sh azzera       l'azzeramento della pre-produzione (US-1313) sul collaudo: prova a vuoto,
 #                                           «SI», azzeramento; si può rifare
 #   infra/collaudo/collaudo.sh cancella     toglie container, dati, immagini e sorgenti del collaudo
+#   infra/collaudo/collaudo.sh recaptcha 0.9 | 0.1 | spento
+#                                           reCAPTCHA (US-1316) con la chiave di prova che dà sempre 0,9 (si entra) o
+#                                           0,1 (accesso rifiutato), oppure spento; riavvia solo Keycloak
 #
 # Indirizzi, solo da questo PC: NEXUS http://localhost:8090, email http://localhost:8025, console di Keycloak
 # http://localhost:8092/admin. Utenti: tutor1, tutor2, operatore.cc, tutor.operatore, admin,
 # supervisore; password: vedi PASSWORD qui sotto.
 # Serve quello che serve allo sviluppo (README, «Prerequisiti»): Docker, JDK, Node e pnpm.
-# Nessun segreto: password e chiavi sono finte e valgono solo su localhost.
+# Nessun segreto nel repository: password e chiavi qui sono finte e valgono solo su localhost. Le chiavi di prova di
+# reCAPTCHA (dominio localhost, punteggio fisso) le crea il PO su Google Cloud e stanno solo sul suo PC, nel file
+# ~/.config/nexus-collaudo/recaptcha.env (o in quello indicato da NEXUS_COLLAUDO_RECAPTCHA), con quattro righe:
+#   CHIAVE_09_SITO=…  CHIAVE_09_SEGRETA=…  (la chiave che dà 0,9)
+#   CHIAVE_01_SITO=…  CHIAVE_01_SEGRETA=…  (la chiave che dà 0,1)
+# Con il file, «avvia» accende reCAPTCHA con la chiave 0,9, come in produzione; senza, reCAPTCHA resta spento.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -32,7 +40,9 @@ readonly AUTH_URL=http://localhost:8091
 readonly ADMIN_URL=http://localhost:8092
 readonly MAIL_URL=http://localhost:8025
 readonly PORTS=(8090 8091 8092 8025)
-readonly USAGE="Uso: $0 avvia <numero della PR | branch | commit> | ferma | riprendi | stato | azzera | cancella"
+readonly RECAPTCHA_KEYS="${NEXUS_COLLAUDO_RECAPTCHA:-${XDG_CONFIG_HOME:-$HOME/.config}/nexus-collaudo/recaptcha.env}"
+readonly USAGE="Uso: $0 avvia <numero della PR | branch | commit> | ferma | riprendi | stato | azzera | cancella \
+| recaptcha 0.9 | 0.1 | spento"
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 fail() { echo "ERRORE: $*" >&2; exit 1; }
@@ -126,6 +136,37 @@ EOF
   echo "NEXUS_VERSION=$sha" >"$REL/release.env"
 }
 
+# un valore del file delle chiavi di reCAPTCHA, letto senza eseguire il file
+recaptcha_key() { sed -n "s/^$1=//p" "$RECAPTCHA_KEYS" | tail -n 1 | tr -d '\r'; }
+
+# $1: 0.9, 0.1 o spento. Le chiavi vanno nel .env della release, che è fuori dal repository
+set_recaptcha() {
+  local mode=$1 name site secret
+  sed -i '/^NEXUS_RECAPTCHA_/d' "$REL/.env"
+  if [[ $mode != spento ]]; then
+    name="CHIAVE_${mode/./}"
+    [[ -f $RECAPTCHA_KEYS ]] || fail "manca $RECAPTCHA_KEYS con le chiavi di prova (intestazione di $0)"
+    site=$(recaptcha_key "${name}_SITO")
+    secret=$(recaptcha_key "${name}_SEGRETA")
+    [[ -n $site && -n $secret ]] || fail "in $RECAPTCHA_KEYS mancano ${name}_SITO o ${name}_SEGRETA"
+    chmod 600 "$REL/.env"
+    printf 'NEXUS_RECAPTCHA_SITE_KEY=%s\nNEXUS_RECAPTCHA_SECRET_KEY=%s\n' "$site" "$secret" >>"$REL/.env"
+  fi
+  echo "$mode" >"$WORK/recaptcha"
+}
+
+recaptcha_state() {
+  if ! grep -q NEXUS_RECAPTCHA_SITE_KEY "$REL/compose.yaml" 2>/dev/null; then
+    echo "non c'è in questo commit"
+    return
+  fi
+  case "$(cat "$WORK/recaptcha" 2>/dev/null || echo spento)" in
+    0.9) echo "acceso, chiave di prova 0,9: l'accesso passa ($0 recaptcha 0.1 | spento)" ;;
+    0.1) echo "acceso, chiave di prova 0,1: l'accesso è rifiutato ($0 recaptcha 0.9 | spento)" ;;
+    *) echo "spento ($0 recaptcha 0.9 | 0.1, con le chiavi in $RECAPTCHA_KEYS)" ;;
+  esac
+}
+
 # $1 cosa, $2 indirizzo, $3 risposta attesa. Keycloak sano può rispondere 503 per qualche secondo, mentre finisce di
 # importare il realm: si riprova per un minuto
 expect_code() {
@@ -160,6 +201,7 @@ Collaudo di $RIF (${SHA:0:7}), avviato il $AVVIATO.
   Utenti:              tutor1, tutor2 (Tutor) · operatore.cc (Call Center) · tutor.operatore (Tutor e Call Center) · admin (ADMIN)
                        supervisore (Supervisore di POLIS)
   Password di tutti:   $PASSWORD
+  reCAPTCHA:           $(recaptcha_state)
 Dati finti del seed: si possono cambiare liberamente. Fine del collaudo: $0 cancella
 EOF
 }
@@ -176,6 +218,7 @@ cmd_avvia() {
   mkdir -p "$WORK"
   build "$sha"
   prepare_release "$sha"
+  if [[ -f $RECAPTCHA_KEYS ]]; then set_recaptcha 0.9; else set_recaptcha spento; fi
   step "Avvio: Keycloak e backend impiegano un paio di minuti"
   compose up -d --wait --wait-timeout 420 web mailpit
   printf 'RIF=%q\nSHA=%q\nAVVIATO=%q\n' "$ref" "$sha" "$(date '+%d/%m/%Y alle %H:%M')" >"$WORK/stato"
@@ -237,6 +280,17 @@ cmd_azzera() {
   return "$failed"
 }
 
+cmd_recaptcha() {
+  local mode=${1:-}
+  [[ $mode == 0.9 || $mode == 0.1 || $mode == spento ]] || fail "Uso: $0 recaptcha 0.9 | 0.1 | spento"
+  need_release
+  set_recaptcha "$mode"
+  step "Riavvio di Keycloak; reCAPTCHA: $(recaptcha_state)"
+  compose up -d --wait --wait-timeout 420 keycloak
+  check
+  summary
+}
+
 cmd_cancella() {
   local images
   remove_stack
@@ -253,5 +307,6 @@ case "${1:-}" in
   stato) cmd_stato ;;
   azzera) cmd_azzera ;;
   cancella) cmd_cancella ;;
+  recaptcha) cmd_recaptcha "${2:-}" ;;
   *) fail "$USAGE" ;;
 esac

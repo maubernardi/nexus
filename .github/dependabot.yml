@@ -37,6 +37,24 @@ updates:
       backend-minori:
         update-types: [minor, patch]
 
+  # estensione di Keycloak (US-1316): JUnit, AssertJ e plugin. Keycloak no: la versione la decide l'immagine di
+  # keycloak/Dockerfile, aggiornata dall'ecosistema docker, e la CI prova l'estensione con quella
+  - package-ecosystem: maven
+    directory: /keycloak/extension
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Rome
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      estensione-keycloak-minori:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: 'org.keycloak:*'
+
   - package-ecosystem: docker
     directories: [/backend, /frontend, /keycloak, /backup]
     schedule:

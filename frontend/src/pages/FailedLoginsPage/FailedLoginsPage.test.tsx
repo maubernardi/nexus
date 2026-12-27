@@ -33,7 +33,7 @@ describe('<FailedLoginsPage>', () => {
     vi.mocked(fetchFailedLogins).mockReset();
   });
 
-  it('tentativi falliti di tutti, anche con uno username inesistente', async () => {
+  it('tentativi falliti di tutti, anche con uno username inesistente o rifiutati da reCAPTCHA', async () => {
     vi.mocked(fetchFailedLogins).mockResolvedValue({
       entries: [
         {
@@ -51,6 +51,14 @@ describe('<FailedLoginsPage>', () => {
           ipAddress: '203.0.113.7',
           error: 'user_temporarily_disabled',
         },
+        {
+          at: '2026-11-07T11:44:00Z',
+          success: false,
+          username: 'mario.rossi',
+          userName: 'Mario Rossi',
+          ipAddress: '203.0.113.9',
+          error: 'recaptcha_rejected',
+        },
       ],
       hasMore: false,
     });
@@ -66,6 +74,9 @@ describe('<FailedLoginsPage>', () => {
     expect(rows[1]).toHaveTextContent('Non riuscito: utente inesistente');
     expect(rows[2]).toHaveTextContent('Mario Rossi');
     expect(rows[2]).toHaveTextContent('Non riuscito: bloccato per troppi tentativi');
+    // US-1316: il rifiuto di reCAPTCHA
+    expect(rows[3]).toHaveTextContent('Mario Rossi');
+    expect(rows[3]).toHaveTextContent('Non riuscito: controllo anti-robot');
     expect(table).toHaveTextContent('203.0.113.8');
     expect(screen.queryByRole('button', { name: 'Mostra accessi più vecchi' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
