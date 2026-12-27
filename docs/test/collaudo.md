@@ -3502,9 +3502,20 @@ README, «reCAPTCHA sull'accesso (US-1316)».
   8. In WSL: `infra/collaudo/collaudo.sh recaptcha spento`, poi esci. **Atteso:** la pagina di accesso senza il simbolo
      di reCAPTCHA; entri come sempre.
 
-- [ ] **T-75.3 reCAPTCHA in produzione (US-1316)**
-  1. Dopo il deploy, sul server: `keycloak-recaptcha-csp.sh` (README, punto 1). **Atteso:** «Fatto», con la policy
-     nuova che contiene `https://www.google.com`. Rilancialo: **Atteso:** «Niente da cambiare».
+> Nota (27/12): T-75.3 riuscita per il PO, in produzione con `b677792`:
+> - primo deploy (run 52110205725), poi lo script della CSP e le chiavi di produzione nel `.env`, poi il secondo deploy
+>   (run 52115292850);
+> - dall'esterno il team ha visto la pagina di accesso di `auth.portalenexus.it` con la policy nuova
+>   (`frame-src 'self' https://www.google.com`) e con lo script di reCAPTCHA;
+> - lo script rilanciato dal PO ha risposto «Niente da cambiare».
+>
+> Al rilancio `./keycloak-recaptcha-csp.sh` ha dato «Permission denied»: `curl -O` salva il file senza il permesso di
+> esecuzione. Il passo 1 ora riporta il comando completo, con `bash`.
+
+- [x] **T-75.3 reCAPTCHA in produzione (US-1316)**
+  1. Dopo il deploy, sul server, nella cartella dove hai scaricato lo script (README, punto 1):
+     `sudo bash keycloak-recaptcha-csp.sh`. **Atteso:** «Fatto», con la policy nuova che contiene
+     `https://www.google.com`. Rilancialo: **Atteso:** «Niente da cambiare».
   2. Le chiavi di produzione nel `.env` e un altro deploy (README, punti 2 e 3). Poi, sul server:
      `cd /opt/nexus/current && sudo docker compose --env-file /opt/nexus/.env --env-file release.env logs keycloak |
      grep reCAPTCHA`. **Atteso:** «reCAPTCHA acceso nel realm nexus, soglia 0.40».
