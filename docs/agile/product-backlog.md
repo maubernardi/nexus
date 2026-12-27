@@ -3,7 +3,7 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 138 elementi, 572 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-25](sprints/sprint-25.md), il 23/12 ([review](sprints/sprint-25-review.md)); lo Sprint 26 si decide con la review.
+**Totale: 138 elementi, 572 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-25](sprints/sprint-25.md), il 23/12 ([review](sprints/sprint-25-review.md)); pianificato lo [Sprint 26](sprints/sprint-26.md), dal 27/12.
 
 ## Epiche
 
@@ -2338,26 +2338,31 @@ un'estensione nostra nell'immagine `nexus-keycloak`.
 Criteri di accettazione:
 - **reCAPTCHA invisibile (v3)** di Google (PO, 26/12): nessuna casella e nessuna immagine. Google dà un punteggio e,
   sotto la soglia, la richiesta è rifiutata con un messaggio che dice di riprovare e, se succede ancora, di scrivere
-  all'ADMIN. Scelta consapevole del PO: chi ha un punteggio basso non ha un modo per passare da solo. Soglia iniziale
-  0,5, modificabile (proposta del team).
+  all'ADMIN. Scelta consapevole del PO: chi ha un punteggio basso non ha un modo per passare da solo.
+- **Soglia iniziale 0,4**, modificabile (PO, 26/12): il rifiuto è attivo da subito, senza un periodo in cui si
+  registrano solo i punteggi; la soglia si rivede con l'uso. Google indica 0,5 come punto di partenza.
 - **Sulla pagina di accesso e su «Password dimenticata»** (PO, 26/12). Le altre pagine di Keycloak (invito, cambio
   password, aggiornamento del profilo) si aprono da un link nell'email o dopo l'accesso, e restano senza captcha.
 - **Se il server non riesce a verificare con Google si entra lo stesso** (PO, 26/12): quando Google non risponde o sono
   finite le 10.000 verifiche gratuite del mese, resta il blocco dopo 5 password sbagliate e il fatto finisce nel log di
   Keycloak. Un modulo arrivato senza il segno di Google, invece, è rifiutato: altrimenti un programma salterebbe il
-  captcha non mandandolo (proposta del team).
+  captcha non mandandolo (proposta del team, confermata dal PO il 26/12).
 - **Un rifiuto del captcha non conta per il blocco** dopo 5 tentativi, così un programma non può bloccare l'utente
-  vero; compare nella pagina dei tentativi falliti dell'ADMIN (US-113) con un motivo riconoscibile (proposta del team).
+  vero; compare nella pagina dei tentativi falliti dell'ADMIN (US-113) con un motivo riconoscibile (proposta del team,
+  confermata dal PO il 26/12).
 - **Privacy** (PO, 26/12): Google riceve l'indirizzo IP e i dati del browser di chi apre le due pagine. Il captcha
   si accende in produzione con il deploy; il parere del DPO della cooperativa e l'informativa aggiornata arrivano
   dopo, per scelta del PO. Sulle pagine c'è l'avviso che Google chiede
   di mostrare (da verificare nel design).
 - **Accessibilità**: nessuna azione in più per l'utente; le due pagine restano conformi alla WCAG 2.2 AA (axe,
   tastiera, 390 px, tema scuro), e l'avviso di Google non copre i campi.
-- **Chiavi**: il PO crea un progetto Google Cloud con una chiave reCAPTCHA per i domini `auth.portalenexus.it` e
-  `localhost` (collaudo sul PC), sul piano gratuito: 10.000 verifiche al mese per organizzazione, senza metodo di
-  pagamento (verificato il 26/12). Le chiavi stanno solo nel `.env` del server e nel password manager, mai nel
-  repository. Senza chiavi il captcha è spento: la CI e gli ambienti senza chiavi funzionano come oggi.
+- **Chiavi**: create dal PO il 27/12 in Google Cloud, sul piano gratuito: 10.000 verifiche al mese per
+  organizzazione, senza metodo di pagamento (verificato il 26/12). Sono tre:
+  - una per la produzione, per `auth.portalenexus.it`;
+  - due di prova per `localhost`, con un punteggio fisso di 0,9 e di 0,1, per provare sul PC l'accesso riuscito e
+    il rifiuto. Google non permette di cambiare il punteggio di una chiave di prova dopo la creazione.
+  Le chiavi stanno solo nel `.env` del server e nel password manager, mai nel repository. Senza chiavi il captcha è
+  spento: la CI e gli ambienti senza chiavi funzionano come oggi.
 - **In produzione**: Keycloak importa il realm solo al primo avvio, quindi le impostazioni sul server le mette uno
   script una tantum lanciato dal PO, come `keycloak-realm-roles.sh`. Tra le impostazioni c'è la Content-Security-Policy
   delle pagine di Keycloak, da aprire a Google come chiede la documentazione di Keycloak per reCAPTCHA.
