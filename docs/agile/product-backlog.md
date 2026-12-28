@@ -3,7 +3,7 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 138 elementi, 572 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-26](sprints/sprint-26.md), il 27/12 ([review](sprints/sprint-26-review.md)); il dopo si decide con la review.
+**Totale: 138 elementi, 572 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-26](sprints/sprint-26.md), il 27/12 ([review](sprints/sprint-26-review.md)). Dal 28/12, dopo l'azzeramento (T-68.5), i dati in produzione sono veri: lo Sprint 27 si pianifica dopo le prime settimane d'uso (review, §8.4).
 
 ## Epiche
 
@@ -2261,8 +2261,7 @@ Criteri di accettazione:
 - Change `add-preprod-reset`, nessuna migrazione. Recapiti e referenti cambiati a mano restano e si contano (proposta
   del team, 14/12). Nella CI: `PreprodResetIT` sullo schema vero, lo script su un server finto e l'azzeramento sul
   collaudo. Collaudo T-68.1 … T-68.4 sul PC del PO il 15/12, con due passi coperti dalle prove automatiche (decisione
-  del PO); unita con la PR #294 (`a0bb9cd`). L'azzeramento in produzione si fa dopo il deploy, nella data scelta dal
-  PO (T-68.5).
+  del PO); unita con la PR #294 (`a0bb9cd`). Azzeramento in produzione il 28/12 (T-68.5): da lì i dati sono veri.
 
 Dipendenze: US-1306, US-1309
 

@@ -211,7 +211,8 @@ US-1305 o dalle storie della sessione B.
   `docs/review-sprint-25`, `docs/avvisi-produzione`, `docs/t-69-4-produzione`, `fix/ci-cache-maven`,
   `fix/ci-backup-archivio-alterato` e quattro di Dependabot.
 - [ ] (US-1316) Il parere del DPO della cooperativa e l'informativa aggiornata (tua scelta del 26/12).
-- [ ] (dagli sprint precedenti) L'azzeramento nella data che scegli (T-68.5), poi le valutazioni a mano delle partite
-  IVA; la PWA sul telefono (T-10.1); gli enti in «Cataloghi»; i 10 anni della conservazione e i 30 giorni dei backup
-  nel registro dei trattamenti, con il DPO; il blocco dello schermo dei PC del Call Center; il tutoraggio da accendere
-  nei progetti che lo fanno e le tipologie di incontro vere.
+- [x] L'azzeramento (T-68.5, 28/12): da lì i dati in produzione sono veri.
+- [ ] (dagli sprint precedenti) Le valutazioni a mano delle partite IVA; la PWA sul telefono (T-10.1); gli enti in
+  «Cataloghi»; i 10 anni della conservazione e i 30 giorni dei backup nel registro dei trattamenti, con il DPO; il
+  blocco dello schermo dei PC del Call Center; il tutoraggio da accendere nei progetti che lo fanno e le tipologie di
+  incontro vere.
