@@ -3120,13 +3120,24 @@ due aziende inventate «del database attuale»:
   3. Come `tutor1` censisci un beneficiario e inserisci la segnalazione (come in T-63 e T-62). **Atteso:**
      «Segnalazione n. 1 inviata»: i contatori ripartono da 1.
 
-- [ ] **T-68.5 In produzione, nella data concordata (US-1313)**
+- [x] **T-68.5 In produzione, nella data concordata (US-1313)**
   1. Dopo il deploy, sul server come nel README («Azzeramento della pre-produzione»). **Atteso:** backup, prova a
      vuoto con il resoconto e la domanda «Procedo con l'azzeramento?»; dopo `SI` «Azzeramento fatto.», «NEXUS è di
      nuovo in linea.» e il backup dopo l'azzeramento.
   2. Entra come ADMIN. **Atteso:** l'accesso funziona come prima; in «Aziende», con «Mostra anche le aziende
      disattivate», tante aziende quante la voce 51 del resoconto.
   3. Rilancia lo script. **Atteso:** si ferma subito con «l'azzeramento è già stato fatto il …».
+  > Nota (28/12): riuscita per il PO, con `b677792`. Da qui i dati in produzione sono veri.
+  > - Azzeramento dalle 14:22 alle 14:29, con la prova a vuoto e l'azzeramento sugli stessi numeri. Via 1
+  >   segnalazione, 1 beneficiario, 1 presa in carico, 1 mansione, 1 annuncio, 1 azienda creata a mano e 12 voci
+  >   dell'audit; 3 contatori ripartono da 1. Restano 5 utenti e le 13.799 aziende del database attuale, 1.338 con la
+  >   partita IVA e 1.235 da valutare. Backup prima (`nexus-20261228-132254Z`) e dopo (`nexus-20261228-132936Z`).
+  > - 3 aziende sono tornate «da completare», perché avevano la partita IVA inserita a mano in pre-produzione.
+  >   L'importazione dal Registro Imprese, rilanciata alle 14:52, non ha trovato abbinamenti né proposte per loro:
+  >   0 trascritte, 0 aziende cambiate, 9.639 senza proposta (il 14/12 erano 9.636).
+  > - Passi 2 e 3: in «Aziende», con le disattivate, 13.799 aziende; lo script rilanciato si ferma subito.
+  > - Durante il fermo UptimeRobot ha mandato l'avviso «down», come previsto. Dopo, dall'esterno: `/api/v1/status`
+  >   risponde «attivo» e l'API senza accesso 401.
 
 ## 69. Il ruolo Supervisore (Sprint 25)
 

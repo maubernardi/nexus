@@ -653,6 +653,11 @@ non riparte più: da lì i dati sono veri. Se il resoconto ha aziende «di nuovo
 inserita a mano e senza proposta, si rilancia l'importazione dal Registro Imprese con la stessa cartella (sezione
 precedente). Per tornare indietro: il backup del passo 2 («Ripristino sul server»).
 
+> **Fatto il 28/12/2026**, con `b677792`: via i dati di prova (1 segnalazione, 1 beneficiario, 1 presa in carico,
+> 1 mansione, 1 annuncio, 1 azienda creata a mano); restano 5 utenti e le 13.799 aziende del database attuale, 1.338
+> con la partita IVA e 1.235 da valutare. Le 3 aziende tornate «da completare» non hanno abbinamenti nel Registro
+> Imprese (importazione rilanciata lo stesso giorno). Da qui i dati sono veri.
+
 ## Comandi utili
 
 | | Backend (`backend/`) | Frontend (`frontend/`) |
