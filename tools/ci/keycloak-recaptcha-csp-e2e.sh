@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# US-1316: prova dello script una tantum infra/deploy/keycloak-recaptcha-csp.sh, su un server finto con il realm di
-# produzione di prima di US-1316 (senza la Content-Security-Policy nuova). Prova:
-#   - prima dello script la pagina di accesso manda la policy di Keycloak, senza Google;
+# US-1316, US-1318: prova dello script una tantum infra/deploy/keycloak-recaptcha-csp.sh, su un server finto con il
+# realm com'è in produzione dal 27/12, cioè con la Content-Security-Policy di US-1316 (solo www.google.com). Prova:
+#   - prima dello script la pagina di accesso manda la policy di US-1316, senza www.recaptcha.net;
 #   - lo script, eseguito due volte, la prima cambia solo frame-src, la seconda non cambia nulla;
 #   - dopo, la pagina manda la policy nuova e le altre intestazioni di sicurezza sono com'erano.
 # Gira nella CI (job «Tema di Keycloak», dopo la build dell'immagine) e in locale: richiede solo Docker e python3.
@@ -14,6 +14,8 @@ readonly PROJECT=nexus-e2e-kccsp
 readonly PORT=18184 # mai la 8081 (tunnel del PO), le porte delle altre prove (18180…18182) né del collaudo
 readonly ADMIN_PASSWORD="$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')" # nuova a ogni prova
 readonly SCRIPT="$PWD/infra/deploy/keycloak-recaptcha-csp.sh"
+readonly OLD="frame-src 'self' https://www.google.com; frame-ancestors 'self'; object-src 'none';"
+readonly NEW="frame-src 'self' https://www.recaptcha.net https://www.google.com; frame-ancestors 'self'; object-src 'none';"
 
 step() { printf '\n==> %s\n' "$*"; }
 ok() { echo "OK: $*"; }
@@ -35,17 +37,17 @@ cleanup() {
 }
 trap cleanup EXIT
 
-step "Server finto: release in $NEXUS_BASE/current, realm di produzione di prima di US-1316"
+step "Server finto: release in $NEXUS_BASE/current, realm con la policy di US-1316"
 mkdir -p "$release"
 ln -s "$release" "$NEXUS_BASE/current"
 printf 'KEYCLOAK_ADMIN_PASSWORD=%s\n' "$ADMIN_PASSWORD" >"$NEXUS_BASE/.env"
 echo "NEXUS_VERSION=e2e" >"$release/release.env"
-python3 -I - infra/deploy/keycloak/nexus-realm.json "$release/nexus-realm.json" <<'EOF'
+python3 -I - infra/deploy/keycloak/nexus-realm.json "$release/nexus-realm.json" "$OLD" <<'EOF'
 import json, sys
 realm = json.load(open(sys.argv[1], encoding="utf-8"))
-if "https://www.google.com" not in realm["browserSecurityHeaders"]["contentSecurityPolicy"]:
+if "https://www.recaptcha.net" not in realm["browserSecurityHeaders"]["contentSecurityPolicy"]:
     sys.exit("il realm di produzione non permette il riquadro di Google")
-del realm["browserSecurityHeaders"]
+realm["browserSecurityHeaders"]["contentSecurityPolicy"] = sys.argv[3]
 json.dump(realm, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)
 EOF
 cat >"$release/compose.yaml" <<EOF
@@ -76,8 +78,6 @@ kcadm() { compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@" --config /tmp
 kcadm config credentials --server http://localhost:8080 --realm master --user admin --password "$ADMIN_PASSWORD" \
   >/dev/null
 
-readonly OLD="frame-src 'self'; frame-ancestors 'self'; object-src 'none';"
-readonly NEW="frame-src 'self' https://www.google.com; frame-ancestors 'self'; object-src 'none';"
 # le intestazioni di sicurezza della pagina di accesso, ordinate, senza la data e gli altri valori variabili
 readonly LOGIN="http://localhost:$PORT/realms/nexus/protocol/openid-connect/auth?client_id=nexus-frontend\
 &redirect_uri=https%3A%2F%2Flocalhost%2F&response_type=code&scope=openid\
@@ -91,8 +91,8 @@ headers() {
 step "Prima dello script"
 before=$(headers)
 grep -qixF "content-security-policy: $OLD" <<<"$before" \
-  || { echo "$before"; ko "la policy di partenza non è quella di Keycloak"; }
-ok "la pagina di accesso manda la policy di Keycloak, senza Google"
+  || { echo "$before"; ko "la policy di partenza non è quella di US-1316"; }
+ok "la pagina di accesso manda la policy di US-1316, senza www.recaptcha.net"
 
 step "Script, due volte"
 out=$(bash "$SCRIPT" 2>&1) || { echo "$out"; ko "prima esecuzione non riuscita"; }

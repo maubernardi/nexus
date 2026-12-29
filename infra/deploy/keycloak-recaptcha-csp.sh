@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# NEXUS — una tantum, sul server già installato (US-1316): permette alle pagine di Keycloak del realm "nexus" il
-# riquadro invisibile di reCAPTCHA, servito da https://www.google.com. Il realm si importa solo al primo avvio di
+# NEXUS — una tantum, sul server già installato (US-1316, US-1318): permette alle pagine di Keycloak del realm "nexus"
+# il riquadro invisibile di reCAPTCHA, servito da https://www.recaptcha.net. Ammette anche https://www.google.com, da
+# cui lo caricano le versioni di NEXUS prima di US-1318: così si lancia PRIMA del deploy di US-1318 e si può tornare
+# indietro. Al contrario, il riquadro bloccato fa rifiutare ogni accesso. Il realm si importa solo al primo avvio di
 # Keycloak: la Content-Security-Policy nuova del file del realm (infra/deploy/keycloak/nexus-realm.json) non arriva da
 # sola sul server. Cambia solo la direttiva frame-src; le altre intestazioni di sicurezza restano come sono.
 # Idempotente: si può rieseguire. Vale con qualunque versione di NEXUS: senza le chiavi di reCAPTCHA nessuna pagina
@@ -14,8 +16,9 @@ readonly BASE="${NEXUS_BASE:-/opt/nexus}"
 readonly ENV_FILE="$BASE/.env"
 readonly KCADM="/opt/keycloak/bin/kcadm.sh"
 readonly KCCONFIG="/tmp/kcadm-nexus-csp.config"
-# la policy del realm di produzione (lo verifica KeycloakRealmCspTest), cioè quella di Keycloak con Google in frame-src
-readonly CSP="frame-src 'self' https://www.google.com; frame-ancestors 'self'; object-src 'none';"
+# la policy del realm di produzione (lo verifica KeycloakRealmCspTest), cioè quella di Keycloak con i due
+# indirizzi di Google in frame-src
+readonly CSP="frame-src 'self' https://www.recaptcha.net https://www.google.com; frame-ancestors 'self'; object-src 'none';"
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 fail() { echo "ERRORE: $*" >&2; exit 1; }
