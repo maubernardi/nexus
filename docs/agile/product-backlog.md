@@ -3,7 +3,7 @@
 Ordinato per priorità dal Product Owner. Stime in story point (Fibonacci); stato: 📋 Backlog · ✅ Ready · 🔨 In corso · 👀 In review · 🎉 Done.
 Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md). Release: [Roadmap](roadmap.md).
 
-**Totale: 138 elementi, 572 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-26](sprints/sprint-26.md), il 27/12 ([review](sprints/sprint-26-review.md)). Dal 28/12, dopo l'azzeramento (T-68.5), i dati in produzione sono veri: lo Sprint 27 si pianifica dopo le prime settimane d'uso (review, §8.4).
+**Totale: 141 elementi, 577 punti**. La fondazione tecnica (Sprint 0) è già completata: vedi [sprint-00](sprints/sprint-00.md). Ultimo sprint concluso: [sprint-26](sprints/sprint-26.md), il 27/12 ([review](sprints/sprint-26-review.md)). Dal 28/12, dopo l'azzeramento (T-68.5), i dati in produzione sono veri: lo Sprint 27 si pianifica dopo le prime settimane d'uso (review, §8.4).
 
 ## Epiche
 
@@ -11,7 +11,7 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 |---|---|---|---|---|
 | E1 | Utenti e progetti | L'ADMIN gestisce utenti, ruoli, progetti, il calendario e i cataloghi senza passare dalla console di Keycloak. | 20 | 84 |
 | E2 | Anagrafica beneficiari | Il Tutor registra e mantiene i dati dei tirocinanti, nel rispetto della minimizzazione GDPR. | 9 | 39 |
-| E3 | Segnalazioni (fase 1) | Il Tutor segnala un beneficiario per un percorso di tirocinio e ne segue lo stato. | 9 | 34 |
+| E3 | Segnalazioni (fase 1) | Il Tutor segnala un beneficiario per un percorso di tirocinio e ne segue lo stato. | 10 | 34 |
 | E4 | Coda Call Center e fast-track (fase 3) | Il Call Center lavora le segnalazioni in ordine FIFO, con priorità alle segnalazioni speciali. | 6 | 19 |
 | E5 | Aziende e mansioni | Il Call Center mantiene il database delle aziende ospitanti e delle mansioni offerte. | 16 | 59 |
 | E6 | Abbinamento (fase 4) | Il Call Center abbina il beneficiario a una mansione libera e la blocca. | 6 | 28 |
@@ -21,17 +21,17 @@ Metodo di lavoro, Definition of Ready e Definition of Done: [README](README.md).
 | E10 | Tirocinio e documenti (fase 7) | I dati amministrativi del tirocinio producono Convenzione, Progetto Formativo e Relazione finale sui modelli reali in Word. | 13 | 70 |
 | E11 | Chiusura e restituzione | Il percorso si chiude con un report e la traccia immodificabile nell'audit trail dell'azienda. | 4 | 14 |
 | E12 | Notifiche | Le persone giuste sono avvisate al momento giusto, in app e via email. | 4 | 23 |
-| E13 | Trasversali e produzione | Qualità, sicurezza, audit, GDPR e passaggio dalla demo alla produzione. | 23 | 98 |
+| E13 | Trasversali e produzione | Qualità, sicurezza, audit, GDPR e passaggio dalla demo alla produzione. | 26 | 112 |
 | E14 | Presa in carico e tutoraggio | Il Tutor prende in carico il beneficiario: da lì partono le segnalazioni e, nei progetti che lo prevedono, il diario degli incontri. Supervisore e Coordinatore scaricano i numeri del progetto. | 14 | 55 |
 
 ## Release
 
 | Release | Obiettivo | Storie | Punti |
 |---|---|---|---|
-| R1 | Flusso base: dalla segnalazione alla proposta | 25 | 79 |
+| R1 | Flusso base: dalla segnalazione alla proposta | 26 | 79 |
 | R2 | Proposta, timer, appuntamenti, bacheca e fast-track | 21 | 69 |
 | R3 | Tirocinio, documenti Word, chiusura, email | 11 | 40 |
-| R4 | Produzione: utenti, backup, GDPR, UX, sicurezza | 54 | 269 |
+| R4 | Produzione: utenti, backup, GDPR, UX, sicurezza | 56 | 274 |
 | R5 | Ruoli sovrapponibili, presa in carico e tutoraggio (raccolta dello Sprint 20, PO 09/12) | 23 | 95 |
 
 ## Domande aperte per il Product Owner
@@ -64,6 +64,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | Q22 | La presa in carico diventa fondamentale per il diario e per le segnalazioni (PO, 09/12): come si modella? | US-1413, US-1414, US-208 | **Un'unica presa in carico** (PO, 09/12): il tutoraggio diventa la presa in carico, in tutti i progetti; il diario nei progetti con il tutoraggio, le segnalazioni nei progetti con le segnalazioni; una sola aperta per beneficiario. |
 | Q23 | Al censimento (l'ex inserimento) quali dati della persona sono obbligatori? | US-208, US-209 | **Nome, cognome, codice fiscale, sesso e anno di nascita**, più la presa in carico (progetto e data) (PO, 09/12) e l'**ente che lo ha in carico**, obbligatorio per la presa in carico (PO, 10/12). Tutti gli altri si possono inserire già al censimento e diventano obbligatori solo quando servono. |
 | Q24 | Nei report del Supervisore e del Coordinatore, come si sceglie il momento? Quali statistiche oltre a quelle chieste? | US-1411, US-1412 | **Data X e «dal» facoltativo**: attivi alla data X, il resto nel periodo (PO, 09/12). Statistiche in più: caratteristiche, esiti e tempi (PO, 09/12). |
+| Q25 | Per l'informativa: i dati del titolare (la cooperativa: denominazione, sede, contatti) e il contatto del DPO. C'è già un'informativa per gli operatori da riprendere? | US-1317 | _Aperta_ |
 
 ## Elenco delle storie
 
@@ -195,6 +196,8 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1314](#us-1314) | E13 | Conservazione per 10 anni dall'ultimo incontro o dall'ultima segnalazione | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-1316](#us-1316) | E13 | reCAPTCHA sull'accesso e su «Password dimenticata» | Should | 8 | R4 | 🎉 Done (Sprint 26) |
+| [US-1317](#us-1317) | E13 | Informativa privacy e cookie | Must | 3 | R4 | 📋 Backlog |
+| [US-1318](#us-1318) | E13 | reCAPTCHA da `www.recaptcha.net` | Should | 2 | R4 | 📋 Backlog |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🎉 Done (Sprint 23) |
@@ -2353,6 +2356,12 @@ Criteri di accettazione:
   si accende in produzione con il deploy; il parere del DPO della cooperativa e l'informativa aggiornata arrivano
   dopo, per scelta del PO. Sulle pagine c'è il simbolo di reCAPTCHA in basso a destra, come lo mostra Google (PO,
   27/12, al posto del testo «Questo sito è protetto da reCAPTCHA.» della prima versione).
+  Decisioni del PO del 29/12:
+  - reCAPTCHA è uno strumento tecnico di sicurezza: niente consenso e niente banner;
+  - il progetto Google Cloud, e con lui l'accordo con Google, resta del PO;
+  - l'informativa è US-1317.
+  Dal 02/04/2026 Google tratta i dati di reCAPTCHA come responsabile del trattamento, con il «Cloud Data Processing
+  Addendum» (FAQ di Google, letta il 29/12).
 - **Accessibilità**: nessuna azione in più per l'utente; le due pagine restano conformi alla WCAG 2.2 AA (axe,
   tastiera, 390 px, tema scuro), e il simbolo di Google non copre i campi né il piè di pagina.
 - **Chiavi**: create dal PO il 27/12 in Google Cloud, sul piano gratuito: 10.000 verifiche al mese per
@@ -2374,6 +2383,66 @@ Criteri di accettazione:
 
 Dipendenze: US-113 (registro degli accessi), US-1308 (tema ed email di Keycloak). Prima del collaudo: le chiavi di
 Google, create dal PO.
+
+#### US-1317
+**Informativa privacy e cookie** · Must · 3 punti · R4 · 📋 Backlog
+
+Come **utente** voglio leggere come NEXUS tratta i miei dati e quali cookie usa, anche prima di accedere, perché il
+GDPR (art. 13) chiede l'informativa anche quando i cookie sono solo tecnici (linee guida del Garante sui cookie del
+10/06/2021) (PO, 29/12).
+
+Oggi, verificato il 29/12 (A61):
+- `portalenexus.it` non imposta cookie e non carica nulla da altri siti: la CSP ammette solo il sito e la pagina di
+  accesso;
+- nel browser (`localStorage`) restano il tema chiaro o scuro scelto e, solo in sviluppo, l'utente di prova;
+- la pagina di accesso di Keycloak imposta `AUTH_SESSION_ID`, `KC_AUTH_SESSION_HASH` e `KC_RESTART`, poi i cookie
+  della sessione;
+- reCAPTCHA (US-1316), sull'accesso e su «Password dimenticata», carica lo script di Google e imposta il cookie
+  `_GRECAPTCHA`, che Google dichiara necessario;
+- nessuna pagina dice come sono trattati i dati.
+
+Criteri di accettazione:
+- **Una pagina «Informativa privacy»**, con una sezione sui cookie e sugli altri dati salvati nel browser; niente cookie
+  policy separata.
+- **Raggiungibile anche senza accesso**: un link nel piè di pagina delle pagine di Keycloak e del portale. Il portale
+  apre subito la pagina di accesso (`login-required`), quindi la pagina sta fuori dall'app; come, si sceglie nella
+  change.
+- **Niente banner né consenso** (PO, 29/12): i cookie sono tecnici e reCAPTCHA è uno strumento tecnico di sicurezza.
+- **Contenuto**, per gli operatori che usano il portale (PO, 29/12):
+  - gli accessi e il registro degli accessi (US-113);
+  - l'audit (EN-2);
+  - reCAPTCHA, con Google responsabile del trattamento e la finalità «sicurezza, prevenzione di frodi e abusi»;
+  - la conservazione: 10 anni dall'ultima attività (US-1314), i backup per 30 giorni (US-1302);
+  - i fornitori dei servizi usati: server, email, backup, reCAPTCHA (proposta del team).
+- **Il testo**: la parte sui fatti tecnici la prepara il team, il testo finale lo approva il DPO della cooperativa
+  (proposta del team, confermata dal PO il 29/12).
+- Fuori da questa storia: l'informativa ai beneficiari e ai referenti delle aziende, che non usano il portale.
+- **Accessibilità**: WCAG 2.2 AA, un solo `h1`, axe, tastiera, 390 px e tema scuro.
+
+Dipendenze: US-1316. Prima della *Definition of Ready*: la risposta a Q25.
+
+#### US-1318
+**reCAPTCHA da `www.recaptcha.net`** · Should · 2 punti · R4 · 📋 Backlog
+
+Come **utente** voglio che le pagine di Keycloak carichino reCAPTCHA da `www.recaptcha.net`, perché il browser non
+mandi a Google i cookie di `google.com` di chi è collegato a un account Google (PO, 29/12).
+
+Oggi, verificato il 29/12 (A61): lo script arriva da `https://www.google.com/recaptcha/api.js` e la CSP delle pagine di
+Keycloak apre `frame-src` a `https://www.google.com`. La FAQ di Google indica `www.recaptcha.net` come alternativa,
+perché su `www.google.com` il browser può avere altri cookie.
+
+Criteri di accettazione:
+- Lo script e il riquadro di reCAPTCHA arrivano da `www.recaptcha.net`, sull'accesso e su «Password dimenticata».
+- Per l'utente non cambia nulla: stesso simbolo, stessa soglia, stesse chiavi. La verifica dal server non porta i
+  cookie dell'utente.
+- **Il passaggio non ferma l'accesso**: un riquadro bloccato dalla CSP vuol dire un modulo senza il segno di Google,
+  quindi rifiutato. In produzione prima lo script della CSP, che ammette entrambi gli indirizzi, poi il deploy. Lo
+  script lo lancia il PO con `sudo bash` (A67).
+- **Collaudo**: sul PC con le chiavi di prova; in produzione un accesso e il controllo del log come in T-75.4, senza
+  «controllo saltato» (A68).
+- Nessuna migrazione.
+
+Dipendenze: US-1316.
 
 ### E14 — Presa in carico e tutoraggio
 
