@@ -107,9 +107,11 @@
     </#if>
     <script type="module" src="${url.resourcesPath}/js/passwordVisibility.js"></script>
     <#-- NEXUS (US-1316): reCAPTCHA invisibile, solo sulle pagine con il controllo (accesso e «Password dimenticata»).
-         Gli attributi li mette l'estensione di Keycloak, e solo con le chiavi. -->
+         Gli attributi li mette l'estensione di Keycloak, e solo con le chiavi. Da www.recaptcha.net e non da
+         www.google.com (US-1318): il browser non manda a Google i cookie di google.com. Anche il riquadro arriva da lì:
+         l'indirizzo dev'essere nella Content-Security-Policy del realm. -->
     <#if nexusRecaptchaSiteKey?? && nexusRecaptchaAction??>
-        <script src="https://www.google.com/recaptcha/api.js?render=${nexusRecaptchaSiteKey?url('UTF-8')}&amp;hl=it"
+        <script src="https://www.recaptcha.net/recaptcha/api.js?render=${nexusRecaptchaSiteKey?url('UTF-8')}&amp;hl=it"
                 async defer></script>
         <script src="${url.resourcesPath}/js/nexus-recaptcha.js" data-site-key="${nexusRecaptchaSiteKey}"
                 data-action="${nexusRecaptchaAction}" defer></script>

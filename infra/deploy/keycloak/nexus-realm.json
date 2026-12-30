@@ -11,7 +11,7 @@
   "emailTheme": "nexus",
   "sslRequired": "external",
   "browserSecurityHeaders": {
-    "contentSecurityPolicy": "frame-src 'self' https://www.google.com; frame-ancestors 'self'; object-src 'none';"
+    "contentSecurityPolicy": "frame-src 'self' https://www.recaptcha.net https://www.google.com; frame-ancestors 'self'; object-src 'none';"
   },
   "registrationAllowed": false,
   "resetPasswordAllowed": true,

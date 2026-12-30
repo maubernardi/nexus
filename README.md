@@ -294,7 +294,8 @@ Architettura e decisioni: [`openspec/changes/archive/2026-09-28-add-demo-deploym
   realm `nexus` (la console di amministrazione no). Il controllo è un'estensione nell'immagine `nexus-keycloak`
   (`keycloak/extension/`) e si accende solo con le due chiavi nel `.env`. Sul server già installato, **una volta,
   dopo il deploy di US-1316**:
-  1. lo script che lascia passare il riquadro di Google nella Content-Security-Policy del realm:
+  1. lo script che lascia passare il riquadro di Google nella Content-Security-Policy del realm, da
+     `www.recaptcha.net` e da `www.google.com`:
      ```bash
      curl -fsSLO https://raw.githubusercontent.com/maubernardi/nexus/main/infra/deploy/keycloak-recaptcha-csp.sh
      sudo bash keycloak-recaptcha-csp.sh   # nessun segreto; cambia solo frame-src, si può rilanciare
@@ -307,6 +308,11 @@ Architettura e decisioni: [`openspec/changes/archive/2026-09-28-add-demo-deploym
      La chiave segreta è come una password: solo nel password manager e nel `.env`, mai nel repository né in chat.
   3. **deploy** di `main` (Keycloak rilegge il `.env`): nel log di Keycloak c'è «reCAPTCHA acceso nel realm nexus,
      soglia 0.40».
+
+  **reCAPTCHA da `www.recaptcha.net` (US-1318).** Le pagine lo caricano da lì, così il browser non manda a Google i
+  cookie di `google.com`. Dove reCAPTCHA è già acceso, lo script del punto 1, scaricato di nuovo, va lanciato **prima
+  del deploy** di US-1318: con la policy vecchia il riquadro è bloccato e ogni accesso è rifiutato. La policy nuova
+  ammette i due indirizzi e va bene anche per la versione di prima.
 
   La **soglia** è 0,4: sotto, l'accesso è rifiutato con «Non siamo riusciti a verificare che sei una persona…» e il
   registro degli accessi mostra «Non riuscito: controllo anti-robot»; il rifiuto non conta per il blocco dopo 5

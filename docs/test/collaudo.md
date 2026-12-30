@@ -3551,3 +3551,40 @@ README, «reCAPTCHA sull'accesso (US-1316)».
   > Nota (27/12): riuscita per il PO. Dopo il suo accesso, nel log di Keycloak c'è solo la riga dell'avvio dopo il
   > secondo deploy, «reCAPTCHA acceso nel realm nexus, soglia 0.40», e nessuna riga «controllo saltato»: Google ha
   > verificato il segno con la chiave segreta di produzione.
+
+## 76. reCAPTCHA da www.recaptcha.net (US-1318)
+
+T-76.1 sul collaudo del PC, prima del merge (http://localhost:8090, password `collaudo-nexus-2026`), con le chiavi di
+prova della sezione 75. T-76.2 in produzione: **l'ordine dei passi conta**.
+
+- [ ] **T-76.1 L'accesso con reCAPTCHA da www.recaptcha.net (US-1318)**
+  1. In WSL: `infra/collaudo/collaudo.sh avvia <PR>`. **Atteso:** nel riepilogo finale «reCAPTCHA: acceso, chiave di
+     prova 0,9: l'accesso passa».
+  2. Apri una finestra in incognito, premi F12 → «Rete» («Network») e apri http://localhost:8090. **Atteso:** la pagina
+     di accesso come sempre, con il simbolo di reCAPTCHA in basso a destra. Scrivi `recaptcha` nel filtro della rete:
+     `api.js` e `anchor` arrivano da `www.recaptcha.net`. Con il filtro `google.com` non c'è nessuna richiesta.
+  3. In «Console». **Atteso:** nessun errore «Content Security Policy».
+  4. Entra come `tutor1`. **Atteso:** entri come sempre.
+  5. Esci; **Password dimenticata?** con `tutor1`. **Atteso:** lo stesso simbolo; l'email «PORTALE NEXUS - Reimposta la
+     password» in http://localhost:8025.
+
+- [ ] **T-76.2 Il passaggio in produzione (US-1318)**
+  1. Dopo il merge e **prima del deploy**, sul server:
+     ```bash
+     curl -fsSLO https://raw.githubusercontent.com/maubernardi/nexus/<SHA del merge>/infra/deploy/keycloak-recaptcha-csp.sh
+     sudo bash keycloak-recaptcha-csp.sh
+     ```
+     **Atteso:** «Fatto», e la policy «Dopo» contiene `https://www.recaptcha.net` e `https://www.google.com`. Se lo
+     script dà un errore, non fare il deploy.
+  2. Entra in https://portalenexus.it. **Atteso:** entri come sempre, ancora con la versione di prima.
+  3. Fai il deploy di `main`. Poi esci e apri https://portalenexus.it con F12 → «Console». **Atteso:** il simbolo di
+     reCAPTCHA e nessun errore «Content Security Policy».
+  4. Entra con il tuo utente. **Atteso:** entri come sempre.
+  5. Subito dopo, sul server:
+     ```bash
+     cd /opt/nexus/current && sudo docker compose --env-file /opt/nexus/.env --env-file release.env \
+       logs keycloak | grep reCAPTCHA
+     ```
+     **Atteso:** «reCAPTCHA acceso nel realm nexus, soglia 0.40» e nessuna riga «controllo saltato».
+  6. Se dopo il deploy l'accesso è rifiutato con «Non siamo riusciti a verificare che sei una persona…», ripubblica la
+     versione di prima (`b677792`): la policy nuova va bene anche per quella.

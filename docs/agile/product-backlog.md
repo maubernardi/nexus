@@ -197,7 +197,7 @@ Bloccano la *Definition of Ready* delle storie indicate.
 | [US-1315](#us-1315) | E13 | Home con le funzioni principali di ogni ruolo | Should | 5 | R5 | 🎉 Done (Sprint 22) |
 | [US-1316](#us-1316) | E13 | reCAPTCHA sull'accesso e su «Password dimenticata» | Should | 8 | R4 | 🎉 Done (Sprint 26) |
 | [US-1317](#us-1317) | E13 | Informativa privacy e cookie | Must | 3 | R4 | 📋 Backlog |
-| [US-1318](#us-1318) | E13 | reCAPTCHA da `www.recaptcha.net` | Should | 2 | R4 | 📋 Backlog |
+| [US-1318](#us-1318) | E13 | reCAPTCHA da `www.recaptcha.net` | Should | 2 | R4 | 👀 In review |
 | [US-1401](#us-1401) | E14 | Tutoraggio e segnalazioni come funzionalità del progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1402](#us-1402) | E14 | Tipologie di incontro per progetto | Must | 3 | R5 | 🎉 Done (Sprint 22) |
 | [US-1403](#us-1403) | E14 | Avvio del tutoraggio | Must | 5 | R5 | 🎉 Done (Sprint 23) |
@@ -2422,7 +2422,7 @@ Criteri di accettazione:
 Dipendenze: US-1316. Prima della *Definition of Ready*: la risposta a Q25.
 
 #### US-1318
-**reCAPTCHA da `www.recaptcha.net`** · Should · 2 punti · R4 · 📋 Backlog
+**reCAPTCHA da `www.recaptcha.net`** · Should · 2 punti · R4 · 👀 In review
 
 Come **utente** voglio che le pagine di Keycloak carichino reCAPTCHA da `www.recaptcha.net`, perché il browser non
 mandi a Google i cookie di `google.com` di chi è collegato a un account Google (PO, 29/12).
@@ -2441,6 +2441,8 @@ Criteri di accettazione:
 - **Collaudo**: sul PC con le chiavi di prova; in produzione un accesso e il controllo del log come in T-75.4, senza
   «controllo saltato» (A68).
 - Nessuna migrazione.
+- Change `recaptcha-net`, cominciata il 29/12 su richiesta del PO, senza uno sprint aperto. Collaudo T-76.1 sul PC
+  prima del merge, T-76.2 in produzione.
 
 Dipendenze: US-1316.
 

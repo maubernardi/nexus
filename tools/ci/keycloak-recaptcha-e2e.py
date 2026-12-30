@@ -3,9 +3,10 @@
 Fa da Google (verifica finta, solo libreria standard), da server di posta e da utente. Il segno dice al Google finto
 cosa rispondere: «punteggio-<p>-<azione>» dà il punteggio p per l'azione; «muto-<azione>» non risponde in tempo.
 Prova gli scenari della spec login-page (US-1316):
-  pagina con lo script di Google e lo spazio per il suo simbolo; 0,9 entra; 0,1 rifiutato con lo username già scritto;
-  segno mancante rifiutato; segno di un'altra azione rifiutato; Google muto, si entra; 6 rifiuti non bloccano
-  l'utente, mentre 5 password sbagliate sì; il rifiuto è nel registro degli accessi con lo username e l'utente;
+  pagina con lo script di Google, da www.recaptcha.net e ammesso dalla CSP (US-1318), e lo spazio per il suo simbolo;
+  0,9 entra; 0,1 rifiutato con lo username già scritto; segno mancante rifiutato; segno di un'altra azione rifiutato;
+  Google muto, si entra; 6 rifiuti non bloccano l'utente, mentre 5 password sbagliate sì; il rifiuto è nel
+  registro degli accessi con lo username e l'utente;
   «Password dimenticata» con 0,1 senza email e con 0,9 con l'email; il realm master senza controllo né chiamate a
   Google.
 
@@ -220,8 +221,15 @@ def main() -> None:
 
     # 1. la pagina carica lo script di Google con la chiave del sito e mostra l'avviso
     page = Browser(base).get(login_url())
-    if f"https://www.google.com/recaptcha/api.js?render={SITE_KEY}&amp;hl=it" not in page:
+    #    da www.recaptcha.net e niente da google.com (US-1318); la CSP ammette il riquadro dallo stesso indirizzo
+    if f"https://www.recaptcha.net/recaptcha/api.js?render={SITE_KEY}&amp;hl=it" not in page:
         fail("La pagina di accesso non carica lo script di Google con la chiave del sito:", page)
+    if "google.com" in page:
+        fail("La pagina di accesso usa ancora google.com:", page)
+    with urllib.request.urlopen(base + login_url()) as response:
+        policy = response.headers.get("Content-Security-Policy", "")
+    if "https://www.recaptcha.net" not in policy.partition("frame-src")[2].partition(";")[0].split():
+        fail(f"La Content-Security-Policy non ammette il riquadro da www.recaptcha.net: {policy}")
     for expected in ("/js/nexus-recaptcha.js", f'data-site-key="{SITE_KEY}"', 'data-action="login"'):
         if expected not in page:
             fail(f"Manca «{expected}» nella pagina di accesso:", page)
@@ -304,6 +312,8 @@ def main() -> None:
     if not link:
         fail("Manca «Password dimenticata?» nella pagina di accesso", login)
     reset = browser.get(html.unescape(link.group(1)))
+    if "https://www.recaptcha.net/recaptcha/api.js" not in reset or "google.com" in reset:
+        fail("«Password dimenticata» non carica reCAPTCHA solo da www.recaptcha.net:", reset)
     if 'data-action="reset_password"' not in reset or not has_body_class(reset):
         fail("La pagina «Password dimenticata» non ha lo script con l'azione reset_password e la classe:", reset)
     page = browser.submit(reset, {"username": RESET_USER, "g-recaptcha-response": "punteggio-0.1-reset_password"})
